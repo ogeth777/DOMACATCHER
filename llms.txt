@@ -1,0 +1,27 @@
+
+# DOMA CATCHER
+
+> DOMA CATCHER is a browser-based game created for the Doma community.
+
+## About the Game
+
+DOMA CATCHER is a fun Web3-themed arcade game where players catch valuable domain names while avoiding scam domains.
+
+## How to Play
+
+- Catch premium Web3 domains.
+- Avoid suspicious and scam domains.
+- Earn points and try to achieve a high score.
+- Enjoy the game and challenge yourself.
+
+## Website
+
+https://www.crytoedge.xyz/
+
+## Community
+
+Created for the Doma community.
+
+## Game Type
+
+Browser-based arcade game.
