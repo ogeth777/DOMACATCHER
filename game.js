@@ -372,19 +372,20 @@ function update() {
         items.push(new Item());
     }
 
+    // Build the player hitbox once per frame instead of once per item.
+    const playerHitbox = {
+        x: player.x - 25,
+        y: player.y,
+        width: 50,
+        height: 90
+    };
+
     // Update Items & Collisions
     for (let i = items.length - 1; i >= 0; i--) {
         let item = items[i];
         item.update();
 
-        // Collision Check (AABB with player hitbox)
-        let playerHitbox = {
-            x: player.x - 25,
-            y: player.y,
-            width: 50,
-            height: 90
-        };
-
+        // Collision Check (AABB)
         if (item.x < playerHitbox.x + playerHitbox.width &&
             item.x + item.width > playerHitbox.x &&
             item.y < playerHitbox.y + playerHitbox.height &&
