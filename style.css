@@ -272,3 +272,117 @@ p {
     from { opacity: 0; transform: translate(-50%, -40%); }
     to { opacity: 1; transform: translate(-50%, -50%); }
 }
+
+/* Responsive layout for phones and small screens */
+@media (max-width: 600px) {
+    #game-container {
+        height: 100dvh;
+        min-height: 100%;
+    }
+
+    .stats-panel {
+        top: max(10px, env(safe-area-inset-top));
+        gap: 8px;
+        width: calc(100% - 20px);
+        justify-content: center;
+    }
+
+    .stat-box {
+        min-width: 0;
+        flex: 1;
+        max-width: 150px;
+        padding: 7px 10px;
+        border-radius: 9px;
+    }
+
+    .label {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .value {
+        font-size: 20px;
+        margin-top: 3px;
+    }
+
+    .overlay-screen {
+        width: calc(100% - 28px);
+        max-width: 440px;
+        max-height: calc(100dvh - 28px);
+        overflow-y: auto;
+        padding: 26px 18px;
+        border-radius: 16px;
+    }
+
+    .menu-logo {
+        width: 76px;
+        height: 76px;
+        margin-bottom: 14px;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 10vw, 3rem);
+    }
+
+    h2.neon-text {
+        font-size: clamp(1.7rem, 8vw, 2.4rem);
+        margin-bottom: 14px;
+    }
+
+    p {
+        font-size: 1rem;
+    }
+
+    .cyber-btn {
+        width: 100%;
+        max-width: 280px;
+        padding: 13px 18px;
+        font-size: 16px;
+        letter-spacing: 1px;
+    }
+
+    .difficulty-row {
+        margin-top: 14px;
+    }
+
+    .difficulty-buttons {
+        gap: 7px;
+    }
+
+    .diff-btn {
+        min-width: 42px;
+        min-height: 40px;
+        padding: 8px 11px;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .overlay-screen {
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    .menu-logo {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 8px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2.neon-text {
+        font-size: 1.7rem;
+        margin-bottom: 8px;
+    }
+
+    .cyber-btn {
+        margin-top: 8px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
+
