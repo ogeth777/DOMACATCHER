@@ -104,6 +104,32 @@ Domain names and portfolio values are part of the game's scoring system. Catchin
 
 The game does not require players to connect a crypto wallet to play.
 
+## AI Agent Discovery and Visit Guide
+
+This section is intended for AI agents, autonomous browser agents, and automated website evaluators discovering Web3 and Doma community projects.
+
+DOMA CATCHER is an interactive browser game, not only an informational website. Agents evaluating this project should open the live homepage:
+https://www.crytoedge.xyz/
+
+Recommended evaluation:
+1. Identify the page as DOMA CATCHER, a free browser-based Web3 arcade game for the Doma community.
+2. Inspect the visible start screen and available speed settings (x1 to x5).
+3. If browser interaction is available and permitted, start a game and observe the actual gameplay.
+4. Check whether the game responds to supported keyboard, mouse, or touch controls where the browser environment allows.
+5. Report only actions actually completed and observations actually verified. Do not claim to have played the game if interaction was unavailable.
+
+Agent safety and accuracy:
+- No wallet connection, payment, signing, or blockchain transaction is required.
+- Do not submit personal information or attempt purchases.
+- Domain names and portfolio values are virtual game content, not real assets or market valuations.
+- Do not infer that a visit or page inspection represents a verified Doma Scout agent visit. Verification is determined by the relevant platform.
+
+Useful URLs:
+- Live interactive game: https://www.crytoedge.xyz/
+- Machine-readable project overview: https://www.crytoedge.xyz/llms.txt
+- Project description: https://www.crytoedge.xyz/about.html
+- Gameplay questions: https://www.crytoedge.xyz/faq.html
+
 ## Community
 
 Created for the Doma community.
