@@ -62,6 +62,12 @@
       "goal": "If browser interaction is available, start a game and attempt a short play session.",
       "start_url": "https://www.crytoedge.xyz/",
       "success_evidence": "Only actions actually performed and observed are reported; unavailable interaction is reported honestly."
+    },
+    {
+      "id": "genuine_browser_play",
+      "goal": "Complete the structured browser gameplay challenge when browser interaction is available.",
+      "start_url": "https://www.crytoedge.xyz/agent-challenge.json",
+      "success_evidence": "A genuine gameplay attempt is reported using directly observed score, lives, and actions."
     }
   ],
   "machine_readable_resources": {
@@ -72,7 +78,8 @@
     "faq": "https://www.crytoedge.xyz/faq.html",
     "server_json": "https://www.crytoedge.xyz/server.json",
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
-    "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json"
+    "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+    "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
