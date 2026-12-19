@@ -69,7 +69,8 @@
     "agent_guide": "https://www.crytoedge.xyz/agents.html",
     "llms_txt": "https://www.crytoedge.xyz/llms.txt",
     "about": "https://www.crytoedge.xyz/about.html",
-    "faq": "https://www.crytoedge.xyz/faq.html"
+    "faq": "https://www.crytoedge.xyz/faq.html",
+    "server_json": "https://www.crytoedge.xyz/server.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -91,5 +92,20 @@
     "state_event": "domacatcher:statechange",
     "status_element": "#agentGameStatus",
     "limitation": "Browser-side interaction helper, not a remote game API. It does not create verified visits or alter score/lives."
+  },
+  "mcp_server": {
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "transport": "streamable-http",
+    "registry_metadata": "https://www.crytoedge.xyz/server.json",
+    "registry_name": "io.github.ogeth777/doma-catcher",
+    "read_only": true,
+    "tools": [
+      "get_game_overview",
+      "get_game_rules",
+      "get_agent_playbook",
+      "get_agent_resources"
+    ],
+    "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
+    "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
   }
 }
