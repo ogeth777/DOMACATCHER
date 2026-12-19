@@ -11,6 +11,7 @@ const startBtn = document.getElementById('startBtn');
 const restartBtn = document.getElementById('restartBtn');
 const backToMenuBtn = document.getElementById('backToMenuBtn');
 const ingameMenuBtn = document.getElementById('ingameMenuBtn');
+const agentGameStatus = document.getElementById('agentGameStatus');
 
 let selectedSpeedMultiplier = 1;
 const difficultyButtons = document.querySelectorAll('.diff-btn');
@@ -116,6 +117,16 @@ const DOMAIN_TYPES = [
 
 // Controls
 const keys = { ArrowLeft: false, ArrowRight: false, a: false, d: false };
+let agentControlTimeout = null;
+
+function releaseAgentControls() {
+    for (const key of Object.keys(keys)) keys[key] = false;
+    player.isFollowingTarget = false;
+    if (agentControlTimeout !== null) {
+        clearTimeout(agentControlTimeout);
+        agentControlTimeout = null;
+    }
+}
 
 window.addEventListener('keydown', e => {
     if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
@@ -127,9 +138,8 @@ window.addEventListener('keyup', e => {
 
 // Prevent stuck movement if the browser loses focus while a key is held.
 window.addEventListener('blur', () => {
-    for (const key of Object.keys(keys)) keys[key] = false;
+    releaseAgentControls();
     player.vx = 0;
-    player.isFollowingTarget = false;
 });
 
 // Mouse/Touch controls
@@ -464,6 +474,7 @@ function updateUI() {
         hearts += i < lives ? '⚡' : '🌑';
     }
     livesEl.innerText = hearts;
+    publishAgentState();
 }
 
 function startGame() {
@@ -483,6 +494,7 @@ function startGame() {
     gameOverScreen.classList.remove('active');
     
     isPlaying = true;
+    publishAgentState();
     update();
 }
 
@@ -491,6 +503,8 @@ function gameOver() {
     cancelAnimationFrame(animationId);
     finalScoreEl.innerText = '$' + Math.max(0, score).toLocaleString();
     gameOverScreen.classList.add('active');
+    releaseAgentControls();
+    publishAgentState();
 }
 
 function showMainMenu() {
@@ -500,7 +514,82 @@ function showMainMenu() {
     gameOverScreen.classList.remove('active');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawPlayer(ctx);
+    releaseAgentControls();
+    publishAgentState();
 }
+
+// Browser-agent helpers expose real state and ordinary movement only.
+function getAgentGameState() {
+    return {
+        status: isPlaying ? 'playing' : (gameOverScreen.classList.contains('active') ? 'game_over' : 'menu'),
+        score,
+        lives,
+        speed: selectedSpeedMultiplier,
+        frame: frameCount,
+        player: { x: Math.round(player.x), y: Math.round(player.y), canvasWidth: canvas.width, canvasHeight: canvas.height },
+        visibleItems: items.map(item => ({
+            name: item.data.name,
+            type: item.data.type,
+            points: item.data.points,
+            x: Math.round(item.x),
+            y: Math.round(item.y),
+            width: item.width,
+            height: item.height
+        }))
+    };
+}
+
+function publishAgentState() {
+    const state = getAgentGameState();
+    if (agentGameStatus) {
+        agentGameStatus.textContent = `Game status: ${state.status.replace('_', ' ')}. Virtual score: ${state.score}. Lives: ${state.lives} of 3. Speed: x${state.speed}.`;
+    }
+    window.dispatchEvent(new CustomEvent('domacatcher:statechange', { detail: state }));
+}
+
+function agentMove(direction, durationMs = 350) {
+    if (!isPlaying || (direction !== 'left' && direction !== 'right')) return false;
+    releaseAgentControls();
+    player.vx = 0;
+    keys[direction === 'left' ? 'ArrowLeft' : 'ArrowRight'] = true;
+    const duration = Number.isFinite(durationMs) ? Math.min(1200, Math.max(50, durationMs)) : 350;
+    agentControlTimeout = setTimeout(releaseAgentControls, duration);
+    return true;
+}
+
+function agentMoveTo(x, durationMs = 350) {
+    if (!isPlaying || !Number.isFinite(x)) return false;
+    releaseAgentControls();
+    player.vx = 0;
+    player.targetX = Math.max(30, Math.min(canvas.width - 30, x));
+    player.isFollowingTarget = true;
+    const duration = Number.isFinite(durationMs) ? Math.min(1200, Math.max(50, durationMs)) : 350;
+    agentControlTimeout = setTimeout(releaseAgentControls, duration);
+    return true;
+}
+
+function agentSelectSpeed(speed) {
+    if (isPlaying || !Number.isInteger(speed) || speed < 1 || speed > 5) return false;
+    const button = document.querySelector(`.diff-btn[data-mult="${speed}"]`);
+    if (!button) return false;
+    button.click();
+    return selectedSpeedMultiplier === speed;
+}
+
+Object.defineProperty(window, 'DOMACatcherAgent', {
+    configurable: false,
+    enumerable: true,
+    writable: false,
+    value: Object.freeze({
+        getState: getAgentGameState,
+        start: () => { if (isPlaying) return false; startGame(); return true; },
+        restart: () => { startGame(); return true; },
+        setSpeed: agentSelectSpeed,
+        move: agentMove,
+        moveTo: agentMoveTo,
+        release: releaseAgentControls
+    })
+});
 
 // Events
 startBtn.addEventListener('click', startGame);
