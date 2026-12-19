@@ -126,6 +126,14 @@ function buildServer() {
     return server;
 }
 
+// Vercel must leave the raw request stream untouched so the MCP adapter can
+// read and enforce its own request-body limit.
+export const config = {
+    api: {
+        bodyParser: false
+    }
+};
+
 const mcpHandler = createMcpHandler(buildServer);
 const nodeHandler = toNodeHandler(mcpHandler);
 
@@ -150,7 +158,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        await nodeHandler(req, res, req.body);
+        await nodeHandler(req, res);
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
