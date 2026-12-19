@@ -13,6 +13,10 @@ DOMA CATCHER is an interactive arcade game: catch falling domain names, avoid da
 
 All domain names and portfolio values are game content. Playing does not buy, mint, transfer, or grant ownership of real domains.
 
+## Automatic discovery
+
+The domain publishes an AI Catalog at `https://www.crytoedge.xyz/.well-known/ai-catalog.json` and an MCP Server Card at `https://www.crytoedge.xyz/.well-known/mcp/server-card.json`. These provide machine-readable discovery metadata for compatible clients.
+
 ## MCP server
 
 A public Model Context Protocol server is available at:
