@@ -125,6 +125,13 @@ window.addEventListener('keyup', e => {
     if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
 });
 
+// Prevent stuck movement if the browser loses focus while a key is held.
+window.addEventListener('blur', () => {
+    for (const key of Object.keys(keys)) keys[key] = false;
+    player.vx = 0;
+    player.isFollowingTarget = false;
+});
+
 // Mouse/Touch controls
 function handlePointer(e) {
     if (!isPlaying) return;
