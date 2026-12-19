@@ -70,7 +70,9 @@
     "llms_txt": "https://www.crytoedge.xyz/llms.txt",
     "about": "https://www.crytoedge.xyz/about.html",
     "faq": "https://www.crytoedge.xyz/faq.html",
-    "server_json": "https://www.crytoedge.xyz/server.json"
+    "server_json": "https://www.crytoedge.xyz/server.json",
+    "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
+    "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -107,5 +109,11 @@
     ],
     "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
     "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
+  },
+  "discovery": {
+    "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
+    "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+    "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
+    "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection."
   }
 }
