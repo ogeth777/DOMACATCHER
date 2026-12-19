@@ -43,6 +43,10 @@ The server is read-only and exposes these tools:
 - `get_agent_playbook` — instructions for opening and trying the live game through a browser.
 - `get_agent_resources` — official machine-readable pages and the live game URL.
 
+## Publish to the MCP Registry
+
+The repository includes a remote-only `server.json` manifest. The remaining one-time step is GitHub device authentication by the repository owner and publishing with the official `mcp-publisher` CLI. See [PUBLISH-MCP.md](./PUBLISH-MCP.md) for the Windows steps. Complete the live MCP POST handshake test before publishing.
+
 ## Browser interaction interface
 
 On the live homepage, after the game script loads, browser automation agents that can execute page JavaScript can use `window.DOMACatcherAgent`:
