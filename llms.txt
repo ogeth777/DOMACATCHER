@@ -139,6 +139,8 @@ https://www.crytoedge.xyz/
 
 ## Additional Pages
 
+Agent guide: https://www.crytoedge.xyz/agents.html
+
 About the game: https://www.crytoedge.xyz/about.html
 
 Frequently asked questions: https://www.crytoedge.xyz/faq.html
