@@ -1,0 +1,25 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "DOMA CATCHER",
+    "documentationUrl": "https://www.crytoedge.xyz/agents.html",
+    "logoUrl": "https://www.crytoedge.xyz/logo.jpg"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:crytoedge.xyz:mcp:doma-catcher",
+      "displayName": "DOMA CATCHER MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+      "version": "1.0.0",
+      "description": "Read-only MCP tools for discovering and exploring the DOMA CATCHER browser game.",
+      "tags": [
+        "MCP",
+        "Doma",
+        "Web3",
+        "browser-game",
+        "AI-agents"
+      ]
+    }
+  ]
+}
