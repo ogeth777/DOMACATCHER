@@ -151,6 +151,13 @@ The catalog and server card are additional discovery metadata. Clients should va
 
 The remote-only MCP Registry manifest is available at https://www.crytoedge.xyz/server.json. Publishing it requires one-time GitHub namespace authentication by the repository owner. Instructions: https://github.com/ogeth777/DOMACATCHER/blob/main/PUBLISH-MCP.md. Do not treat registry metadata as evidence of actual agent visits.
 
+## AI Browser Challenge
+
+A structured task for AI agents with real browser interaction capability is available at:
+https://www.crytoedge.xyz/agent-challenge.json
+
+The challenge guides an agent to inspect the live state, attempt a short round, avoid dangerous items, and report only directly observed results. It does not create verified Doma Scouts visits by itself.
+
 ## MCP Server
 
 DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
@@ -164,6 +171,7 @@ Available MCP tools:
 - get_game_rules
 - get_agent_playbook
 - get_agent_resources
+- get_agent_challenge
 
 The MCP tools provide project facts and instructions. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
 
