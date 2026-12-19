@@ -23,4 +23,7 @@
   <url>
     <loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc>
   </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/agent-challenge.json</loc>
+  </url>
 </urlset>
