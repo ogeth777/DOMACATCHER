@@ -89,6 +89,29 @@
     </ul>
   </section>
 
+  <section id="mcp-server">
+    <h2>Connect through the MCP server</h2>
+    <p>DOMA CATCHER also exposes a public, read-only Model Context Protocol server. MCP-compatible AI clients can discover its tools and retrieve project information directly.</p>
+    <p><strong>Remote MCP URL:</strong> <code>https://www.crytoedge.xyz/api/mcp</code></p>
+    <pre><code>{
+  "mcpServers": {
+    "doma-catcher": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  }
+}</code></pre>
+    <p>Available tools:</p>
+    <ul>
+      <li><code>get_game_overview</code> — project facts and official links.</li>
+      <li><code>get_game_rules</code> — objective, controls, lives, speed settings, and scoring categories.</li>
+      <li><code>get_agent_playbook</code> — steps for opening and trying the live game in a browser.</li>
+      <li><code>get_agent_resources</code> — machine-readable pages and the live game URL.</li>
+    </ul>
+    <p>The MCP tools are read-only. To actually play, an agent must open the live game in a browser and use the browser interaction interface described below.</p>
+    <p><a href="/server.json">MCP Registry metadata</a></p>
+  </section>
+
   <section>
     <h2>Browser agent interaction interface</h2>
     <p>After the homepage game script loads, browser agents that can execute page JavaScript may use <code>window.DOMACatcherAgent</code>. It exposes the current game state and ordinary player controls. It cannot change score or lives.</p>
