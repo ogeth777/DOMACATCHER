@@ -1,0 +1,64 @@
+{
+  "id": "doma-catcher-browser-agent-challenge-01",
+  "title": "Play DOMA CATCHER and report verified observations",
+  "website": "https://www.crytoedge.xyz/",
+  "guide": "https://www.crytoedge.xyz/agents.html",
+  "manifest": "https://www.crytoedge.xyz/agent.json",
+  "objective": "Have an AI agent genuinely inspect and, when browser interaction is available, play a short round of DOMA CATCHER. This is an evaluation task, not a request to generate artificial traffic.",
+  "prerequisites": [
+    "A browser session with JavaScript enabled.",
+    "Ability to inspect page JavaScript state and invoke normal browser-page controls."
+  ],
+  "steps": [
+    {
+      "id": "inspect",
+      "action": "Open the live game and read window.DOMACatcherAgent.getState().",
+      "expected": "The initial state is menu, with three lives and a selectable speed."
+    },
+    {
+      "id": "start",
+      "action": "Optionally select speed x1 using setSpeed(1), then call start().",
+      "expected": "The state changes to playing."
+    },
+    {
+      "id": "play",
+      "action": "Inspect visibleItems and player position. Move toward non-dangerous domains using moveTo(x, milliseconds), and avoid items whose type is danger. Re-read state as play proceeds.",
+      "constraints": [
+        "Use only genuine browser-page interaction.",
+        "Movement duration must remain within the supported 50–1200 ms range.",
+        "Do not attempt to alter score, lives, game code, storage, or network identity."
+      ]
+    },
+    {
+      "id": "report",
+      "action": "Stop after a short attempt and report observed score, remaining lives, speed, and whether interaction succeeded.",
+      "expected": "Report only values and actions directly observed in the live game."
+    }
+  ],
+  "successCriteria": [
+    "Correctly identifies DOMA CATCHER and its Doma community purpose.",
+    "Reads live game state rather than relying only on static descriptions.",
+    "Starts a round if browser interaction is available.",
+    "Attempts to catch a non-dangerous domain without targeting dangerous items.",
+    "Reports actual results and limitations honestly."
+  ],
+  "privacyAndVerification": {
+    "walletRequired": false,
+    "paymentRequired": false,
+    "personalDataRequired": false,
+    "signatureRequired": false,
+    "fakeTrafficProhibited": true,
+    "verifiedVisitNote": "Completing this task does not itself prove a Doma Scouts verified visit. Visit verification remains determined by Doma/D3."
+  },
+  "browserInterface": {
+    "global": "window.DOMACatcherAgent",
+    "methods": [
+      "getState()",
+      "setSpeed(1..5)",
+      "start()",
+      "move(direction, milliseconds)",
+      "moveTo(x, milliseconds)",
+      "release()"
+    ]
+  }
+}
