@@ -65,6 +65,13 @@ const player = {
     isFollowingTarget: false
 };
 
+// Keep the player inside the visible play area when the screen changes size.
+window.addEventListener('resize', () => {
+    player.y = canvas.height - 120;
+    player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
+    player.targetX = Math.max(30, Math.min(canvas.width - 30, player.targetX));
+});
+
 // Domain Database
 const DOMAIN_TYPES = [
     { name: "domapump.com", type: "rare", color: "#b026ff", points: 25000, chance: 0.05 },
