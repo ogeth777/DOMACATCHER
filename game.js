@@ -128,14 +128,13 @@ window.addEventListener('keyup', e => {
 // Mouse/Touch controls
 function handlePointer(e) {
     if (!isPlaying) return;
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    player.targetX = clientX;
+    player.targetX = e.clientX;
     player.isFollowingTarget = true;
 }
-canvas.addEventListener('mousedown', handlePointer);
-canvas.addEventListener('mousemove', e => { if (e.buttons === 1) handlePointer(e); });
-canvas.addEventListener('touchstart', handlePointer);
-canvas.addEventListener('touchmove', handlePointer);
+canvas.addEventListener('pointerdown', handlePointer);
+canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || e.buttons === 1) handlePointer(e);
+});
 
 // --- Particle System ---
 class Particle {
