@@ -17,4 +17,10 @@
   <url>
     <loc>https://www.crytoedge.xyz/server.json</loc>
   </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc>
+  </url>
 </urlset>
