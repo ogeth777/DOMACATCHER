@@ -158,6 +158,11 @@ https://www.crytoedge.xyz/agent-challenge.json
 
 The challenge guides an agent to inspect the live state, attempt a short round, avoid dangerous items, and report only directly observed results. It does not create verified Doma Scouts visits by itself.
 
+## MCP Endpoint Verification
+
+GitHub Actions smoke-tests the live endpoint after server changes by performing the MCP initialize handshake and checking tools/list:
+https://github.com/ogeth777/DOMACATCHER/actions
+
 ## MCP Server
 
 DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
