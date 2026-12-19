@@ -90,6 +90,20 @@
   </section>
 
   <section>
+    <h2>Browser agent interaction interface</h2>
+    <p>After the homepage game script loads, browser agents that can execute page JavaScript may use <code>window.DOMACatcherAgent</code>. It exposes the current game state and ordinary player controls. It cannot change score or lives.</p>
+    <ul>
+      <li><code>getState()</code> returns status, virtual score, lives, selected speed, player position, and visible falling domain items.</li>
+      <li><code>setSpeed(1..5)</code> selects a speed while the game is in the menu.</li>
+      <li><code>start()</code> starts a round; <code>restart()</code> starts a new round.</li>
+      <li><code>move("left"|"right", milliseconds)</code> briefly moves the character. Duration is limited to 1,200 ms.</li>
+      <li><code>moveTo(x, milliseconds)</code> guides the character toward a horizontal canvas position for a short period.</li>
+      <li><code>release()</code> releases agent movement controls.</li>
+    </ul>
+    <p>The state is also announced through the accessible <code>#agentGameStatus</code> status element and the <code>domacatcher:statechange</code> browser event. Suggested flow: read the state, start a round, inspect item positions, move toward safe items, and read the state again. Report only behavior actually observed.</p>
+  </section>
+
+  <section>
     <h2>Machine-readable agent manifest</h2>
     <p>Agents can retrieve the structured project facts and suggested evaluation tasks as JSON: <a href="/agent.json">agent.json</a>.</p>
   </section>
