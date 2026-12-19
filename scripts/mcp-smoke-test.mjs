@@ -1,0 +1,65 @@
+const endpoint = process.env.MCP_URL || 'https://www.crytoedge.xyz/api/mcp';
+const protocolVersion = '2025-11-25';
+
+async function rpc(method, id, params) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      'mcp-protocol-version': protocolVersion
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id, method, params })
+  });
+
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`${method}: HTTP ${response.status} — ${body.slice(0, 1000)}`);
+  }
+
+  let message;
+  if (response.headers.get('content-type')?.includes('text/event-stream')) {
+    const dataLines = body.split(/\r?\n/).filter(line => line.startsWith('data:'));
+    for (const line of dataLines.reverse()) {
+      try { message = JSON.parse(line.slice(5).trim()); break; } catch {}
+    }
+  } else {
+    try { message = JSON.parse(body); } catch {}
+  }
+
+  if (!message) throw new Error(`${method}: response was not valid JSON-RPC: ${body.slice(0, 1000)}`);
+  if (message.error) throw new Error(`${method}: ${JSON.stringify(message.error)}`);
+  if (message.id !== id) throw new Error(`${method}: unexpected JSON-RPC response id ${message.id}`);
+  return message.result;
+}
+
+const initialized = await rpc('initialize', 1, {
+  protocolVersion,
+  capabilities: {},
+  clientInfo: { name: 'doma-catcher-smoke-test', version: '1.0.0' }
+});
+
+if (!initialized?.serverInfo?.name) {
+  throw new Error('initialize response is missing serverInfo');
+}
+
+const listed = await rpc('tools/list', 2, {});
+const names = (listed?.tools || []).map(tool => tool.name);
+const required = [
+  'get_game_overview',
+  'get_game_rules',
+  'get_agent_playbook',
+  'get_agent_resources',
+  'get_agent_challenge'
+];
+const missing = required.filter(name => !names.includes(name));
+if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
+
+console.log(JSON.stringify({
+  endpoint,
+  protocolVersion: initialized.protocolVersion,
+  server: initialized.serverInfo,
+  toolCount: names.length,
+  requiredTools: required,
+  status: 'PASS'
+}, null, 2));
