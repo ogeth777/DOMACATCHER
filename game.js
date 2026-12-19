@@ -174,8 +174,13 @@ class Particle {
     }
 }
 
+const MAX_PARTICLES = 240;
+
 function createExplosion(x, y, color, count = 15) {
-    for (let i = 0; i < count; i++) {
+    const availableSlots = Math.max(0, MAX_PARTICLES - particles.length);
+    const particlesToCreate = Math.min(count, availableSlots);
+
+    for (let i = 0; i < particlesToCreate; i++) {
         particles.push(new Particle(x, y, color));
     }
 }
