@@ -137,6 +137,22 @@ Created for the Doma community.
 Official website:
 https://www.crytoedge.xyz/
 
+## MCP Server
+
+DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
+https://www.crytoedge.xyz/api/mcp
+
+Registry metadata:
+https://www.crytoedge.xyz/server.json
+
+Available MCP tools:
+- get_game_overview
+- get_game_rules
+- get_agent_playbook
+- get_agent_resources
+
+The MCP tools provide project facts and instructions. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
+
 ## Browser Agent Interaction
 
 On the live homepage, after the game script loads, browser automation agents that can execute page JavaScript can inspect `window.DOMACatcherAgent.getState()`. It returns game status, virtual score, remaining lives, speed, player position, and visible falling items. Available controls are `setSpeed(1..5)`, `start()`, `restart()`, `move("left"|"right", milliseconds)`, `moveTo(x, milliseconds)`, and `release()`. Movement durations are limited to 1,200 milliseconds. State is also exposed through `#agentGameStatus` and the `domacatcher:statechange` event. This is a browser-side helper, not a remote API; it cannot award score or create verified visits.
