@@ -103,6 +103,7 @@
   <section id="mcp-server">
     <h2>Connect through the MCP server</h2>
     <p>DOMA CATCHER also exposes a public, read-only Model Context Protocol server. MCP-compatible AI clients can discover its tools and retrieve project information directly.</p>
+    <p>GitHub Actions automatically smoke-tests the production MCP endpoint after server changes, checking the MCP handshake and tool discovery. See the <a href="https://github.com/ogeth777/DOMACATCHER/actions">GitHub Actions results</a>.</p>
     <p><strong>Remote MCP URL:</strong> <code>https://www.crytoedge.xyz/api/mcp</code></p>
     <pre><code>{
   "mcpServers": {
