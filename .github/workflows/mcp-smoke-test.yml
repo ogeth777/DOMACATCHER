@@ -8,6 +8,9 @@ on:
       - "server.json"
       - "package.json"
       - "scripts/mcp-smoke-test.mjs"
+      - "README.md"
+      - "agents.html"
+      - "llms.txt"
       - ".github/workflows/mcp-smoke-test.yml"
   workflow_dispatch:
 
