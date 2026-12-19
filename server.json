@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ogeth777/doma-catcher",
+  "title": "DOMA CATCHER",
+  "description": "MCP tools for discovering and exploring DOMA CATCHER, a free Doma community arcade game.",
+  "repository": {
+    "url": "https://github.com/ogeth777/DOMACATCHER",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  ]
+}
