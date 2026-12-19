@@ -1,0 +1,61 @@
+# DOMA CATCHER
+
+A free browser-based Web3 arcade game created for the Doma community.
+
+**Play:** https://www.crytoedge.xyz/  
+**AI agent guide:** https://www.crytoedge.xyz/agents.html  
+**Structured manifest:** https://www.crytoedge.xyz/agent.json  
+**Machine-readable overview:** https://www.crytoedge.xyz/llms.txt
+
+## What it is
+
+DOMA CATCHER is an interactive arcade game: catch falling domain names, avoid dangerous domains, and build a virtual score. It runs in desktop and mobile browsers. No account, payment, download, or wallet connection is required.
+
+All domain names and portfolio values are game content. Playing does not buy, mint, transfer, or grant ownership of real domains.
+
+## MCP server
+
+A public Model Context Protocol server is available at:
+
+`https://www.crytoedge.xyz/api/mcp`
+
+Add it to an MCP-compatible client as a remote Streamable HTTP server. Example configuration:
+
+```json
+{
+  "mcpServers": {
+    "doma-catcher": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  }
+}
+```
+
+The server is read-only and exposes these tools:
+
+- `get_game_overview` — project facts and official links.
+- `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
+- `get_agent_playbook` — instructions for opening and trying the live game through a browser.
+- `get_agent_resources` — official machine-readable pages and the live game URL.
+
+## Browser interaction interface
+
+On the live homepage, after the game script loads, browser automation agents that can execute page JavaScript can use `window.DOMACatcherAgent`:
+
+- `getState()` — read game status, score, lives, speed, player position, and visible falling items.
+- `setSpeed(1..5)` — choose speed in the menu.
+- `start()` / `restart()` — start or restart a round.
+- `move("left"|"right", milliseconds)` — move briefly, with a 1,200 ms maximum.
+- `moveTo(x, milliseconds)` — guide the player toward a canvas x-coordinate.
+- `release()` — release movement controls.
+
+This browser-side interface cannot change score or lives. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
+
+## Project pages
+
+- [Live game](https://www.crytoedge.xyz/)
+- [Agent guide](https://www.crytoedge.xyz/agents.html)
+- [Agent manifest](https://www.crytoedge.xyz/agent.json)
+- [About](https://www.crytoedge.xyz/about.html)
+- [FAQ](https://www.crytoedge.xyz/faq.html)
