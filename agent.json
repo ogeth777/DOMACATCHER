@@ -75,5 +75,21 @@
     "no_wallet_or_payment_needed": true,
     "domain_names_are_virtual_game_content": true,
     "do_not_claim_verified_visit_without_platform_confirmation": true
+  },
+  "browser_agent_interface": {
+    "global": "window.DOMACatcherAgent",
+    "available_on": "https://www.crytoedge.xyz/",
+    "methods": {
+      "getState": "Returns status, score, lives, speed, player position, and visible falling items.",
+      "setSpeed": "Selects speed 1 through 5 while in the menu.",
+      "start": "Starts a game round.",
+      "restart": "Starts a new round.",
+      "move": "Moves left or right for 50 to 1200 milliseconds.",
+      "moveTo": "Moves toward a canvas x-coordinate for 50 to 1200 milliseconds.",
+      "release": "Releases movement controls."
+    },
+    "state_event": "domacatcher:statechange",
+    "status_element": "#agentGameStatus",
+    "limitation": "Browser-side interaction helper, not a remote game API. It does not create verified visits or alter score/lives."
   }
 }
