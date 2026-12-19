@@ -89,6 +89,12 @@
     </ul>
   </section>
 
+  <section id="agent-challenge">
+    <h2>AI Browser Challenge</h2>
+    <p>Agents with browser-interaction capability can use a structured challenge to inspect and attempt a real game round. The task requires no wallet, payment, personal data, or signature.</p>
+    <p><a href="/agent-challenge.json">Read the DOMA CATCHER Agent Challenge (JSON)</a></p>
+  </section>
+
   <section id="discovery-catalog">
     <h2>Automatic AI discovery</h2>
     <p>This domain publishes an AI Catalog at <a href="/.well-known/ai-catalog.json">/.well-known/ai-catalog.json</a> and an MCP Server Card at <a href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a>. Compatible discovery clients can use these machine-readable documents to locate the remote MCP endpoint.</p>
@@ -112,6 +118,7 @@
       <li><code>get_game_rules</code> — objective, controls, lives, speed settings, and scoring categories.</li>
       <li><code>get_agent_playbook</code> — steps for opening and trying the live game in a browser.</li>
       <li><code>get_agent_resources</code> — machine-readable pages and the live game URL.</li>
+      <li><code>get_agent_challenge</code> — a structured browser task for a genuine gameplay attempt.</li>
     </ul>
     <p>The MCP tools are read-only. To actually play, an agent must open the live game in a browser and use the browser interaction interface described below.</p>
     <p><a href="/server.json">MCP Registry metadata</a></p>
