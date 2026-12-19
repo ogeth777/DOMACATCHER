@@ -399,6 +399,7 @@ function update() {
                 // Screen shake effect could go here
                 if (lives <= 0) {
                     gameOver();
+                    return;
                 }
             } else {
                 score += item.data.points;
@@ -419,6 +420,7 @@ function update() {
                 updateUI();
                 if (lives <= 0) {
                     gameOver();
+                    return;
                 }
             }
             items.splice(i, 1);
