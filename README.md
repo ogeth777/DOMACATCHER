@@ -48,6 +48,10 @@ The server is read-only and exposes these tools:
 - `get_agent_resources` — official machine-readable pages and the live game URL.
 - `get_agent_challenge` — a structured browser gameplay task.
 
+## MCP endpoint smoke test
+
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize` and confirms that all five MCP tools are discoverable. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+
 ## Publish to the MCP Registry
 
 The repository includes a remote-only `server.json` manifest. The remaining one-time step is GitHub device authentication by the repository owner and publishing with the official `mcp-publisher` CLI. See [PUBLISH-MCP.md](./PUBLISH-MCP.md) for the Windows steps. Complete the live MCP POST handshake test before publishing.
