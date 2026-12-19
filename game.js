@@ -184,13 +184,13 @@ function createExplosion(x, y, color, count = 15) {
 class Item {
     constructor() {
         // Roll for type based on chance
-        let rand = Math.random();
-        let cumulativeChance = 0;
-        this.data = DOMAIN_TYPES[0];
-        
-        for (let type of DOMAIN_TYPES) {
-            cumulativeChance += type.chance;
-            if (rand <= cumulativeChance) {
+        const totalWeight = DOMAIN_TYPES.reduce((sum, type) => sum + type.chance, 0);
+        let roll = Math.random() * totalWeight;
+        this.data = DOMAIN_TYPES[DOMAIN_TYPES.length - 1];
+
+        for (const type of DOMAIN_TYPES) {
+            roll -= type.chance;
+            if (roll < 0) {
                 this.data = type;
                 break;
             }
