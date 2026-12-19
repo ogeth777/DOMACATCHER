@@ -137,6 +137,10 @@ Created for the Doma community.
 Official website:
 https://www.crytoedge.xyz/
 
+## Machine-readable Agent Manifest
+
+Structured project facts and suggested agent evaluation tasks: https://www.crytoedge.xyz/agent.json
+
 ## Additional Pages
 
 Agent guide: https://www.crytoedge.xyz/agents.html
