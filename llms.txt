@@ -137,6 +137,16 @@ Created for the Doma community.
 Official website:
 https://www.crytoedge.xyz/
 
+## Automatic AI Discovery
+
+AI Catalog (specVersion 1.0): https://www.crytoedge.xyz/.well-known/ai-catalog.json
+
+MCP Server Card: https://www.crytoedge.xyz/.well-known/mcp/server-card.json
+
+Alternate MCP Server Card path: https://www.crytoedge.xyz/.well-known/mcp/server-card
+
+The catalog and server card are additional discovery metadata. Clients should validate capabilities against a live MCP connection.
+
 ## MCP Server
 
 DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
