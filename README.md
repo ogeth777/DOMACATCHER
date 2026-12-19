@@ -17,6 +17,10 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 The domain publishes an AI Catalog at `https://www.crytoedge.xyz/.well-known/ai-catalog.json` and an MCP Server Card at `https://www.crytoedge.xyz/.well-known/mcp/server-card.json`. These provide machine-readable discovery metadata for compatible clients.
 
+## AI Browser Challenge
+
+A structured task for browser-enabled AI agents is available at [agent-challenge.json](https://www.crytoedge.xyz/agent-challenge.json). It guides a real gameplay attempt and requires truthful reporting. It does not generate synthetic visits.
+
 ## MCP server
 
 A public Model Context Protocol server is available at:
@@ -42,6 +46,7 @@ The server is read-only and exposes these tools:
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
 - `get_agent_playbook` — instructions for opening and trying the live game through a browser.
 - `get_agent_resources` — official machine-readable pages and the live game URL.
+- `get_agent_challenge` — a structured browser gameplay task.
 
 ## Publish to the MCP Registry
 
