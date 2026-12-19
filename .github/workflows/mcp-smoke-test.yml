@@ -1,0 +1,26 @@
+name: MCP endpoint smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/mcp.js"
+      - "server.json"
+      - "package.json"
+      - "scripts/mcp-smoke-test.mjs"
+      - ".github/workflows/mcp-smoke-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Vercel production deployment
+        run: sleep 75
+      - name: Test live MCP initialize and tools/list
+        run: node scripts/mcp-smoke-test.mjs
+        env:
+          MCP_URL: https://www.crytoedge.xyz/api/mcp
