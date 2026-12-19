@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.0",
+  "name": "DOMA CATCHER",
+  "website": "https://www.crytoedge.xyz/",
+  "type": "interactive_browser_game",
+  "community": "Doma",
+  "description": "A free browser arcade game where players catch falling domain names, avoid dangerous domains, and earn virtual points.",
+  "access": {
+    "free": true,
+    "account_required": false,
+    "wallet_required": false,
+    "payment_required": false,
+    "javascript_required_to_play": true
+  },
+  "platforms": [
+    "desktop_browser",
+    "mobile_browser"
+  ],
+  "game": {
+    "lives_start": 3,
+    "speed_options": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "objective": "Catch non-dangerous falling domains and avoid dangerous domains.",
+    "score_type": "virtual_game_points",
+    "real_domain_ownership": false
+  },
+  "controls": {
+    "keyboard": {
+      "left": [
+        "ArrowLeft",
+        "A"
+      ],
+      "right": [
+        "ArrowRight",
+        "D"
+      ]
+    },
+    "pointer": "Move mouse to guide character",
+    "touch": "Touch and drag"
+  },
+  "agent_tasks": [
+    {
+      "id": "identify_project",
+      "goal": "Identify the project and summarize what it does.",
+      "start_url": "https://www.crytoedge.xyz/",
+      "success_evidence": "The agent correctly identifies DOMA CATCHER as a free Doma community browser arcade game."
+    },
+    {
+      "id": "inspect_rules",
+      "goal": "Read and accurately summarize the game rules and controls.",
+      "start_url": "https://www.crytoedge.xyz/agents.html",
+      "success_evidence": "The agent reports the lives, speed options, objective, and supported controls accurately."
+    },
+    {
+      "id": "try_game",
+      "goal": "If browser interaction is available, start a game and attempt a short play session.",
+      "start_url": "https://www.crytoedge.xyz/",
+      "success_evidence": "Only actions actually performed and observed are reported; unavailable interaction is reported honestly."
+    }
+  ],
+  "machine_readable_resources": {
+    "agent_manifest": "https://www.crytoedge.xyz/agent.json",
+    "agent_guide": "https://www.crytoedge.xyz/agents.html",
+    "llms_txt": "https://www.crytoedge.xyz/llms.txt",
+    "about": "https://www.crytoedge.xyz/about.html",
+    "faq": "https://www.crytoedge.xyz/faq.html"
+  },
+  "safety": {
+    "no_wallet_or_payment_needed": true,
+    "domain_names_are_virtual_game_content": true,
+    "do_not_claim_verified_visit_without_platform_confirmation": true
+  }
+}
