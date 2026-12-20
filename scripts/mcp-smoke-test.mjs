@@ -77,8 +77,15 @@ if (!Array.isArray(missions?.missions) || missions.missions.length < 4) throw ne
 const quickstartResult = await rpc('tools/call', 5, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
 
+const analyticsUrl = new URL('/api/analytics', endpoint);
+const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
+if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
+const analyticsHealth = await analyticsResponse.json();
+if (!analyticsHealth.ready) throw new Error('POSTHOG_PROJECT_TOKEN is not configured in production');
+
 console.log(JSON.stringify({
   endpoint,
+  analyticsHealth,
   protocolVersion: initialized.protocolVersion,
   server: initialized.serverInfo,
   toolCount: names.length,
