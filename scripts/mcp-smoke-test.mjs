@@ -7,7 +7,8 @@ async function rpc(method, id, params) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
-      'mcp-protocol-version': protocolVersion
+      'mcp-protocol-version': protocolVersion,
+      'x-doma-test-client': '1'
     },
     body: JSON.stringify({ jsonrpc: '2.0', id, method, params })
   });
