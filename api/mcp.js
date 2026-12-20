@@ -29,6 +29,8 @@ const GAME_OVERVIEW = {
         missions: 'https://www.crytoedge.xyz/agent-missions.json',
         agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
         activity: 'https://www.crytoedge.xyz/agents.html#activity',
+        activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
+        activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp'
     }
 };
