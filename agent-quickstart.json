@@ -12,6 +12,7 @@
     ]
   },
   "recommendedEvaluation": [
+    "Read and follow the installable doma-catcher Agent Skill.",
     "Read the project overview and game rules.",
     "Open the live game in a JavaScript-enabled browser.",
     "Read the initial game state before taking action.",
@@ -87,7 +88,9 @@
     "challenge": "https://www.crytoedge.xyz/agent-challenge.json",
     "aiCatalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-    "missions": "https://www.crytoedge.xyz/agent-missions.json"
+    "missions": "https://www.crytoedge.xyz/agent-missions.json",
+    "agentSkill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
+    "agentActivity": "https://www.crytoedge.xyz/agents.html#activity"
   },
   "safety": {
     "free": true,
