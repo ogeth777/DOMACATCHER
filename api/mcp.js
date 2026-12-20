@@ -1,6 +1,8 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHmac, randomUUID } from 'node:crypto';
 import { getPublicDomainCatalog } from '../domain-catalog.js';
 
 const GAME_OVERVIEW = {
@@ -244,6 +246,37 @@ const AGENT_MISSIONS = {
     ]
 };
 
+const mcpRequestContext = new AsyncLocalStorage();
+
+async function trackMcpTool(toolName) {
+    const endpoint = process.env.DOMA_ANALYTICS_URL;
+    const secret = process.env.DOMA_ANALYTICS_SECRET;
+    if (!endpoint || !secret) return;
+    const context = mcpRequestContext.getStore() || {};
+    const distinctId = context.sessionId
+        ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
+        : randomUUID();
+    try {
+        await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Doma-MCP-Secret': secret
+            },
+            body: JSON.stringify({
+                event: 'mcp_tool_called',
+                source: 'mcp',
+                tool_name: toolName,
+                distinct_id: distinctId,
+                properties: { page: '/api/mcp' }
+            }),
+            signal: AbortSignal.timeout(900)
+        });
+    } catch {
+        // Analytics is best-effort and must never break an MCP response.
+    }
+}
+
 function textResult(data) {
     return {
         content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
@@ -261,7 +294,7 @@ function buildServer() {
             description: 'Get factual information about DOMA CATCHER, a free Doma community browser arcade game.',
             inputSchema: z.object({})
         },
-        async () => textResult(GAME_OVERVIEW)
+        async () => { await trackMcpTool('get_game_overview'); return textResult(GAME_OVERVIEW); }
     );
 
     server.registerTool(
@@ -271,7 +304,7 @@ function buildServer() {
             description: 'Get the objective, lives, speed settings, controls, scoring categories, and safety details.',
             inputSchema: z.object({})
         },
-        async () => textResult(GAME_RULES)
+        async () => { await trackMcpTool('get_game_rules'); return textResult(GAME_RULES); }
     );
 
     server.registerTool(
@@ -281,7 +314,7 @@ function buildServer() {
             description: 'Get step-by-step instructions for discovering and trying the live DOMA CATCHER browser game.',
             inputSchema: z.object({})
         },
-        async () => textResult(AGENT_PLAYBOOK)
+        async () => { await trackMcpTool('get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
     );
 
     server.registerTool(
@@ -291,7 +324,7 @@ function buildServer() {
             description: 'List the official machine-readable pages and live game URL for DOMA CATCHER.',
             inputSchema: z.object({})
         },
-        async () => textResult(GAME_OVERVIEW.agentResources)
+        async () => { await trackMcpTool('get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
     );
 
 
@@ -302,7 +335,7 @@ function buildServer() {
             description: 'Get a structured, safe task for an AI browser agent to inspect and genuinely try DOMA CATCHER.',
             inputSchema: z.object({})
         },
-        async () => textResult(AGENT_CHALLENGE)
+        async () => { await trackMcpTool('get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
     );
 
     server.registerTool(
@@ -312,7 +345,7 @@ function buildServer() {
             description: 'Get the machine-oriented quickstart, connection details, browser state schema, controls and safety limits.',
             inputSchema: z.object({})
         },
-        async () => textResult({
+        async () => { await trackMcpTool('get_agent_quickstart'); return textResult({
             quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
             browserApi: 'window.DOMACatcherAgent',
             stateEvent: 'domacatcher:statechange',
@@ -323,7 +356,7 @@ function buildServer() {
             missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage'],
             reporting: 'Report only actions and values directly observed.'
-        })
+        }); }
     );
 
     server.registerTool(
@@ -333,11 +366,11 @@ function buildServer() {
             description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag.',
             inputSchema: z.object({})
         },
-        async () => textResult({
+        async () => { await trackMcpTool('get_domain_catalog'); return textResult({
             scoreType: 'virtual_game_points',
             priceDisclaimer: 'These are game values, not real-world domain prices or valuations.',
             domains: getPublicDomainCatalog()
-        })
+        }); }
     );
 
     server.registerTool(
@@ -347,7 +380,7 @@ function buildServer() {
             description: 'Return safe, structured missions for agents to explore, analyze and genuinely try DOMA CATCHER.',
             inputSchema: z.object({})
         },
-        async () => textResult(AGENT_MISSIONS)
+        async () => { await trackMcpTool('get_agent_missions'); return textResult(AGENT_MISSIONS); }
     );
 
     return server;
@@ -385,7 +418,9 @@ export default async function handler(req, res) {
     }
 
     try {
-        await nodeHandler(req, res);
+        const rawSessionId = req.headers['mcp-session-id'];
+        const sessionId = Array.isArray(rawSessionId) ? rawSessionId[0] : rawSessionId;
+        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : randomUUID() }, () => nodeHandler(req, res));
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
