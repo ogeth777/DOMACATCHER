@@ -258,7 +258,8 @@ async function trackMcpTool(toolName) {
     if (!endpoint || !secret) return;
     const context = mcpRequestContext.getStore() || {};
     if (context.skipTracking) return;
-    const distinctId = context.sessionId
+    const hasSessionId = typeof context.sessionId === 'string' && context.sessionId.length > 0;
+    const distinctId = hasSessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
         : randomUUID();
     const eventBody = {
@@ -266,7 +267,7 @@ async function trackMcpTool(toolName) {
         source: 'mcp',
         tool_name: toolName,
         distinct_id: distinctId,
-        properties: { page: '/api/mcp', session_id: distinctId }
+        properties: { page: '/api/mcp', ...(hasSessionId ? { session_id: distinctId } : {}) }
     };
     const tasks = [fetch(endpoint, {
         method: 'POST',
@@ -288,7 +289,7 @@ async function trackMcpTool(toolName) {
                 properties: {
                     source: 'mcp',
                     tool_name: toolName,
-                    $session_id: distinctId,
+                    ...(hasSessionId ? { $session_id: distinctId } : {}),
                     $current_url: 'https://www.crytoedge.xyz/api/mcp'
                 },
                 timestamp: new Date().toISOString()
@@ -442,7 +443,7 @@ export default async function handler(req, res) {
     try {
         const rawSessionId = req.headers['mcp-session-id'];
         const sessionId = Array.isArray(rawSessionId) ? rawSessionId[0] : rawSessionId;
-        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : randomUUID(), skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
+        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : null, skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
