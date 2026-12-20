@@ -12,6 +12,10 @@ const restartBtn = document.getElementById('restartBtn');
 const backToMenuBtn = document.getElementById('backToMenuBtn');
 const ingameMenuBtn = document.getElementById('ingameMenuBtn');
 const agentGameStatus = document.getElementById('agentGameStatus');
+const pauseBtn = document.getElementById('pauseBtn');
+const pauseScreen = document.getElementById('pauseScreen');
+const resumeBtn = document.getElementById('resumeBtn');
+const pauseMenuBtn = document.getElementById('pauseMenuBtn');
 
 let selectedSpeedMultiplier = 1;
 const difficultyButtons = document.querySelectorAll('.diff-btn');
@@ -36,13 +40,22 @@ resize();
 
 // Game State
 let isPlaying = false;
+let isPaused = false;
 let score = 0;
 let lives = 3;
 let frameCount = 0;
 let animationId;
+let itemSequence = 0;
+let stateSequence = 0;
+let sessionStartedAt = 0;
+let sessionEndedAt = 0;
+let pausedAt = 0;
+let totalPausedMs = 0;
+let lastEvent = { type: 'ready', timestamp: new Date().toISOString() };
+const sessionStats = { collected: 0, missed: 0, hazardsHit: 0, hazardsAvoided: 0 };
 let difficultyBaseMultiplier = 1.0;
 let difficultyRampMultiplier = 1.0;
-let minDistanceBetweenItems = 350; // Минимальное расстояние в пикселях между доменами
+let minDistanceBetweenItems = 350; // Minimum vertical spacing between falling domains
 
 // Physics & Objects
 const gravity = 0.15;
@@ -74,46 +87,7 @@ window.addEventListener('resize', () => {
 });
 
 // Domain Database
-const DOMAIN_TYPES = [
-    { name: "domapump.com", type: "rare", color: "#b026ff", points: 25000, chance: 0.05 },
-    { name: "brag.com", type: "rare", color: "#b026ff", points: 15000, chance: 0.05 },
-    { name: "software.ai", type: "legendary", color: "#facc15", points: 280000, chance: 0.02 },
-    { name: "boner.com", type: "rare", color: "#b026ff", points: 12000, chance: 0.05 },
-    { name: "domahub.xyz", type: "common", color: "#00f3ff", points: 500, chance: 0.1 },
-    { name: "wines.xyz", type: "common", color: "#00f3ff", points: 300, chance: 0.1 },
-    { name: "swimsuits.ai", type: "common", color: "#00f3ff", points: 450, chance: 0.1 },
-    { name: "depin.ai", type: "rare", color: "#b026ff", points: 35000, chance: 0.05 },
-    { name: "investors.xyz", type: "rare", color: "#b026ff", points: 20000, chance: 0.05 },
-    { name: "unicorns.ai", type: "legendary", color: "#facc15", points: 150000, chance: 0.02 },
-    { name: "terabytes.ai", type: "common", color: "#00f3ff", points: 800, chance: 0.08 },
-    { name: "preprogrammed.com", type: "common", color: "#00f3ff", points: 600, chance: 0.08 },
-    { name: "whiskey.xyz", type: "common", color: "#00f3ff", points: 400, chance: 0.1 },
-    { name: "foundations.xyz", type: "common", color: "#00f3ff", points: 350, chance: 0.1 },
-    { name: "straincode.com", type: "common", color: "#00f3ff", points: 250, chance: 0.1 },
-    { name: "continents.ai", type: "common", color: "#00f3ff", points: 900, chance: 0.08 },
-    { name: "saving.xyz", type: "common", color: "#00f3ff", points: 150, chance: 0.1 },
-    { name: "rights.xyz", type: "common", color: "#00f3ff", points: 550, chance: 0.1 },
-    { name: "hightech.xyz", type: "rare", color: "#b026ff", points: 45000, chance: 0.04 },
-    { name: "retaildrugs.com", type: "common", color: "#00f3ff", points: 700, chance: 0.08 },
-    { name: "mishka.ai", type: "common", color: "#00f3ff", points: 300, chance: 0.1 },
-    { name: "cryptobancs.com", type: "legendary", color: "#facc15", points: 500000, chance: 0.01 },
-    { name: "taxattorneys.xyz", type: "common", color: "#00f3ff", points: 1200, chance: 0.05 },
-    { name: "moneyups.com", type: "rare", color: "#b026ff", points: 18000, chance: 0.05 },
-    { name: "coingems.xyz", type: "rare", color: "#b026ff", points: 22000, chance: 0.05 },
-    { name: "inshallah.co", type: "rare", color: "#b026ff", points: 77777, chance: 0.03 },
-    { name: "fixwallets.com", type: "common", color: "#00f3ff", points: 400, chance: 0.1 },
-    { name: "tokenbay.xyz", type: "common", color: "#00f3ff", points: 650, chance: 0.1 },
-    { name: "discordwallets.com", type: "rare", color: "#b026ff", points: 30000, chance: 0.04 },
-    { name: "consumertoken.com", type: "common", color: "#00f3ff", points: 500, chance: 0.1 },
-    { name: "optionalize.com", type: "common", color: "#00f3ff", points: 450, chance: 0.1 },
-    { name: "carleasing.xyz", type: "common", color: "#00f3ff", points: 850, chance: 0.08 },
-    { name: "joykings.com", type: "rare", color: "#b026ff", points: 15000, chance: 0.05 },
-    { name: "multichains.xyz", type: "common", color: "#00f3ff", points: 950, chance: 0.08 },
-    { name: "tokenfactory.xyz", type: "rare", color: "#b026ff", points: 28000, chance: 0.04 },
-    { name: "hyperchains.xyz", type: "rare", color: "#b026ff", points: 33000, chance: 0.04 },
-    { name: "bigideaai.com", type: "common", color: "#00f3ff", points: 1100, chance: 0.05 },
-    { name: "rugpull.xyz", type: "danger", color: "#ff0055", points: -50000, chance: 0.15 }
-];
+import { DOMAIN_TYPES } from './domain-catalog.js';
 
 // Controls
 const keys = { ArrowLeft: false, ArrowRight: false, a: false, d: false };
@@ -129,11 +103,16 @@ function releaseAgentControls() {
 }
 
 window.addEventListener('keydown', e => {
-    if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (Object.prototype.hasOwnProperty.call(keys, key)) {
+        keys[key] = true;
+        if (isPlaying && (key === 'ArrowLeft' || key === 'ArrowRight')) e.preventDefault();
+    }
     player.isFollowingTarget = false;
 });
 window.addEventListener('keyup', e => {
-    if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (Object.prototype.hasOwnProperty.call(keys, key)) keys[key] = false;
 });
 
 // Prevent stuck movement if the browser loses focus while a key is held.
@@ -211,9 +190,10 @@ class Item {
             }
         }
 
-        this.width = 160;
+        this.id = `domain-${++itemSequence}`;
+        this.width = Math.min(160, Math.max(110, canvas.width - 24));
         this.height = 40;
-        this.x = Math.random() * (canvas.width - this.width);
+        this.x = Math.random() * Math.max(0, canvas.width - this.width);
         this.y = -60;
         
         this.vy = 0;
@@ -252,7 +232,7 @@ class Item {
         ctx.font = 'bold 14px "Space Grotesk"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(this.data.name, this.x + this.width/2, this.y + this.height/2);
+        ctx.fillText(this.data.name, this.x + this.width/2, this.y + this.height/2, this.width - 12);
         
         // Value indicator
         if (this.data.type !== 'danger') {
@@ -411,15 +391,17 @@ function update() {
             
             if (item.data.type === 'danger') {
                 lives--;
+                sessionStats.hazardsHit++;
+                recordGameEvent('hazard_hit', { itemId: item.id, domain: item.data.name });
                 updateUI();
-                // Screen shake effect could go here
                 if (lives <= 0) {
                     gameOver();
                     return;
                 }
             } else {
                 score += item.data.points;
-                // Pop score effect
+                sessionStats.collected++;
+                recordGameEvent('domain_collected', { itemId: item.id, domain: item.data.name, points: item.data.points });
                 scoreEl.style.transform = 'scale(1.5)';
                 setTimeout(() => scoreEl.style.transform = 'scale(1)', 100);
                 updateUI();
@@ -433,11 +415,16 @@ function update() {
         if (item.y > canvas.height + 100) {
             if (item.data.type !== 'danger') {
                 lives--;
+                sessionStats.missed++;
+                recordGameEvent('domain_missed', { itemId: item.id, domain: item.data.name });
                 updateUI();
                 if (lives <= 0) {
                     gameOver();
                     return;
                 }
+            } else {
+                sessionStats.hazardsAvoided++;
+                recordGameEvent('hazard_avoided', { itemId: item.id, domain: item.data.name });
             }
             items.splice(i, 1);
         }
@@ -453,6 +440,8 @@ function update() {
 
     draw();
     frameCount++;
+    // Publish live observations at 10 Hz so event-driven agents do not read stale state.
+    if (frameCount % 6 === 0) publishAgentState();
     animationId = requestAnimationFrame(update);
 }
 
@@ -483,68 +472,152 @@ function startGame() {
     items = [];
     particles = [];
     frameCount = 0;
+    itemSequence = 0;
+    sessionStats.collected = 0;
+    sessionStats.missed = 0;
+    sessionStats.hazardsHit = 0;
+    sessionStats.hazardsAvoided = 0;
+    sessionStartedAt = performance.now();
+    sessionEndedAt = 0;
+    pausedAt = 0;
+    totalPausedMs = 0;
+    isPaused = false;
     difficultyBaseMultiplier = selectedSpeedMultiplier;
     difficultyRampMultiplier = 1.0;
     minDistanceBetweenItems = 350;
     player.x = canvas.width / 2;
     player.vx = 0;
-    
-    updateUI();
+    player.targetX = player.x;
+
+    pauseScreen.classList.remove('active');
+    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.disabled = false;
     startScreen.classList.remove('active');
     gameOverScreen.classList.remove('active');
-    
     isPlaying = true;
-    publishAgentState();
+    recordGameEvent('round_started', { speed: selectedSpeedMultiplier });
+    updateUI();
     update();
 }
 
 function gameOver() {
     isPlaying = false;
+    isPaused = false;
+    sessionEndedAt = performance.now();
     cancelAnimationFrame(animationId);
     finalScoreEl.innerText = '$' + Math.max(0, score).toLocaleString();
+    pauseScreen.classList.remove('active');
     gameOverScreen.classList.add('active');
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'PAUSE';
     releaseAgentControls();
+    recordGameEvent('round_ended', { score, lives });
     publishAgentState();
 }
 
 function showMainMenu() {
+    if (sessionStartedAt && !sessionEndedAt) sessionEndedAt = isPaused ? pausedAt : performance.now();
     isPlaying = false;
+    isPaused = false;
     cancelAnimationFrame(animationId);
+    pauseScreen.classList.remove('active');
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'PAUSE';
     startScreen.classList.add('active');
     gameOverScreen.classList.remove('active');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawPlayer(ctx);
     releaseAgentControls();
+    recordGameEvent('returned_to_menu');
     publishAgentState();
 }
 
-// Browser-agent helpers expose real state and ordinary movement only.
+// Browser-agent helpers expose observable game state and normal player controls only.
+function getElapsedMs() {
+    if (!sessionStartedAt) return 0;
+    const stopAt = isPlaying ? performance.now() : (isPaused ? pausedAt : (sessionEndedAt || performance.now()));
+    return Math.max(0, Math.round(stopAt - sessionStartedAt - totalPausedMs));
+}
+
+function recordGameEvent(type, details = {}) {
+    lastEvent = { type, ...details, elapsedMs: getElapsedMs(), timestamp: new Date().toISOString() };
+}
+
 function getAgentGameState() {
     return {
-        status: isPlaying ? 'playing' : (gameOverScreen.classList.contains('active') ? 'game_over' : 'menu'),
+        schemaVersion: 1,
+        sequence: stateSequence,
+        observedAt: new Date().toISOString(),
+        status: isPlaying ? 'playing' : (isPaused ? 'paused' : (gameOverScreen.classList.contains('active') ? 'game_over' : 'menu')),
         score,
+        scoreType: 'virtual_game_points',
         lives,
+        startingLives: 3,
         speed: selectedSpeedMultiplier,
+        elapsedMs: getElapsedMs(),
         frame: frameCount,
-        player: { x: Math.round(player.x), y: Math.round(player.y), canvasWidth: canvas.width, canvasHeight: canvas.height },
-        visibleItems: items.map(item => ({
-            name: item.data.name,
-            type: item.data.type,
-            points: item.data.points,
-            x: Math.round(item.x),
-            y: Math.round(item.y),
-            width: item.width,
-            height: item.height
-        }))
+        stats: { ...sessionStats },
+        lastEvent: { ...lastEvent },
+        player: { x: Math.round(player.x), y: Math.round(player.y), targetX: Math.round(player.targetX), canvasWidth: canvas.width, canvasHeight: canvas.height },
+        visibleItems: items.map(item => {
+            const distanceToPlayer = Math.round(player.y - (item.y + item.height));
+            return {
+                id: item.id,
+                name: item.data.name,
+                type: item.data.type,
+                points: item.data.points,
+                x: Math.round(item.x),
+                centerX: Math.round(item.x + item.width / 2),
+                y: Math.round(item.y),
+                width: item.width,
+                height: item.height,
+                horizontalDistanceToPlayer: Math.round(Math.abs((item.x + item.width / 2) - player.x)),
+                distanceToPlayer,
+                estimatedTimeToPlayerMs: item.vy > 0 && distanceToPlayer > 0
+                    ? Math.round((distanceToPlayer / item.vy) * (1000 / 60))
+                    : null
+            };
+        })
     };
 }
 
 function publishAgentState() {
+    stateSequence++;
     const state = getAgentGameState();
     if (agentGameStatus) {
-        agentGameStatus.textContent = `Game status: ${state.status.replace('_', ' ')}. Virtual score: ${state.score}. Lives: ${state.lives} of 3. Speed: x${state.speed}.`;
+        agentGameStatus.textContent = `Game status: ${state.status.replace('_', ' ')}. Virtual score: ${state.score}. Lives: ${state.lives} of 3. Speed: x${state.speed}. Elapsed: ${Math.floor(state.elapsedMs / 1000)} seconds.`;
     }
     window.dispatchEvent(new CustomEvent('domacatcher:statechange', { detail: state }));
+}
+
+function pauseGame() {
+    if (!isPlaying) return false;
+    isPlaying = false;
+    isPaused = true;
+    pausedAt = performance.now();
+    cancelAnimationFrame(animationId);
+    releaseAgentControls();
+    pauseScreen.classList.add('active');
+    pauseBtn.textContent = 'RESUME';
+    pauseBtn.disabled = false;
+    recordGameEvent('round_paused');
+    publishAgentState();
+    return true;
+}
+
+function resumeGame() {
+    if (!isPaused) return false;
+    totalPausedMs += performance.now() - pausedAt;
+    pausedAt = 0;
+    isPaused = false;
+    isPlaying = true;
+    pauseScreen.classList.remove('active');
+    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.disabled = false;
+    recordGameEvent('round_resumed');
+    publishAgentState();
+    update();
+    return true;
 }
 
 function agentMove(direction, durationMs = 350) {
@@ -569,7 +642,7 @@ function agentMoveTo(x, durationMs = 350) {
 }
 
 function agentSelectSpeed(speed) {
-    if (isPlaying || !Number.isInteger(speed) || speed < 1 || speed > 5) return false;
+    if (isPlaying || isPaused || !Number.isInteger(speed) || speed < 1 || speed > 5) return false;
     const button = document.querySelector(`.diff-btn[data-mult="${speed}"]`);
     if (!button) return false;
     button.click();
@@ -582,9 +655,18 @@ Object.defineProperty(window, 'DOMACatcherAgent', {
     writable: false,
     value: Object.freeze({
         getState: getAgentGameState,
-        start: () => { if (isPlaying) return false; startGame(); return true; },
+        getCapabilities: () => ({
+            schemaVersion: 1,
+            observationEvent: 'domacatcher:statechange',
+            observationFrequencyHz: 10,
+            controls: ['setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
+            safety: ['Read-only observations', 'Movement only through normal player controls', 'No score or lives modification']
+        }),
+        start: () => { if (isPlaying || isPaused) return false; startGame(); return true; },
         restart: () => { startGame(); return true; },
         setSpeed: agentSelectSpeed,
+        pause: pauseGame,
+        resume: resumeGame,
         move: agentMove,
         moveTo: agentMoveTo,
         release: releaseAgentControls
@@ -596,6 +678,15 @@ startBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 backToMenuBtn.addEventListener('click', showMainMenu);
 ingameMenuBtn.addEventListener('click', showMainMenu);
+pauseBtn.addEventListener('click', () => {
+    if (isPaused) resumeGame();
+    else pauseGame();
+});
+resumeBtn.addEventListener('click', resumeGame);
+pauseMenuBtn.addEventListener('click', showMainMenu);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isPlaying) pauseGame();
+});
 
 // Initial Draw to show player behind overlay
 drawPlayer(ctx);
