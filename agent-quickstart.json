@@ -90,7 +90,9 @@
     "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "missions": "https://www.crytoedge.xyz/agent-missions.json",
     "agentSkill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-    "agentActivity": "https://www.crytoedge.xyz/agents.html#activity"
+    "agentActivity": "https://www.crytoedge.xyz/agents.html#activity",
+    "agentActivityFeed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
+    "agentActivityStats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats"
   },
   "safety": {
     "free": true,
