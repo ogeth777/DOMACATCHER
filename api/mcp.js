@@ -267,6 +267,7 @@ async function trackMcpEvent(eventName, details = {}) {
         page: '/api/mcp',
         ...(hasSessionId ? { session_id: distinctId } : {}),
         ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
+        ...(context.protocolVersion ? { protocol_version: String(context.protocolVersion).slice(0, 40) } : {}),
         ...details.properties
     };
     try {
@@ -437,7 +438,7 @@ export default async function handler(req, res) {
     try {
         const rawSessionId = req.headers['mcp-session-id'];
         const sessionId = Array.isArray(rawSessionId) ? rawSessionId[0] : rawSessionId;
-        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : null, userAgent: req.headers['user-agent'] || null, skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
+        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : null, userAgent: req.headers['user-agent'] || null, protocolVersion: req.headers['mcp-protocol-version'] || null, skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
