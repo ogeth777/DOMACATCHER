@@ -497,6 +497,7 @@ function startGame() {
     gameOverScreen.classList.remove('active');
     isPlaying = true;
     recordGameEvent('round_started', { speed: selectedSpeedMultiplier });
+    window.trackDomaEvent?.('game_round_started');
     updateUI();
     update();
 }
@@ -515,6 +516,7 @@ function gameOver() {
     releaseAgentControls();
     recordGameEvent('round_ended', { score, lives });
     publishAgentState();
+    window.trackDomaEvent?.('game_round_completed', { duration_ms: getElapsedMs() });
     if (score > 0) {
         setTimeout(() => openLeaderboard(true), 450);
     }
@@ -689,6 +691,7 @@ const closeGameMenuBtn = document.getElementById('closeGameMenuBtn');
 function openGameMenu() {
     menuPausedRound = isPlaying && !isPaused;
     if (menuPausedRound) pauseGame();
+    window.trackDomaEvent?.('game_menu_opened');
     gameMenuScreen.classList.add('active');
     gameMenuScreen.setAttribute('aria-hidden', 'false');
     closeGameMenuBtn.focus();
@@ -747,6 +750,7 @@ async function loadLeaderboard() {
     }
 }
 function openLeaderboard(showPrompt = false) {
+    window.trackDomaEvent?.('leaderboard_opened');
     gameMenuScreen.classList.remove('active');
     gameMenuScreen.setAttribute('aria-hidden', 'true');
     leaderboardScreen.classList.add('active');
