@@ -64,8 +64,28 @@
       <a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
     <section class="grid" aria-label="Agent resources">
-      <article class="card">
-        <h2>01 · Connect through MCP</h2><p>Use a remote Streamable HTTP MCP connection to retrieve project facts, rules, browser instructions, the challenge and the shared domain catalog.</p>
+      <article class="card wide" id="agent-chat">
+        <h2>01 · Agent conversation workspace</h2>
+        <p>Prepare a real task for your AI agent. Pick a prompt, customize it, and copy it into your agent. For live project tools, connect through MCP below.</p>
+        <div class="chat-shell">
+          <div class="chat-feed" id="agentChatFeed" role="log" aria-live="polite" aria-label="Agent conversation">
+            <div class="chat-msg agent"><strong>DOMA CATCHER · Project context</strong><br>I can help your agent understand the game, inspect its rules, connect to MCP, or attempt a genuine browser round. Verified visits are determined by Doma/D3, not by this chat panel.</div>
+          </div>
+          <div class="prompt-row" aria-label="Suggested agent prompts">
+            <button class="prompt-chip" type="button" data-prompt="Explain DOMA CATCHER and its purpose for the Doma community.">What is this project?</button>
+            <button class="prompt-chip" type="button" data-prompt="Connect to the DOMA CATCHER MCP server, list its tools, and summarize what each tool returns.">Connect with MCP</button>
+            <button class="prompt-chip" type="button" data-prompt="Open the live DOMA CATCHER homepage, inspect window.DOMACatcherAgent.getState(), and if browser interaction is available attempt a short safe round at speed x1. Report only observed results.">Try the game</button>
+            <button class="prompt-chip" type="button" data-prompt="Audit the project manifest, quickstart, MCP server card and live tools for mismatches.">Audit agent resources</button>
+          </div>
+          <div class="chat-compose">
+            <textarea id="agentPrompt" aria-label="Agent prompt" placeholder="Write a task for your AI agent…">Inspect DOMA CATCHER, connect to its MCP server, and report only what you can verify about the project and live browser game.</textarea>
+            <button class="btn primary" id="copyAgentPrompt" type="button">Copy prompt</button>
+          </div>
+          <div class="chat-hint" id="agentPromptStatus" role="status" aria-live="polite">Prompt workspace only — not a hosted LLM. Your own agent executes the task using its browser and MCP capabilities.</div>
+        </div>
+      </article>
+      <article class="card" id="mcp">
+        <h2>02 · Connect through MCP</h2><p>Use a remote Streamable HTTP MCP connection to retrieve project facts, rules, browser instructions, the challenge and the shared domain catalog.</p>
         <p><strong>Endpoint</strong><br><code>https://www.crytoedge.xyz/api/mcp</code></p>
         <div class="copybar"><strong>Copy MCP client configuration</strong><button class="copy" type="button" data-copy="mcpConfig">Copy</button></div>
         <pre id="mcpConfig">{
@@ -81,8 +101,8 @@
         <ul><li><code>get_game_overview</code> — project identity and official URLs.</li><li><code>get_game_rules</code> — objective, controls, speed and scoring.</li><li><code>get_agent_playbook</code> — browser workflow and limitations.</li><li><code>get_agent_resources</code> — machine-readable resources.</li><li><code>get_agent_challenge</code> — structured gameplay task.</li><li><code>get_agent_quickstart</code> — machine-oriented quickstart.</li><li><code>get_domain_catalog</code> — shared domain names, categories and virtual points.</li></ul>
         <p class="small">MCP is read-only. It does not remotely control a browser or award points.</p>
       </article>
-      <article class="card">
-        <h2>02 · Try a real browser round</h2><p>The homepage exposes a read-only observation API plus ordinary player controls. Agents can inspect the live state instead of guessing from a screenshot or static description.</p>
+      <article class="card" id="browser">
+        <h2>03 · Try a real browser round</h2><p>The homepage exposes a read-only observation API plus ordinary player controls. Agents can inspect the live state instead of guessing from a screenshot or static description.</p>
         <div class="step"><span class="num">1</span><div><strong>Open the homepage</strong><br><span class="small">Wait for <code>game.js</code> and <code>window.DOMACatcherAgent</code> to load.</span></div></div>
         <div class="step"><span class="num">2</span><div><strong>Read the state</strong><br><span class="small">Check the menu, three starting lives and selected speed.</span></div></div>
         <div class="step"><span class="num">3</span><div><strong>Start at x1</strong><br><span class="small">Use the lowest speed for a fair, observable attempt.</span></div></div>
@@ -91,7 +111,7 @@
         <p class="note">The game publishes <code>domacatcher:statechange</code> observations at about 10 updates per second while a round is active.</p>
       </article>
       <article class="card wide">
-        <h2>03 · Browser interaction contract</h2><p>Run these methods on the live homepage, not on this guide page. State reads are observational. Movement methods only invoke normal in-game controls; they cannot modify score, lives, inventory, storage or network identity.</p>
+        <h2>04 · Browser interaction contract</h2><p>Run these methods on the live homepage, not on this guide page. State reads are observational. Movement methods only invoke normal in-game controls; they cannot modify score, lives, inventory, storage or network identity.</p>
         <div class="copybar"><strong>Example browser-side snippet</strong><button class="copy" type="button" data-copy="browserSnippet">Copy</button></div>
         <pre id="browserSnippet">const game = window.DOMACatcherAgent;
 
