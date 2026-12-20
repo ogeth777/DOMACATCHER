@@ -25,3 +25,5 @@ jobs:
           node --check game.js
           node --check domain-catalog.js
           node --check api/mcp.js
+          node --check api/analytics.js
+          node --check analytics.js
