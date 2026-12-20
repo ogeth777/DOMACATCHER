@@ -5,7 +5,8 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Play:** https://www.crytoedge.xyz/  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
 **Structured manifest:** https://www.crytoedge.xyz/agent.json  
-**Machine-readable overview:** https://www.crytoedge.xyz/llms.txt
+**Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
+**Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 
 ## What it is
 
@@ -47,6 +48,9 @@ The server is read-only and exposes these tools:
 - `get_agent_playbook` — instructions for opening and trying the live game through a browser.
 - `get_agent_resources` — official machine-readable pages and the live game URL.
 - `get_agent_challenge` — a structured browser gameplay task.
+- `get_agent_quickstart` — machine-oriented startup instructions.
+- `get_domain_catalog` — the shared in-game domain catalog and virtual points.
+- `get_agent_missions` — four structured tasks for exploring and evaluating the project.
 
 ## MCP endpoint smoke test
 
@@ -68,6 +72,18 @@ On the live homepage, after the game script loads, browser automation agents tha
 - `release()` — release movement controls.
 
 This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
+
+## Installable Agent Skill
+
+Install the reusable project skill into a compatible coding agent with:
+
+```bash
+npx skills add oget777/DOMACATCHER --skill doma-catcher
+```
+
+The [Agent Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) explains how to inspect the project, call the MCP tools, attempt a real browser round, and report only verified observations.
+
+The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page shows recent MCP tool calls and aggregate usage. It distinguishes tool activity from ordinary page views; MCP inspector and developer tests are not automatically counted as verified AI-agent visits.
 
 ## Project pages
 
