@@ -93,7 +93,9 @@
     "agentActivity": "https://www.crytoedge.xyz/agents.html#activity",
     "agentActivityFeed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
     "agentActivityStats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
-    "agentSkillRegistry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher"
+    "agentSkillRegistry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
+    "mcpRegistryManifest": "https://www.crytoedge.xyz/server.json",
+    "mcpRegistryListing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher"
   },
   "safety": {
     "free": true,
