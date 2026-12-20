@@ -680,7 +680,31 @@ Object.defineProperty(window, 'DOMACatcherAgent', {
 startBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 backToMenuBtn.addEventListener('click', showMainMenu);
-ingameMenuBtn.addEventListener('click', showMainMenu);
+let menuPausedRound = false;
+const gameMenuScreen = document.getElementById('gameMenuScreen');
+const closeGameMenuBtn = document.getElementById('closeGameMenuBtn');
+function openGameMenu() {
+    menuPausedRound = isPlaying && !isPaused;
+    if (menuPausedRound) pauseGame();
+    gameMenuScreen.classList.add('active');
+    gameMenuScreen.setAttribute('aria-hidden', 'false');
+    closeGameMenuBtn.focus();
+}
+function closeGameMenu() {
+    gameMenuScreen.classList.remove('active');
+    gameMenuScreen.setAttribute('aria-hidden', 'true');
+    if (menuPausedRound && isPaused) resumeGame();
+    menuPausedRound = false;
+    ingameMenuBtn.focus();
+}
+ingameMenuBtn.addEventListener('click', openGameMenu);
+closeGameMenuBtn.addEventListener('click', closeGameMenu);
+gameMenuScreen.addEventListener('click', event => {
+    if (event.target === gameMenuScreen) closeGameMenu();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && gameMenuScreen.classList.contains('active')) closeGameMenu();
+});
 pauseBtn.addEventListener('click', () => {
     if (isPaused) resumeGame();
     else pauseGame();
