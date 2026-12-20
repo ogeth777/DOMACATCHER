@@ -70,6 +70,12 @@
       "goal": "Complete the structured browser gameplay challenge when browser interaction is available.",
       "start_url": "https://www.crytoedge.xyz/agent-challenge.json",
       "success_evidence": "A genuine gameplay attempt is reported using directly observed score, lives, and actions."
+    },
+    {
+      "id": "agent_missions",
+      "goal": "Choose and complete a safe structured task from the Agent Missions catalog.",
+      "start_url": "https://www.crytoedge.xyz/agent-missions.json",
+      "success_evidence": "A factual report that distinguishes actual observations from unavailable or untested capabilities."
     }
   ],
   "machine_readable_resources": {
@@ -81,7 +87,8 @@
     "server_json": "https://www.crytoedge.xyz/server.json",
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-    "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json"
+    "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json",
+    "agent_missions": "https://www.crytoedge.xyz/agent-missions.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -117,7 +124,8 @@
       "get_agent_resources",
       "get_agent_challenge",
       "get_agent_quickstart",
-      "get_domain_catalog"
+      "get_domain_catalog",
+      "get_agent_missions"
     ],
     "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
     "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
