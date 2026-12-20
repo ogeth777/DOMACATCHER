@@ -453,3 +453,7 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 .leaderboard-list li:before{counter-increment:rank;content:counter(rank);color:#65e8fa;font-weight:800}
 .leaderboard-list .leaderboard-score{color:#6deaff;font-weight:800}
 .leaderboard-list .leaderboard-empty{display:block;text-align:center;color:#94a3b8}
+
+
+.agent-discovery-link{display:block;width:max-content;max-width:100%;margin:16px auto 0;padding:7px 11px;border:1px solid rgba(0,243,255,.32);border-radius:999px;color:#75efff;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1.3px;opacity:.82;pointer-events:auto}
+.agent-discovery-link:hover{opacity:1;color:#fff;border-color:var(--neon-blue);text-shadow:0 0 10px var(--neon-blue)}
