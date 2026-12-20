@@ -41,6 +41,7 @@ assert.ok(skill.includes('window.DOMACatcherAgent'));
 assert.ok(repoAgentInstructions.includes('Never manufacture visits'));
 assert.ok(analytics.includes('https://www.crytoedge.xyz'));
 assert.ok(analyticsApi.includes('POSTHOG_PROJECT_TOKEN'));
+assert.ok(analyticsApi.includes("req.method === 'GET'"));
 assert.ok(agent.mcp_server.tools.includes('get_agent_missions'));
 assert.ok(index.includes('<script type="module" src="game.js"></script>'));
 assert.ok(index.includes('AI AGENTS · EXPLORE MISSIONS'));
