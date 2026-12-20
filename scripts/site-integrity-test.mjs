@@ -39,7 +39,7 @@ assert.ok(skill.includes('name: doma-catcher'));
 assert.ok(skill.includes('get_agent_missions'));
 assert.ok(skill.includes('window.DOMACatcherAgent'));
 assert.ok(repoAgentInstructions.includes('Never manufacture visits'));
-assert.ok(analytics.includes('https://www.crytoedge.xyz'));
+assert.ok(analytics.includes('const ENDPOINT = "/api/analytics"'));
 assert.ok(analyticsApi.includes('POSTHOG_PROJECT_TOKEN'));
 assert.ok(analyticsApi.includes("req.method === 'GET'"));
 assert.ok(agent.mcp_server.tools.includes('get_agent_missions'));
