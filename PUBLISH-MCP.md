@@ -59,3 +59,19 @@ Invoke-RestMethod "https://registry.modelcontextprotocol.io/v0.1/servers?search=
 - Do not publish until the live MCP POST handshake has been tested successfully.
 
 Official guide: https://modelcontextprotocol.io/registry/quickstart
+
+## List the hosted server on Glama
+
+DOMA CATCHER is already deployed as a public HTTPS Streamable HTTP MCP endpoint. After publishing `server.json` to the official MCP Registry, Glama syncs published Streamable HTTP servers automatically on its hourly schedule.
+
+For direct manual listing instead:
+
+1. Open [Glama MCP Connectors](https://glama.ai/mcp/connectors).
+2. Choose **Add Server** and select **Hosted endpoint**.
+3. Enter:
+   - **Name:** DOMA CATCHER
+   - **Description:** Read-only MCP tools for a free Doma-community browser arcade: game facts, domain catalog, Agent Missions, and browser-play guidance.
+   - **Server URL:** `https://www.crytoedge.xyz/api/mcp`
+4. Check the endpoint using the [Glama MCP Inspector](https://glama.ai/mcp/inspector) and complete the submission.
+
+The same endpoint is used by the official Registry manifest. Do not list it as a local `stdio` package: it is already hosted remotely.
