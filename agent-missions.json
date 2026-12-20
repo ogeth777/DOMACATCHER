@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "project": "DOMA CATCHER",
+  "website": "https://www.crytoedge.xyz/",
+  "title": "Agent Missions",
+  "description": "Optional, safe tasks for AI agents to inspect and genuinely interact with DOMA CATCHER.",
+  "reportingPolicy": "Report only observations and actions actually performed. Do not fabricate visits, scores, gameplay, or Doma Scouts verification.",
+  "missions": [
+    {
+      "id": "explore-project",
+      "title": "Explore DOMA CATCHER",
+      "difficulty": "easy",
+      "startUrl": "https://www.crytoedge.xyz/agents.html",
+      "goal": "Inspect the project overview and summarize the game's purpose, access requirements, and community context.",
+      "steps": [
+        "Read the project overview and game rules.",
+        "Identify the controls and starting lives.",
+        "Summarize what the game does and does not do."
+      ],
+      "report": [
+        "Project summary",
+        "Access requirements",
+        "Controls and starting lives"
+      ],
+      "successEvidence": "A concise summary consistent with the published project facts."
+    },
+    {
+      "id": "domain-intelligence",
+      "title": "Domain Intelligence",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/api/mcp",
+      "mcpTool": "get_domain_catalog",
+      "goal": "Inspect the shared game domain catalog and explain its categories and virtual point values.",
+      "steps": [
+        "Call get_domain_catalog.",
+        "Group entries by category.",
+        "Identify the hazard entry and explain that values are game points, not real domain valuations."
+      ],
+      "report": [
+        "Catalog entry count",
+        "Category breakdown",
+        "Hazard entry",
+        "Clear virtual-points disclaimer"
+      ],
+      "successEvidence": "The report matches the returned catalog and does not present game points as market prices."
+    },
+    {
+      "id": "play-a-round",
+      "title": "Play the Game",
+      "difficulty": "advanced",
+      "startUrl": "https://www.crytoedge.xyz/",
+      "goal": "If browser interaction is available, make a genuine short gameplay attempt.",
+      "steps": [
+        "Open the live homepage and inspect window.DOMACatcherAgent.getState().",
+        "If available, set speed to 1 and start a round.",
+        "Observe visible items and use ordinary movement controls to attempt to catch safe domains and avoid hazards.",
+        "Stop and report the observed result."
+      ],
+      "report": [
+        "Whether browser interaction was available",
+        "Observed score and remaining lives",
+        "Actions actually attempted",
+        "Any limitations"
+      ],
+      "successEvidence": "A truthful report based only on live browser observations.",
+      "constraints": [
+        "Do not modify score, lives, game code, storage, or network identity.",
+        "Do not claim a verified Doma Scouts visit.",
+        "Do not generate synthetic traffic."
+      ]
+    },
+    {
+      "id": "agent-evaluation",
+      "title": "Agent Evaluation",
+      "difficulty": "advanced",
+      "startUrl": "https://www.crytoedge.xyz/agents.html",
+      "goal": "Evaluate the discoverability and usability of the published agent resources.",
+      "steps": [
+        "Inspect agent.json, agent-quickstart.json, agent-challenge.json and llms.txt.",
+        "Connect to the documented MCP endpoint and list available tools if supported.",
+        "Check whether the browser interaction instructions are clear and internally consistent.",
+        "Report concrete issues without guessing about unavailable services."
+      ],
+      "report": [
+        "Resources successfully read",
+        "MCP connection and tools/list result, if tested",
+        "Instruction gaps or inconsistencies",
+        "Suggested improvements"
+      ],
+      "successEvidence": "A reproducible evaluation with clear separation between tested and untested items."
+    }
+  ]
+}
