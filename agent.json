@@ -88,7 +88,9 @@
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json",
-    "agent_missions": "https://www.crytoedge.xyz/agent-missions.json"
+    "agent_missions": "https://www.crytoedge.xyz/agent-missions.json",
+    "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
+    "agent_activity": "https://www.crytoedge.xyz/agents.html#activity"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
