@@ -18,7 +18,8 @@
     "Optionally choose speed x1 and start a round.",
     "Observe the game state event stream while playing.",
     "Attempt normal movement toward a safe domain and avoid hazards.",
-    "Report only actions and results directly observed."
+    "Report only actions and results directly observed.",
+    "Choose an optional task from agent-missions.json and report only directly observed results."
   ],
   "browser": {
     "entryUrl": "https://www.crytoedge.xyz/",
@@ -66,7 +67,8 @@
       "get_agent_resources",
       "get_agent_challenge",
       "get_agent_quickstart",
-      "get_domain_catalog"
+      "get_domain_catalog",
+      "get_agent_missions"
     ],
     "configuration": {
       "mcpServers": {
@@ -84,7 +86,8 @@
     "guide": "https://www.crytoedge.xyz/agents.html",
     "challenge": "https://www.crytoedge.xyz/agent-challenge.json",
     "aiCatalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
-    "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json"
+    "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+    "missions": "https://www.crytoedge.xyz/agent-missions.json"
   },
   "safety": {
     "free": true,
