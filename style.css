@@ -434,3 +434,22 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 .game-menu-mission small{max-width:290px;color:#aab8ca;font-size:11px;line-height:1.45;font-weight:450}
 .game-menu-mission>b{flex:none;padding:4px 7px;border-radius:5px;background:#00cfe8;color:#06111b;font-size:10px;letter-spacing:.08em}
 @media(max-width:480px){.game-menu-panel{padding:27px 16px 18px}.game-menu-link{min-height:49px;padding:11px 12px}}
+\n
+/* Leaderboard dialog */
+.game-menu-leaderboard{width:100%;font:inherit;text-align:left;cursor:pointer}
+.leaderboard-screen{position:fixed;inset:0;z-index:1002;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,16,.86);backdrop-filter:blur(10px);pointer-events:auto}
+.leaderboard-screen.active{display:flex}
+.leaderboard-panel{position:relative;width:min(470px,100%);max-height:min(86dvh,720px);overflow:auto;padding:28px 22px 22px;border:1px solid rgba(34,211,238,.55);border-radius:18px;background:linear-gradient(145deg,#0b1020,#070912);box-shadow:0 0 42px rgba(0,220,255,.13)}
+#leaderboardTitle{text-align:center;margin:0 0 14px;font-size:1.75rem}
+.record-prompt{margin:12px 0 16px;padding:15px;border:1px solid #1d9eb2;border-radius:12px;background:rgba(0,194,220,.08)}
+.record-prompt p{color:#dceeff;font-size:13px;margin:0 0 12px}
+.record-prompt label{display:block;color:#aab8ca;font-size:12px;margin-bottom:6px}
+.record-prompt input{width:100%;padding:12px;border:1px solid #36506b;border-radius:9px;background:#070d19;color:#fff;font:inherit}
+.record-prompt .cyber-btn{display:block;width:100%;max-width:none;margin-top:10px}
+.leaderboard-skip,.leaderboard-refresh{display:block;margin:10px auto 0;padding:8px 12px;border:1px solid #34445c;border-radius:8px;background:#0d1726;color:#b9c9dd;cursor:pointer}
+.leaderboard-status{text-align:center;color:#8fa4ba;font-size:12px;margin:12px 0}
+.leaderboard-list{list-style:none;padding:0;margin:0;display:grid;gap:7px;counter-reset:rank}
+.leaderboard-list li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid #26384d;border-radius:9px;background:#0b1422;color:#eafaff;font-size:13px}
+.leaderboard-list li:before{counter-increment:rank;content:counter(rank);color:#65e8fa;font-weight:800}
+.leaderboard-list .leaderboard-score{color:#6deaff;font-weight:800}
+.leaderboard-list .leaderboard-empty{display:block;text-align:center;color:#94a3b8}
