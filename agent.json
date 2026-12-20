@@ -92,7 +92,8 @@
     "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
     "agent_activity": "https://www.crytoedge.xyz/agents.html#activity",
     "agent_activity_feed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
-    "agent_activity_stats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats"
+    "agent_activity_stats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
+    "agent_skill_registry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
