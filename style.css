@@ -415,3 +415,22 @@ a:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* Compact in-game navigation menu */
+.game-menu-screen{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,16,.82);backdrop-filter:blur(10px)}
+.game-menu-screen.active{display:flex}
+.game-menu-panel{position:relative;width:min(440px,100%);padding:30px 24px 24px;border:1px solid rgba(34,211,238,.55);border-radius:18px;background:linear-gradient(145deg,#0b1020,#070912);box-shadow:0 0 42px rgba(0,220,255,.13)}
+.game-menu-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:1px solid #29445a;border-radius:9px;background:#0d1726;color:#9befff;font-size:25px;line-height:1;cursor:pointer}
+.game-menu-eyebrow{text-align:center;color:#6deaff!important;font-size:10px!important;letter-spacing:.2em;margin:4px 0 5px!important}
+#gameMenuTitle{text-align:center;margin:0 0 20px;font-size:2rem}
+.game-menu-links{display:grid;gap:10px}
+.game-menu-link{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:13px 15px;border:1px solid #24364b;border-radius:11px;background:#0c1423;color:#eafaff;text-decoration:none;font-weight:750;transition:border-color .15s,background .15s}
+a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
+.game-menu-disabled{opacity:.55;cursor:default}
+.game-menu-disabled small{color:#8c9bb1;font-size:9px;letter-spacing:.12em}
+.game-menu-mission{align-items:flex-start;border-color:#1d9eb2;background:linear-gradient(110deg,rgba(0,194,220,.12),rgba(17,21,42,.95))}
+.game-menu-mission>span{display:grid;gap:5px}
+.game-menu-mission small{max-width:290px;color:#aab8ca;font-size:11px;line-height:1.45;font-weight:450}
+.game-menu-mission>b{flex:none;padding:4px 7px;border-radius:5px;background:#00cfe8;color:#06111b;font-size:10px;letter-spacing:.08em}
+@media(max-width:480px){.game-menu-panel{padding:27px 16px 18px}.game-menu-link{min-height:49px;padding:11px 12px}}
