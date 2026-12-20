@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "DOMA CATCHER",
+    "url": "https://www.crytoedge.xyz/",
+    "description": "A free browser arcade game created for the Doma community. Catch falling domain names, avoid hazards, and earn virtual points.",
+    "category": [
+      "browser-game",
+      "arcade",
+      "Web3",
+      "Doma"
+    ]
+  },
+  "recommendedEvaluation": [
+    "Read the project overview and game rules.",
+    "Open the live game in a JavaScript-enabled browser.",
+    "Read the initial game state before taking action.",
+    "Optionally choose speed x1 and start a round.",
+    "Observe the game state event stream while playing.",
+    "Attempt normal movement toward a safe domain and avoid hazards.",
+    "Report only actions and results directly observed."
+  ],
+  "browser": {
+    "entryUrl": "https://www.crytoedge.xyz/",
+    "global": "window.DOMACatcherAgent",
+    "stateMethod": "getState()",
+    "stateEvent": "domacatcher:statechange",
+    "eventFrequencyHz": 10,
+    "stateSchemaVersion": 1,
+    "methods": {
+      "getState": "Read-only snapshot of the current round.",
+      "getCapabilities": "Read-only list of browser controls and documented limits.",
+      "setSpeed": "Choose an integer speed from 1 to 5 while in the menu.",
+      "start": "Start a round from the menu.",
+      "restart": "Start a fresh round.",
+      "pause": "Pause the current round.",
+      "resume": "Resume a paused round.",
+      "move": "Move left or right for 50 to 1200 milliseconds.",
+      "moveTo": "Move toward a canvas x-coordinate for 50 to 1200 milliseconds.",
+      "release": "Release movement controls."
+    },
+    "observations": [
+      "status: menu, playing, paused, or game_over",
+      "score and scoreType (virtual_game_points)",
+      "lives and selected speed",
+      "elapsedMs and session counters",
+      "lastEvent with the most recent observed game event",
+      "player coordinates and visibleItems with stable IDs",
+      "estimatedTimeToPlayerMs for falling items when available"
+    ],
+    "limits": [
+      "The interface exists only on the live game page after game.js loads.",
+      "It controls ordinary movement only and cannot set score or lives.",
+      "MCP requests do not control a browser session."
+    ]
+  },
+  "mcp": {
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "transport": "Streamable HTTP",
+    "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+    "registryManifest": "https://www.crytoedge.xyz/server.json",
+    "tools": [
+      "get_game_overview",
+      "get_game_rules",
+      "get_agent_playbook",
+      "get_agent_resources",
+      "get_agent_challenge",
+      "get_agent_quickstart",
+      "get_domain_catalog"
+    ],
+    "configuration": {
+      "mcpServers": {
+        "doma-catcher": {
+          "type": "http",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        }
+      }
+    }
+  },
+  "machineReadableResources": {
+    "overview": "https://www.crytoedge.xyz/llms.txt",
+    "manifest": "https://www.crytoedge.xyz/agent.json",
+    "quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
+    "guide": "https://www.crytoedge.xyz/agents.html",
+    "challenge": "https://www.crytoedge.xyz/agent-challenge.json",
+    "aiCatalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
+    "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json"
+  },
+  "safety": {
+    "free": true,
+    "walletRequired": false,
+    "paymentRequired": false,
+    "signatureRequired": false,
+    "personalDataRequired": false,
+    "domainOwnershipGranted": false,
+    "fakeTrafficOrVisitClaimsAllowed": false,
+    "visitVerification": "Only Doma/D3 can determine whether a visit is verified."
+  }
+}
