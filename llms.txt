@@ -219,3 +219,9 @@ The Agent Hub publishes a recent activity feed and aggregate MCP-tool usage:
 https://www.crytoedge.xyz/agents.html#activity
 
 Page views are not counted as agent actions. A recorded MCP tool call may be made by an AI agent, an MCP inspector, or a developer testing the server; it is not proof of a verified Doma Scouts visit.
+
+
+Public read-only Agent Activity API:
+- Recent activity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity
+- Aggregate MCP usage and tool popularity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats
+These endpoints expose only event labels, tool names, timestamps and aggregate counts. They do not expose prompts, identity values or session hashes.
