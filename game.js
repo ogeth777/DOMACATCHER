@@ -657,6 +657,12 @@ function agentSelectSpeed(speed) {
     return selectedSpeedMultiplier === speed;
 }
 
+function trackAgentApiUsage(method) {
+    if (typeof window.trackDomaBrowserApiEvent === 'function') {
+        window.trackDomaBrowserApiEvent(method);
+    }
+}
+
 Object.defineProperty(window, 'DOMACatcherAgent', {
     configurable: false,
     enumerable: true,
@@ -670,14 +676,14 @@ Object.defineProperty(window, 'DOMACatcherAgent', {
             controls: ['setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
             safety: ['Read-only observations', 'Movement only through normal player controls', 'No score or lives modification']
         }),
-        start: () => { if (isPlaying || isPaused) return false; startGame(); return true; },
-        restart: () => { startGame(); return true; },
-        setSpeed: agentSelectSpeed,
-        pause: pauseGame,
-        resume: resumeGame,
-        move: agentMove,
-        moveTo: agentMoveTo,
-        release: releaseAgentControls
+        start: () => { trackAgentApiUsage('start'); if (isPlaying || isPaused) return false; startGame(); return true; },
+        restart: () => { trackAgentApiUsage('restart'); startGame(); return true; },
+        setSpeed: (speed) => { trackAgentApiUsage('setSpeed'); return agentSelectSpeed(speed); },
+        pause: () => { trackAgentApiUsage('pause'); return pauseGame(); },
+        resume: () => { trackAgentApiUsage('resume'); return resumeGame(); },
+        move: (direction, durationMs) => { trackAgentApiUsage('move'); return agentMove(direction, durationMs); },
+        moveTo: (x, durationMs) => { trackAgentApiUsage('moveTo'); return agentMoveTo(x, durationMs); },
+        release: () => { trackAgentApiUsage('release'); return releaseAgentControls(); }
     })
 });
 
