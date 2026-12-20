@@ -331,7 +331,7 @@ game.release();</pre>
             rows.forEach(row=>{
               const item=document.createElement("li");
               const label=document.createElement("span");
-              label.textContent=row.source==="mcp" ? "MCP · "+(labels[row.tool_name]||row.tool_name||"Tool call") : "Browser control API interaction";
+              label.textContent=row.source==="mcp" ? "MCP · "+(labels[row.tool_name]||row.tool_name||"Tool call") : "Browser API · "+(row.tool_name||"interaction");
               const time=document.createElement("time");
               const date=new Date(row.created_at.includes("T")?row.created_at:row.created_at.replace(" ","T")+"Z");
               time.dateTime=date.toISOString();
