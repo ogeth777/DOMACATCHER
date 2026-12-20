@@ -225,3 +225,6 @@ Public read-only Agent Activity API:
 - Recent activity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity
 - Aggregate MCP usage and tool popularity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats
 These endpoints expose only event labels, tool names, timestamps and aggregate counts. They do not expose prompts, identity values or session hashes.
+
+Agent Skill registry listing:
+https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
