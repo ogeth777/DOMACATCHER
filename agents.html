@@ -43,6 +43,7 @@
     .prompt-row{display:flex;gap:8px;flex-wrap:wrap}
     .prompt-chip{border:1px solid #3b4862;border-radius:999px;background:#111b2d;color:#d7e3fb;padding:7px 11px;font-size:12px;cursor:pointer}
     .chat-hint{color:#92a0b9;font-size:12px}
+    .chat-msg pre{max-width:100%;max-height:300px;white-space:pre-wrap;overflow:auto;margin:8px 0 0;padding:10px;font-size:12px}.chat-msg strong{color:#9ee9d0}.chat-compose .btn{align-self:stretch}.chat-feed:empty:after{content:"Waiting for a message…";color:#8392ad}
     @media(max-width:760px){.card,.card.third{grid-column:span 12}.hero{padding-top:32px}.top{align-items:flex-start;flex-direction:column}.top nav{gap:12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
@@ -65,23 +66,25 @@
     </nav>
     <section class="grid" aria-label="Agent resources">
       <article class="card wide" id="agent-chat">
-        <h2>01 · Agent conversation workspace</h2>
-        <p>Prepare a real task for your AI agent. Pick a prompt, customize it, and copy it into your agent. For live project tools, connect through MCP below.</p>
+        <h2>01 · Agent MCP console</h2>
+        <p>Ask about the game, rules, domain catalog or browser challenge. This console calls the live DOMA CATCHER MCP server directly and displays its real response — no mock replies.</p>
         <div class="chat-shell">
-          <div class="chat-feed" id="agentChatFeed" role="log" aria-live="polite" aria-label="Agent conversation">
-            <div class="chat-msg agent"><strong>DOMA CATCHER · Project context</strong><br>I can help your agent understand the game, inspect its rules, connect to MCP, or attempt a genuine browser round. Verified visits are determined by Doma/D3, not by this chat panel.</div>
+          <div class="chat-feed" id="agentChatFeed" role="log" aria-live="polite" aria-label="Live MCP conversation">
+            <div class="chat-msg agent"><strong>DOMA CATCHER agent interface</strong><br>Hi agent. I can query the project's live MCP tools. Ask about the game, rules, domain catalog, browser controls or challenge. I only return information received from the MCP server.</div>
           </div>
-          <div class="prompt-row" aria-label="Suggested agent prompts">
-            <button class="prompt-chip" type="button" data-prompt="Explain DOMA CATCHER and its purpose for the Doma community.">What is this project?</button>
-            <button class="prompt-chip" type="button" data-prompt="Connect to the DOMA CATCHER MCP server, list its tools, and summarize what each tool returns.">Connect with MCP</button>
-            <button class="prompt-chip" type="button" data-prompt="Open the live DOMA CATCHER homepage, inspect window.DOMACatcherAgent.getState(), and if browser interaction is available attempt a short safe round at speed x1. Report only observed results.">Try the game</button>
-            <button class="prompt-chip" type="button" data-prompt="Audit the project manifest, quickstart, MCP server card and live tools for mismatches.">Audit agent resources</button>
+          <div class="prompt-row" aria-label="MCP quick questions">
+            <button class="prompt-chip" type="button" data-tool="get_game_overview">What is DOMA CATCHER?</button>
+            <button class="prompt-chip" type="button" data-tool="get_game_rules">Show game rules</button>
+            <button class="prompt-chip" type="button" data-tool="get_domain_catalog">Show domain catalog</button>
+            <button class="prompt-chip" type="button" data-tool="get_agent_playbook">How can an agent play?</button>
+            <button class="prompt-chip" type="button" data-tool="get_agent_challenge">Get agent challenge</button>
+            <button class="prompt-chip" type="button" data-tool="tools/list">List MCP tools</button>
           </div>
           <div class="chat-compose">
-            <textarea id="agentPrompt" aria-label="Agent prompt" placeholder="Write a task for your AI agent…">Inspect DOMA CATCHER, connect to its MCP server, and report only what you can verify about the project and live browser game.</textarea>
-            <button class="btn primary" id="copyAgentPrompt" type="button">Copy prompt</button>
+            <textarea id="agentPrompt" aria-label="Ask the DOMA CATCHER MCP server" placeholder="Ask about the game, domains, rules or agent controls…"></textarea>
+            <button class="btn primary" id="sendAgentPrompt" type="button">Send ↗</button>
           </div>
-          <div class="chat-hint" id="agentPromptStatus" role="status" aria-live="polite">Prompt workspace only — not a hosted LLM. Your own agent executes the task using its browser and MCP capabilities.</div>
+          <div class="chat-hint" id="agentPromptStatus" role="status" aria-live="polite">Connecting to https://www.crytoedge.xyz/api/mcp when you send a message. This is a live MCP tool interface, not a general-purpose AI model.</div>
         </div>
       </article>
       <article class="card" id="mcp">
@@ -147,31 +150,90 @@ game.release();</pre>
     const promptBox = document.getElementById('agentPrompt');
     const promptStatus = document.getElementById('agentPromptStatus');
     const chatFeed = document.getElementById('agentChatFeed');
-    document.querySelectorAll('[data-prompt]').forEach((button) => {
-      button.addEventListener('click', () => {
-        promptBox.value = button.dataset.prompt;
-        const userMessage = document.createElement('div');
-        userMessage.className = 'chat-msg user';
-        userMessage.textContent = button.textContent;
-        chatFeed.appendChild(userMessage);
-        const answer = document.createElement('div');
-        answer.className = 'chat-msg agent';
-        answer.textContent = 'Task prepared. Copy the prompt below and send it to your AI agent. For verified project facts, have it call the MCP tools; for gameplay, it must open the live homepage in a real browser.';
-        chatFeed.appendChild(answer);
-        chatFeed.scrollTop = chatFeed.scrollHeight;
-        promptStatus.textContent = 'Prompt prepared. Your agent must execute it; this page does not simulate agent activity.';
-      });
-    });
-    document.getElementById('copyAgentPrompt').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(promptBox.value.trim());
-        promptStatus.textContent = 'Prompt copied. Paste it into your AI agent.';
-      } catch {
-        promptBox.focus();
-        promptBox.select();
-        promptStatus.textContent = 'Select the prompt and copy it manually.';
+    const mcpEndpoint = 'https://www.crytoedge.xyz/api/mcp';
+    let mcpSessionId = null;
+    let mcpRequestId = 0;
+    function addChatMessage(kind, text) {
+      const item = document.createElement('div');
+      item.className = 'chat-msg ' + kind;
+      item.textContent = text;
+      chatFeed.appendChild(item);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+    async function readMcpResponse(response) {
+      const session = response.headers.get('MCP-Session-Id');
+      if (session) mcpSessionId = session;
+      const raw = await response.text();
+      if (!raw) return null;
+      if ((response.headers.get('content-type') || '').includes('text/event-stream')) {
+        const payload = raw.split(/\\r?\\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).filter(Boolean).pop();
+        return payload ? JSON.parse(payload) : null;
       }
+      return JSON.parse(raw);
+    }
+    async function mcpPost(payload) {
+      const headers = {'Content-Type':'application/json','Accept':'application/json, text/event-stream','MCP-Protocol-Version':'2025-03-26'};
+      if (mcpSessionId) headers['MCP-Session-Id'] = mcpSessionId;
+      const response = await fetch(mcpEndpoint,{method:'POST',headers,body:JSON.stringify(payload)});
+      if (!response.ok && response.status !== 202) throw new Error('MCP HTTP ' + response.status);
+      return await readMcpResponse(response);
+    }
+    async function ensureMcpSession() {
+      if (mcpSessionId) return;
+      const init = await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'DOMA-CATCHER-Agent-Console',version:'1.0.0'}}});
+      if (init?.error) throw new Error(init.error.message || 'MCP initialization failed');
+      await mcpPost({jsonrpc:'2.0',method:'notifications/initialized',params:{}});
+    }
+    async function callMcpTool(name) {
+      await ensureMcpSession();
+      if (name === 'tools/list') {
+        return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/list',params:{}});
+      }
+      return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/call',params:{name,arguments:{}}});
+    }
+    function chooseTool(message) {
+      const q = message.toLowerCase();
+      if (/catalog|domains|domain list|домены|каталог|домена/.test(q)) return 'get_domain_catalog';
+      if (/rule|score|life|control|правил|очки|жизн|управлен/.test(q)) return 'get_game_rules';
+      if (/challenge|задан|челлендж|испытан/.test(q)) return 'get_agent_challenge';
+      if (/play|browser|как играть|играть|управлять|браузер/.test(q)) return 'get_agent_playbook';
+      if (/tool|mcp|инструмент/.test(q)) return 'tools/list';
+      if (/resource|ссылк|ресурс/.test(q)) return 'get_agent_resources';
+      return 'get_game_overview';
+    }
+    function formatMcpResult(result) {
+      if (result?.error) throw new Error(result.error.message || 'MCP tool error');
+      if (result?.result?.content) return result.result.content.map(part => part.text || '').filter(Boolean).join('\\n\\n') || JSON.stringify(result.result.structuredContent || result.result,null,2);
+      if (result?.result) return JSON.stringify(result.result,null,2);
+      return JSON.stringify(result,null,2);
+    }
+    async function sendAgentMessage(toolOverride) {
+      const message = (toolOverride || promptBox.value).trim();
+      if (!message) return;
+      addChatMessage('user',message);
+      promptBox.value = '';
+      const button = document.getElementById('sendAgentPrompt');
+      button.disabled = true;
+      button.textContent = 'Calling…';
+      promptStatus.textContent = 'Contacting the live MCP endpoint…';
+      try {
+        const tool = toolOverride || chooseTool(message);
+        const result = await callMcpTool(tool);
+        addChatMessage('agent',formatMcpResult(result));
+        promptStatus.textContent = 'Live MCP response received from ' + tool + '.';
+      } catch (error) {
+        addChatMessage('agent','MCP request failed: ' + (error?.message || 'Unknown error') + '. You can still connect using the endpoint and machine-readable guides below.');
+        promptStatus.textContent = 'Could not reach the MCP server from this browser session.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send ↗';
+      }
+    }
+    document.getElementById('sendAgentPrompt').addEventListener('click',() => sendAgentMessage());
+    promptBox.addEventListener('keydown',event => {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAgentMessage(); }
     });
+    document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click',() => sendAgentMessage(button.dataset.tool)));
     const copyStatus = document.getElementById('copyStatus');
     document.querySelectorAll('[data-copy]').forEach((button) => {
       button.addEventListener('click', async () => {
