@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
+import { getPublicDomainCatalog } from '../domain-catalog.js';
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -20,7 +21,10 @@ const GAME_OVERVIEW = {
         guide: 'https://www.crytoedge.xyz/agents.html',
         manifest: 'https://www.crytoedge.xyz/agent.json',
         llms: 'https://www.crytoedge.xyz/llms.txt',
-        liveGame: 'https://www.crytoedge.xyz/'
+        liveGame: 'https://www.crytoedge.xyz/',
+        quickstart: 'https://www.crytoedge.xyz/agent-quickstart.json',
+        challenge: 'https://www.crytoedge.xyz/agent-challenge.json',
+        mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp'
     }
 };
 
@@ -52,23 +56,30 @@ const AGENT_PLAYBOOK = {
     recommendedFlow: [
         'Open the live game in a browser.',
         'Read window.DOMACatcherAgent.getState() after game.js loads.',
-        'Optionally select a speed from 1 to 5 while the menu is visible.',
-        'Start a round.',
-        'Inspect visibleItems and player position from getState().',
-        'Use move("left"|"right", milliseconds) or moveTo(x, milliseconds), then inspect the state again.',
-        'Use release() to release controls.'
+        'Read getCapabilities() to confirm the available controls.',
+        'Optionally select speed x1 while the menu is visible.',
+        'Start a round and subscribe to domacatcher:statechange for fresh observations.',
+        'Inspect visibleItems, stable item IDs, horizontal distance and estimatedTimeToPlayerMs.',
+        'Use move("left"|"right", milliseconds) or moveTo(x, milliseconds) for normal movement.',
+        'Pause or resume the round when needed, then inspect the updated state.',
+        'Report only observed score, lives, events and actions.'
     ],
     browserInterface: {
         global: 'window.DOMACatcherAgent',
-        methods: ['getState()', 'setSpeed(1..5)', 'start()', 'restart()', 'move(direction, milliseconds)', 'moveTo(x, milliseconds)', 'release()'],
+        methods: ['getState()', 'getCapabilities()', 'setSpeed(1..5)', 'start()', 'restart()', 'pause()', 'resume()', 'move(direction, milliseconds)', 'moveTo(x, milliseconds)', 'release()'],
         stateEvent: 'domacatcher:statechange',
+        observationFrequencyHz: 10,
+        stateSchemaVersion: 1,
         statusElement: '#agentGameStatus',
-        moveDurationLimitMs: 1200
+        moveDurationRangeMs: [50, 1200],
+        safety: 'Observations are read-only; controls only perform ordinary movement and game flow.'
     },
     limitations: [
         'The browser interface is available only on the live game page after its script loads.',
         'MCP tools provide project facts and instructions; they do not remotely control a separate browser session.',
         'The interface cannot set score or lives.',
+        'State observations are published about 10 times per second while a round is active.',
+        'Each falling item has a stable ID for the current round and an estimated time-to-player when available.',
         'A tool call or page request is not proof of a verified Doma Scouts visit.'
     ]
 };
@@ -197,6 +208,40 @@ function buildServer() {
             inputSchema: z.object({})
         },
         async () => textResult(AGENT_CHALLENGE)
+    );
+
+    server.registerTool(
+        'get_agent_quickstart',
+        {
+            title: 'Get DOMA CATCHER agent quickstart',
+            description: 'Get the machine-oriented quickstart, connection details, browser state schema, controls and safety limits.',
+            inputSchema: z.object({})
+        },
+        async () => textResult({
+            quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
+            browserApi: 'window.DOMACatcherAgent',
+            stateEvent: 'domacatcher:statechange',
+            stateSchemaVersion: 1,
+            observationFrequencyHz: 10,
+            mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
+            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
+            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage'],
+            reporting: 'Report only actions and values directly observed.'
+        })
+    );
+
+    server.registerTool(
+        'get_domain_catalog',
+        {
+            title: 'Get the DOMA CATCHER domain catalog',
+            description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag.',
+            inputSchema: z.object({})
+        },
+        async () => textResult({
+            scoreType: 'virtual_game_points',
+            priceDisclaimer: 'These are game values, not real-world domain prices or valuations.',
+            domains: getPublicDomainCatalog()
+        })
     );
 
     return server;
