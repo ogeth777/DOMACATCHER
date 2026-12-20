@@ -49,9 +49,14 @@ export default async function handler(req, res) {
         res.status(403).json({ error: 'Origin not allowed' });
         return;
     }
+    if (req.method === 'GET') {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(200).json({ service: 'doma-catcher-analytics', ready: Boolean(process.env.POSTHOG_PROJECT_TOKEN) });
+        return;
+    }
     if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Origin', origin || 'https://www.crytoedge.xyz');
-        res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         res.status(204).end();
         return;
