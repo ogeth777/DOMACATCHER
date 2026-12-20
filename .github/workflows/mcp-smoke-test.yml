@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "api/mcp.js"
+      - "api/analytics.js"
+      - "analytics.js"
+      - "AGENTS.md"
+      - "skills/**"
       - "server.json"
       - "package.json"
       - "scripts/mcp-smoke-test.mjs"
