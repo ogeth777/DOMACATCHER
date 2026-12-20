@@ -29,6 +29,8 @@ const GAME_OVERVIEW = {
         missions: 'https://www.crytoedge.xyz/agent-missions.json',
         agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
         agentSkillRegistry: 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher',
+        mcpRegistryManifest: 'https://www.crytoedge.xyz/server.json',
+        mcpRegistryListing: 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher',
         activity: 'https://www.crytoedge.xyz/agents.html#activity',
         activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
