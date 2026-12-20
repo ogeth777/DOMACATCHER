@@ -54,7 +54,12 @@ export default async function handler(req, res) {
     }
     if (req.method === 'GET') {
         res.setHeader('Cache-Control', 'no-store');
-        res.status(200).json({ service: 'doma-catcher-analytics', ready: Boolean(process.env.POSTHOG_PROJECT_TOKEN) });
+        res.status(200).json({
+            service: 'doma-catcher-analytics',
+            ready: Boolean(process.env.POSTHOG_PROJECT_TOKEN && process.env.DOMA_ANALYTICS_URL && process.env.DOMA_ANALYTICS_SECRET),
+            posthogConfigured: Boolean(process.env.POSTHOG_PROJECT_TOKEN),
+            activityRelayConfigured: Boolean(process.env.DOMA_ANALYTICS_URL && process.env.DOMA_ANALYTICS_SECRET)
+        });
         return;
     }
     if (req.method === 'OPTIONS') {
