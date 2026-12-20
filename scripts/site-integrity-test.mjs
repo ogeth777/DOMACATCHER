@@ -61,6 +61,8 @@ assert.ok(agents.includes('/agent-missions.json'));
 assert.ok(api.includes("registerTool(\n        'get_agent_missions'"));
 assert.ok(api.includes("agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md'"));
 assert.ok(api.includes('trackMcpTool'));
+assert.ok(api.includes('skipTracking'));
+assert.ok(smoke.includes("'x-doma-test-client': '1'"));
 assert.ok(api.includes("registerTool(\n        'get_domain_catalog'"));
 assert.ok(api.includes("registerTool(\n        'get_agent_quickstart'"));
 assert.ok(sitemap.includes('/agent-quickstart.json'));
