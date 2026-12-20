@@ -115,7 +115,9 @@
       "get_game_rules",
       "get_agent_playbook",
       "get_agent_resources",
-      "get_agent_challenge"
+      "get_agent_challenge",
+      "get_agent_quickstart",
+      "get_domain_catalog"
     ],
     "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
     "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
