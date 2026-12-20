@@ -47,6 +47,8 @@ assert.ok(analyticsApi.includes('POSTHOG_PROJECT_TOKEN'));
 assert.ok(analyticsApi.includes("'browser_api_used'"));
 assert.ok(analyticsApi.includes('DOMA_ANALYTICS_URL'));
 assert.ok(agents.includes('Browser API · '));
+assert.ok(agents.includes('browserApiActions'));
+assert.ok(agents.includes('Browser API actions'));
 assert.ok(analyticsApi.includes("req.method === 'GET'"));
 assert.ok(agent.mcp_server.tools.includes('get_agent_missions'));
 assert.ok(index.includes('<script type="module" src="game.js"></script>'));
