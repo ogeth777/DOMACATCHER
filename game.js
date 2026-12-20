@@ -492,6 +492,7 @@ function startGame() {
     pauseScreen.classList.remove('active');
     pauseBtn.textContent = 'PAUSE';
     pauseBtn.disabled = false;
+    pauseBtn.hidden = false;
     startScreen.classList.remove('active');
     gameOverScreen.classList.remove('active');
     isPlaying = true;
@@ -509,6 +510,7 @@ function gameOver() {
     pauseScreen.classList.remove('active');
     gameOverScreen.classList.add('active');
     pauseBtn.disabled = true;
+    pauseBtn.hidden = true;
     pauseBtn.textContent = 'PAUSE';
     releaseAgentControls();
     recordGameEvent('round_ended', { score, lives });
@@ -522,6 +524,7 @@ function showMainMenu() {
     cancelAnimationFrame(animationId);
     pauseScreen.classList.remove('active');
     pauseBtn.disabled = true;
+    pauseBtn.hidden = true;
     pauseBtn.textContent = 'PAUSE';
     startScreen.classList.add('active');
     gameOverScreen.classList.remove('active');
