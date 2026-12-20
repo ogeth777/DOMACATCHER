@@ -322,7 +322,7 @@ game.release();</pre>
           const stats = await statsResponse.json();
           const rows = Array.isArray(data.activity)?data.activity:[];
           document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
-          document.getElementById("mcpContexts").textContent=Number(stats.mcpSessions||0).toLocaleString();
+          document.getElementById("mcpContexts").textContent=Number(stats.mcpContexts||0).toLocaleString();
           document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
           list.replaceChildren();
           if(!rows.length) {
