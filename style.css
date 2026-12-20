@@ -418,7 +418,7 @@ a:focus-visible {
 
 
 /* Compact in-game navigation menu */
-.game-menu-screen{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,16,.82);backdrop-filter:blur(10px)}
+.game-menu-screen{position:fixed;inset:0;z-index:1000;pointer-events:auto;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,16,.82);backdrop-filter:blur(10px)}
 .game-menu-screen.active{display:flex}
 .game-menu-panel{position:relative;width:min(440px,100%);padding:30px 24px 24px;border:1px solid rgba(34,211,238,.55);border-radius:18px;background:linear-gradient(145deg,#0b1020,#070912);box-shadow:0 0 42px rgba(0,220,255,.13)}
 .game-menu-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:1px solid #29445a;border-radius:9px;background:#0d1726;color:#9befff;font-size:25px;line-height:1;cursor:pointer}
