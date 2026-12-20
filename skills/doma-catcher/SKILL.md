@@ -1,6 +1,7 @@
 ---
 name: doma-catcher
 description: Explore and genuinely test DOMA CATCHER, a free Doma-community browser arcade game. Use when an AI agent needs to inspect the game, read domain data through MCP, complete an Agent Mission, or attempt a real browser round with truthful reporting.
+license: Proprietary
 ---
 
 # DOMA CATCHER Agent Skill
