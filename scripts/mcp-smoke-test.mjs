@@ -52,7 +52,8 @@ const required = [
   'get_agent_resources',
   'get_agent_challenge',
   'get_agent_quickstart',
-  'get_domain_catalog'
+  'get_domain_catalog',
+  'get_agent_missions'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -66,7 +67,14 @@ if (!Array.isArray(catalog?.domains) || catalog.domains.length < 10) {
   throw new Error('get_domain_catalog returned an empty or incomplete domain list');
 }
 
-const quickstartResult = await rpc('tools/call', 4, { name: 'get_agent_quickstart', arguments: {} });
+const missionsResult = await rpc('tools/call', 4, { name: 'get_agent_missions', arguments: {} });
+if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP error');
+const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
+let missions;
+try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
+if (!Array.isArray(missions?.missions) || missions.missions.length < 4) throw new Error('get_agent_missions returned an incomplete mission list');
+
+const quickstartResult = await rpc('tools/call', 5, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
 
 console.log(JSON.stringify({
@@ -76,5 +84,6 @@ console.log(JSON.stringify({
   toolCount: names.length,
   requiredTools: required,
   domainCatalogEntries: catalog.domains.length,
+  agentMissionCount: missions.missions.length,
   status: 'PASS'
 }, null, 2));
