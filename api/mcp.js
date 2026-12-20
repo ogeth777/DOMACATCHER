@@ -261,7 +261,7 @@ async function trackMcpTool(toolName) {
     const hasSessionId = typeof context.sessionId === 'string' && context.sessionId.length > 0;
     const distinctId = hasSessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
-        : randomUUID();
+        : null;
     const eventBody = {
         event: 'mcp_tool_called',
         source: 'mcp',
@@ -285,7 +285,7 @@ async function trackMcpTool(toolName) {
             body: JSON.stringify({
                 api_key: process.env.POSTHOG_PROJECT_TOKEN,
                 event: 'mcp_tool_called',
-                distinct_id: distinctId,
+                distinct_id: distinctId || randomUUID(),
                 properties: {
                     source: 'mcp',
                     tool_name: toolName,
