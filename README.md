@@ -54,11 +54,20 @@ The server is read-only and exposes these tools:
 
 ## MCP endpoint smoke test
 
-A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize` and confirms that all five MCP tools are discoverable. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize` and confirms that all eight MCP tools are discoverable and checks the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
 
 ## Publish to the MCP Registry
 
-The repository includes a remote-only `server.json` manifest. The remaining one-time step is GitHub device authentication by the repository owner and publishing with the official `mcp-publisher` CLI. See [PUBLISH-MCP.md](./PUBLISH-MCP.md) for the Windows steps. Complete the live MCP POST handshake test before publishing.
+The repository includes a remote-only `server.json` manifest. The remaining one-time step is GitHub device authentication by the repository owner and publishing with the official `mcp-publisher` CLI. See [PUBLISH-MCP.md](./PUBLISH-MCP.md) for the Windows steps. Complete the live MCP POST handshake test before publishing. See [Glama listing instructions](./PUBLISH-MCP.md#list-the-hosted-server-on-glama) for the hosted connector directory.
+
+## Public Agent Activity API
+
+The read-only activity feed and aggregate usage are available at:
+
+- `https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity`
+- `https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats`
+
+These endpoints contain only recent tool names, event types, timestamps and aggregate counts. They do not expose session identifiers, prompts or personal data.
 
 ## Browser interaction interface
 
