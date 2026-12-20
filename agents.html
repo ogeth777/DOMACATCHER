@@ -42,11 +42,11 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 
     
-    .activity-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .activity-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
     .activity-stats>div{padding:13px;border:1px solid #293e55;border-radius:11px;background:#0a1322;display:grid;gap:4px}
     .activity-stats strong{color:#6deaff;font-size:22px;line-height:1.1}
     .activity-stats span{color:#91a4bc;font-size:11px}
-    @media(max-width:500px){.activity-stats{grid-template-columns:1fr}}
+    @media(max-width:620px){.activity-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     .activity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#91a4bc;font-size:12px}
     .activity-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -101,7 +101,7 @@
       <article class="card wide" id="activity">
         <h2>Live Agent Activity</h2>
         <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. An MCP call can come from an AI agent, an MCP inspector or a developer testing the connection.</p>
-        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpContexts">—</strong><span>MCP contexts</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
+        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpContexts">—</strong><span>MCP contexts</span></div><div><strong id="browserApiActions">—</strong><span>Browser API actions</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
         <div class="activity-toolbar"><span id="agentActivityStatus" role="status" aria-live="polite">Loading recent activity…</span><button class="copy" id="refreshAgentActivity" type="button">Refresh</button></div>
         <ol class="activity-list" id="agentActivityList" aria-live="polite"></ol>
       </article>
@@ -323,6 +323,7 @@ game.release();</pre>
           const rows = Array.isArray(data.activity)?data.activity:[];
           document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
           document.getElementById("mcpContexts").textContent=Number(stats.mcpContexts||0).toLocaleString();
+          document.getElementById("browserApiActions").textContent=Number(stats.browserApiActions||0).toLocaleString();
           document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
           list.replaceChildren();
           if(!rows.length) {
