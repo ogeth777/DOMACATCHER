@@ -50,10 +50,24 @@ const required = [
   'get_game_rules',
   'get_agent_playbook',
   'get_agent_resources',
-  'get_agent_challenge'
+  'get_agent_challenge',
+  'get_agent_quickstart',
+  'get_domain_catalog'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
+
+const catalogResult = await rpc('tools/call', 3, { name: 'get_domain_catalog', arguments: {} });
+if (catalogResult?.isError) throw new Error('get_domain_catalog returned an MCP error');
+const catalogText = (catalogResult?.content || []).find(item => item.type === 'text')?.text;
+let catalog;
+try { catalog = JSON.parse(catalogText || 'null'); } catch { throw new Error('get_domain_catalog did not return valid JSON text'); }
+if (!Array.isArray(catalog?.domains) || catalog.domains.length < 10) {
+  throw new Error('get_domain_catalog returned an empty or incomplete domain list');
+}
+
+const quickstartResult = await rpc('tools/call', 4, { name: 'get_agent_quickstart', arguments: {} });
+if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
 
 console.log(JSON.stringify({
   endpoint,
@@ -61,5 +75,6 @@ console.log(JSON.stringify({
   server: initialized.serverInfo,
   toolCount: names.length,
   requiredTools: required,
+  domainCatalogEntries: catalog.domains.length,
   status: 'PASS'
 }, null, 2));
