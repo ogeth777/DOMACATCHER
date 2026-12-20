@@ -101,12 +101,16 @@ export default async function handler(req, res) {
         : randomUUID();
     if (source === 'browser_api' && process.env.DOMA_ANALYTICS_URL) {
         try {
-            await fetch(process.env.DOMA_ANALYTICS_URL, {
+            const activityResponse = await fetch(process.env.DOMA_ANALYTICS_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Origin': 'https://www.crytoedge.xyz' },
                 body: JSON.stringify({ event, source, distinct_id: distinctId, method: body.properties?.method, properties: safeProperties(body.properties, source) }),
                 signal: AbortSignal.timeout(900)
             });
+            if (activityResponse.ok) {
+                res.status(202).json({ ok: true, activityStored: true });
+                return;
+            }
         } catch { /* Continue with PostHog even if the optional D1 activity write fails. */ }
     }
     try {
