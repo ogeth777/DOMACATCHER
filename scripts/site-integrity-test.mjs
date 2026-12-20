@@ -22,7 +22,7 @@ assert.equal(quickstart.project.url, agent.website);
 assert.equal(challenge.website, agent.website);
 assert.equal(quickstart.browser.global, 'window.DOMACatcherAgent');
 assert.equal(quickstart.mcp.endpoint, 'https://www.crytoedge.xyz/api/mcp');
-assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog']);
+assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions']);
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
 assert.equal(missions.missions.length, 4);
