@@ -30,6 +30,19 @@
     .copybar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}.copybar strong{font-size:14px}.copy{border:1px solid #45516d;border-radius:8px;background:#1e2940;color:var(--text);padding:7px 11px;cursor:pointer}.copy-status{font-size:13px;color:var(--green);min-height:22px}
     .pill{display:inline-block;border:1px solid #3b4862;background:#101a2b;color:#cbd8f3;border-radius:999px;padding:4px 10px;font-size:12px;margin:3px 4px 3px 0}.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid #273249}.num{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#30275a;color:#d9caff;font-weight:800}
     .note{border-left:3px solid var(--green);padding:4px 0 4px 14px;color:#c7d4e7}.footer{border-top:1px solid var(--line);padding:26px 0 45px;color:#8693ab;font-size:13px}.small{font-size:13px}
+    .hub-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px;margin:0 0 24px;border:1px solid #29344b;border-radius:14px;background:#0b1120ed;backdrop-filter:blur(14px)}
+    .hub-tabs a{white-space:nowrap;padding:9px 14px;border:1px solid transparent;border-radius:9px;color:#cbd8f3;text-decoration:none;font-size:13px;font-weight:750}
+    .hub-tabs a:hover,.hub-tabs a:focus-visible{background:#1b2440;border-color:#53628a;color:#fff}
+    .chat-shell{display:grid;grid-template-columns:1fr;gap:14px}
+    .chat-feed{min-height:180px;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #29344b;border-radius:13px;background:#080d18}
+    .chat-msg{max-width:92%;padding:12px 14px;border-radius:12px;background:#17223a;color:#dce7ff;font-size:14px}
+    .chat-msg.agent{align-self:flex-start;border:1px solid #354466}
+    .chat-msg.user{align-self:flex-end;background:#29214c;border:1px solid #594b91}
+    .chat-compose{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .chat-compose textarea{width:100%;min-height:90px;resize:vertical;padding:13px;border:1px solid #34425e;border-radius:11px;background:#080d18;color:#edf2ff;font:14px/1.5 inherit}
+    .prompt-row{display:flex;gap:8px;flex-wrap:wrap}
+    .prompt-chip{border:1px solid #3b4862;border-radius:999px;background:#111b2d;color:#d7e3fb;padding:7px 11px;font-size:12px;cursor:pointer}
+    .chat-hint{color:#92a0b9;font-size:12px}
     @media(max-width:760px){.card,.card.third{grid-column:span 12}.hero{padding-top:32px}.top{align-items:flex-start;flex-direction:column}.top nav{gap:12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
@@ -47,6 +60,9 @@
       <div class="actions"><a class="btn primary" href="/">Open the live game ↗</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a></div>
       <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
     </section>
+    <nav class="hub-tabs" aria-label="Agent hub sections">
+      <a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
+    </nav>
     <section class="grid" aria-label="Agent resources">
       <article class="card">
         <h2>01 · Connect through MCP</h2><p>Use a remote Streamable HTTP MCP connection to retrieve project facts, rules, browser instructions, the challenge and the shared domain catalog.</p>
@@ -101,13 +117,41 @@ game.release();</pre>
         <h3>State fields</h3><span class="pill">schemaVersion</span><span class="pill">status</span><span class="pill">scoreType</span><span class="pill">lives</span><span class="pill">speed</span><span class="pill">elapsedMs</span><span class="pill">stats</span><span class="pill">lastEvent</span><span class="pill">player</span><span class="pill">visibleItems[]</span>
         <h3>Control methods</h3><ul><li><code>getState()</code> and <code>getCapabilities()</code> — read-only snapshots and documented capability information.</li><li><code>setSpeed(1..5)</code>, <code>start()</code>, <code>restart()</code>, <code>pause()</code>, <code>resume()</code> — ordinary game flow.</li><li><code>move("left"|"right", 50..1200)</code> and <code>moveTo(x, 50..1200)</code> — time-limited movement.</li><li><code>release()</code> — releases movement controls.</li></ul>
       </article>
-      <article class="card third"><h2>04 · Machine-readable</h2><ul><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li></ul></article>
+      <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li></ul></article>
       <article class="card third"><h2>05 · What the game is</h2><ul><li>Free, single-player browser arcade game.</li><li>Catch common, rare and legendary domains.</li><li>Avoid dangerous domains.</li><li>Three lives; speed levels x1–x5.</li><li>Desktop keyboard/pointer and mobile touch controls.</li></ul></article>
-      <article class="card third"><h2>06 · Trust and safety</h2><ul><li>No wallet, signature, payment or personal data.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
+      <article class="card third" id="trust"><h2>07 · Trust and safety</h2><ul><li>No wallet, signature, payment or personal data.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
     </section>
   </main>
   <footer class="wrap footer"><p>DOMA CATCHER · Built for the Doma community.</p><p>Project source: <a href="https://github.com/ogeth777/DOMACATCHER">GitHub repository</a> · <a href="/">Play the game</a> · <a href="/about.html">About</a></p><p>Agents should report only observations from interactions they actually performed.</p></footer>
   <script>
+    const promptBox = document.getElementById('agentPrompt');
+    const promptStatus = document.getElementById('agentPromptStatus');
+    const chatFeed = document.getElementById('agentChatFeed');
+    document.querySelectorAll('[data-prompt]').forEach((button) => {
+      button.addEventListener('click', () => {
+        promptBox.value = button.dataset.prompt;
+        const userMessage = document.createElement('div');
+        userMessage.className = 'chat-msg user';
+        userMessage.textContent = button.textContent;
+        chatFeed.appendChild(userMessage);
+        const answer = document.createElement('div');
+        answer.className = 'chat-msg agent';
+        answer.textContent = 'Task prepared. Copy the prompt below and send it to your AI agent. For verified project facts, have it call the MCP tools; for gameplay, it must open the live homepage in a real browser.';
+        chatFeed.appendChild(answer);
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+        promptStatus.textContent = 'Prompt prepared. Your agent must execute it; this page does not simulate agent activity.';
+      });
+    });
+    document.getElementById('copyAgentPrompt').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(promptBox.value.trim());
+        promptStatus.textContent = 'Prompt copied. Paste it into your AI agent.';
+      } catch {
+        promptBox.focus();
+        promptBox.select();
+        promptStatus.textContent = 'Select the prompt and copy it manually.';
+      }
+    });
     const copyStatus = document.getElementById('copyStatus');
     document.querySelectorAll('[data-copy]').forEach((button) => {
       button.addEventListener('click', async () => {
