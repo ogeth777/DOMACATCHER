@@ -27,6 +27,8 @@ const GAME_OVERVIEW = {
         quickstart: 'https://www.crytoedge.xyz/agent-quickstart.json',
         challenge: 'https://www.crytoedge.xyz/agent-challenge.json',
         missions: 'https://www.crytoedge.xyz/agent-missions.json',
+        agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
+        activity: 'https://www.crytoedge.xyz/agents.html#activity',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp'
     }
 };
