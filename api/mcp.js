@@ -256,25 +256,42 @@ async function trackMcpTool(toolName) {
     const distinctId = context.sessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
         : randomUUID();
-    try {
-        await fetch(endpoint, {
+    const eventBody = {
+        event: 'mcp_tool_called',
+        source: 'mcp',
+        tool_name: toolName,
+        distinct_id: distinctId,
+        properties: { page: '/api/mcp', session_id: distinctId }
+    };
+    const tasks = [fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Doma-MCP-Secret': secret
+        },
+        body: JSON.stringify(eventBody),
+        signal: AbortSignal.timeout(900)
+    }).catch(() => null)];
+    if (process.env.POSTHOG_PROJECT_TOKEN) {
+        tasks.push(fetch('https://eu.i.posthog.com/capture/', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Doma-MCP-Secret': secret
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+                api_key: process.env.POSTHOG_PROJECT_TOKEN,
                 event: 'mcp_tool_called',
-                source: 'mcp',
-                tool_name: toolName,
                 distinct_id: distinctId,
-                properties: { page: '/api/mcp' }
+                properties: {
+                    source: 'mcp',
+                    tool_name: toolName,
+                    $session_id: distinctId,
+                    $current_url: 'https://www.crytoedge.xyz/api/mcp'
+                },
+                timestamp: new Date().toISOString()
             }),
             signal: AbortSignal.timeout(900)
-        });
-    } catch {
-        // Analytics is best-effort and must never break an MCP response.
+        }).catch(() => null));
     }
+    await Promise.allSettled(tasks);
 }
 
 function textResult(data) {
