@@ -6,7 +6,8 @@ A free browser-based Web3 arcade game created for the Doma community.
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
 **Structured manifest:** https://www.crytoedge.xyz/agent.json  
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
-**Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+**Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
+**Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
 
 ## What it is
 
