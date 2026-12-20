@@ -253,7 +253,7 @@ const AGENT_MISSIONS = {
 
 const mcpRequestContext = new AsyncLocalStorage();
 
-async function trackMcpTool(toolName) {
+async function trackMcpEvent(eventName, details = {}) {
     const endpoint = process.env.DOMA_ANALYTICS_URL;
     const secret = process.env.DOMA_ANALYTICS_SECRET;
     if (!endpoint || !secret) return;
@@ -262,43 +262,36 @@ async function trackMcpTool(toolName) {
     const hasSessionId = typeof context.sessionId === 'string' && context.sessionId.length > 0;
     const distinctId = hasSessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
-        : null;
-    const eventBody = {
-        event: 'mcp_tool_called',
-        source: 'mcp',
-        tool_name: toolName,
-        distinct_id: distinctId,
-        properties: { page: '/api/mcp', ...(hasSessionId ? { session_id: distinctId } : {}) }
+        : randomUUID();
+    const properties = {
+        page: '/api/mcp',
+        ...(hasSessionId ? { session_id: distinctId } : {}),
+        ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
+        ...details.properties
     };
-    const tasks = [fetch(endpoint, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Doma-MCP-Secret': secret
-        },
-        body: JSON.stringify(eventBody),
-        signal: AbortSignal.timeout(900)
-    }).catch(() => null)];
-    if (process.env.POSTHOG_PROJECT_TOKEN) {
-        tasks.push(fetch('https://eu.i.posthog.com/capture/', {
+    try {
+        await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Doma-MCP-Secret': secret
+            },
             body: JSON.stringify({
-                api_key: process.env.POSTHOG_PROJECT_TOKEN,
-                event: 'mcp_tool_called',
-                distinct_id: distinctId || randomUUID(),
-                properties: {
-                    source: 'mcp',
-                    tool_name: toolName,
-                    ...(hasSessionId ? { $session_id: distinctId } : {}),
-                    $current_url: 'https://www.crytoedge.xyz/api/mcp'
-                },
-                timestamp: new Date().toISOString()
+                event: eventName,
+                source: 'mcp',
+                tool_name: details.tool_name,
+                distinct_id: distinctId,
+                properties
             }),
             signal: AbortSignal.timeout(900)
-        }).catch(() => null));
+        });
+    } catch {
+        // Analytics is best-effort and must never break an MCP response.
     }
-    await Promise.allSettled(tasks);
+}
+
+async function trackMcpTool(toolName) {
+    return trackMcpEvent('mcp_tool_called', { tool_name: toolName });
 }
 
 function textResult(data) {
@@ -444,7 +437,7 @@ export default async function handler(req, res) {
     try {
         const rawSessionId = req.headers['mcp-session-id'];
         const sessionId = Array.isArray(rawSessionId) ? rawSessionId[0] : rawSessionId;
-        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : null, skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
+        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : null, userAgent: req.headers['user-agent'] || null, skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
