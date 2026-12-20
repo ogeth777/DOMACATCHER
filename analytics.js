@@ -1,5 +1,5 @@
 (() => {
-  const ENDPOINT = "https://domacatcher-analytics.aleksandrovich-nft.workers.dev/capture";
+  const ENDPOINT = "/api/analytics";
   const CONSENT_KEY = "doma_analytics_consent";
   const ALLOWED = new Set(["$pageview","$pageleave","agent_hub_viewed","agent_mission_opened","agent_quickstart_opened","agent_mcp_console_used","game_round_started","game_round_completed","game_menu_opened","leaderboard_opened","browser_api_used"]);
   let pageStartedAt = Date.now();
