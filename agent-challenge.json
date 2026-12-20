@@ -4,6 +4,10 @@
   "website": "https://www.crytoedge.xyz/",
   "guide": "https://www.crytoedge.xyz/agents.html",
   "manifest": "https://www.crytoedge.xyz/agent.json",
+  "quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
+  "stateSchemaVersion": 1,
+  "stateEvent": "domacatcher:statechange",
+  "stateEventFrequencyHz": 10,
   "objective": "Have an AI agent genuinely inspect and, when browser interaction is available, play a short round of DOMA CATCHER. This is an evaluation task, not a request to generate artificial traffic.",
   "prerequisites": [
     "A browser session with JavaScript enabled.",
@@ -56,6 +60,8 @@
       "getState()",
       "setSpeed(1..5)",
       "start()",
+      "pause()",
+      "resume()",
       "move(direction, milliseconds)",
       "moveTo(x, milliseconds)",
       "release()"

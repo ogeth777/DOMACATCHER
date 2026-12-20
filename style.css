@@ -386,3 +386,32 @@ p {
     }
 }
 
+
+
+/* Agent-friendly controls, clear focus states, and motion preferences. */
+.mini-cyber-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
+
+#pauseScreen p {
+    max-width: 32rem;
+    margin: 0 auto 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

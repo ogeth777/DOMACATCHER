@@ -3,6 +3,8 @@
   "schema_version": "1.0",
   "name": "DOMA CATCHER",
   "website": "https://www.crytoedge.xyz/",
+  "agent_quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
+  "domain_catalog": "Available through the read-only MCP tool get_domain_catalog at https://www.crytoedge.xyz/api/mcp",
   "type": "interactive_browser_game",
   "community": "Doma",
   "description": "A free browser arcade game where players catch falling domain names, avoid dangerous domains, and earn virtual points.",

@@ -18,6 +18,9 @@
 
     <link rel="canonical" href="https://www.crytoedge.xyz/">
     <link rel="stylesheet" href="style.css">
+    <link rel="alternate" type="application/json" href="/agent.json" title="DOMA CATCHER agent manifest">
+    <link rel="alternate" type="application/json" href="/agent-quickstart.json" title="DOMA CATCHER agent quickstart">
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="DOMA CATCHER information for AI agents">
 
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
 
@@ -81,7 +84,8 @@
                     <span class="value" id="livesValue">⚡⚡⚡</span>
                 </div>
 
-                <button id="ingameMenuBtn" class="mini-cyber-btn">MENU</button>
+                <button id="pauseBtn" class="mini-cyber-btn" type="button" disabled hidden>PAUSE</button>
+                <button id="ingameMenuBtn" class="mini-cyber-btn" type="button">MENU</button>
             </div>
 
             <div id="startScreen" class="overlay-screen active">
@@ -112,6 +116,15 @@
                 <button id="startBtn" class="cyber-btn">START MINTING</button>
             </div>
 
+            <div id="pauseScreen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+                <h2 id="pauseTitle" class="neon-text">PAUSED</h2>
+                <p>The round is paused. Your score and lives are unchanged.</p>
+                <div class="button-group">
+                    <button id="resumeBtn" class="cyber-btn" type="button">RESUME ROUND</button>
+                    <button id="pauseMenuBtn" class="cyber-btn secondary" type="button">RETURN HOME</button>
+                </div>
+            </div>
+
             <div id="gameOverScreen" class="overlay-screen">
                 <h2 class="neon-text">LIQUIDATED!</h2>
 
@@ -137,7 +150,7 @@
     <nav aria-label="DOMA CATCHER information" style="padding: 18px 12px; text-align: center; font-size: 14px; background: #090b12;">
         <a href="/about.html" style="color: #a78bfa; margin: 0 12px;">About the Game</a>
         <a href="/faq.html" style="color: #a78bfa; margin: 0 12px;">FAQ</a>
-        <a href="/agents.html" style="color: #a78bfa; margin: 0 12px;">Agent Guide</a>
+        <a href="/agents.html" style="color: #a78bfa; margin: 0 12px;">AI Agent Hub</a>
         <a href="/agent-challenge.json" style="color: #a78bfa; margin: 0 12px;">Agent Challenge</a>
     </nav>
 
@@ -155,6 +168,6 @@
         <p><a href="/agents.html" style="color: #c4b5fd;">Read the AI agent guide</a> · <a href="/agent-challenge.json" style="color: #c4b5fd;">AI Agent Challenge</a> · <a href="/agent.json" style="color: #c4b5fd;">Agent manifest</a> · <a href="/api/mcp" style="color: #c4b5fd;">MCP server</a> · <a href="/llms.txt" style="color: #c4b5fd;">Machine-readable overview</a> · <a href="/about.html" style="color: #c4b5fd;">About</a> · <a href="/faq.html" style="color: #c4b5fd;">FAQ</a></p>
     </main>
 
-    <script src="game.js"></script>
+    <script type="module" src="game.js"></script>
 </body>
 </html>

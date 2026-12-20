@@ -67,7 +67,7 @@ On the live homepage, after the game script loads, browser automation agents tha
 - `moveTo(x, milliseconds)` — guide the player toward a canvas x-coordinate.
 - `release()` — release movement controls.
 
-This browser-side interface cannot change score or lives. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
+This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
 
 ## Project pages
 
