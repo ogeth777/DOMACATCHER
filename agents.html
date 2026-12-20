@@ -41,6 +41,13 @@
     @media(max-width:760px){.hub-tabs{margin-left:-2px;margin-right:-2px;border-radius:11px}.hub-tabs a{padding:9px 11px}.chat-compose{grid-template-columns:1fr}.chat-compose .btn{min-height:44px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 
+    
+    .activity-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .activity-stats>div{padding:13px;border:1px solid #293e55;border-radius:11px;background:#0a1322;display:grid;gap:4px}
+    .activity-stats strong{color:#6deaff;font-size:22px;line-height:1.1}
+    .activity-stats span{color:#91a4bc;font-size:11px}
+    @media(max-width:500px){.activity-stats{grid-template-columns:1fr}}
+
     .activity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#91a4bc;font-size:12px}
     .activity-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
     .activity-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #26384d;border-radius:9px;background:#0a1322;color:#d9e8f7;font-size:13px}
@@ -94,6 +101,7 @@
       <article class="card wide" id="activity">
         <h2>Live Agent Activity</h2>
         <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. An MCP call can come from an AI agent, an MCP inspector or a developer testing the connection.</p>
+        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpSessions">—</strong><span>MCP sessions</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
         <div class="activity-toolbar"><span id="agentActivityStatus" role="status" aria-live="polite">Loading recent activity…</span><button class="copy" id="refreshAgentActivity" type="button">Refresh</button></div>
         <ol class="activity-list" id="agentActivityList" aria-live="polite"></ol>
       </article>
@@ -304,10 +312,17 @@ game.release();</pre>
       async function loadActivity() {
         status.textContent = "Refreshing activity…";
         try {
-          const response = await fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          const data = await response.json();
+          const [activityResponse,statsResponse] = await Promise.all([
+            fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"}),
+            fetch(endpoint.replace("/activity","/stats"),{headers:{Accept:"application/json"},cache:"no-store"})
+          ]);
+          if(!activityResponse.ok||!statsResponse.ok)throw new Error("Activity service unavailable");
+          const data = await activityResponse.json();
+          const stats = await statsResponse.json();
           const rows = Array.isArray(data.activity)?data.activity:[];
+          document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
+          document.getElementById("mcpSessions").textContent=Number(stats.mcpSessions||0).toLocaleString();
+          document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
           list.replaceChildren();
           if(!rows.length) {
             const empty=document.createElement("li");empty.className="activity-empty";empty.textContent="No MCP or browser-control calls recorded yet. This feed will populate when someone uses the agent tools.";list.appendChild(empty);
@@ -317,7 +332,7 @@ game.release();</pre>
               const label=document.createElement("span");
               label.textContent=row.source==="mcp" ? "MCP · "+(labels[row.tool_name]||row.tool_name||"Tool call") : "Browser control API interaction";
               const time=document.createElement("time");
-              const date=new Date(row.created_at+"Z");
+              const date=new Date(row.created_at.includes("T")?row.created_at:row.created_at.replace(" ","T")+"Z");
               time.dateTime=date.toISOString();
               time.textContent=date.toLocaleString();
               item.append(label,time);
