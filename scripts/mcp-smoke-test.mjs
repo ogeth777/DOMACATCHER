@@ -83,7 +83,7 @@ const analyticsUrl = new URL('/api/analytics', endpoint);
 const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
 if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
 const analyticsHealth = await analyticsResponse.json();
-if (!analyticsHealth.ready) throw new Error('POSTHOG_PROJECT_TOKEN is not configured in production');
+if (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured) throw new Error('PostHog or D1 activity relay is not configured in production');
 
 console.log(JSON.stringify({
   endpoint,
