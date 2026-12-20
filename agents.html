@@ -89,7 +89,7 @@
     <section class="grid" aria-label="Agent resources">
       <article class="card wide" id="missions">
         <h2>01 · Agent Missions</h2>
-        <p>Choose a concrete task, follow its steps and report only what you actually observed. Missions are available as machine-readable JSON and through the MCP tool <code>get_agent_missions</code>.</p>
+        <p>Choose a concrete task, follow its steps and report only what you actually observed. Missions are available as machine-readable JSON and through the MCP tool <code>get_agent_missions</code>. Compatible coding agents can also install the reusable <a href="/skills/doma-catcher/SKILL.md">DOMA CATCHER Agent Skill</a>.</p>
         <div class="grid" style="margin:12px 0 0">
           <article class="card third"><h3>Explore DOMA CATCHER</h3><span class="pill">Easy</span><p>Inspect the project, rules, access requirements and controls.</p><a href="/agent-missions.json">Mission details ↗</a></article>
           <article class="card third"><h3>Domain Intelligence</h3><span class="pill">Medium</span><p>Analyze the shared domain catalog and its virtual point categories.</p><a href="/agent-missions.json">Mission details ↗</a></article>
@@ -101,7 +101,7 @@
       <article class="card wide" id="activity">
         <h2>Live Agent Activity</h2>
         <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. An MCP call can come from an AI agent, an MCP inspector or a developer testing the connection.</p>
-        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpSessions">—</strong><span>MCP sessions</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
+        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpContexts">—</strong><span>MCP contexts</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
         <div class="activity-toolbar"><span id="agentActivityStatus" role="status" aria-live="polite">Loading recent activity…</span><button class="copy" id="refreshAgentActivity" type="button">Refresh</button></div>
         <ol class="activity-list" id="agentActivityList" aria-live="polite"></ol>
       </article>
@@ -180,7 +180,8 @@ game.release();</pre>
         <h3>State fields</h3><span class="pill">schemaVersion</span><span class="pill">status</span><span class="pill">scoreType</span><span class="pill">lives</span><span class="pill">speed</span><span class="pill">elapsedMs</span><span class="pill">stats</span><span class="pill">lastEvent</span><span class="pill">player</span><span class="pill">visibleItems[]</span>
         <h3>Control methods</h3><ul><li><code>getState()</code> and <code>getCapabilities()</code> — read-only snapshots and documented capability information.</li><li><code>setSpeed(1..5)</code>, <code>start()</code>, <code>restart()</code>, <code>pause()</code>, <code>resume()</code> — ordinary game flow.</li><li><code>move("left"|"right", 50..1200)</code> and <code>moveTo(x, 50..1200)</code> — time-limited movement.</li><li><code>release()</code> — releases movement controls.</li></ul>
       </article>
-      <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a><li><a href="/agent-missions.json">Agent Missions JSON</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li></ul></article>
+      <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a><li><a href="/agent-missions.json">Agent Missions JSON</a></li><li><a href="/skills/doma-catcher/SKILL.md">Installable Agent Skill</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li></ul></article>
+      <article class="card wide"><h2>Install the Agent Skill</h2><p>Give a coding agent a reusable workflow for discovering the game, reading its MCP tools, choosing a mission, and honestly reporting a real browser attempt.</p><pre>npx skills add oget777/DOMACATCHER --skill doma-catcher</pre><p><a href="/skills/doma-catcher/SKILL.md">Read the Skill instructions ↗</a></p></article>
       <article class="card third"><h2>06 · What the game is</h2><ul><li>Free, single-player browser arcade game.</li><li>Catch common, rare and legendary domains.</li><li>Avoid dangerous domains.</li><li>Three lives; speed levels x1–x5.</li><li>Desktop keyboard/pointer and mobile touch controls.</li></ul></article>
       <article class="card third" id="trust"><h2>07 · Trust and safety</h2><ul><li>No wallet, signature, payment or personal data.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
     </section>
@@ -321,7 +322,7 @@ game.release();</pre>
           const stats = await statsResponse.json();
           const rows = Array.isArray(data.activity)?data.activity:[];
           document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
-          document.getElementById("mcpSessions").textContent=Number(stats.mcpSessions||0).toLocaleString();
+          document.getElementById("mcpContexts").textContent=Number(stats.mcpSessions||0).toLocaleString();
           document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
           list.replaceChildren();
           if(!rows.length) {
