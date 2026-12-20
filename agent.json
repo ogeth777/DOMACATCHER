@@ -90,7 +90,9 @@
     "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json",
     "agent_missions": "https://www.crytoedge.xyz/agent-missions.json",
     "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-    "agent_activity": "https://www.crytoedge.xyz/agents.html#activity"
+    "agent_activity": "https://www.crytoedge.xyz/agents.html#activity",
+    "agent_activity_feed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
+    "agent_activity_stats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
