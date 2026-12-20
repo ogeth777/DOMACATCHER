@@ -10,6 +10,10 @@ on:
       - "scripts/mcp-smoke-test.mjs"
       - "README.md"
       - "agents.html"
+      - "agent-quickstart.json"
+      - "domain-catalog.js"
+      - "game.js"
+      - "index.html"
       - "llms.txt"
       - ".github/workflows/mcp-smoke-test.yml"
   workflow_dispatch:
