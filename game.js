@@ -735,20 +735,7 @@ async function loadLeaderboard() {
                 name.textContent = row.nickname;
                 const value = document.createElement('strong');
                 value.className = 'leaderboard-score';
-                value.textContent = '
-pauseBtn.addEventListener('click', () => {
-    if (isPaused) resumeGame();
-    else pauseGame();
-});
-resumeBtn.addEventListener('click', resumeGame);
-pauseMenuBtn.addEventListener('click', showMainMenu);
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isPlaying) pauseGame();
-});
-
-// Initial Draw to show player behind overlay
-drawPlayer(ctx);
- + Number(row.score).toLocaleString();
+                value.textContent = '$' + Number(row.score).toLocaleString();
                 li.append(name, value);
                 leaderboardList.appendChild(li);
             });
@@ -767,20 +754,7 @@ function openLeaderboard(showPrompt = false) {
     recordPrompt.hidden = !showPrompt;
     if (showPrompt) {
         pendingRecordScore = Math.max(0, Math.floor(score));
-        document.getElementById('recordPromptText').textContent = 'Your portfolio reached 
-pauseBtn.addEventListener('click', () => {
-    if (isPaused) resumeGame();
-    else pauseGame();
-});
-resumeBtn.addEventListener('click', resumeGame);
-pauseMenuBtn.addEventListener('click', showMainMenu);
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isPlaying) pauseGame();
-});
-
-// Initial Draw to show player behind overlay
-drawPlayer(ctx);
- + pendingRecordScore.toLocaleString() + '. Add a nickname to submit your record.';
+        document.getElementById('recordPromptText').textContent = 'Your portfolio reached $' + pendingRecordScore.toLocaleString() + '. Add a nickname to submit your record.';
         document.getElementById('recordNickname').focus();
     }
     loadLeaderboard();
@@ -829,6 +803,8 @@ recordForm.addEventListener('submit', async event => {
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && leaderboardScreen.classList.contains('active')) closeLeaderboard();
 });
+
+
 
 pauseBtn.addEventListener('click', () => {
     if (isPaused) resumeGame();
