@@ -181,6 +181,7 @@ Available MCP tools:
 - get_agent_challenge
 - get_agent_quickstart
 - get_domain_catalog
+- get_agent_missions
 
 The domain catalog is the same shared data module used by the browser game. It returns virtual game points and a hazard flag; these values are not real market prices.
 
@@ -201,3 +202,20 @@ Agent guide: https://www.crytoedge.xyz/agents.html
 About the game: https://www.crytoedge.xyz/about.html
 
 Frequently asked questions: https://www.crytoedge.xyz/faq.html
+
+## Installable Agent Skill
+
+A reusable Agent Skill provides the shortest path for compatible coding agents to understand and test this project:
+https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+
+Install it with:
+`npx skills add oget777/DOMACATCHER --skill doma-catcher`
+
+The Skill explains the remote MCP connection, all eight read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
+
+## Live Agent Activity
+
+The Agent Hub publishes a recent activity feed and aggregate MCP-tool usage:
+https://www.crytoedge.xyz/agents.html#activity
+
+Page views are not counted as agent actions. A recorded MCP tool call may be made by an AI agent, an MCP inspector, or a developer testing the server; it is not proof of a verified Doma Scouts visit.
