@@ -83,7 +83,7 @@ On the live homepage, after the game script loads, browser automation agents tha
 
 This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
 
-## Installable Agent Skill
+## Official MCP Registry\n\nThe public read-only remote MCP server is listed in `server.json`. The `publish-mcp-registry.yml` workflow validates the live endpoint and publishes it using GitHub Actions OIDC. Check the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher).\n\n## Installable Agent Skill
 
 Install the reusable project skill into a compatible coding agent with:
 
