@@ -44,6 +44,8 @@ assert.ok(skill.includes('window.DOMACatcherAgent'));
 assert.ok(repoAgentInstructions.includes('Never manufacture visits'));
 assert.ok(analytics.includes('const ENDPOINT = "/api/analytics"'));
 assert.ok(analyticsApi.includes('POSTHOG_PROJECT_TOKEN'));
+assert.ok(analyticsApi.includes('DOMA_ANALYTICS_SECRET'));
+assert.ok(analyticsApi.includes('activityRelayConfigured'));
 assert.ok(analyticsApi.includes("'browser_api_used'"));
 assert.ok(analyticsApi.includes('DOMA_ANALYTICS_URL'));
 assert.ok(agents.includes('Browser API · '));
