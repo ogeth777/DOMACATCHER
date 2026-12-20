@@ -228,3 +228,10 @@ These endpoints expose only event labels, tool names, timestamps and aggregate c
 
 Agent Skill registry listing:
 https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
+
+
+Official MCP Registry
+- Remote server manifest: https://www.crytoedge.xyz/server.json
+- Registry listing: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
+- Server name: io.github.ogeth777/doma-catcher
+- Transport: Streamable HTTP
