@@ -28,6 +28,7 @@ const GAME_OVERVIEW = {
         challenge: 'https://www.crytoedge.xyz/agent-challenge.json',
         missions: 'https://www.crytoedge.xyz/agent-missions.json',
         agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
+        agentSkillRegistry: 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher',
         activity: 'https://www.crytoedge.xyz/agents.html#activity',
         activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
