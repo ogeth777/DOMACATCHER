@@ -1,5 +1,6 @@
 const endpoint = process.env.MCP_URL || 'https://www.crytoedge.xyz/api/mcp';
 const protocolVersion = '2025-11-25';
+// CI smoke calls are not agent activity and must not enter production usage metrics.
 
 async function rpc(method, id, params) {
   const response = await fetch(endpoint, {
