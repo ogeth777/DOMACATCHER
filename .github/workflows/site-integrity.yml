@@ -1,0 +1,27 @@
+name: Site integrity checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate metadata and shared domain catalog
+        run: node scripts/site-integrity-test.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check game.js
+          node --check domain-catalog.js
+          node --check api/mcp.js
