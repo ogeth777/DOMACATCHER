@@ -515,6 +515,9 @@ function gameOver() {
     releaseAgentControls();
     recordGameEvent('round_ended', { score, lives });
     publishAgentState();
+    if (score > 0) {
+        setTimeout(() => openLeaderboard(true), 450);
+    }
 }
 
 function showMainMenu() {
@@ -705,6 +708,128 @@ gameMenuScreen.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && gameMenuScreen.classList.contains('active')) closeGameMenu();
 });
+const leaderboardEndpoint = 'https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev';
+const leaderboardScreen = document.getElementById('leaderboardScreen');
+const leaderboardList = document.getElementById('leaderboardList');
+const leaderboardStatus = document.getElementById('leaderboardStatus');
+const recordPrompt = document.getElementById('recordPrompt');
+const recordForm = document.getElementById('recordForm');
+let pendingRecordScore = 0;
+async function loadLeaderboard() {
+    leaderboardStatus.textContent = 'Loading scores…';
+    try {
+        const response = await fetch(leaderboardEndpoint, { method: 'GET' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        leaderboardList.replaceChildren();
+        if (!rows.length) {
+            const li = document.createElement('li');
+            li.className = 'leaderboard-empty';
+            li.textContent = 'No records yet. Be the first!';
+            leaderboardList.appendChild(li);
+        } else {
+            rows.forEach((row, index) => {
+                const li = document.createElement('li');
+                const name = document.createElement('span');
+                name.textContent = row.nickname;
+                const value = document.createElement('strong');
+                value.className = 'leaderboard-score';
+                value.textContent = '
+pauseBtn.addEventListener('click', () => {
+    if (isPaused) resumeGame();
+    else pauseGame();
+});
+resumeBtn.addEventListener('click', resumeGame);
+pauseMenuBtn.addEventListener('click', showMainMenu);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isPlaying) pauseGame();
+});
+
+// Initial Draw to show player behind overlay
+drawPlayer(ctx);
+ + Number(row.score).toLocaleString();
+                li.append(name, value);
+                leaderboardList.appendChild(li);
+            });
+        }
+        leaderboardStatus.textContent = 'Top 50 players · shared leaderboard';
+    } catch (error) {
+        leaderboardStatus.textContent = 'Could not load leaderboard. Check your connection and try again.';
+        leaderboardList.replaceChildren();
+    }
+}
+function openLeaderboard(showPrompt = false) {
+    gameMenuScreen.classList.remove('active');
+    gameMenuScreen.setAttribute('aria-hidden', 'true');
+    leaderboardScreen.classList.add('active');
+    leaderboardScreen.setAttribute('aria-hidden', 'false');
+    recordPrompt.hidden = !showPrompt;
+    if (showPrompt) {
+        pendingRecordScore = Math.max(0, Math.floor(score));
+        document.getElementById('recordPromptText').textContent = 'Your portfolio reached 
+pauseBtn.addEventListener('click', () => {
+    if (isPaused) resumeGame();
+    else pauseGame();
+});
+resumeBtn.addEventListener('click', resumeGame);
+pauseMenuBtn.addEventListener('click', showMainMenu);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isPlaying) pauseGame();
+});
+
+// Initial Draw to show player behind overlay
+drawPlayer(ctx);
+ + pendingRecordScore.toLocaleString() + '. Add a nickname to submit your record.';
+        document.getElementById('recordNickname').focus();
+    }
+    loadLeaderboard();
+}
+function closeLeaderboard() {
+    leaderboardScreen.classList.remove('active');
+    leaderboardScreen.setAttribute('aria-hidden', 'true');
+    recordPrompt.hidden = true;
+    if (gameOverScreen.classList.contains('active')) {
+        const home = document.getElementById('backToMenuBtn');
+        if (home) home.focus();
+    } else {
+        ingameMenuBtn.focus();
+    }
+}
+document.getElementById('openLeaderboardBtn').addEventListener('click', () => openLeaderboard(false));
+document.getElementById('closeLeaderboardBtn').addEventListener('click', closeLeaderboard);
+document.getElementById('skipRecordBtn').addEventListener('click', () => { recordPrompt.hidden = true; });
+document.getElementById('leaderboardRefreshBtn').addEventListener('click', loadLeaderboard);
+leaderboardScreen.addEventListener('click', event => { if (event.target === leaderboardScreen) closeLeaderboard(); });
+recordForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const nickname = document.getElementById('recordNickname').value.trim();
+    const submit = recordForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = 'SAVING…';
+    leaderboardStatus.textContent = 'Submitting your score…';
+    try {
+        const response = await fetch(leaderboardEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nickname, score: pendingRecordScore })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save record');
+        recordPrompt.hidden = true;
+        leaderboardStatus.textContent = 'Record saved! Your best score for this nickname is on the leaderboard.';
+        await loadLeaderboard();
+    } catch (error) {
+        leaderboardStatus.textContent = error.message || 'Could not save record. Please try again.';
+    } finally {
+        submit.disabled = false;
+        submit.textContent = 'SAVE RECORD';
+    }
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && leaderboardScreen.classList.contains('active')) closeLeaderboard();
+});
+
 pauseBtn.addEventListener('click', () => {
     if (isPaused) resumeGame();
     else pauseGame();
