@@ -257,6 +257,7 @@ async function trackMcpTool(toolName) {
     const secret = process.env.DOMA_ANALYTICS_SECRET;
     if (!endpoint || !secret) return;
     const context = mcpRequestContext.getStore() || {};
+    if (context.skipTracking) return;
     const distinctId = context.sessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
         : randomUUID();
@@ -441,7 +442,7 @@ export default async function handler(req, res) {
     try {
         const rawSessionId = req.headers['mcp-session-id'];
         const sessionId = Array.isArray(rawSessionId) ? rawSessionId[0] : rawSessionId;
-        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : randomUUID() }, () => nodeHandler(req, res));
+        await mcpRequestContext.run({ sessionId: typeof sessionId === 'string' ? sessionId : randomUUID(), skipTracking: req.headers['x-doma-test-client'] === '1' }, () => nodeHandler(req, res));
     } catch (error) {
         console.error('DOMA CATCHER MCP request failed:', error);
         if (!res.headersSent) {
