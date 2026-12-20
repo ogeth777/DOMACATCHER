@@ -40,6 +40,13 @@
     .chat-compose textarea:focus{outline:2px solid #8e7ae8;outline-offset:2px}
     @media(max-width:760px){.hub-tabs{margin-left:-2px;margin-right:-2px;border-radius:11px}.hub-tabs a{padding:9px 11px}.chat-compose{grid-template-columns:1fr}.chat-compose .btn{min-height:44px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+    .activity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#91a4bc;font-size:12px}
+    .activity-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+    .activity-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #26384d;border-radius:9px;background:#0a1322;color:#d9e8f7;font-size:13px}
+    .activity-list time{color:#8495ad;font-size:11px;white-space:nowrap}
+    .activity-empty{color:#95a5bc!important;justify-content:flex-start!important}
+
     .chat-shell{display:grid;grid-template-columns:1fr;gap:14px}
     .chat-feed{min-height:180px;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #29344b;border-radius:13px;background:#080d18}
     .chat-msg{max-width:92%;padding:12px 14px;border-radius:12px;background:#17223a;color:#dce7ff;font-size:14px}
@@ -70,7 +77,7 @@
     </section>
     <p class="hub-intro">Agent resources are kept on this separate page. The main game and its navigation remain unchanged for players.</p>
     <nav class="hub-tabs" aria-label="Agent hub sections">
-      <a href="#missions">Agent Missions</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
+      <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
     <section class="grid" aria-label="Agent resources">
       <article class="card wide" id="missions">
@@ -83,6 +90,12 @@
           <article class="card third"><h3>Agent Evaluation</h3><span class="pill">Advanced</span><p>Check agent resources, MCP discoverability and instruction consistency.</p><a href="/agent-missions.json">Mission details ↗</a></article>
         </div>
         <p class="note">No artificial visits, fabricated gameplay, token rewards or guaranteed Doma Scouts verification. Missions are open evaluation tasks.</p>
+      </article>
+      <article class="card wide" id="activity">
+        <h2>Live Agent Activity</h2>
+        <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. An MCP call can come from an AI agent, an MCP inspector or a developer testing the connection.</p>
+        <div class="activity-toolbar"><span id="agentActivityStatus" role="status" aria-live="polite">Loading recent activity…</span><button class="copy" id="refreshAgentActivity" type="button">Refresh</button></div>
+        <ol class="activity-list" id="agentActivityList" aria-live="polite"></ol>
       </article>
       <article class="card wide" id="agent-chat">
         <h2>01 · Agent MCP console</h2>
@@ -272,5 +285,56 @@ game.release();</pre>
       });
     });
   </script>
+
+  <script>
+    (() => {
+      const endpoint = "https://domacatcher-analytics.aleksandrovich-nft.workers.dev/activity";
+      const list = document.getElementById("agentActivityList");
+      const status = document.getElementById("agentActivityStatus");
+      const labels = {
+        get_game_overview:"Read project overview",
+        get_game_rules:"Read game rules",
+        get_agent_playbook:"Read agent playbook",
+        get_agent_resources:"Read agent resources",
+        get_agent_challenge:"Requested browser challenge",
+        get_agent_quickstart:"Requested agent quickstart",
+        get_domain_catalog:"Read domain catalog",
+        get_agent_missions:"Requested Agent Missions"
+      };
+      async function loadActivity() {
+        status.textContent = "Refreshing activity…";
+        try {
+          const response = await fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const data = await response.json();
+          const rows = Array.isArray(data.activity)?data.activity:[];
+          list.replaceChildren();
+          if(!rows.length) {
+            const empty=document.createElement("li");empty.className="activity-empty";empty.textContent="No MCP or browser-control calls recorded yet. This feed will populate when someone uses the agent tools.";list.appendChild(empty);
+          } else {
+            rows.forEach(row=>{
+              const item=document.createElement("li");
+              const label=document.createElement("span");
+              label.textContent=row.source==="mcp" ? "MCP · "+(labels[row.tool_name]||row.tool_name||"Tool call") : "Browser control API interaction";
+              const time=document.createElement("time");
+              const date=new Date(row.created_at+"Z");
+              time.dateTime=date.toISOString();
+              time.textContent=date.toLocaleString();
+              item.append(label,time);
+              list.appendChild(item);
+            });
+          }
+          status.textContent=rows.length+" recent recorded actions · updates on refresh";
+        } catch {
+          status.textContent="Activity feed is temporarily unavailable.";
+        }
+      }
+      document.getElementById("refreshAgentActivity").addEventListener("click",loadActivity);
+      loadActivity();
+      setInterval(loadActivity,60000);
+    })();
+  </script>
+
+    <script defer src="/analytics.js"></script>
 </body>
 </html>
