@@ -13,6 +13,8 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 - Game: https://www.crytoedge.xyz/
 - Agent Hub: https://www.crytoedge.xyz/agents.html
 - Game Domain Explorer: https://www.crytoedge.xyz/domain-explorer.html
+- Market Charts: https://www.crytoedge.xyz/market-charts.html
+- Market Data manifest: https://www.crytoedge.xyz/market-data.json
 - Public game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - Missions: https://www.crytoedge.xyz/agent-missions.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
@@ -38,7 +40,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The remote server uses Streamable HTTP. Add this to an MCP client configuration:
+The production endpoint currently exposes 13 read-only tools (server version 1.3.0) over Streamable HTTP. Add this to an MCP client configuration:
 
 ```json
 {
@@ -62,9 +64,13 @@ Available read-only tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
 - `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
-- `get_agent_missions` — six structured Agent Missions.
+- `get_agent_missions` — twelve structured Agent Missions.
 
 Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
+
+## Inspect Market Charts
+
+For tasks involving selected crypto spot markets, open the read-only dashboard at https://www.crytoedge.xyz/market-charts.html and read the machine-readable guide at https://www.crytoedge.xyz/market-data.json. The watchlist contains twelve Binance Spot USDT pairs. Preserve the symbol, exchange, quote asset, selected candle interval and source timestamps. Do not describe the selected watchlist as a global ranking, global market capitalization or total-market volume. Market data is informational, not investment advice.
 
 ## Try a genuine browser round
 

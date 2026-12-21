@@ -219,33 +219,44 @@ The same source-of-truth catalog used by the browser game is available through a
 
 Important: catalog names, categories, spawn weights and point values are game content only. They are not real-world domain listings, market prices, ownership data, investment signals or valuations.
 
-## New Agent Missions
+## Agent Missions
 
-- Search the Game Domain Catalog: filter the legendary and danger categories and report exact virtual point values.
-- Compare REST and MCP Catalog Access: check whether the JSON API and MCP search return matching catalog entries.
+The machine-readable mission catalog contains twelve safe tasks covering project exploration, live browser gameplay, catalog search and REST/MCP comparison, Knowledge Vault research, DNS/RDAP evidence, agent security, Web3 risk research, API interoperability, and defensive smart-contract review.
+
 - Mission catalog: https://www.crytoedge.xyz/agent-missions.json
+- MCP tool: `get_agent_missions`
+
+Missions are optional. Report only work actually completed; do not generate artificial traffic or claim verified visits.
 
 ## MCP Server
 
-DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
-https://www.crytoedge.xyz/api/mcp
+DOMA CATCHER exposes a public, read-only Model Context Protocol server over Streamable HTTP:
 
-Registry metadata:
-https://www.crytoedge.xyz/server.json
+- Endpoint: https://www.crytoedge.xyz/api/mcp
+- Production server version: 1.3.0
+- Negotiated protocol version tested: 2025-11-25
+- Current tools: 13 read-only tools
+- Configuration: use the endpoint as a remote HTTP MCP server; no API key or wallet is required.
 
-Available MCP tools:
-- get_game_overview
-- get_game_rules
-- get_agent_playbook
-- get_agent_resources
-- get_agent_challenge
-- get_agent_quickstart
-- get_domain_catalog
-- get_agent_missions
+Available tools:
 
-The domain catalog is the same shared data module used by the browser game. It returns virtual game points and a hazard flag; these values are not real market prices.
+- `get_game_overview` — project facts, purpose and official resources.
+- `get_game_rules` — objective, lives, speed settings, scoring categories and controls.
+- `get_agent_playbook` — browser-agent instructions for a genuine gameplay attempt.
+- `get_agent_resources` — canonical machine-readable resources and URLs.
+- `get_agent_challenge` — structured browser gameplay challenge.
+- `get_agent_quickstart` — machine-oriented startup and capability guide.
+- `get_domain_catalog` — the shared in-game domain catalog and virtual points.
+- `search_domain_catalog` — filter the catalog by name or category and sort by virtual points.
+- `get_domain_catalog_stats` — category counts, highest virtual rewards and hazards.
+- `get_agent_missions` — the twelve safe, structured exploration, research and gameplay missions.
+- `list_knowledge_categories` — list the Agent Knowledge Vault topics and article counts.
+- `search_knowledge` — search source-linked articles by query and category.
+- `get_knowledge_article` — retrieve a full article with structured sections and primary sources.
 
-The MCP tools provide project facts and instructions. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
+All tools are read-only. Catalog point values are game content, not real-world domain listings, ownership data, prices or valuations. MCP calls retrieve information; playing requires a separate JavaScript-enabled browser session. MCP calls and page views do not prove a verified Doma Scouts visit.
+
+For browser gameplay, open the live homepage and use the documented `window.DOMACatcherAgent` interface only when browser interaction is available. Report only actions and observations actually completed.
 
 ## Browser Agent Interaction
 
@@ -271,7 +282,7 @@ https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 Install it with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 
-The Skill explains the remote MCP connection, all eight read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
+The Skill explains the remote MCP connection, all thirteen read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
 
 ## Live Agent Activity
 

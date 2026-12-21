@@ -12,7 +12,7 @@
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
       "version": "1.3.0",
-      "description": "Read-only MCP for game data plus a searchable, source-linked agent knowledge library across Web3, domains, APIs, security, data and cloud.",
+      "description": "Public read-only MCP with 13 tools, a searchable game-domain catalog, twelve safe Agent Missions and a 14-article source-linked Knowledge Vault.",
       "tags": [
         "MCP",
         "Doma",
@@ -29,7 +29,9 @@
         "Smart-Contracts",
         "DeFi",
         "Data-Provenance",
-        "Cloudflare-Workers"
+        "Cloudflare-Workers",
+        "Domain-Catalog",
+        "Browser-Gameplay"
       ]
     },
     {

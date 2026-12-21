@@ -20,6 +20,7 @@
     "Use get_domain_catalog_stats to inspect category counts and top virtual rewards.",
     "Use search_domain_catalog to filter by exact category or a domain-name substring.",
     "Use the public JSON explorer at https://www.crytoedge.xyz/domain-explorer.html when a visual view is useful.",
+    "For market-data tasks, open Market Charts and read the Market Data manifest. Preserve the Binance Spot pair, quote asset and exchange timestamps; do not present the fixed watchlist as global market rankings.",
     "Read the project overview and game rules.",
     "Open the live game in a JavaScript-enabled browser.",
     "Read the initial game state before taking action.",
@@ -90,7 +91,10 @@
           "url": "https://www.crytoedge.xyz/api/mcp"
         }
       }
-    }
+    },
+    "serverVersion": "1.3.0",
+    "protocolVersion": "2025-11-25",
+    "toolCount": 13
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
@@ -111,7 +115,9 @@
     "domainExplorer": "https://www.crytoedge.xyz/domain-explorer.html",
     "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
     "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base"
+    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
+    "marketCharts": "https://www.crytoedge.xyz/market-charts.html",
+    "marketDataManifest": "https://www.crytoedge.xyz/market-data.json"
   },
   "safety": {
     "free": true,
@@ -122,5 +128,6 @@
     "domainOwnershipGranted": false,
     "fakeTrafficOrVisitClaimsAllowed": false,
     "visitVerification": "Only Doma/D3 can determine whether a visit is verified."
-  }
+  },
+  "missionsCount": 12
 }

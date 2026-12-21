@@ -5,7 +5,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Play:** https://www.crytoedge.xyz/  
 **Market Charts:** https://www.crytoedge.xyz/market-charts.html  
 **Market data guide:** https://www.crytoedge.xyz/market-data.json  
-**AI agent guide:** https://www.crytoedge.xyz/agents.html
+**AI agent guide:** https://www.crytoedge.xyz/agents.html  
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
 **Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
@@ -16,7 +16,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; current MCP smoke tests cover 10 tools)  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; the production MCP endpoint exposes 13 read-only tools and the smoke workflow checks the full tool set)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
@@ -101,7 +101,7 @@ On the live homepage, after the game script loads, browser automation agents tha
 
 This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
 
-## Official MCP Registry\n\nThe public read-only remote MCP server is listed in `server.json`. The `publish-mcp-registry.yml` workflow validates the live endpoint and publishes it using GitHub Actions OIDC. Check the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher).\n\n## Installable Agent Skill
+## Installable Agent Skill
 
 Install the reusable project skill into a compatible coding agent with:
 
@@ -119,6 +119,8 @@ The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page s
 - [Agent guide](https://www.crytoedge.xyz/agents.html)
 - [Game Domain Explorer](https://www.crytoedge.xyz/domain-explorer.html)
 - [Public game catalog API](https://www.crytoedge.xyz/api/domain-catalog)
+- [Market Charts](https://www.crytoedge.xyz/market-charts.html)
+- [Market data manifest](https://www.crytoedge.xyz/market-data.json)
 - [Agent manifest](https://www.crytoedge.xyz/agent.json)
 - [About](https://www.crytoedge.xyz/about.html)
 - [FAQ](https://www.crytoedge.xyz/faq.html)
