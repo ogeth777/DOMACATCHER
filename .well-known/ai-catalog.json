@@ -31,6 +31,23 @@
         "Data-Provenance",
         "Cloudflare-Workers"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:market-charts",
+      "displayName": "Market Charts Data Guide",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/market-data.json",
+      "version": "1.0",
+      "description": "Machine-readable guide to a read-only cryptocurrency spot watchlist, Binance market ticker and kline endpoints, chart intervals and data limitations.",
+      "tags": [
+        "Market-Charts",
+        "Crypto",
+        "Market-Data",
+        "Binance-Spot",
+        "Public-API",
+        "Price-History",
+        "AI-Agents"
+      ]
     }
   ]
 }
