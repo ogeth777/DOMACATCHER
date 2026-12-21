@@ -25,7 +25,7 @@ assert.ok(!pkg.dependencies?.["@d3-inc/d3-dna-vercel-middleware"]);
 assert.ok(worker.includes('from "@d3-inc/d3-edge-cloudflare-adapter"'));
 assert.ok(worker.includes('env.PREVIEW_MODE === "true"'));
 assert.ok(worker.includes('request.headers.get("x-doma-test-client") === "1"'));
-assert.ok(worker.includes("Leaderboard writes are disabled on preview deployments"));
+assert.ok(worker.includes("Leaderboard writes are disabled on this preview deployment"));
 assert.ok(worker.includes("{ ok: true, stored: false, preview: true }"));
 assert.ok(ignoreText.includes(".wrangler/"));
 assert.ok(ignoreText.includes("bun.lock"));
