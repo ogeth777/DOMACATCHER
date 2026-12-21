@@ -464,7 +464,18 @@ async function handleLeaderboard(request, env) {
 const domacatcherHandler = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/health") return json({ ok: true, service: "domacatcher-preview", version: SERVER_VERSION, assets: Boolean(env.ASSETS), database: Boolean(env.DB) }, 200, apiCors(request));
+    if (url.pathname === "/health") {
+      const preview = env.PREVIEW_MODE === "true";
+      return json({
+        ok: true,
+        service: "domacatcher-preview",
+        version: SERVER_VERSION,
+        assets: Boolean(env.ASSETS),
+        database: !preview && Boolean(env.DB),
+        preview,
+        storage: preview ? "unbound on preview" : (env.DB ? "Cloudflare D1" : "unavailable")
+      }, 200, apiCors(request));
+    }
     if (url.pathname === "/api/mcp") return handleMcp(request, env, ctx);
     if (url.pathname === "/api/domain-catalog") return handleDomainCatalog(request);
     if (url.pathname === "/api/knowledge-base") return handleKnowledgeBase(request);

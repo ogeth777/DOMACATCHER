@@ -80,6 +80,8 @@ assert.ok(analyticsApi.includes("'browser_api_used'"));
 assert.ok(analyticsApi.includes('DOMA_ANALYTICS_URL'));
 assert.equal(wrangler.vars.PREVIEW_MODE, 'true');
 assert.equal(wrangler.observability.redact_query_string, true);
+assert.equal(wrangler.d1_databases, undefined, 'Preview Worker must not bind the production D1 database');
+assert.ok(cloudflareWorker.includes('storage: preview ? "unbound on preview"'));
 assert.ok(cloudflareWorker.includes('env.PREVIEW_MODE === "true" || request.headers.get("x-doma-test-client") === "1"'));
 assert.ok(cloudflareWorker.includes('Leaderboard writes are disabled on this preview deployment.'));
 assert.ok(cloudflareWorker.includes('Analytics writes are disabled on preview'));

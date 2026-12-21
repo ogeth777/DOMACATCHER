@@ -7,7 +7,7 @@ This branch contains the Cloudflare Worker runtime for the DOMA CATCHER site.
 - Worker: `domacatcher-preview`
 - Entrypoint: `cloudflare/worker.js`
 - Static assets: repository root, excluding files in `.assetsignore`
-- D1 binding: `DB` → `domacatcher-leaderboard`
+- D1 binding: none (the preview Worker is intentionally unbound)
 - Preview URL: `https://domacatcher-preview.aleksandrovich-nft.workers.dev`
 
 Cloudflare Workers Builds watches the `cloudflare-migration` branch and automatically runs `npx wrangler deploy` after each push.
@@ -28,9 +28,9 @@ Do not put the key in Git, `wrangler.jsonc`, build variables or chat. Do not ena
 
 ## Preview safeguards
 
-- `PREVIEW_MODE=true` prevents the preview Worker from writing MCP activity or analytics to the shared D1 database.
+- The preview Worker has no D1 binding. The production database remains attached only to the production service.
+- `PREVIEW_MODE=true` keeps MCP activity and analytics writes disabled as an additional safeguard.
 - The preview leaderboard route allows read-only requests. The game uses this local route on the preview hostname, so it cannot submit a score to the production leaderboard.
-- The D1 binding remains attached for compatibility, but preview code must not write to it.
 - `redact_query_string=true` removes URL query values from persisted Worker request logs.
 - Static assets receive `noindex`, `nosniff`, referrer, clickjacking, and permissions-policy headers.
 

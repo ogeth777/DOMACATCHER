@@ -155,6 +155,14 @@ if (analyticsHealth.preview === true) {
 } else if (analyticsHealth.ready !== true) {
   throw new Error('Production analytics endpoint is not ready');
 }
+if (analyticsHealth.preview === true) {
+  const healthResponse = await fetch(new URL('/health', endpoint), { headers: { accept: 'application/json' } });
+  if (!healthResponse.ok) throw new Error(`Preview health check: HTTP ${healthResponse.status}`);
+  const health = await healthResponse.json();
+  if (health.database !== false || health.preview !== true || health.storage !== 'unbound on preview') {
+    throw new Error('Preview Worker must not have a D1 database binding');
+  }
+}
 const detailedHealthAvailable = typeof analyticsHealth.posthogConfigured === 'boolean' || typeof analyticsHealth.activityRelayConfigured === 'boolean';
 if (analyticsHealth.preview !== true && detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
   throw new Error('PostHog or D1 activity relay is not configured in production');
