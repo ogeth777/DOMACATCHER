@@ -161,5 +161,6 @@
     "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
     "openapi": "https://www.crytoedge.xyz/openapi.json"
-  }
+  },
+  "agent_activity_semantics": "The public Agent Activity feed shows MCP tool calls and browser-control API actions only. It is not a count of unique agents, D3 DNA verified visits, or Doma Scouts points. Only Doma/D3 can determine which real-agent visits qualify."
 }
