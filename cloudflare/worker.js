@@ -193,9 +193,10 @@ async function recordWebEvent(env, body) {
   if (!env.DB) return false;
   const event = typeof body.event === "string" ? body.event : "";
   const source = typeof body.source === "string" ? body.source : "web";
-  if (!ALLOWED_EVENTS.has(event) || !["web", "browser_api"].includes(source)) return false;
-  if (source === "browser_api" && (event !== "browser_api_used" || !ALLOWED_BROWSER_METHODS.has(body.method))) return false;
   const props = body.properties && typeof body.properties === "object" ? body.properties : {};
+  const browserMethod = typeof body.method === "string" ? body.method : (typeof props.method === "string" ? props.method : "");
+  if (!ALLOWED_EVENTS.has(event) || !["web", "browser_api"].includes(source)) return false;
+  if (source === "browser_api" && (event !== "browser_api_used" || !ALLOWED_BROWSER_METHODS.has(browserMethod))) return false;
   const page = typeof props.page === "string" ? props.page.slice(0, 120).replace(/[^a-zA-Z0-9/_-]/g, "") : "";
   if (source === "web") {
     const day = new Date().toISOString().slice(0, 10);
@@ -204,13 +205,12 @@ async function recordWebEvent(env, body) {
   } else {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_activity (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT NOT NULL, source TEXT NOT NULL, tool_name TEXT, page TEXT, session_hash TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
     try { await env.DB.prepare("ALTER TABLE agent_activity ADD COLUMN session_hash TEXT").run(); } catch (_) {}
-    await env.DB.prepare("INSERT INTO agent_activity(event_name, source, tool_name, page, session_hash) VALUES(?, ?, ?, ?, NULL)").bind(event, source, body.method, page).run();
+    await env.DB.prepare("INSERT INTO agent_activity(event_name, source, tool_name, page, session_hash) VALUES(?, ?, ?, ?, NULL)").bind(event, source, browserMethod, page).run();
   }
   return true;
 }
 
 async function callTool(name, args, env, origin, request, ctx) {
-  const empty = {};
   switch (name) {
     case "get_game_overview": return overview(origin);
     case "get_game_rules": return GAME_RULES;
@@ -377,6 +377,9 @@ async function handleKnowledgeBase(request) {
 
 async function handleAnalytics(request, env) {
   const headers = apiCors(request);
+  const origin = request.headers.get("Origin") || "";
+  const requestOrigin = new URL(request.url).origin;
+  if (origin && origin !== requestOrigin && !PRODUCTION_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, headers);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (request.method === "GET") return json({ service: "domacatcher-analytics", ready: Boolean(env.DB), storage: "Cloudflare D1" }, 200, headers);
   if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405, headers);
@@ -405,7 +408,12 @@ async function handleLeaderboard(request) {
   headers.set("Origin", "https://www.crytoedge.xyz");
   headers.delete("Host");
   try {
-    return await fetch(new Request(target, { method: request.method, headers, body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body, redirect: "manual" }));
+    const upstream = await fetch(new Request(target, { method: request.method, headers, body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body, redirect: "manual" }));
+    const responseHeaders = new Headers(upstream.headers);
+    const cors = apiCors(request);
+    for (const [key, value] of Object.entries(cors)) responseHeaders.set(key, value);
+    responseHeaders.set("Cache-Control", "no-store");
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: responseHeaders });
   } catch (_) {
     return json({ error: "Leaderboard service temporarily unavailable" }, 502, apiCors(request));
   }
