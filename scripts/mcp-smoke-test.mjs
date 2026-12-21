@@ -148,16 +148,22 @@ const analyticsUrl = new URL('/api/analytics', endpoint);
 const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
 if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
 const analyticsHealth = await analyticsResponse.json();
-if (analyticsHealth.ready !== true) throw new Error('Production analytics endpoint is not ready');
+if (analyticsHealth.preview === true) {
+  if (analyticsHealth.ready !== false || analyticsHealth.storage !== 'disabled on preview') {
+    throw new Error('Preview analytics must remain write-disabled');
+  }
+} else if (analyticsHealth.ready !== true) {
+  throw new Error('Production analytics endpoint is not ready');
+}
 const detailedHealthAvailable = typeof analyticsHealth.posthogConfigured === 'boolean' || typeof analyticsHealth.activityRelayConfigured === 'boolean';
-if (detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
+if (analyticsHealth.preview !== true && detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
   throw new Error('PostHog or D1 activity relay is not configured in production');
 }
 
 console.log(JSON.stringify({
   endpoint,
   analyticsHealth,
-  analyticsHealthMode: detailedHealthAvailable ? 'full' : 'legacy-ready',
+  analyticsHealthMode: analyticsHealth.preview === true ? 'preview-isolated' : (detailedHealthAvailable ? 'full' : 'legacy-ready'),
   protocolVersion: initialized.protocolVersion,
   server: initialized.serverInfo,
   toolCount: names.length,

@@ -179,7 +179,7 @@ async function sessionHash(env, request) {
 }
 
 async function recordMcpCall(env, request, toolName) {
-  if (!env.DB || env.PREVIEW_MODE === "true") return;
+  if (!env.DB || env.PREVIEW_MODE === "true" || request.headers.get("x-doma-test-client") === "1") return;
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_activity (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT NOT NULL, source TEXT NOT NULL, tool_name TEXT, page TEXT, session_hash TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
     try { await env.DB.prepare("ALTER TABLE agent_activity ADD COLUMN session_hash TEXT").run(); } catch (_) {}
@@ -191,7 +191,7 @@ async function recordMcpCall(env, request, toolName) {
 }
 
 async function recordWebEvent(env, body) {
-  if (!env.DB) return false;
+  if (!env.DB || env.PREVIEW_MODE === "true") return false;
   const event = typeof body.event === "string" ? body.event : "";
   const source = typeof body.source === "string" ? body.source : "web";
   const props = body.properties && typeof body.properties === "object" ? body.properties : {};
@@ -382,7 +382,15 @@ async function handleAnalytics(request, env) {
   const requestOrigin = new URL(request.url).origin;
   if (origin && origin !== requestOrigin && !PRODUCTION_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, headers);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-  if (request.method === "GET") return json({ service: "domacatcher-analytics", ready: Boolean(env.DB) && env.PREVIEW_MODE !== "true", preview: env.PREVIEW_MODE === "true", storage: "Cloudflare D1" }, 200, headers);
+  if (request.method === "GET") {
+    const preview = env.PREVIEW_MODE === "true";
+    return json({
+      service: "domacatcher-analytics",
+      ready: Boolean(env.DB) && !preview,
+      preview,
+      storage: preview ? "disabled on preview" : "Cloudflare D1"
+    }, 200, headers);
+  }
   if (env.PREVIEW_MODE === "true") return json({ ok: true, stored: false, preview: true }, 202, headers);
   if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405, headers);
   let body;
@@ -407,6 +415,11 @@ async function servePreviewAsset(request, env) {
   const headers = new Headers(response.headers);
   headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("Cache-Control", "no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -415,8 +428,13 @@ async function servePreviewAsset(request, env) {
 }
 
 async function handleLeaderboard(request, env) {
-  if (env.PREVIEW_MODE === "true" && request.method !== "GET" && request.method !== "HEAD") {
-    return json({ error: "Leaderboard writes are disabled on preview deployments.", preview: true }, 403, apiCors(request));
+  if (env.PREVIEW_MODE === "true") {
+    const cors = apiCors(request);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (!["GET", "HEAD"].includes(request.method)) {
+      cors["Allow"] = "GET, HEAD, OPTIONS";
+      return json({ error: "Leaderboard writes are disabled on this preview deployment.", preview: true }, 405, cors);
+    }
   }
   const incoming = new URL(request.url);
   const target = new URL("https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev/");

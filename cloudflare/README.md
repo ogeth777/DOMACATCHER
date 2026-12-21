@@ -28,4 +28,10 @@ Do not put the key in Git, `wrangler.jsonc`, build variables or chat. Do not ena
 
 ## Preview safeguards
 
-The preview Worker adds `X-Robots-Tag: noindex, nofollow` to static responses and also ships a root `_headers` file. The main domain is not attached to this preview Worker.
+- `PREVIEW_MODE=true` prevents the preview Worker from writing MCP activity or analytics to the shared D1 database.
+- The preview leaderboard route allows read-only requests. The game uses this local route on the preview hostname, so it cannot submit a score to the production leaderboard.
+- The D1 binding remains attached for compatibility, but preview code must not write to it.
+- `redact_query_string=true` removes URL query values from persisted Worker request logs.
+- Static assets receive `noindex`, `nosniff`, referrer, clickjacking, and permissions-policy headers.
+
+The main domain is not attached to this preview Worker.
