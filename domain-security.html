@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Domain Security Audit | DOMA CATCHER</title>
+  <meta name="description" content="Read-only DNS evidence audit for MX, SPF, DMARC, CAA, DNSSEC, MTA-STS and SMTP TLS reporting.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-security.html">
+  <link rel="alternate" type="application/json" href="/api/domain-security?domain=example.com" title="Domain Security Audit JSON API">
+  <link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI 3.1 schema">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff;--green:#73e6b2;--yellow:#f6d36b;--red:#ff9292}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(1060px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0}.brand{font-weight:850;letter-spacing:.04em;color:var(--text);text-decoration:none}.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+    .hero{padding:42px 0 24px;max-width:850px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,58px);letter-spacing:-.045em;line-height:1.04;margin:10px 0}.hero p{color:var(--muted);font-size:18px}
+    .panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#172033,#101725);padding:22px;margin:18px 0}.form{display:grid;grid-template-columns:1fr auto;gap:10px}.form input{min-width:0;padding:14px 15px;border:1px solid #3a4967;border-radius:10px;background:#080d18;color:var(--text);font:inherit}.btn{border:1px solid #6559aa;border-radius:10px;padding:12px 18px;background:linear-gradient(110deg,#7252d8,#365dd2);color:white;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.hint{font-size:13px;color:#91a1bb}
+    .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.summary>div{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1422}.summary strong{display:block;font-size:26px}.summary span{font-size:12px;color:var(--muted)}
+    .findings{display:grid;gap:10px}.finding{padding:15px;border:1px solid var(--line);border-radius:12px;background:#101827}.finding h3{margin:0 0 5px;font-size:16px}.finding p{margin:5px 0;color:var(--muted)}.severity{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;border:1px solid #52627c;border-radius:999px;padding:2px 8px;margin-right:8px}.pass{color:var(--green);border-color:#356a5b}.warning{color:var(--yellow);border-color:#78653b}.info{color:#aac9f5}.unknown{color:#d4b8ff}
+    details{margin-top:12px}summary{cursor:pointer;color:#cbd8f3;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#080d18;border:1px solid #26334c;border-radius:10px;padding:14px;font-size:12px;color:#dce7ff}
+    .note{border-left:3px solid var(--yellow);padding:7px 0 7px 14px;color:#c7d4e7}.footer{border-top:1px solid var(--line);padding:26px 0 45px;color:#8693ab;font-size:13px;margin-top:45px}
+    @media(max-width:680px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:1fr}.form .btn{width:100%}.top{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="/">DOMA CATCHER</a>
+    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/knowledge.html">Knowledge Vault</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Read-only domain research</span>
+      <h1>Domain Security Audit</h1>
+      <p>Inspect public DNS evidence for email authentication and domain issuance controls. The audit checks MX, SPF, DMARC, CAA, DNSSEC-related DS records, MTA-STS discovery and SMTP TLS reporting.</p>
+    </section>
+    <section class="panel" aria-labelledby="audit-heading">
+      <h2 id="audit-heading">Run a public DNS audit</h2>
+      <form class="form" id="audit-form">
+        <label class="sr-only" for="domain">Domain name</label>
+        <input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" maxlength="253" placeholder="example.com" required>
+        <button class="btn" id="audit-button" type="submit">Run audit</button>
+      </form>
+      <p class="hint" id="status" role="status" aria-live="polite">Enter a domain name only, without https:// or a path. Queries are read-only.</p>
+    </section>
+    <section id="output" aria-live="polite" hidden>
+      <div class="summary" id="summary"></div>
+      <section class="panel"><h2>Findings</h2><div class="findings" id="findings"></div></section>
+      <section class="panel"><h2>DNS evidence</h2><p class="hint">Returned records are shown with their query name, resolver status, TTL and DNSSEC authenticated-data indication. Mailto destinations in TXT records are redacted.</p><details><summary>Show raw JSON evidence</summary><pre id="raw"></pre></details></section>
+    </section>
+    <section class="panel">
+      <h2>What this audit can and cannot tell you</h2>
+      <p>It reports publicly visible DNS answers and simple policy-record observations. A missing optional record is not automatically a vulnerability; mail-related checks are interpreted in the context of whether MX records exist.</p>
+      <p class="note">This is not a penetration test, vulnerability scan, mail-delivery test, certificate check or guarantee that a domain or website is safe. It does not change DNS or registrar settings, and it does not prove legal ownership.</p>
+      <p class="hint">Evidence and terminology follow published technical standards: <a href="https://www.rfc-editor.org/rfc/rfc7208">SPF</a>, <a href="https://www.rfc-editor.org/rfc/rfc7489">DMARC</a>, <a href="https://www.rfc-editor.org/rfc/rfc8659">CAA</a>, <a href="https://www.rfc-editor.org/rfc/rfc8461">MTA-STS</a>, <a href="https://www.rfc-editor.org/rfc/rfc8460">SMTP TLS reporting</a> and <a href="https://www.rfc-editor.org/rfc/rfc4034">DNSSEC DS records</a>.</p>
+      <p><a href="/api/domain-security?domain=example.com">Open the JSON API example</a> · <a href="/openapi.json">OpenAPI 3.1</a> · <a href="/api/mcp">MCP server info</a></p>
+    </section>
+  </main>
+  <footer class="wrap footer"><p>DOMA CATCHER · Built for the Doma community.</p><p><a href="/agents.html">Agent Hub</a> · <a href="/domain-intelligence.html">Domain Intelligence Lab</a> · <a href="/knowledge.html">Knowledge Vault</a> · <a href="/">Play the game</a></p></footer>
+<script>
+(() => {
+  const form=document.getElementById('audit-form');
+  const input=document.getElementById('domain');
+  const button=document.getElementById('audit-button');
+  const status=document.getElementById('status');
+  const output=document.getElementById('output');
+  const summary=document.getElementById('summary');
+  const findings=document.getElementById('findings');
+  const raw=document.getElementById('raw');
+  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(className)e.className=className;return e;};
+  function render(data){
+    summary.replaceChildren();
+    for(const [key,label] of [['pass','Observed controls'],['warning','Review items'],['info','Informational'],['unknown','Unclear']]){
+      const cell=node('div');cell.append(node('strong',data.summary[key]||0),node('span',label));summary.append(cell);
+    }
+    findings.replaceChildren();
+    for(const item of data.findings){
+      const card=node('article',undefined,'finding');
+      const badge=node('span',item.severity,'severity '+item.severity);
+      const heading=node('h3');heading.append(badge,document.createTextNode(item.title));
+      card.append(heading,node('p',item.detail),node('p','Evidence: '+item.evidence.join(', '),'hint'));
+      findings.append(card);
+    }
+    raw.textContent=JSON.stringify(data,null,2);
+    output.hidden=false;
+  }
+  async function audit(domain){
+    button.disabled=true;output.hidden=true;status.textContent='Querying public DNS records…';
+    try{
+      const response=await fetch('/api/domain-security?domain='+encodeURIComponent(domain),{headers:{Accept:'application/json'}});
+      const data=await response.json();
+      if(!response.ok||!data.ok)throw new Error(data.error||'Audit failed');
+      render(data);status.textContent='Audit completed for '+data.domain+' at '+new Date(data.checkedAt).toLocaleString()+'.';
+      history.replaceState(null,'','?domain='+encodeURIComponent(domain));
+    }catch(error){status.textContent=error.message||'Audit failed. Try again later.';}
+    finally{button.disabled=false;}
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();audit(input.value.trim());});
+  const initial=new URLSearchParams(location.search).get('domain');
+  if(initial){input.value=initial;audit(initial);}
+})();
+</script>
+</body>
+</html>
