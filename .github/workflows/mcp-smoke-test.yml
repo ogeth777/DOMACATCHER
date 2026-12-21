@@ -60,11 +60,10 @@ jobs:
           for attempt in $(seq 1 60); do
             if [[ "$GITHUB_REF_NAME" == "cloudflare-migration" ]]; then
               health="$(curl --fail --silent "$HEALTH_URL" || true)"
-              if echo "$health" | grep -q '"database":true' && echo "$health" | grep -q '"productionDatabase":false' && echo "$health" | grep -q '"storage":"isolated preview D1"'; then
-                if curl --fail --silent "$MCP_URL" >/dev/null; then
-                  echo "Cloudflare preview is deployed with its isolated D1 database."
-                  exit 0
-                fi
+              mcp_meta="$(curl --fail --silent "$MCP_URL" || true)"
+              if echo "$health" | grep -q '"database":true' && echo "$health" | grep -q '"productionDatabase":false' && echo "$health" | grep -q '"storage":"isolated preview D1"' && echo "$mcp_meta" | grep -q '"version":"1.4.0"'; then
+                echo "Cloudflare preview is deployed with isolated D1 and MCP 1.4.0."
+                exit 0
               fi
             elif curl --fail --silent "$MCP_URL" >/dev/null; then
               echo "Production MCP endpoint is responding."
