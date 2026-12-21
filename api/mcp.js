@@ -3,7 +3,7 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
-import { getPublicDomainCatalog } from '../domain-catalog.js';
+import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -34,7 +34,9 @@ const GAME_OVERVIEW = {
         activity: 'https://www.crytoedge.xyz/agents.html#activity',
         activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
-        mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp'
+        mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
+        domainExplorer: 'https://www.crytoedge.xyz/domain-explorer.html',
+        domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog'
     }
 };
 
@@ -64,6 +66,9 @@ const AGENT_PLAYBOOK = {
     liveGame: 'https://www.crytoedge.xyz/',
     guide: 'https://www.crytoedge.xyz/agents.html',
     recommendedFlow: [
+        'Use get_domain_catalog_stats to understand the game catalog categories.',
+        'Use search_domain_catalog to find entries by name or category; these are virtual game items, not real domain listings.',
+        'Open the public domain explorer if a visual view is useful: https://www.crytoedge.xyz/domain-explorer.html.',
         'Open the live game in a browser.',
         'Read window.DOMACatcherAgent.getState() after game.js loads.',
         'Read getCapabilities() to confirm the available controls.',
@@ -309,7 +314,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.1.1' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.2.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -395,6 +400,42 @@ function buildServer() {
             priceDisclaimer: 'These are game values, not real-world domain prices or valuations.',
             domains: getPublicDomainCatalog()
         }); }
+    );
+
+    server.registerTool(
+        'search_domain_catalog',
+        {
+            title: 'Search the DOMA CATCHER game domain catalog',
+            description: 'Search or filter the exact shared game catalog by domain-name substring and category (common, rare, legendary, danger). Sort by virtual game points or name. Results are game content, not real domain listings or market valuations.',
+            inputSchema: z.object({
+                query: z.string().trim().max(80).optional(),
+                category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional(),
+                sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional(),
+                limit: z.number().int().min(1).max(30).optional()
+            })
+        },
+        async (args) => {
+            await trackMcpTool('search_domain_catalog');
+            return textResult(searchPublicDomainCatalog({
+                query: args.query || '',
+                category: args.category || 'all',
+                sort: args.sort || 'points_desc',
+                limit: args.limit || 10
+            }));
+        }
+    );
+
+    server.registerTool(
+        'get_domain_catalog_stats',
+        {
+            title: 'Get DOMA CATCHER game catalog statistics',
+            description: 'Summarize the shared game catalog by category and list the highest virtual point rewards and hazards. These are game statistics, not real domain market data.',
+            inputSchema: z.object({})
+        },
+        async () => {
+            await trackMcpTool('get_domain_catalog_stats');
+            return textResult(getPublicDomainCatalogSummary());
+        }
     );
 
     server.registerTool(
