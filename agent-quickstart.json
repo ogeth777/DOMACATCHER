@@ -111,7 +111,8 @@
     "domainExplorer": "https://www.crytoedge.xyz/domain-explorer.html",
     "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
     "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base"
+    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
+    "openapi": "https://www.crytoedge.xyz/openapi.json"
   },
   "safety": {
     "free": true,
@@ -122,5 +123,10 @@
     "domainOwnershipGranted": false,
     "fakeTrafficOrVisitClaimsAllowed": false,
     "visitVerification": "Only Doma/D3 can determine whether a visit is verified."
+  },
+  "openapi": {
+    "url": "https://www.crytoedge.xyz/openapi.json",
+    "version": "3.1.0",
+    "purpose": "Discover the public read-only JSON APIs and MCP JSON-RPC endpoint."
   }
 }
