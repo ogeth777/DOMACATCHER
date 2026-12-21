@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const [packageText, wranglerText, ignoreText, worker, indexHtml, agentsHtml, robots, openapiText] = await Promise.all([
+  readFile("package.json", "utf8"),
+  readFile("wrangler.jsonc", "utf8"),
+  readFile(".assetsignore", "utf8"),
+  readFile("cloudflare/worker.js", "utf8"),
+  readFile("index.html", "utf8"),
+  readFile("agents.html", "utf8"),
+  readFile("robots.txt", "utf8"),
+  readFile("openapi.json", "utf8")
+]);
+
+const pkg = JSON.parse(packageText);
+const config = JSON.parse(wranglerText);
+const openapi = JSON.parse(openapiText);
+
+assert.equal(config.name, "domacatcher-preview");
+assert.equal(config.main, "cloudflare/worker.js");
+assert.equal(config.vars.PREVIEW_MODE, "true");
+assert.equal(config.d1_databases?.[0]?.database_id, "ab427abd-38a7-4ed4-ac60-98020a1d197d");
+assert.equal(pkg.dependencies?.["@d3-inc/d3-edge-cloudflare-adapter"], "0.5.0");
+assert.ok(!pkg.dependencies?.["@d3-inc/d3-dna-vercel-middleware"]);
+assert.ok(worker.includes('from "@d3-inc/d3-edge-cloudflare-adapter"'));
+assert.ok(worker.includes('env.PREVIEW_MODE === "true"'));
+assert.ok(worker.includes('request.headers.get("x-doma-test-client") === "1"'));
+assert.ok(worker.includes("Leaderboard writes are disabled on preview deployments"));
+assert.ok(worker.includes("{ ok: true, stored: false, preview: true }"));
+assert.ok(ignoreText.includes(".wrangler/"));
+assert.ok(ignoreText.includes("bun.lock"));
+assert.ok(ignoreText.includes("*.map"));
+assert.ok(indexHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
+assert.ok(agentsHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
+assert.ok(robots.includes("Disallow: /"));
+assert.equal(openapi.openapi, "3.1.0");
+assert.ok(openapi.servers.some(server => server.url.includes("domacatcher-preview")));
+assert.ok(openapi.paths["/api/mcp"]);
+assert.ok(openapi.paths["/api/domain-catalog"]);
+assert.ok(openapi.paths["/api/knowledge-base"]);
+
+console.log("Cloudflare migration integrity: PASS");
+console.log("Preview isolation, D3 adapter, D1 binding, noindex, OpenAPI, and build-artifact exclusions are valid.");
