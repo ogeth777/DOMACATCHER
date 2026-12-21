@@ -401,6 +401,18 @@ async function handleAnalytics(request, env) {
   }
 }
 
+async function servePreviewAsset(request, env) {
+  const response = await env.ASSETS.fetch(request);
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 async function handleLeaderboard(request) {
   const incoming = new URL(request.url);
   const target = new URL("https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev/");
@@ -430,7 +442,7 @@ const domacatcherHandler = {
     if (url.pathname === "/api/analytics") return handleAnalytics(request, env);
     if (url.pathname === "/api/leaderboard") return handleLeaderboard(request);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not Found" }, 404, apiCors(request));
-    return env.ASSETS.fetch(request);
+    return servePreviewAsset(request, env);
   }
 };
 
