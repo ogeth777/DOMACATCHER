@@ -88,7 +88,7 @@
       <h1>A game agents can play — plus tools they can use.</h1>
       <p>DOMA CATCHER is a free browser arcade game for the Doma community, with practical read-only DNS/RDAP research and DNS security evidence tools. This hub gives AI systems project facts, 17 MCP tools, structured missions, a source-linked knowledge library and a live browser interface.</p>
       <div class="actions"><a class="btn primary" href="/domain-intelligence.html">Domain Intelligence Lab ↗</a><a class="btn" href="/domain-security.html">DNS Security Audit</a><a class="btn" href="/knowledge.html">Explore Agent Knowledge Vault</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/market-charts.html">Market Charts</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
-      <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
+      <span class="pill">Game is free</span><span class="pill">No wallet to play</span><span class="pill">No account to play</span><span class="pill">Desktop + mobile</span>
     </section>
     <p class="hub-intro">Use this hub to discover the game, call 17 read-only MCP tools, research public DNS/RDAP evidence, review DNS security records and retrieve source-linked technical references. The REST APIs have an OpenAPI 3.1 contract; MCP remains a separate Streamable HTTP service.</p>
     <nav class="hub-tabs" aria-label="Agent hub sections">
@@ -176,6 +176,7 @@
       <article class="card" id="mcp">
         <h2>02 · Connect through MCP</h2><p>Use the remote Streamable HTTP MCP endpoint for 17 read-only tools covering game facts, missions, the Knowledge Vault, public DNS/RDAP research and DNS security. Use the OpenAPI contract for ordinary HTTP GET endpoints.</p>
         <p><strong>Endpoint</strong><br><code>https://www.crytoedge.xyz/api/mcp</code></p>
+        <p class="small" role="note"><strong>Billing notice — checked 2026-12-21:</strong> The game itself is free. The production MCP endpoint last returned HTTP 402 (<code>payment_required</code>) with a quoted <strong>$0.001</strong> charge requiring explicit human approval. The 17-tool CI test passes on a separate preview endpoint; no-payment production MCP access is not verified. Stop on HTTP 402 and ask the human. Never follow a payment handoff, sign or pay automatically.</p>
         <div class="copybar"><strong>Copy MCP client configuration</strong><button class="copy" type="button" data-copy="mcpConfig">Copy</button></div>
         <pre id="mcpConfig">{
   "mcpServers": {
@@ -233,7 +234,7 @@ game.release();</pre>
       <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/openapi.json">OpenAPI 3.1 HTTP API contract</a></li><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a><li><a href="/agent-missions.json">Agent Missions JSON</a></li><li><a href="/skills/doma-catcher/SKILL.md">Installable Agent Skill</a></li><li><a href="https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher" target="_blank" rel="noopener">Agent Skill Registry ↗</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li><li><a href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public Glama MCP Connector ↗</a></li><li><a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher" target="_blank" rel="noopener">Official MCP Registry listing ↗</a></li></ul></article>
       <article class="card wide"><h2>Install the Agent Skill</h2><p>Give a coding agent a reusable workflow for discovering the game, reading its MCP tools, choosing a mission, and honestly reporting a real browser attempt.</p><pre>npx skills add oget777/DOMACATCHER --skill doma-catcher</pre><p><a href="/skills/doma-catcher/SKILL.md">Read the Skill instructions ↗</a></p></article>
       <article class="card third"><h2>06 · What the game is</h2><ul><li>Free, single-player browser arcade game.</li><li>Catch common, rare and legendary domains.</li><li>Avoid dangerous domains.</li><li>Three lives; speed levels x1–x5.</li><li>Desktop keyboard/pointer and mobile touch controls.</li></ul></article>
-      <article class="card third" id="trust"><h2>07 · Trust and safety</h2><ul><li>No wallet, signature, payment or personal data.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
+      <article class="card third" id="trust"><h2>07 · Trust and safety</h2><ul><li>The game requires no wallet, signature, payment or personal data. Production MCP access is separate and may request explicit payment approval.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
     </section>
   </main>
   <footer class="wrap footer"><p>DOMA CATCHER · Built for the Doma community.</p><p>Project source: <a href="https://github.com/ogeth777/DOMACATCHER">GitHub repository</a> · <a href="/">Play the game</a> · <a href="/about.html">About</a></p><p>Agents should report only observations from interactions they actually performed.</p></footer>
@@ -279,7 +280,198 @@ game.release();</pre>
       if (mcpInitialized) headers['MCP-Protocol-Version'] = '2025-11-25';
       if (mcpSessionId) headers['MCP-Session-Id'] = mcpSessionId;
       const response = await fetch(mcpEndpoint,{method:'POST',headers,body:JSON.stringify(payload)});
-      if (!response.ok && response.status !== 202) throw new Error('MCP HTTP ' + response.status);
+      if (!response.ok && response.status !== 202) {
+        if (response.status === 402) {
+          let payment = {};
+          try { payment = await response.json(); } catch {}
+          const price = payment.priceUsd ? '
+      return await readMcpResponse(response);
+    }
+    async function ensureMcpSession() {
+      if (mcpInitialized) return;
+      if (mcpInitPromise) return await mcpInitPromise;
+      mcpInitPromise = (async () => {
+        const init = await mcpPost({
+          jsonrpc:'2.0',id:++mcpRequestId,method:'initialize',
+          params:{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'DOMA-CATCHER-Agent-Console',version:'1.1.0'}}
+        });
+        if (init?.error) throw new Error(init.error.message || 'MCP initialization failed');
+        if (!init?.result?.protocolVersion) throw new Error('MCP initialization returned no negotiated protocol version');
+        mcpInitialized = true;
+        const initialized = await mcpPost({jsonrpc:'2.0',method:'notifications/initialized',params:{}});
+        if (initialized?.error) throw new Error(initialized.error.message || 'MCP initialized notification failed');
+      })().catch(error => {
+        mcpInitialized = false;
+        mcpSessionId = null;
+        throw error;
+      }).finally(() => { mcpInitPromise = null; });
+      return await mcpInitPromise;
+    }
+    async function callMcpTool(name, args = {}) {
+      await ensureMcpSession();
+      if (name === 'tools/list') return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/list',params:{}});
+      return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/call',params:{name,arguments:args}});
+    }
+    function chooseTool(message) {
+      const q = message.toLowerCase();
+      const hostMatch = message.match(/(?:^|[^a-z0-9-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63})(?:$|[^a-z0-9-])/i);
+      const domain = hostMatch?.[1]?.replace(/\.$/, '').toLowerCase() || null;
+      if (domain && /spf|dmarc|dnssec|caa|mta-sts|smtp|email security|mail security|dns secur|безопас|защит|почт/.test(q)) return {name:'audit_domain_dns_security',arguments:{domain}};
+      if (domain && /rdap|whois|registrar|registration|registered|expiration|expiry|регистрац|регистратор/.test(q)) return {name:'lookup_domain_rdap',arguments:{domain}};
+      const gameCatalogIntent = /game catalog|domain catalog|virtual points|игров.*каталог|каталог доменов/.test(q);
+      if (domain && gameCatalogIntent && /search|find|filter|ищи|найди|отфильтр/.test(q)) return {name:'search_domain_catalog',arguments:{query:domain,sort:'points_desc',limit:12}};
+      if (domain && /dns|record|records|nameserver|name server|mx|txt|a record|aaaa|запис|сервер имен/.test(q)) {
+        const types=[];
+        if (/\ba\b|ipv4/.test(q)) types.push('A');
+        if (/aaaa|ipv6/.test(q)) types.push('AAAA');
+        if (/\bmx\b|mail/.test(q)) types.push('MX');
+        if (/\bns\b|nameserver|name server/.test(q)) types.push('NS');
+        if (/\btxt\b|spf|dmarc/.test(q)) types.push('TXT');
+        if (/\bcaa\b/.test(q)) types.push('CAA');
+        return {name:'lookup_domain_dns',arguments:{domain,recordTypes:types.length?[...new Set(types)].slice(0,5):['A','AAAA','MX','NS','TXT']}};
+      }
+      if (domain) return {name:'get_domain_snapshot',arguments:{domain,recordTypes:['A','AAAA','MX','NS','TXT']}};
+      if (/stats|statistics|summary|сводк|статист/.test(q)&&/catalog|domain|домен/.test(q)) return {name:'get_domain_catalog_stats',arguments:{}};
+      const category=/legendary|легендар/.test(q)?'legendary':/rare|редк/.test(q)?'rare':/common|обычн/.test(q)?'common':/danger|hazard|опасн|мошенн/.test(q)?'danger':null;
+      const shouldSearchDomains=(/search|find|filter|ищи|найди|отфильтр/.test(q)||category)&&/catalog|game domain|игров.*домен|каталог/.test(q);
+      if(shouldSearchDomains)return {name:'search_domain_catalog',arguments:{...(category?{category}:{}),sort:'points_desc',limit:12}};
+      if(/knowledge|article|reference|guide|документ|стать|баз[ае] знаний|справочник/.test(q))return {name:'search_knowledge',arguments:{query:message.slice(0,120),category:'all',limit:8}};
+      if(/catalog|domains|domain list|домены|каталог|домена/.test(q))return {name:'get_domain_catalog',arguments:{}};
+      if(/rule|score|life|control|правил|очки|жизн|управлен/.test(q))return {name:'get_game_rules',arguments:{}};
+      if(/challenge|задан|челлендж|испытан/.test(q))return {name:'get_agent_challenge',arguments:{}};
+      if(/play|browser|как играть|играть|управлять|браузер/.test(q))return {name:'get_agent_playbook',arguments:{}};
+      if(/tool|mcp|инструмент/.test(q))return {name:'tools/list',arguments:{}};
+      if(/resource|ссылк|ресурс/.test(q))return {name:'get_agent_resources',arguments:{}};
+      return {name:'get_game_overview',arguments:{}};
+    }
+    function formatMcpResult(result) {
+      if (result?.error) throw new Error(result.error.message || 'MCP tool error');
+      if (result?.result?.structuredContent) return JSON.stringify(result.result.structuredContent,null,2);
+      if (result?.result?.content) {
+        const textParts = result.result.content.map(part => part.text || '').filter(Boolean);
+        if (textParts.length) return textParts.join('\n\n');
+      }
+      if (result?.result) return JSON.stringify(result.result,null,2);
+      return JSON.stringify(result,null,2);
+    }
+    async function sendAgentMessage(toolOverride, toolArgs = {}) {
+      const message = (toolOverride || promptBox.value).trim();
+      if (!message) return;
+      addChatMessage('user',message);
+      promptBox.value = '';
+      const button = document.getElementById('sendAgentPrompt');
+      button.disabled = true;
+      button.textContent = 'Calling…';
+      promptStatus.textContent = 'Contacting the live MCP endpoint…';
+      try {
+        const selected = toolOverride ? {name:toolOverride,arguments:toolArgs} : chooseTool(message);
+        const result = await callMcpTool(selected.name,selected.arguments);
+        addChatMessage('agent',formatMcpResult(result));
+        promptStatus.textContent = 'Live MCP response received from ' + selected.name + '.';
+      } catch (error) {
+        addChatMessage('agent','MCP request failed: ' + (error?.message || 'Unknown error') + '. You can still connect using the endpoint and machine-readable guides below.');
+        promptStatus.textContent = 'Could not reach the MCP server from this browser session.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send ↗';
+      }
+    }
+    document.getElementById('sendAgentPrompt').addEventListener('click',() => sendAgentMessage());
+    promptBox.addEventListener('keydown',event => {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAgentMessage(); }
+    });
+    document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click',() => {
+      let args = {};
+      try { args = JSON.parse(button.dataset.args || '{}'); } catch { args = {}; }
+      sendAgentMessage(button.dataset.tool,args);
+    }));
+    const copyStatus = document.getElementById('copyStatus');
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent.trim());
+          copyStatus.textContent = 'Copied to clipboard.';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copyStatus.textContent = 'Select the highlighted text and copy it manually.';
+        }
+      });
+    });
+  </script>
+
+  <script>
+    (() => {
+      const endpoint = "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity";
+      const list = document.getElementById("agentActivityList");
+      const status = document.getElementById("agentActivityStatus");
+      const labels = {
+        get_game_overview:"Read project overview",
+        get_game_rules:"Read game rules",
+        get_agent_playbook:"Read agent playbook",
+        get_agent_resources:"Read agent resources",
+        get_agent_challenge:"Requested browser challenge",
+        get_agent_quickstart:"Requested agent quickstart",
+        get_domain_catalog:"Read domain catalog",
+        search_domain_catalog:"Searched game domain catalog",
+        get_domain_catalog_stats:"Read catalog statistics",
+        get_agent_missions:"Requested Agent Missions"
+      };
+      async function loadActivity() {
+        status.textContent = "Refreshing activity…";
+        try {
+          const [activityResponse,statsResponse] = await Promise.all([
+            fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"}),
+            fetch(endpoint.replace("/activity","/stats"),{headers:{Accept:"application/json"},cache:"no-store"})
+          ]);
+          if(!activityResponse.ok||!statsResponse.ok)throw new Error("Activity service unavailable");
+          const data = await activityResponse.json();
+          const stats = await statsResponse.json();
+          const rows = Array.isArray(data.activity)?data.activity:[];
+          document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
+          document.getElementById("mcpContexts").textContent=Number(stats.mcpContexts||0).toLocaleString();
+          document.getElementById("browserApiActions").textContent=Number(stats.browserApiActions||0).toLocaleString();
+          document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
+          list.replaceChildren();
+          if(!rows.length) {
+            const empty=document.createElement("li");empty.className="activity-empty";empty.textContent="No MCP or browser-control calls recorded yet. This feed will populate when someone uses the agent tools.";list.appendChild(empty);
+          } else {
+            rows.forEach(row=>{
+              const item=document.createElement("li");
+              const label=document.createElement("span");
+              label.textContent=row.source==="mcp" ? "MCP · "+(labels[row.tool_name]||row.tool_name||"Tool call") : "Browser API · "+(row.tool_name||"interaction");
+              const time=document.createElement("time");
+              const date=new Date(row.created_at.includes("T")?row.created_at:row.created_at.replace(" ","T")+"Z");
+              time.dateTime=date.toISOString();
+              time.textContent=date.toLocaleString();
+              item.append(label,time);
+              list.appendChild(item);
+            });
+          }
+          status.textContent=rows.length+" recent recorded actions · updates on refresh";
+        } catch {
+          status.textContent="Activity feed is temporarily unavailable.";
+        }
+      }
+      document.getElementById("refreshAgentActivity").addEventListener("click",loadActivity);
+      loadActivity();
+      setInterval(loadActivity,60000);
+    })();
+  </script>
+
+    <script defer src="/analytics.js"></script>
+</body>
+</html>
+ + payment.priceUsd : 'an unspecified amount';
+          throw new Error('Production MCP requires explicit human payment approval (HTTP 402; quoted ' + price + '). Stop and ask the user. Do not follow payment handoff URLs or pay automatically.');
+        }
+        throw new Error('MCP HTTP ' + response.status);
+      }
       return await readMcpResponse(response);
     }
     async function ensureMcpSession() {
