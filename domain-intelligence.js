@@ -221,10 +221,10 @@ export async function auditDomainDnsSecurity(input) {
   const mta = evidence.mtaSts.records.map((record) => record.data).filter((value) => /^\s*"?v=STSv1\b/i.test(value));
   const tlsRpt = evidence.tlsReporting.records.map((record) => record.data).filter((value) => /^\s*"?v=TLSRPTv1\b/i.test(value));
 
-  const nullMxRecords = mx.filter((record) => /^0\\s+\\.\\s*$/.test(String(record.data || '').trim()));
+  const nullMxRecords = mx.filter((record) => /^0\s+\.\s*$/.test(String(record.data || '').trim()));
   const hasNullMx = nullMxRecords.length > 0;
   const publishesOnlyNullMx = mx.length === 1 && nullMxRecords.length === 1;
-  const mailEnabled = mx.length > 0 && !publishesOnlyNullMx;
+  const hasReceivingMx = mx.length > 0 && !publishesOnlyNullMx;
 
   if (publishesOnlyNullMx) {
     add('mx-records', 'info', 'Null MX published — domain does not accept email', 'The domain publishes MX 0 ., the RFC 7505 No Service MX. This explicitly states that the domain does not accept email; it is not a normal mail exchanger.', ['mx']);
@@ -237,7 +237,7 @@ export async function auditDomainDnsSecurity(input) {
   }
 
   if (spf.length === 0) {
-    add('spf', mailEnabled ? 'warning' : 'info', 'No SPF record found', mailEnabled ? 'MX records are present, but no TXT record beginning with v=spf1 was returned. Verify the intended email-sending configuration.' : 'No SPF record was returned. Add one only if this domain sends email.', ['txt', 'mx']);
+    add('spf', hasReceivingMx ? 'warning' : 'info', 'No SPF record found', hasReceivingMx ? 'Ordinary MX records are present, but no TXT record beginning with v=spf1 was returned. Verify the intended email-sending configuration.' : publishesOnlyNullMx ? 'No SPF record was returned. Null MX says this domain does not accept inbound mail, but it does not prove that the domain never sends email; verify the intended outbound mail policy.' : 'No SPF record was returned. Verify whether this domain sends email before treating this as a configuration issue.', ['txt', 'mx']);
   } else if (spf.length > 1) {
     add('spf', 'warning', 'Multiple SPF records found', 'More than one SPF record was returned. A domain should publish a single SPF policy record; review the DNS configuration.', ['txt']);
   } else if (/(^|\s)\+all(?:\s|$)/i.test(spf[0])) {
@@ -247,7 +247,7 @@ export async function auditDomainDnsSecurity(input) {
   }
 
   if (dmarc.length === 0) {
-    add('dmarc', mx.length ? 'warning' : 'info', 'No DMARC record found', mx.length ? 'No DMARC TXT record was returned at _dmarc. Verify the intended domain email-authentication policy.' : 'No DMARC record was returned. This may be intentional when the domain does not send or receive email.', ['dmarc', 'mx']);
+    add('dmarc', hasReceivingMx ? 'warning' : 'info', 'No DMARC record found', hasReceivingMx ? 'Ordinary MX records are present, but no DMARC TXT record was returned at _dmarc. Verify the intended domain email-authentication policy.' : publishesOnlyNullMx ? 'No DMARC record was returned. Null MX says this domain does not accept inbound mail, but it does not prove that the domain never sends email; verify the intended DMARC policy if outbound mail is used.' : 'No DMARC record was returned. Verify whether this domain uses email before treating this as a configuration issue.', ['dmarc', 'mx']);
   } else if (dmarc.length > 1) {
     add('dmarc', 'warning', 'Multiple DMARC records found', 'More than one DMARC policy record was returned. Verify the DNS configuration against the DMARC specification.', ['dmarc']);
   } else {
