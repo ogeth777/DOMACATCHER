@@ -25,8 +25,8 @@ assert.notEqual(config.d1_databases?.[0]?.database_id, "ab427abd-38a7-4ed4-ac60-
 assert.equal(pkg.dependencies?.["@d3-inc/d3-dna-cloudflare-adapter"], "0.13.0");
 assert.ok(!pkg.dependencies?.["@d3-inc/d3-dna-vercel-middleware"]);
 assert.ok(worker.includes('from "@d3-inc/d3-dna-cloudflare-adapter"'));
-assert.ok(worker.includes('env.PREVIEW_MODE === "true"'));
-assert.ok(worker.includes('request.headers.get("x-doma-test-client") === "1"'));
+assert.ok(worker.includes('if (!env.DB || request.headers.get("x-doma-test-client") === "1") return;'));
+assert.ok(worker.includes('env.PREVIEW_MODE === "true"')); // browser analytics and leaderboard remain disabled in preview
 assert.ok(worker.includes("Leaderboard writes are disabled on this preview deployment"));
 assert.ok(worker.includes("stored: false"));
 assert.ok(worker.includes("Analytics writes are disabled on preview."));

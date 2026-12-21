@@ -179,7 +179,7 @@ async function sessionHash(env, request) {
 }
 
 async function recordMcpCall(env, request, toolName) {
-  if (!env.DB || env.PREVIEW_MODE === "true" || request.headers.get("x-doma-test-client") === "1") return;
+  if (!env.DB || request.headers.get("x-doma-test-client") === "1") return;
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_activity (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT NOT NULL, source TEXT NOT NULL, tool_name TEXT, page TEXT, session_hash TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
     try { await env.DB.prepare("ALTER TABLE agent_activity ADD COLUMN session_hash TEXT").run(); } catch (_) {}
