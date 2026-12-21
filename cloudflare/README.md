@@ -28,7 +28,7 @@ Do not put the key in Git, `wrangler.jsonc`, build variables or chat. Do not ena
 
 ## Preview safeguards
 
-- The preview Worker has no D1 binding. The production database remains attached only to the production service.
+- The preview Worker uses a separate, empty D1 database named `domacatcher-preview-activity`. It is not bound to the production leaderboard database.
 - `PREVIEW_MODE=true` keeps MCP activity and analytics writes disabled as an additional safeguard.
 - The preview leaderboard route allows read-only requests. The game uses this local route on the preview hostname, so it cannot submit a score to the production leaderboard.
 - `redact_query_string=true` removes URL query values from persisted Worker request logs.
