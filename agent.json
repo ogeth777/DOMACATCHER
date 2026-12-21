@@ -82,6 +82,12 @@
       "goal": "Search the shared game catalog by category or domain name and report exact virtual point values.",
       "start_url": "https://www.crytoedge.xyz/domain-explorer.html",
       "success_evidence": "The agent uses the live JSON API or read-only MCP tools and clearly labels all values as virtual game points."
+    },
+    {
+      "id": "inspect_market_charts",
+      "goal": "Inspect the selected read-only crypto spot watchlist, compare current 24-hour pair statistics, and retrieve chart candles for one listed asset.",
+      "start_url": "https://www.crytoedge.xyz/market-charts.html",
+      "success_evidence": "Reports the exact exchange and USDT pair, exchange timestamp, selected chart interval, and clearly distinguishes the fixed watchlist from global market rankings."
     }
   ],
   "machine_readable_resources": {
@@ -106,7 +112,9 @@
     "domain_explorer": "https://www.crytoedge.xyz/domain-explorer.html",
     "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base"
+    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
+    "market_charts": "https://www.crytoedge.xyz/market-charts.html",
+    "market_data_manifest": "https://www.crytoedge.xyz/market-data.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
