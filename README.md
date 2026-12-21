@@ -14,9 +14,16 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; current MCP smoke tests cover 10 tools)  
+**OpenAPI 3.1 schema:** https://www.crytoedge.xyz/openapi.json
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; current MCP smoke tests cover all 13 tools)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
+
+## Cloudflare migration (staging)
+
+A separate `cloudflare-migration` branch contains a Vercel-free Cloudflare Workers implementation. The isolated preview is available at https://domacatcher-preview.aleksandrovich-nft.workers.dev and has been verified with the game UI, the 13-tool Streamable HTTP MCP server, the Domain Catalog API, the Knowledge Vault API and the OpenAPI 3.1 schema.
+
+The migration is tracked in [Draft PR #2](https://github.com/ogeth777/DOMACATCHER/pull/2). It is intentionally not merged: the connected Cloudflare account does not yet contain the `crytoedge.xyz` zone, and the D3 DNA adapter is pass-through until the correct zone/account and `POLICY_ADAPTER_KEY` are configured. The preview is noindex and its analytics/leaderboard writes are disabled. Do not use the preview as the public production URL.
 
 ## What it is
 
@@ -99,7 +106,11 @@ On the live homepage, after the game script loads, browser automation agents tha
 
 This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
 
-## Official MCP Registry\n\nThe public read-only remote MCP server is listed in `server.json`. The `publish-mcp-registry.yml` workflow validates the live endpoint and publishes it using GitHub Actions OIDC. Check the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher).\n\n## Installable Agent Skill
+## Official MCP Registry
+
+The public read-only remote MCP server is listed in `server.json`. The `publish-mcp-registry.yml` workflow validates the live endpoint and publishes it using GitHub Actions OIDC. Check the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher).
+
+## Installable Agent Skill
 
 Install the reusable project skill into a compatible coding agent with:
 
