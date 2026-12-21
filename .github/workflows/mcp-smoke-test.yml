@@ -45,6 +45,26 @@ jobs:
         run: node scripts/mcp-smoke-test.mjs
         env:
           MCP_URL: https://domacatcher-preview.aleksandrovich-nft.workers.dev/api/mcp
+      - name: Wait for canonical MCP initialize to become free
+        shell: bash
+        run: |
+          for attempt in $(seq 1 36); do
+            STATUS="$(curl -sS -o /tmp/doma-mcp-init.json -w '%{http_code}' \
+              -X POST 'https://www.crytoedge.xyz/api/mcp' \
+              -H 'content-type: application/json' \
+              -H 'accept: application/json, text/event-stream' \
+              -H 'mcp-protocol-version: 2025-11-25' \
+              --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"doma-ci-probe","version":"1.0.0"}}}' || true)"
+            if [ "$STATUS" = "200" ] && grep -q '"version":"1.5.0"' /tmp/doma-mcp-init.json; then
+              echo "Canonical MCP initialize is public and responds with version 1.5.0."
+              exit 0
+            fi
+            echo "Waiting for the latest Vercel production deployment and free MCP handshake (attempt $attempt/36, HTTP $STATUS)..."
+            sleep 5
+          done
+          echo "Canonical MCP endpoint did not become available without payment."
+          cat /tmp/doma-mcp-init.json || true
+          exit 1
       - name: Test canonical public MCP endpoint
         run: node scripts/mcp-smoke-test.mjs
         env:
