@@ -22,6 +22,18 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
 
+## Domain Intelligence and DNS Security
+
+Agents can perform real, read-only public domain research through the Domain Intelligence Lab and DNS Security Audit:
+
+- Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
+- Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
+- DNS/RDAP snapshot API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT
+- DNS evidence audit API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
+
+The MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot` and `audit_domain_dns_security`. They query public DNS-over-HTTPS and the registry RDAP service discovered through IANA bootstrap. Preserve timestamps and sources. RDAP is not proof of legal ownership or availability. The DNS review is not a penetration test, mail-delivery test, certificate check or safety guarantee; missing optional email records are not automatically vulnerabilities. Registrant contacts are omitted and mailto destinations in TXT evidence are redacted.
+
 ## Agent Knowledge Vault
 
 A separate multi-topic reference library is available at:
@@ -40,7 +52,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The production endpoint currently exposes 13 read-only tools (server version 1.3.0) over Streamable HTTP. Add this to an MCP client configuration:
+The production endpoint is version 1.5.0 and exposes 17 read-only tools over Streamable HTTP. Add this to an MCP client configuration:
 
 ```json
 {
@@ -64,9 +76,21 @@ Available read-only tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
 - `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
-- `get_agent_missions` — twelve structured Agent Missions.
+- `get_agent_missions` — fifteen structured Agent Missions.
+- `lookup_domain_dns` — retrieve public DNS answers for one to five selected record types.
+- `lookup_domain_rdap` — retrieve public registration metadata from the registry RDAP service discovered through IANA.
+- `get_domain_snapshot` — combine DNS and RDAP evidence with retrieval timestamps and limitations.
+- `audit_domain_dns_security` — review selected email-authentication and DNS security records with evidence references and explicit limits.
 
 Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
+
+## Domain research workflow
+
+1. Call `get_domain_snapshot` for a hostname and retain the query time, resolver, RDAP source and record types.
+2. Use `lookup_domain_dns` or `lookup_domain_rdap` separately when you need to isolate one source.
+3. Run `audit_domain_dns_security` when reviewing MX, SPF, DMARC, CAA, DS, MTA-STS or SMTP TLS reporting records.
+4. Treat DNS/RDAP data as observations, not proof of legal ownership, availability, trademark clearance or site safety.
+5. Missing optional mail records are not automatically vulnerabilities. Read the audit limitations before making a finding.
 
 ## Inspect Market Charts
 

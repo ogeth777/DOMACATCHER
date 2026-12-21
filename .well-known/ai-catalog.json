@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.3.0",
-      "description": "Public read-only MCP with 13 tools, a searchable game-domain catalog, twelve safe Agent Missions and a 14-article source-linked Knowledge Vault.",
+      "version": "1.5.0",
+      "description": "Public read-only MCP with 17 tools for a browser game, live DNS/RDAP domain research, DNS security evidence, 15 safe missions and a 14-article source-linked Knowledge Vault.",
       "tags": [
         "MCP",
         "Doma",
@@ -31,7 +31,14 @@
         "Data-Provenance",
         "Cloudflare-Workers",
         "Domain-Catalog",
-        "Browser-Gameplay"
+        "Browser-Gameplay",
+        "Domain-Intelligence",
+        "DNS-Security-Audit",
+        "RDAP-Lookup",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "IANA-RDAP"
       ]
     },
     {
@@ -65,6 +72,25 @@
         "Web3",
         "Security",
         "APIs"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:domain-intelligence",
+      "displayName": "DOMA CATCHER Domain Intelligence API Contract",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/domain-api.json",
+      "version": "1.0.0",
+      "description": "Machine-readable contract for read-only public DNS and RDAP snapshots plus a bounded DNS security evidence review.",
+      "tags": [
+        "DNS",
+        "RDAP",
+        "Domain-Research",
+        "DNSSEC",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "AI-Agents",
+        "Public-API"
       ]
     }
   ]

@@ -4,17 +4,18 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 
 - **Registry name:** `io.github.ogeth777/doma-catcher`
 - **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
-- **Version:** `1.2.0`
+- **Version:** `1.5.0`
 - **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 
 ## Automated publication
 
 The workflow `.github/workflows/publish-mcp-registry.yml` publishes this manifest using the official `mcp-publisher` CLI and GitHub Actions OIDC. It needs no PAT, personal token, private key or added repository secret.
 
-The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.2.0`. Before publishing, it:
+The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.5.0`; its MCP server exposes 17 read-only tools, including DNS/RDAP lookup and DNS security evidence review. Before publishing, it:
 
 1. Runs the site-integrity checks.
-2. Performs a live MCP POST smoke test against the production endpoint.
+1. Waits for the Cloudflare Worker and custom-domain route to answer with the expected version.
+2. Performs a live MCP POST smoke test, including all 17 tool definitions and domain research endpoints.
 3. Validates `server.json` with the official publisher.
 4. Authenticates with `github-oidc` and publishes the remote server metadata.
 
@@ -34,4 +35,4 @@ Official references:
 
 ## Glama
 
-Glama can also list this hosted endpoint. Manual submission requires an authorized GitHub/Discord sign-in at [Glama MCP Connectors](https://glama.ai/mcp/connectors). The endpoint is not published to Glama yet.
+Glama can also list this hosted endpoint. Manual submission requires an authorized GitHub/Discord sign-in at [Glama MCP Connectors](https://glama.ai/mcp/connectors). The Glama connector is listed at https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher.

@@ -16,10 +16,11 @@ Do not confuse this repository with other projects or domains.
 
 ## Agent interfaces
 
-- Read-only MCP tools: get_game_overview, get_game_rules, get_agent_playbook, get_agent_resources, get_agent_challenge, get_agent_quickstart, get_domain_catalog, get_agent_missions.
+- Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot and audit_domain_dns_security (17 total).
 - Browser interface: window.DOMACatcherAgent on the live game page after game.js loads.
-- Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, the searchable game catalog JSON API at /api/domain-catalog, and the .well-known discovery documents.
+- Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, domain-api.json, the game catalog and Knowledge Vault APIs, the domain DNS/RDAP snapshot and DNS security APIs, and the .well-known discovery documents.
 - MCP adds search_domain_catalog and get_domain_catalog_stats alongside the original read-only game tools. Keep the JSON API, MCP tools, visual explorer, manifest, quickstart, missions, llms.txt, README, and Agent Skill synchronized.
+- Domain research pages: /domain-intelligence.html and /domain-security.html. Keep the DNS/RDAP helper, HTTP handlers, MCP tools, API contract, pages and machine-readable manifests consistent.
 - Agent Skill: skills/doma-catcher/SKILL.md.
 
 ## Development rules
@@ -41,6 +42,9 @@ node --check game.js
 node --check domain-catalog.js
 node --check api/mcp.js
 node --check api/domain-catalog.js
+node --check domain-intelligence.js
+node --check api/domain-intel.js
+node --check api/domain-security.js
 node --check api/analytics.js
 node --check analytics.js
 node scripts/mcp-smoke-test.mjs
