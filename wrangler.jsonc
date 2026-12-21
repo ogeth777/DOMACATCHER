@@ -30,8 +30,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "domacatcher-leaderboard",
-      "database_id": "ab427abd-38a7-4ed4-ac60-98020a1d197d"
+      "database_name": "domacatcher-preview-activity",
+      "database_id": "af444bcb-b979-4e5d-8029-37cbd417e5d4"
     }
   ]
 }
