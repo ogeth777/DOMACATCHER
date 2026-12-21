@@ -388,7 +388,7 @@ async function handleAnalytics(request, env) {
       service: "domacatcher-analytics",
       ready: Boolean(env.DB) && !preview,
       preview,
-      storage: preview ? "disabled on preview" : "Cloudflare D1"
+      storage: preview ? "isolated preview D1" : "Cloudflare D1"
     }, 200, headers);
   }
   if (env.PREVIEW_MODE === "true") {
