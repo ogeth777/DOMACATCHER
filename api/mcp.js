@@ -3,7 +3,6 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
-import { withD3Mcp } from '@d3-inc/d3-dna-vercel-middleware';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 import { auditDomainDnsSecurity, getDomainSnapshot, lookupDomainDns, lookupDomainRdap, DNS_RECORD_TYPES } from '../domain-intelligence.js';
@@ -773,10 +772,9 @@ export const config = {
 };
 
 const mcpHandler = createMcpHandler(buildServer);
-// Vercel's generic D3 middleware excludes /api/mcp; this protocol-aware adapter
-// lets DNA inspect MCP calls without treating initialize/tools/list as priced pages.
-const d3McpHandler = withD3Mcp(mcpHandler);
-const nodeHandler = toNodeHandler(d3McpHandler);
+// Vercel's generic D3 middleware excludes /api/mcp; keep the public MCP protocol
+// endpoint free so agent discovery and read-only tool calls match the published manifest.
+const nodeHandler = toNodeHandler(mcpHandler);
 
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
