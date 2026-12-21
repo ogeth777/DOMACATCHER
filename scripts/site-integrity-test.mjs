@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DOMAIN_TYPES, getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
-import { DNS_RECORD_TYPES, normalizeDomain, getDomainSnapshot } from '../domain-intelligence.js';
+import { DNS_RECORD_TYPES, normalizeDomain, getDomainSnapshot, auditDomainDnsSecurity } from '../domain-intelligence.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const parseJson = async (path) => JSON.parse(await read(path));
@@ -30,6 +30,8 @@ const domainExplorer = await read('../domain-explorer.html');
 const domainApi = await read('../api/domain-catalog.js');
 const domainIntelligencePage = await read('../domain-intelligence.html');
 const domainIntelligenceApi = await read('../api/domain-intel.js');
+const domainSecurityApi = await read('../api/domain-security.js');
+const domainSecurityPage = await read('../domain-security.html');
 const domainIntelligenceModule = await read('../domain-intelligence.js');
 const openApi = await parseJson('../openapi.json');
 const mcpServerCard = await parseJson('../.well-known/mcp/server-card.json');
@@ -157,14 +159,21 @@ assert.ok(index.includes('/api/knowledge-base'));
 assert.ok(api.includes("registerTool(\n        'list_knowledge_categories'"));
 assert.ok(api.includes("registerTool(\n        'search_knowledge'"));
 assert.ok(api.includes("registerTool(\n        'get_knowledge_article'"));
-assert.ok(api.includes("version: '1.4.0'"));
+assert.ok(api.includes("version: '1.5.0'"));
 assert.ok(api.includes("registerTool(\n        'lookup_domain_dns'"));
 assert.ok(api.includes("registerTool(\n        'lookup_domain_rdap'"));
 assert.ok(api.includes("registerTool(\n        'get_domain_snapshot'"));
-assert.ok(cloudflareWorker.includes('SERVER_VERSION = "1.4.0"'));
+assert.ok(cloudflareWorker.includes('SERVER_VERSION = "1.5.0"'));
 assert.ok(cloudflareWorker.includes('lookup_domain_dns'));
 assert.ok(cloudflareWorker.includes('lookup_domain_rdap'));
 assert.ok(cloudflareWorker.includes('get_domain_snapshot'));
+assert.ok(cloudflareWorker.includes('audit_domain_dns_security'));
+assert.ok(cloudflareWorker.includes('url.pathname === "/api/domain-security"'));
+assert.ok(api.includes("registerTool(\n        'audit_domain_dns_security'"));
+assert.ok(openApi.paths['/api/domain-security']?.get);
+assert.ok(domainSecurityApi.includes('auditDomainDnsSecurity'));
+assert.ok(domainSecurityPage.includes('/api/domain-security'));
+assert.ok(domainSecurityPage.includes('MTA-STS'));
 assert.ok(cloudflareWorker.includes('url.pathname === "/api/domain-intel"'));
 assert.equal(KNOWLEDGE_BASE.articles.length, 14);
 assert.equal(getKnowledgeCategories().length, 6);
@@ -188,6 +197,7 @@ assert.ok(!sitemap.includes('.md'));
 assert.ok(!sitemap.includes('/api/'));
 assert.ok(sitemap.includes('/domain-explorer.html'));
 assert.ok(sitemap.includes('/domain-intelligence.html'));
+assert.ok(sitemap.includes('/domain-security.html'));
 assert.ok(domainExplorer.includes('/api/domain-catalog'));
 assert.ok(domainExplorer.includes('virtual_game_points'));
 assert.ok(domainExplorer.includes('/analytics.js'));
@@ -201,7 +211,19 @@ assert.throws(() => normalizeDomain('localhost'));
 const mockFetch = async (input) => {
   const url = new URL(String(input));
   if (url.hostname === 'cloudflare-dns.com') {
-    return new Response(JSON.stringify({ Status: 0, AD: true, Answer: [{ name: 'example.com.', TTL: 300, data: '192.0.2.1' }] }), { status: 200, headers: { 'content-type': 'application/dns-json' } });
+    const name = url.searchParams.get('name');
+    const type = url.searchParams.get('type');
+    const answers = {
+      'example.com|A': [{ name: 'example.com.', TTL: 300, data: '192.0.2.1' }],
+      'example.com|MX': [{ name: 'example.com.', TTL: 300, data: '10 mail.example.com.' }],
+      'example.com|TXT': [{ name: 'example.com.', TTL: 300, data: '"v=spf1 -all"' }],
+      'example.com|CAA': [{ name: 'example.com.', TTL: 300, data: '0 issue "letsencrypt.org"' }],
+      'example.com|DS': [{ name: 'example.com.', TTL: 300, data: '12345 13 2 ABCDEF' }],
+      '_dmarc.example.com|TXT': [{ name: '_dmarc.example.com.', TTL: 300, data: '"v=DMARC1; p=reject; pct=100; rua=mailto:security@example.com"' }],
+      '_mta-sts.example.com|TXT': [{ name: '_mta-sts.example.com.', TTL: 300, data: '"v=STSv1; id=20261221"' }],
+      '_smtp._tls.example.com|TXT': [{ name: '_smtp._tls.example.com.', TTL: 300, data: '"v=TLSRPTv1; rua=mailto:security@example.com"' }]
+    };
+    return new Response(JSON.stringify({ Status: 0, AD: true, Answer: answers[name + '|' + type] || [] }), { status: 200, headers: { 'content-type': 'application/dns-json' } });
   }
   if (url.hostname === 'data.iana.org') {
     return new Response(JSON.stringify({ services: [[['com'], ['https://rdap.example.test']]] }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -223,6 +245,12 @@ assert.equal(domainSnapshot.dns.recordSets[0].records[0].data, '192.0.2.1');
 assert.equal(domainSnapshot.rdap.registeredName, 'EXAMPLE.COM');
 assert.equal(domainSnapshot.rdap.dnssec, true);
 assert.ok(!('entities' in domainSnapshot.rdap), 'Public RDAP response must omit registrant entity/contact data');
+const domainAudit = await auditDomainDnsSecurity('example.com', mockFetch);
+assert.equal(domainAudit.findings.find(item => item.id === 'spf')?.severity, 'pass');
+assert.equal(domainAudit.findings.find(item => item.id === 'dmarc')?.severity, 'pass');
+assert.equal(domainAudit.findings.find(item => item.id === 'dnssec')?.severity, 'pass');
+assert.ok(domainAudit.evidence.tlsReporting.records[0].data.includes('mailto:[redacted]'));
+assert.ok(!domainAudit.evidence.tlsReporting.records[0].data.includes('security@example.com'));
 
 
 const staticKnowledgePages = await Promise.all(KNOWLEDGE_BASE.articles.map(async (article) => {
@@ -257,4 +285,4 @@ const stats = getPublicDomainCatalogSummary();
 assert.equal(stats.totalDomains, catalog.length);
 assert.equal(stats.hazards.length, 1);
 assert.ok(stats.disclaimer.includes('game content only'));
-console.log(JSON.stringify({ status: 'PASS', domainCatalogEntries: catalog.length, uniqueDomains: names.length, knowledgeArticles: KNOWLEDGE_BASE.articles.length, knowledgeCategories: getKnowledgeCategories().length, agentMissions: missions.missions.length, domainDnsTypes: DNS_RECORD_TYPES.length, domainSnapshotTest: 'PASS' }, null, 2));
+console.log(JSON.stringify({ status: 'PASS', domainCatalogEntries: catalog.length, uniqueDomains: names.length, knowledgeArticles: KNOWLEDGE_BASE.articles.length, knowledgeCategories: getKnowledgeCategories().length, agentMissions: missions.missions.length, domainDnsTypes: DNS_RECORD_TYPES.length, domainSnapshotTest: 'PASS', domainSecurityAudit: 'PASS' }, null, 2));
