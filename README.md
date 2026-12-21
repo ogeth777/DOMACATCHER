@@ -5,6 +5,8 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Play:** https://www.crytoedge.xyz/  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
+**Domain Intelligence Lab:** https://www.crytoedge.xyz/domain-intelligence.html  
+**Domain Intelligence API:** https://www.crytoedge.xyz/api/domain-intel?domain=example.com  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
 **Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
 **Public game catalog API:** https://www.crytoedge.xyz/api/domain-catalog  
@@ -21,7 +23,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 
 ## Cloudflare migration (staging)
 
-A separate `cloudflare-migration` branch contains a Vercel-free Cloudflare Workers implementation. The isolated preview is available at https://domacatcher-preview.aleksandrovich-nft.workers.dev and has been verified with the game UI, the 13-tool Streamable HTTP MCP server, the Domain Catalog API, the Knowledge Vault API and the OpenAPI 3.1 schema.
+A separate `cloudflare-migration` branch contains a Vercel-free Cloudflare Workers implementation. The isolated preview is available at https://domacatcher-preview.aleksandrovich-nft.workers.dev and has been verified with the game UI, the 16-tool Streamable HTTP MCP server, the Domain Catalog API, the Knowledge Vault API and the OpenAPI 3.1 schema.
 
 The migration is tracked in [Draft PR #2](https://github.com/ogeth777/DOMACATCHER/pull/2). It is intentionally not merged: the connected Cloudflare account does not yet contain the `crytoedge.xyz` zone, and the D3 DNA adapter is pass-through until the correct zone/account and `POLICY_ADAPTER_KEY` are configured. The preview is noindex and its analytics/leaderboard writes are disabled. Do not use the preview as the public production URL.
 
@@ -58,7 +60,7 @@ Add it to an MCP-compatible client as a remote Streamable HTTP server. Example c
 }
 ```
 
-The server is read-only and exposes thirteen tools, including three Knowledge Vault tools:
+The server is read-only and exposes sixteen tools, including three Knowledge Vault tools and three DNS/RDAP domain intelligence tools:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -73,6 +75,9 @@ The server is read-only and exposes thirteen tools, including three Knowledge Va
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
+- `lookup_domain_dns` — retrieve public DNS answers for up to five record types.
+- `lookup_domain_rdap` — query public registration metadata through the authoritative RDAP service discovered via IANA.
+- `get_domain_snapshot` — combine DNS and RDAP results into one sourced technical snapshot.
 
 ## MCP endpoint smoke test
 
@@ -134,5 +139,7 @@ The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page s
 
 
 ## Agent Knowledge Vault
+
+The repository also publishes the Domain Intelligence Lab at https://www.crytoedge.xyz/domain-intelligence.html. It provides public DNS-over-HTTPS and IANA-bootstrapped RDAP lookups through a read-only JSON API and MCP tools. Contact details are omitted and the output is not proof of legal ownership or website safety.
 
 The repository also publishes a general-purpose, source-linked knowledge library for AI agents at https://www.crytoedge.xyz/knowledge.html. It includes fourteen curated articles on MCP, APIs, DNS, RDAP, blockchain naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI agent security, data provenance, API metadata standards and Cloudflare Workers. The read-only API is https://www.crytoedge.xyz/api/knowledge-base and the MCP server exposes topic listing, article search and full article retrieval.
