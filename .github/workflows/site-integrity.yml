@@ -30,3 +30,7 @@ jobs:
           node --check api/domain-catalog.js
           node --check api/analytics.js
           node --check analytics.js
+          node --check cloudflare/worker.js
+      - name: Validate OpenAPI contract
+        run: |
+          node --input-type=module -e 'import { readFile } from "node:fs/promises"; const spec = JSON.parse(await readFile("openapi.json", "utf8")); if (spec.openapi !== "3.1.0" || !spec.paths["/api/mcp"] || !spec.paths["/api/domain-catalog"] || !spec.paths["/api/knowledge-base"]) process.exit(1);'
