@@ -35,3 +35,9 @@ Do not put the key in Git, `wrangler.jsonc`, build variables or chat. Do not ena
 - Static assets receive `noindex`, `nosniff`, referrer, clickjacking, and permissions-policy headers.
 
 The main domain is not attached to this preview Worker.
+
+## Doma Scouts qualification check
+
+Doma's current Scouts FAQ says sites that already use DNA are not eligible for this campaign; only sites new to DNA by D3 count. The original production branch contained a Vercel D3 middleware entry point, so confirm whether DNA had actually been activated on crytoedge.xyz before its nomination. A package or middleware file alone does not prove that the D3 key and policy URL were configured. Do not promise Scouts points until Doma/D3 confirms eligibility.
+
+The site has also appeared in a third-party PhishDestroy threat feed. This is an external, unverified threat-intelligence signal, not proof of malicious behavior. Before the production traffic push, request a free false-positive review at https://phishdestroy.io/appeals/ and keep the appeal ID and outcome.
