@@ -46,6 +46,7 @@ const GAME_OVERVIEW = {
             domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
             domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
             domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
+        openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
             serverVersion: '1.5.0',
             toolCount: 17,
         domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
@@ -579,6 +580,7 @@ function buildServer() {
             missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
             knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
             knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
+            openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
             knowledgeTools: ['list_knowledge_categories', 'search_knowledge', 'get_knowledge_article'],
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage'],
             reporting: 'Report only actions and values directly observed.'

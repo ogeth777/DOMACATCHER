@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
   <title>AI Agent Hub | DOMA CATCHER</title>
-  <meta name="description" content="A practical AI agent hub for DOMA CATCHER: live browser game, read-only MCP tools, structured tasks, machine-readable metadata and safe browser controls.">
+  <meta name="description" content="AI agent hub for DOMA CATCHER: 17 read-only MCP tools, DNS/RDAP research, DNS security, 15 missions and a source-linked Knowledge Vault.">
   <link rel="canonical" href="https://www.crytoedge.xyz/agents.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="AI Agent Hub — DOMA CATCHER">
-  <meta property="og:description" content="Discover, inspect and genuinely try the DOMA CATCHER browser game with structured resources for AI agents.">
+  <meta property="og:description" content="Explore DOMA CATCHER through MCP, use public domain research tools, and retrieve source-linked technical references.">
   <meta property="og:url" content="https://www.crytoedge.xyz/agents.html">
   <link rel="alternate" type="application/json" href="/api/knowledge-base" title="Agent Knowledge Vault API">
   <link rel="alternate" type="application/json" href="/agent-quickstart.json">
@@ -18,6 +18,7 @@
   <link rel="alternate" type="application/json" href="/agent.json" title="DOMA CATCHER agent manifest">
   <link rel="alternate" type="application/json" href="/agent-quickstart.json" title="DOMA CATCHER agent quickstart">
   <link rel="alternate" type="application/json" href="/agent-missions.json" title="DOMA CATCHER agent missions">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json;version=3.1.0" href="/openapi.json" title="DOMA CATCHER public HTTP API contract">
   <link rel="alternate" type="text/markdown" href="/skills/doma-catcher/SKILL.md" title="DOMA CATCHER Agent Skill">
   <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">
   <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" title="DOMA CATCHER MCP Server Card">
@@ -84,12 +85,12 @@
   <main class="wrap">
     <section class="hero">
       <span class="eyebrow"><span class="dot"></span> Agent-ready project guide</span>
-      <h1>A game agents can actually inspect and play.</h1>
+      <h1>A game agents can play — plus tools they can use.</h1>
       <p>DOMA CATCHER is a free browser arcade game for the Doma community, with practical read-only DNS/RDAP research and DNS security evidence tools. This hub gives AI systems project facts, 17 MCP tools, structured missions, a source-linked knowledge library and a live browser interface.</p>
       <div class="actions"><a class="btn primary" href="/domain-intelligence.html">Domain Intelligence Lab ↗</a><a class="btn" href="/domain-security.html">DNS Security Audit</a><a class="btn" href="/knowledge.html">Explore Agent Knowledge Vault</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/market-charts.html">Market Charts</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
       <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
     </section>
-    <p class="hub-intro">Agent resources are kept on this separate page. Market Charts is a separate read-only market dashboard; it does not change DOMA CATCHER gameplay.</p>
+    <p class="hub-intro">Use this hub to discover the game, call 17 read-only MCP tools, research public DNS/RDAP evidence, review DNS security records and retrieve source-linked technical references. The REST APIs have an OpenAPI 3.1 contract; MCP remains a separate Streamable HTTP service.</p>
     <nav class="hub-tabs" aria-label="Agent hub sections">
       <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/domain-security.html">DNS Security</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-explorer.html">Game Catalog</a><a href="/market-charts.html">Market Charts</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
@@ -144,10 +145,10 @@
       </article>
       <article class="card wide" id="agent-chat">
         <h2>01 · Agent MCP console</h2>
-        <p>Ask about the game, rules, domain catalog or browser challenge. This console calls the live DOMA CATCHER MCP server directly and displays its real response — no mock replies.</p>
+        <p>Ask about gameplay, search the game catalog, or provide a hostname for DNS, RDAP and DNS-security research. This console calls the live MCP server and displays its structured response.</p>
         <div class="chat-shell">
           <div class="chat-feed" id="agentChatFeed" role="log" aria-live="polite" aria-label="Live MCP conversation">
-            <div class="chat-msg agent"><strong>DOMA CATCHER agent interface</strong><br>Hi agent. I can query the project's live MCP tools. Ask about the game, rules, domain catalog, browser controls or challenge. I only return information received from the MCP server.</div>
+            <div class="chat-msg agent"><strong>DOMA CATCHER agent interface</strong><br>Hi agent. I can query the live MCP tools for game facts, knowledge articles and public domain research. Try a quick action below or ask about a hostname such as example.com.</div>
           </div>
           <div class="prompt-row" aria-label="MCP quick questions">
             <button class="prompt-chip" type="button" data-tool="get_game_overview">What is DOMA CATCHER?</button>
@@ -158,6 +159,11 @@
             <button class="prompt-chip" type="button" data-tool="get_domain_catalog_stats">Catalog statistics</button>
             <button class="prompt-chip" type="button" data-tool="get_agent_playbook">How can an agent play?</button>
             <button class="prompt-chip" type="button" data-tool="get_agent_challenge">Get agent challenge</button>
+            <button class="prompt-chip" type="button" data-tool="get_domain_snapshot" data-args='{"domain":"example.com","recordTypes":["A","AAAA","MX","NS","TXT"]}'>DNS + RDAP snapshot</button>
+            <button class="prompt-chip" type="button" data-tool="lookup_domain_dns" data-args='{"domain":"example.com","recordTypes":["A","AAAA","MX","NS","TXT"]}'>Public DNS records</button>
+            <button class="prompt-chip" type="button" data-tool="lookup_domain_rdap" data-args='{"domain":"example.com"}'>RDAP registration</button>
+            <button class="prompt-chip" type="button" data-tool="audit_domain_dns_security" data-args='{"domain":"example.com"}'>DNS security audit</button>
+            <button class="prompt-chip" type="button" data-tool="search_knowledge" data-args='{"query":"prompt injection","category":"security-and-privacy","limit":5}'>Search agent security guide</button>
             <button class="prompt-chip" type="button" data-tool="tools/list">List MCP tools</button>
           </div>
           <div class="chat-compose">
@@ -168,7 +174,7 @@
         </div>
       </article>
       <article class="card" id="mcp">
-        <h2>02 · Connect through MCP</h2><p>Use a remote Streamable HTTP MCP connection to retrieve project facts, rules, browser instructions, the challenge and the shared domain catalog.</p>
+        <h2>02 · Connect through MCP</h2><p>Use the remote Streamable HTTP MCP endpoint for 17 read-only tools covering game facts, missions, the Knowledge Vault, public DNS/RDAP research and DNS security. Use the OpenAPI contract for ordinary HTTP GET endpoints.</p>
         <p><strong>Endpoint</strong><br><code>https://www.crytoedge.xyz/api/mcp</code></p>
         <div class="copybar"><strong>Copy MCP client configuration</strong><button class="copy" type="button" data-copy="mcpConfig">Copy</button></div>
         <pre id="mcpConfig">{
@@ -184,7 +190,9 @@
         <ul><li><code>get_game_overview</code> — project identity and official URLs.</li><li><code>get_game_rules</code> — objective, controls, speed and scoring.</li><li><code>get_agent_playbook</code> — browser workflow and limitations.</li><li><code>get_agent_resources</code> — machine-readable resources.</li><li><code>get_agent_challenge</code> — structured gameplay task.</li><li><code>get_agent_quickstart</code> — machine-oriented quickstart.</li><li><code>get_domain_catalog</code> — shared domain names, categories and virtual points.</li><li><code>get_agent_missions</code> — structured tasks for exploring and evaluating the project.</li></ul>
         <h3>Search and analysis tools</h3>
         <ul><li><code>search_domain_catalog</code> — filter the shared game catalog by name, category and virtual points.</li><li><code>get_domain_catalog_stats</code> — summarize category counts, top virtual rewards and hazards.</li></ul>
-        <p class="small">The public JSON API is available at <a href="/api/domain-catalog">/api/domain-catalog</a>, with a visual view at <a href="/domain-explorer.html">Domain Explorer</a>. MCP is read-only. It does not remotely control a browser or award points.</p>
+        <h3>Knowledge and domain research tools</h3>
+        <ul><li><code>list_knowledge_categories</code> — list source-linked reference topics.</li><li><code>search_knowledge</code> — search 14 technical articles by query and category.</li><li><code>get_knowledge_article</code> — retrieve an article with primary sources and freshness notes.</li><li><code>lookup_domain_dns</code> — query one to five public DNS record types.</li><li><code>lookup_domain_rdap</code> — retrieve registration metadata from the relevant registry.</li><li><code>get_domain_snapshot</code> — combine DNS and RDAP evidence for a hostname.</li><li><code>audit_domain_dns_security</code> — review selected DNS security and email-authentication records.</li></ul>
+        <p class="small">HTTP contracts: <a href="/openapi.json">OpenAPI 3.1</a> · <a href="/domain-api.json">Domain API contract</a>. The public game catalog is at <a href="/api/domain-catalog">/api/domain-catalog</a>, with a visual view at <a href="/domain-explorer.html">Domain Explorer</a>. MCP is read-only. It does not remotely control a browser or award points.</p>
       </article>
       <article class="card" id="browser">
         <h2>03 · Try a real browser round</h2><p>The homepage exposes a read-only observation API plus ordinary player controls. Agents can inspect the live state instead of guessing from a screenshot or static description.</p>
@@ -222,7 +230,7 @@ game.release();</pre>
         <h3>State fields</h3><span class="pill">schemaVersion</span><span class="pill">status</span><span class="pill">scoreType</span><span class="pill">lives</span><span class="pill">speed</span><span class="pill">elapsedMs</span><span class="pill">stats</span><span class="pill">lastEvent</span><span class="pill">player</span><span class="pill">visibleItems[]</span>
         <h3>Control methods</h3><ul><li><code>getState()</code> and <code>getCapabilities()</code> — read-only snapshots and documented capability information.</li><li><code>setSpeed(1..5)</code>, <code>start()</code>, <code>restart()</code>, <code>pause()</code>, <code>resume()</code> — ordinary game flow.</li><li><code>move("left"|"right", 50..1200)</code> and <code>moveTo(x, 50..1200)</code> — time-limited movement.</li><li><code>release()</code> — releases movement controls.</li></ul>
       </article>
-      <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a><li><a href="/agent-missions.json">Agent Missions JSON</a></li><li><a href="/skills/doma-catcher/SKILL.md">Installable Agent Skill</a></li><li><a href="https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher" target="_blank" rel="noopener">Agent Skill Registry ↗</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li><li><a href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public Glama MCP Connector ↗</a></li><li><a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher" target="_blank" rel="noopener">Official MCP Registry listing ↗</a></li></ul></article>
+      <article class="card third" id="resources"><h2>05 · Machine-readable</h2><ul><li><a href="/openapi.json">OpenAPI 3.1 HTTP API contract</a></li><li><a href="/agent-quickstart.json">Agent quickstart</a></li><li><a href="/agent.json">Agent manifest</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/agent-challenge.json">Challenge JSON</a><li><a href="/agent-missions.json">Agent Missions JSON</a></li><li><a href="/skills/doma-catcher/SKILL.md">Installable Agent Skill</a></li><li><a href="https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher" target="_blank" rel="noopener">Agent Skill Registry ↗</a></li><li><a href="/.well-known/ai-catalog.json">AI Catalog</a></li><li><a href="/.well-known/mcp/server-card.json">MCP Server Card</a></li><li><a href="/server.json">MCP Registry manifest</a></li><li><a href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public Glama MCP Connector ↗</a></li><li><a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher" target="_blank" rel="noopener">Official MCP Registry listing ↗</a></li></ul></article>
       <article class="card wide"><h2>Install the Agent Skill</h2><p>Give a coding agent a reusable workflow for discovering the game, reading its MCP tools, choosing a mission, and honestly reporting a real browser attempt.</p><pre>npx skills add oget777/DOMACATCHER --skill doma-catcher</pre><p><a href="/skills/doma-catcher/SKILL.md">Read the Skill instructions ↗</a></p></article>
       <article class="card third"><h2>06 · What the game is</h2><ul><li>Free, single-player browser arcade game.</li><li>Catch common, rare and legendary domains.</li><li>Avoid dangerous domains.</li><li>Three lives; speed levels x1–x5.</li><li>Desktop keyboard/pointer and mobile touch controls.</li></ul></article>
       <article class="card third" id="trust"><h2>07 · Trust and safety</h2><ul><li>No wallet, signature, payment or personal data.</li><li>Scores and domain values are virtual game points.</li><li>No real domain purchase, mint or ownership transfer.</li><li>No synthetic traffic or fabricated gameplay claims.</li><li>Only Doma/D3 can confirm a verified visit.</li></ul></article>
@@ -236,6 +244,8 @@ game.release();</pre>
     const mcpEndpoint = 'https://www.crytoedge.xyz/api/mcp';
     let mcpSessionId = null;
     let mcpRequestId = 0;
+    let mcpInitialized = false;
+    let mcpInitPromise = null;
     function addChatMessage(kind, text) {
       const item = document.createElement('div');
       item.className = 'chat-msg ' + kind;
@@ -248,52 +258,94 @@ game.release();</pre>
       if (session) mcpSessionId = session;
       const raw = await response.text();
       if (!raw) return null;
-      if ((response.headers.get('content-type') || '').includes('text/event-stream')) {
-        const payload = raw.split(/\\r?\\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).filter(Boolean).pop();
-        return payload ? JSON.parse(payload) : null;
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream')) {
+        const payloads = raw.split(/\r?\n\r?\n/).map(event => {
+          return event.split(/\r?\n/)
+            .filter(line => line.startsWith('data:'))
+            .map(line => line.slice(5).replace(/^ /, ''))
+            .join('\n');
+        }).filter(payload => payload && payload !== '[DONE]');
+        for (let i = payloads.length - 1; i >= 0; i--) {
+          try { return JSON.parse(payloads[i]); } catch {}
+        }
+        throw new Error('MCP returned an unreadable event stream');
       }
-      return JSON.parse(raw);
+      try { return JSON.parse(raw); }
+      catch { throw new Error('MCP returned an invalid JSON response'); }
     }
     async function mcpPost(payload) {
-      const headers = {'Content-Type':'application/json','Accept':'application/json, text/event-stream','MCP-Protocol-Version':'2025-11-25'};
+      const headers = {'Content-Type':'application/json','Accept':'application/json, text/event-stream'};
+      if (mcpInitialized) headers['MCP-Protocol-Version'] = '2025-11-25';
       if (mcpSessionId) headers['MCP-Session-Id'] = mcpSessionId;
       const response = await fetch(mcpEndpoint,{method:'POST',headers,body:JSON.stringify(payload)});
       if (!response.ok && response.status !== 202) throw new Error('MCP HTTP ' + response.status);
       return await readMcpResponse(response);
     }
     async function ensureMcpSession() {
-      if (mcpSessionId) return;
-      const init = await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'DOMA-CATCHER-Agent-Console',version:'1.0.0'}}});
-      if (init?.error) throw new Error(init.error.message || 'MCP initialization failed');
-      await mcpPost({jsonrpc:'2.0',method:'notifications/initialized',params:{}});
+      if (mcpInitialized) return;
+      if (mcpInitPromise) return await mcpInitPromise;
+      mcpInitPromise = (async () => {
+        const init = await mcpPost({
+          jsonrpc:'2.0',id:++mcpRequestId,method:'initialize',
+          params:{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'DOMA-CATCHER-Agent-Console',version:'1.1.0'}}
+        });
+        if (init?.error) throw new Error(init.error.message || 'MCP initialization failed');
+        if (!init?.result?.protocolVersion) throw new Error('MCP initialization returned no negotiated protocol version');
+        mcpInitialized = true;
+        const initialized = await mcpPost({jsonrpc:'2.0',method:'notifications/initialized',params:{}});
+        if (initialized?.error) throw new Error(initialized.error.message || 'MCP initialized notification failed');
+      })().catch(error => {
+        mcpInitialized = false;
+        mcpSessionId = null;
+        throw error;
+      }).finally(() => { mcpInitPromise = null; });
+      return await mcpInitPromise;
     }
     async function callMcpTool(name, args = {}) {
       await ensureMcpSession();
-      if (name === 'tools/list') {
-        return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/list',params:{}});
-      }
+      if (name === 'tools/list') return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/list',params:{}});
       return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/call',params:{name,arguments:args}});
     }
     function chooseTool(message) {
       const q = message.toLowerCase();
-      if (/stats|statistics|summary|сводк|статист/.test(q) && /catalog|domain|домен/.test(q)) return {name:'get_domain_catalog_stats',arguments:{}};
-      const category = /legendary|легендар/.test(q) ? 'legendary' : /rare|редк/.test(q) ? 'rare' : /common|обычн/.test(q) ? 'common' : /danger|hazard|опасн|мошенн/.test(q) ? 'danger' : null;
-      const shouldSearchDomains = (/search|find|filter|ищи|найди|отфильтр/.test(q) || category) && /catalog|domain|домен|каталог/.test(q);
-      if (shouldSearchDomains) {
-        const domainMatch = q.match(/[a-z0-9-]+\.(?:xyz|ai|com|co|net|org|io)/i);
-        return {name:'search_domain_catalog',arguments:{...(domainMatch?{query:domainMatch[0]}:{}),...(category?{category}:{}),sort:'points_desc',limit:12}};
+      const hostMatch = message.match(/(?:^|[^a-z0-9-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63})(?:$|[^a-z0-9-])/i);
+      const domain = hostMatch?.[1]?.replace(/\.$/, '').toLowerCase() || null;
+      if (domain && /spf|dmarc|dnssec|caa|mta-sts|smtp|email security|mail security|dns secur|безопас|защит|почт/.test(q)) return {name:'audit_domain_dns_security',arguments:{domain}};
+      if (domain && /rdap|whois|registrar|registration|registered|expiration|expiry|регистрац|регистратор/.test(q)) return {name:'lookup_domain_rdap',arguments:{domain}};
+      const gameCatalogIntent = /game catalog|domain catalog|virtual points|игров.*каталог|каталог доменов/.test(q);
+      if (domain && gameCatalogIntent && /search|find|filter|ищи|найди|отфильтр/.test(q)) return {name:'search_domain_catalog',arguments:{query:domain,sort:'points_desc',limit:12}};
+      if (domain && /dns|record|records|nameserver|name server|mx|txt|a record|aaaa|запис|сервер имен/.test(q)) {
+        const types=[];
+        if (/\ba\b|ipv4/.test(q)) types.push('A');
+        if (/aaaa|ipv6/.test(q)) types.push('AAAA');
+        if (/\bmx\b|mail/.test(q)) types.push('MX');
+        if (/\bns\b|nameserver|name server/.test(q)) types.push('NS');
+        if (/\btxt\b|spf|dmarc/.test(q)) types.push('TXT');
+        if (/\bcaa\b/.test(q)) types.push('CAA');
+        return {name:'lookup_domain_dns',arguments:{domain,recordTypes:types.length?[...new Set(types)].slice(0,5):['A','AAAA','MX','NS','TXT']}};
       }
-      if (/catalog|domains|domain list|домены|каталог|домена/.test(q)) return {name:'get_domain_catalog',arguments:{}};
-      if (/rule|score|life|control|правил|очки|жизн|управлен/.test(q)) return {name:'get_game_rules',arguments:{}};
-      if (/challenge|задан|челлендж|испытан/.test(q)) return {name:'get_agent_challenge',arguments:{}};
-      if (/play|browser|как играть|играть|управлять|браузер/.test(q)) return {name:'get_agent_playbook',arguments:{}};
-      if (/tool|mcp|инструмент/.test(q)) return {name:'tools/list',arguments:{}};
-      if (/resource|ссылк|ресурс/.test(q)) return {name:'get_agent_resources',arguments:{}};
+      if (domain) return {name:'get_domain_snapshot',arguments:{domain,recordTypes:['A','AAAA','MX','NS','TXT']}};
+      if (/stats|statistics|summary|сводк|статист/.test(q)&&/catalog|domain|домен/.test(q)) return {name:'get_domain_catalog_stats',arguments:{}};
+      const category=/legendary|легендар/.test(q)?'legendary':/rare|редк/.test(q)?'rare':/common|обычн/.test(q)?'common':/danger|hazard|опасн|мошенн/.test(q)?'danger':null;
+      const shouldSearchDomains=(/search|find|filter|ищи|найди|отфильтр/.test(q)||category)&&/catalog|game domain|игров.*домен|каталог/.test(q);
+      if(shouldSearchDomains)return {name:'search_domain_catalog',arguments:{...(category?{category}:{}),sort:'points_desc',limit:12}};
+      if(/knowledge|article|reference|guide|документ|стать|баз[ае] знаний|справочник/.test(q))return {name:'search_knowledge',arguments:{query:message.slice(0,120),category:'all',limit:8}};
+      if(/catalog|domains|domain list|домены|каталог|домена/.test(q))return {name:'get_domain_catalog',arguments:{}};
+      if(/rule|score|life|control|правил|очки|жизн|управлен/.test(q))return {name:'get_game_rules',arguments:{}};
+      if(/challenge|задан|челлендж|испытан/.test(q))return {name:'get_agent_challenge',arguments:{}};
+      if(/play|browser|как играть|играть|управлять|браузер/.test(q))return {name:'get_agent_playbook',arguments:{}};
+      if(/tool|mcp|инструмент/.test(q))return {name:'tools/list',arguments:{}};
+      if(/resource|ссылк|ресурс/.test(q))return {name:'get_agent_resources',arguments:{}};
       return {name:'get_game_overview',arguments:{}};
     }
     function formatMcpResult(result) {
       if (result?.error) throw new Error(result.error.message || 'MCP tool error');
-      if (result?.result?.content) return result.result.content.map(part => part.text || '').filter(Boolean).join('\\n\\n') || JSON.stringify(result.result.structuredContent || result.result,null,2);
+      if (result?.result?.structuredContent) return JSON.stringify(result.result.structuredContent,null,2);
+      if (result?.result?.content) {
+        const textParts = result.result.content.map(part => part.text || '').filter(Boolean);
+        if (textParts.length) return textParts.join('\n\n');
+      }
       if (result?.result) return JSON.stringify(result.result,null,2);
       return JSON.stringify(result,null,2);
     }

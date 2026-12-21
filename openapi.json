@@ -1,0 +1,671 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DOMA CATCHER Public APIs",
+    "version": "1.0.0",
+    "summary": "Read-only domain research, DNS security, game catalog and Agent Knowledge Vault HTTP APIs.",
+    "description": "All documented endpoints are read-only GET requests. DNS and RDAP data are observations from public infrastructure, not proof of legal ownership, domain availability, trademark clearance or website safety. Game catalog point values are virtual game scores, not real-world domain listings or valuations. MCP is a separate Streamable HTTP JSON-RPC service described in x-mcp."
+  },
+  "servers": [
+    {
+      "url": "https://www.crytoedge.xyz",
+      "description": "Public production website"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Domain Intelligence",
+      "description": "Public DNS-over-HTTPS and IANA-bootstrapped RDAP observations."
+    },
+    {
+      "name": "DNS Security",
+      "description": "Selected DNS security and email-authentication evidence."
+    },
+    {
+      "name": "Game Catalog",
+      "description": "The exact shared game catalog. All points are virtual game scores."
+    },
+    {
+      "name": "Knowledge Vault",
+      "description": "Source-linked technical articles for agents and developers."
+    }
+  ],
+  "paths": {
+    "/api/domain-intel": {
+      "get": {
+        "operationId": "getDomainSnapshot",
+        "tags": [
+          "Domain Intelligence"
+        ],
+        "summary": "Get a combined DNS and RDAP snapshot",
+        "description": "Queries public DNS-over-HTTPS and the relevant registry RDAP service discovered via the IANA bootstrap registry. Read-only.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "Hostname only. No URL scheme, path, port or credentials.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            },
+            "example": "example.com"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Repeat this parameter to select one to five distinct DNS record types.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "AAAA",
+                  "CAA",
+                  "CNAME",
+                  "MX",
+                  "NS",
+                  "SOA",
+                  "SRV",
+                  "TXT",
+                  "HTTPS",
+                  "SVCB"
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Combined resolver and registry evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hostname or record type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream DNS or RDAP service failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-security": {
+      "get": {
+        "operationId": "auditDomainDnsSecurity",
+        "tags": [
+          "DNS Security"
+        ],
+        "summary": "Audit public DNS security and email-authentication evidence",
+        "description": "Reviews MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting records. Missing optional records are not automatically vulnerabilities. Not a penetration test or safety guarantee.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "Hostname only.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            },
+            "example": "example.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence, findings, summary counts, limitations and source URLs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsSecurityAudit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hostname.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream DNS resolver failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-catalog": {
+      "get": {
+        "operationId": "searchGameDomainCatalog",
+        "tags": [
+          "Game Catalog"
+        ],
+        "summary": "Search the shared DOMA CATCHER game catalog",
+        "description": "Returns the same catalog used by gameplay. Categories and point values are virtual game content only.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "description": "Name substring; alias for query."
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "common",
+                "rare",
+                "legendary",
+                "danger"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "points_desc",
+                "points_asc",
+                "name_asc"
+              ],
+              "default": "points_desc"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 37,
+              "default": 37
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered game catalog entries and category counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Catalog service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge-base": {
+      "get": {
+        "operationId": "searchKnowledgeBase",
+        "tags": [
+          "Knowledge Vault"
+        ],
+        "summary": "Search the Agent Knowledge Vault or retrieve a full article",
+        "description": "Provide id to retrieve one article; otherwise search source-linked articles by optional query and category.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "example": "ai-agent-security"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "ai-agent-systems",
+                "web-apis-data",
+                "domains-and-infrastructure",
+                "web3-fundamentals",
+                "security-and-privacy",
+                "cloud-and-devtools"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results or a full article.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Article ID not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": true
+      },
+      "DomainSnapshot": {
+        "type": "object",
+        "description": "Combined public DNS and RDAP observation with source timestamps and a disclaimer.",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "domain": {
+            "type": "string"
+          },
+          "queriedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dns": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "rdap": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "disclaimer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "domain",
+          "queriedAt",
+          "dns",
+          "rdap",
+          "disclaimer"
+        ],
+        "additionalProperties": true
+      },
+      "DnsSecurityAudit": {
+        "type": "object",
+        "description": "Read-only DNS evidence, findings, severity counts, limitations and standards sources.",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "domain": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolver": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "domain",
+          "checkedAt",
+          "resolver",
+          "checks",
+          "evidence",
+          "findings",
+          "summary",
+          "limitations",
+          "sources"
+        ],
+        "additionalProperties": true
+      },
+      "GameCatalogResult": {
+        "type": "object",
+        "description": "The shared game catalog; point values are virtual game scores only.",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "scoreType": {
+            "const": "virtual_game_points"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "totalCatalogEntries": {
+            "type": "integer"
+          },
+          "resultCount": {
+            "type": "integer"
+          },
+          "categoryCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "source",
+          "scoreType",
+          "disclaimer",
+          "filters",
+          "totalCatalogEntries",
+          "resultCount",
+          "categoryCounts",
+          "domains"
+        ],
+        "additionalProperties": true
+      },
+      "KnowledgeResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "version": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "article": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "ok",
+              "article"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "totalArticles": {
+                "type": "integer"
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "query": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "articles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "title",
+              "totalArticles",
+              "articles"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "x-mcp": {
+    "name": "io.github.ogeth777/doma-catcher",
+    "title": "DOMA CATCHER",
+    "version": "1.5.0",
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "transport": "Streamable HTTP",
+    "protocolVersion": "2025-11-25",
+    "readOnly": true,
+    "toolCount": 17,
+    "note": "MCP is JSON-RPC, not a REST path. Use an MCP client and confirm capabilities through initialize and tools/list.",
+    "tools": [
+      {
+        "name": "get_game_overview"
+      },
+      {
+        "name": "get_game_rules"
+      },
+      {
+        "name": "get_agent_playbook"
+      },
+      {
+        "name": "get_agent_resources"
+      },
+      {
+        "name": "get_agent_challenge"
+      },
+      {
+        "name": "get_agent_quickstart"
+      },
+      {
+        "name": "get_domain_catalog"
+      },
+      {
+        "name": "search_domain_catalog"
+      },
+      {
+        "name": "get_domain_catalog_stats"
+      },
+      {
+        "name": "get_agent_missions"
+      },
+      {
+        "name": "list_knowledge_categories"
+      },
+      {
+        "name": "search_knowledge"
+      },
+      {
+        "name": "get_knowledge_article"
+      },
+      {
+        "name": "lookup_domain_dns"
+      },
+      {
+        "name": "lookup_domain_rdap"
+      },
+      {
+        "name": "get_domain_snapshot"
+      },
+      {
+        "name": "audit_domain_dns_security"
+      }
+    ]
+  }
+}

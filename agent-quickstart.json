@@ -14,6 +14,7 @@
     ]
   },
   "recommendedEvaluation": [
+    "Read the OpenAPI 3.1 contract at https://www.crytoedge.xyz/openapi.json for HTTP APIs; MCP is a separate Streamable HTTP service.",
     "Use get_domain_snapshot on a test hostname to compare public DNS answers with registry RDAP metadata.",
     "Use audit_domain_dns_security to review MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting evidence; do not treat absent optional records as vulnerabilities.",
     "Use the Domain Intelligence Lab and DNS Security Audit pages to inspect the same machine-readable reports visually.",
@@ -130,7 +131,8 @@
     "domainIntelligenceApi": "https://www.crytoedge.xyz/api/domain-intel",
     "domainSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
     "domainSecurityApi": "https://www.crytoedge.xyz/api/domain-security",
-    "domainApiContract": "https://www.crytoedge.xyz/domain-api.json"
+    "domainApiContract": "https://www.crytoedge.xyz/domain-api.json",
+    "openApiSpec": "https://www.crytoedge.xyz/openapi.json"
   },
   "safety": {
     "free": true,

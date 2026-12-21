@@ -138,7 +138,8 @@
     "domain_intelligence_api": "https://www.crytoedge.xyz/api/domain-intel",
     "domain_security_audit": "https://www.crytoedge.xyz/domain-security.html",
     "domain_security_api": "https://www.crytoedge.xyz/api/domain-security",
-    "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json"
+    "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
+    "openapi_spec": "https://www.crytoedge.xyz/openapi.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,

@@ -28,9 +28,11 @@ DOMA CATCHER is an interactive arcade game: catch falling domain names, avoid da
 
 All domain names and portfolio values are game content. Playing does not buy, mint, transfer, or grant ownership of real domains.
 
+**OpenAPI 3.1 contract:** https://www.crytoedge.xyz/openapi.json  
+
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for MCP release **1.3.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full seventeen-tool MCP interface and Knowledge Vault retrieval.
+The repository publishes an AI Catalog and MCP Server Card for MCP release **1.5.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full seventeen-tool MCP interface and Knowledge Vault retrieval.
 
 ## AI Browser Challenge
 

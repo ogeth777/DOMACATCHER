@@ -92,6 +92,22 @@
         "AI-Agents",
         "Public-API"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:openapi",
+      "displayName": "DOMA CATCHER Public OpenAPI Contract",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://www.crytoedge.xyz/openapi.json",
+      "version": "3.1.0",
+      "description": "OpenAPI 3.1 specification for public read-only DNS/RDAP, DNS security, game catalog and Knowledge Vault HTTP APIs. MCP is separate Streamable HTTP JSON-RPC.",
+      "tags": [
+        "OpenAPI",
+        "HTTP-API",
+        "DNS",
+        "RDAP",
+        "AI-Agents",
+        "JSON"
+      ]
     }
   ]
 }
