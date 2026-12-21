@@ -55,8 +55,11 @@ jobs:
 
           const host = "www.crytoedge.xyz";
           const sitemap = readFileSync("sitemap.xml", "utf8");
-          const urls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)]
-            .map((match) => match[1].trim())
+          const urls = sitemap
+            .split("<loc>")
+            .slice(1)
+            .map((part) => part.split("</loc>")[0].trim())
+            .filter(Boolean)
             .filter((url) => {
               try {
                 const parsed = new URL(url);
@@ -72,7 +75,7 @@ jobs:
           }
 
           const key = process.env.INDEXNOW_KEY;
-          const keyLocation = `https://${host}/${key}.txt`;
+          const keyLocation = "https://" + host + "/" + key + ".txt";
           const response = await fetch("https://api.indexnow.org/indexnow", {
             method: "POST",
             headers: { "content-type": "application/json; charset=utf-8" },
@@ -92,6 +95,6 @@ jobs:
           }, null, 2));
 
           if (response.status !== 200 && response.status !== 202) {
-            throw new Error(`IndexNow rejected the submission: HTTP ${response.status}`);
+            throw new Error("IndexNow rejected the submission: HTTP " + response.status);
           }
           NODE
