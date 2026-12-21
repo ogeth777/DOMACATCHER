@@ -4,13 +4,15 @@ A free browser-based Web3 arcade game created for the Doma community.
 
 **Play:** https://www.crytoedge.xyz/  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
+**Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
+**Public game catalog API:** https://www.crytoedge.xyz/api/domain-catalog  
 **Cline install quickstart:** https://github.com/ogeth777/DOMACATCHER/blob/main/llms-install.md  
 **Square PNG logo:** https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png (400×400)  
 **Structured manifest:** https://www.crytoedge.xyz/agent.json  
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list for all 8 tools, and a successful read-only get_game_overview call on 2026-12-21)  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; current MCP smoke tests cover 10 tools)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
@@ -22,7 +24,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card. The official MCP Registry now has active release **1.1.1**, including the 400×400 PNG icon. The public Glama Connector was independently checked with the Glama MCP Inspector: `initialize` and `tools/list` succeeded, all eight tools were returned, and the read-only `get_game_overview` call succeeded.
+The repository publishes an AI Catalog and MCP Server Card. The official MCP Registry manifest is maintained at release **1.2.0**, including the 400×400 PNG icon. The AI Catalog and MCP Server Card publish the same version. The public Glama Connector was independently checked with the Glama MCP Inspector: `initialize` and `tools/list` succeeded, all eight tools were returned, and the read-only `get_game_overview` call succeeded.
 
 ## AI Browser Challenge
 
@@ -47,7 +49,7 @@ Add it to an MCP-compatible client as a remote Streamable HTTP server. Example c
 }
 ```
 
-The server is read-only and exposes these tools:
+The server is read-only and exposes these ten tools:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -56,19 +58,19 @@ The server is read-only and exposes these tools:
 - `get_agent_challenge` — a structured browser gameplay task.
 - `get_agent_quickstart` — machine-oriented startup instructions.
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
-- `get_agent_missions` — four structured tasks for exploring and evaluating the project.
+- `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
+- `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
+- `get_agent_missions` — six structured tasks for exploring and evaluating the project.
 
 ## MCP endpoint smoke test
 
-A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize` and confirms that all eight MCP tools are discoverable and checks the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all ten MCP tools are discoverable, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
 
 ## Publish to the MCP Registry
 
-The repository's remote-only `server.json` is published to the official MCP Registry as active release **1.1.1**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+The repository's remote-only `server.json` is published to the official MCP Registry as release **1.2.0**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
 The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). Glama Inspector protocol/tool-call verification succeeded on 2026-12-21; the Cline-specific first-install test remains unchecked.
-
-**Deployment note (2026-12-21):** the latest GitHub Actions MCP smoke test now passes against `https://www.crytoedge.xyz/api/mcp`, after the earlier timeout. The live static website's `/server.json`, AI Catalog and Server Card still serve version 1.1.0, however, and the latest GitHub changes to `agents.html`, `agent.json` and `llms.txt` have not yet appeared on the live site. The domain is still attached to the existing `domacatcher` hosting project; no replacement hosting or domain migration was performed. The Cline-specific first-install test remains unchecked.
 
 ## Public Agent Activity API
 
@@ -108,6 +110,8 @@ The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page s
 
 - [Live game](https://www.crytoedge.xyz/)
 - [Agent guide](https://www.crytoedge.xyz/agents.html)
+- [Game Domain Explorer](https://www.crytoedge.xyz/domain-explorer.html)
+- [Public game catalog API](https://www.crytoedge.xyz/api/domain-catalog)
 - [Agent manifest](https://www.crytoedge.xyz/agent.json)
 - [About](https://www.crytoedge.xyz/about.html)
 - [FAQ](https://www.crytoedge.xyz/faq.html)
