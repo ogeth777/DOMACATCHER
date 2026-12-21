@@ -61,6 +61,8 @@ assert.equal(quickstart.project.url, agent.website);
 assert.equal(challenge.website, agent.website);
 assert.equal(quickstart.browser.global, 'window.DOMACatcherAgent');
 assert.equal(quickstart.mcp.endpoint, 'https://www.crytoedge.xyz/api/mcp');
+assert.equal(quickstart.machineReadableResources.agentRootManifest, 'https://www.crytoedge.xyz/.well-known/agentroot.json');
+assert.equal(quickstart.machineReadableResources.domainSecurityAuditSkill, 'https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md');
 assert.ok(quickstart.mcp.tools.includes('get_agent_missions'));
 assert.ok(quickstart.mcp.tools.includes('search_domain_catalog'));
 assert.ok(quickstart.mcp.tools.includes('get_domain_catalog_stats'));
