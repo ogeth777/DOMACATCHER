@@ -145,6 +145,8 @@ assert.equal(agent.machine_readable_resources.knowledge_articles_index, 'https:/
 assert.equal(quickstart.machineReadableResources.knowledgeArticlesIndex, agent.machine_readable_resources.knowledge_articles_index);
 assert.ok(aiCatalog.entries.some((entry) => entry.identifier === 'urn:air:crytoedge.xyz:data:knowledge-vault' && entry.url === agent.machine_readable_resources.knowledge_articles_index));
 assert.ok(knowledgePage.includes('All Knowledge Vault articles'));
+assert.ok(knowledgePage.includes('href="/agents.html#mcp"'));
+assert.ok(!knowledgePage.includes('href="/api/mcp"'), 'Knowledge page must not link to the POST-only MCP endpoint as a normal webpage');
 assert.ok(llms.includes('Standalone, indexable article pages'));
 for (const item of knowledgeIndex.articles) {
   assert.ok(KNOWLEDGE_BASE.articles.some((article) => article.id === item.id), 'Knowledge index contains an unknown article: ' + item.id);
@@ -155,6 +157,8 @@ for (const item of knowledgeIndex.articles) {
   assert.ok(page.includes(article.title), 'Standalone page is missing article title: ' + item.id);
   assert.ok(page.includes('rel=\"canonical\" href=\"' + item.url + '\"'), 'Standalone page has incorrect canonical URL: ' + item.id);
   assert.ok(page.includes('application/ld+json'), 'Standalone page has no structured data: ' + item.id);
+  assert.ok(page.includes('href="/agents.html#mcp"'));
+  assert.ok(!page.includes('href="/api/mcp"'), 'Standalone article must not link directly to the POST-only MCP endpoint: ' + item.id);
 }
 assert.equal(getKnowledgeCategories().length, 6);
 assert.equal(getKnowledgeArticle('mcp-architecture')?.id, 'mcp-architecture');
