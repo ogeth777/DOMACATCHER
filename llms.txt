@@ -1,5 +1,19 @@
 # DOMA CATCHER
 
+## Market Charts
+
+A read-only market dashboard for selected Binance Spot USDT pairs, with interactive price history and rolling 24-hour pair statistics.
+
+- Human-readable dashboard: https://www.crytoedge.xyz/market-charts.html
+- Machine-readable data guide: https://www.crytoedge.xyz/market-data.json
+- Market-data source: Binance Spot public market-data API (no API key for the public endpoints used).
+- Multi-pair rolling ticker: GET https://data-api.binance.vision/api/v3/ticker/24hr?symbols=<URL-encoded-JSON-array>
+- Candles: GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=168
+- Source documentation: https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
+
+The page tracks a fixed set of twelve USDT spot pairs. Watchlist averages, total quote volume and best or weakest movers are calculated only from those tracked pairs; they are not global market rankings or total-market statistics. The feed does not supply global market capitalization or BTC dominance. Agents should preserve the exchange pair and source timestamps when reporting values. Market data is informational, not investment advice.
+
+
 ## Agent Knowledge Vault (multi-topic reference library)
 
 The project now publishes a source-linked, searchable knowledge library for AI agents. It is independent of the DOMA CATCHER game catalog and covers general technical topics.
