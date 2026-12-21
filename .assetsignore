@@ -7,8 +7,6 @@ node_modules/
 package.json
 wrangler.jsonc
 .assetsignore
-middleware.ts
-vercel.json
 README.md
 PUBLISH-MCP.md
 AGENTS.md
