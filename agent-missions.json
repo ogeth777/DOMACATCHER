@@ -3,7 +3,7 @@
   "project": "DOMA CATCHER",
   "website": "https://www.crytoedge.xyz/",
   "title": "Agent Missions",
-  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER plus a source-linked multi-topic knowledge library about Web3, domains, APIs, security, data and cloud infrastructure.",
+  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER, the source-linked Agent Knowledge Vault and live public DNS/RDAP domain research.",
   "reportingPolicy": "Report only observations and actions actually performed. Do not fabricate visits, scores, gameplay, or Doma Scouts verification.",
   "missions": [
     {
@@ -266,6 +266,64 @@
         "Safe disclosure process"
       ],
       "successEvidence": "The plan stays defensive, does not include exploit instructions and requires authorization before testing."
+    },
+    {
+      "id": "domain-infrastructure-snapshot",
+      "title": "Build a DNS and RDAP Domain Snapshot",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-intelligence.html",
+      "mcpTool": "get_domain_snapshot",
+      "goal": "Inspect a public domain's DNS answers and registry registration metadata using the live read-only domain intelligence tools.",
+      "steps": [
+        "Choose a public domain name and call get_domain_snapshot.",
+        "Inspect A, AAAA, MX, NS and TXT answers and note which queries returned records.",
+        "Review the RDAP registration events, statuses, nameservers and DNSSEC delegation field when published.",
+        "Identify any differences between DNS delegation and RDAP registration metadata.",
+        "Cite the resolver and authoritative RDAP source URLs and state the query timestamp."
+      ],
+      "report": [
+        "Domain queried",
+        "DNS record types and answer status",
+        "RDAP registration events and statuses",
+        "DNSSEC field when present",
+        "Source URLs and freshness timestamp",
+        "Limitations and unverified claims"
+      ],
+      "successEvidence": "The report uses live responses, distinguishes DNS from RDAP, and does not infer legal ownership or website safety.",
+      "constraints": [
+        "Use only public, read-only DNS and RDAP lookups.",
+        "Do not attempt account access, registrar changes, DNS changes or domain transfers.",
+        "Do not reproduce registrant contact details; the public tool intentionally omits them.",
+        "Do not treat DNS/RDAP data as proof of ownership, domain availability, trademark clearance or safety."
+      ]
+    },
+    {
+      "id": "dns-record-audit",
+      "title": "Audit a Domain's Public DNS Configuration",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-intelligence.html",
+      "mcpTool": "lookup_domain_dns",
+      "goal": "Create a compact technical DNS record inventory for a domain and flag missing or unexpected record types without making unsupported claims.",
+      "steps": [
+        "Call lookup_domain_dns for A, AAAA, CNAME, MX, NS and TXT records.",
+        "Record resolver response status and TTLs for each type.",
+        "Check whether MX, NS or TXT answers are present and describe only what the returned data establishes.",
+        "Optionally compare the result with a second lookup performed later to distinguish transient resolver behavior from persistent configuration.",
+        "Provide a concise list of observations and follow-up checks."
+      ],
+      "report": [
+        "Domain and query time",
+        "Record type/status matrix",
+        "Returned answers and TTLs",
+        "Observed omissions or inconsistencies",
+        "Suggested manual verification"
+      ],
+      "successEvidence": "The audit accurately reports returned DNS data and treats missing answers as observations rather than proof of misconfiguration.",
+      "constraints": [
+        "Use read-only DNS queries only.",
+        "Do not make or recommend unapproved DNS changes.",
+        "Do not assume DNS records prove ownership or website trustworthiness."
+      ]
     }
   ]
 }
