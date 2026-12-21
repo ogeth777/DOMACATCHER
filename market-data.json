@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "name": "DOMA CATCHER Market Charts",
+  "page": "https://www.crytoedge.xyz/market-charts.html",
+  "purpose": "Read-only reference for selected cryptocurrency spot markets, with price charts and 24-hour pair statistics.",
+  "data_source": {
+    "provider": "Binance Spot public market-data API",
+    "primary_base_url": "https://data-api.binance.vision",
+    "fallback_base_url": "https://api.binance.com",
+    "authentication": "No API key is required for the public market-data endpoints used by this page.",
+    "endpoints": {
+      "rolling_24h_ticker": "GET /api/v3/ticker/24hr?symbols=<URL-encoded-JSON-array>",
+      "klines": "GET /api/v3/klines?symbol=<PAIR>&interval=<INTERVAL>&limit=<LIMIT>"
+    },
+    "documentation": "https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md"
+  },
+  "watchlist_scope": {
+    "quote_asset": "USDT",
+    "pairs": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "XRPUSDT",
+      "SOLUSDT",
+      "TRXUSDT",
+      "DOGEUSDT",
+      "ADAUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "LTCUSDT",
+      "SUIUSDT"
+    ],
+    "note": "This is a fixed selected watchlist, not a ranking of all cryptocurrencies or all global markets."
+  },
+  "chart_ranges": {
+    "1H": {
+      "interval": "1m",
+      "limit": 60
+    },
+    "24H": {
+      "interval": "15m",
+      "limit": 96
+    },
+    "7D": {
+      "interval": "1h",
+      "limit": 168
+    },
+    "30D": {
+      "interval": "4h",
+      "limit": 180
+    },
+    "1Y": {
+      "interval": "1d",
+      "limit": 365
+    }
+  },
+  "response_fields": {
+    "ticker": {
+      "lastPrice": "Latest reported traded price for the selected spot pair.",
+      "priceChangePercent": "Rolling 24-hour percentage change.",
+      "highPrice": "Rolling 24-hour high.",
+      "lowPrice": "Rolling 24-hour low.",
+      "quoteVolume": "Rolling 24-hour volume measured in the quote asset (USDT for this watchlist).",
+      "closeTime": "Exchange ticker close/update timestamp in Unix milliseconds."
+    },
+    "kline": {
+      "0": "Kline open time in Unix milliseconds.",
+      "2": "High price.",
+      "3": "Low price.",
+      "4": "Close price.",
+      "6": "Kline close time in Unix milliseconds."
+    }
+  },
+  "examples": {
+    "multi_pair_ticker": "https://data-api.binance.vision/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22%2C%22ETHUSDT%22%2C%22SOLUSDT%22%5D",
+    "bitcoin_7_day_chart": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=168"
+  },
+  "agent_guidance": [
+    "Read the exchange timestamp and distinguish it from the time you fetched the response.",
+    "Prices and volumes are for the specific Binance Spot USDT pair, not a consolidated global market price or total market volume.",
+    "The page's watchlist average, total volume and best or weakest movers are calculated only from the pairs listed above.",
+    "Do not describe watchlist movers as the global top gainers or losers.",
+    "This feed does not provide global market capitalization or BTC dominance.",
+    "Market data is informational and is not investment advice."
+  ],
+  "access": {
+    "read_only": true,
+    "wallet_required": false,
+    "account_required": false,
+    "api_key_required_for_used_endpoints": false
+  }
+}
