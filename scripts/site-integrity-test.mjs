@@ -44,9 +44,25 @@ const knowledgePage = await read('../knowledge.html');
 const knowledgeIndex = await parseJson('../knowledge-articles.json');
 
 const knowledgeApi = await read('../api/knowledge-base.js');
+const mcpWorkflow = await read('../.github/workflows/mcp-smoke-test.yml');
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
+assert.equal(agent.access.scope, 'gameplay_only');
+assert.equal(agent.mcp_server.access.last_observed_http_status, 402);
+assert.equal(agent.mcp_server.access.quoted_price_usd, '0.001');
+assert.equal(agent.mcp_server.access.automatic_payment_allowed, false);
+assert.equal(quickstart.safety.scope, 'gameplay_only');
+assert.equal(quickstart.mcp.accessStatus.lastObservedHttpStatus, 402);
+assert.equal(quickstart.mcp.accessStatus.automaticPaymentAllowed, false);
+assert.ok(readme.includes('HTTP 402') && readme.includes('$0.001'));
+assert.ok(llms.includes('HTTP 402') && llms.includes('$0.001'));
+assert.ok(skill.includes('HTTP 402') && skill.includes('$0.001'));
+assert.ok(agents.includes('HTTP 402') && agents.includes('$0.001'));
+assert.ok(faq.includes('Is the production MCP endpoint free?'));
+assert.ok(mcpWorkflow.includes('without a paid request'));
+assert.ok(!mcpWorkflow.includes('seq 1 36'), 'CI must not retry payment-gated production MCP POST requests');
+assert.ok(!mcpWorkflow.includes("-X POST 'https://www.crytoedge.xyz/api/mcp'"), 'CI must not create production payment handoffs');
 assert.equal(serverManifest.version, '1.5.0');
 assert.equal(agent.mcp_server.version, serverManifest.version);
 assert.equal(serverCard.version, serverManifest.version);
