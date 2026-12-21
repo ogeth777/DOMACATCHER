@@ -81,7 +81,10 @@
       "get_domain_catalog_stats",
       "list_knowledge_categories",
       "search_knowledge",
-      "get_knowledge_article"
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot"
     ],
     "configuration": {
       "mcpServers": {
