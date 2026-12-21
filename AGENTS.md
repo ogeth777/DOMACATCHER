@@ -14,6 +14,13 @@ DOMA CATCHER is a free browser-based Web3 domain arcade game for the Doma commun
 
 Do not confuse this repository with other projects or domains.
 
+## Current access and billing status
+
+- Free access claims apply to gameplay only: the browser game does not require an account, wallet, signature or payment.
+- MCP access is a separate service. On 2026-12-21 the canonical production MCP endpoint returned HTTP 402 `payment_required` and quoted USD 0.001 with explicit human approval required.
+- If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
+- The 17-tool MCP implementation passed the full CI smoke test on a separate preview endpoint. Do not claim that production MCP access is free or protocol-verified until a no-payment production `initialize` handshake succeeds.
+
 ## Agent interfaces
 
 - Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot and audit_domain_dns_security (17 total).
@@ -50,4 +57,4 @@ node --check analytics.js
 node scripts/mcp-smoke-test.mjs
 ```
 
-The live MCP smoke test verifies the Streamable HTTP initialization handshake and tool discovery. A normal GET response is not a substitute for an MCP POST handshake.
+The full Streamable HTTP initialization and tool smoke test runs against the separate preview MCP implementation. The production domain is checked with a GET-only route probe to avoid generating a payment handoff. A normal GET response is not a substitute for an MCP POST handshake; production MCP is currently not verified without payment approval.
