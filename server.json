@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "13 read-only tools for a Doma game, 12 agent missions and a source-linked knowledge vault.",
+  "description": "Read-only game MCP plus source-linked agent knowledge on Web3, domains, APIs and security.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
