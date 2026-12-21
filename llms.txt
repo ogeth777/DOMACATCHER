@@ -1,3 +1,16 @@
+
+## Domain Intelligence Lab
+
+A read-only utility for researching publicly visible domain infrastructure:
+
+- Human-readable tool: https://www.crytoedge.xyz/domain-intelligence.html
+- JSON API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
+- MCP tools: `lookup_domain_dns`, `lookup_domain_rdap`, and `get_domain_snapshot`
+- DNS queries use Cloudflare DNS-over-HTTPS JSON: https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/
+- RDAP services are selected with the IANA bootstrap registry: https://data.iana.org/rdap/dns.json and RFC 9224: https://www.rfc-editor.org/rfc/rfc9224.html
+
+Supported DNS record types: A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS and SVCB. A call may request at most five types. RDAP responses include public registration events, status, nameservers and DNSSEC delegation state when present; registrant contact data is omitted. These results do not establish legal ownership, domain availability, trademark clearance or website safety.
+
 # DOMA CATCHER
 
 ## Agent API contract
