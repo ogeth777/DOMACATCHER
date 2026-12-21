@@ -80,14 +80,14 @@
 <body>
   <header class="wrap top">
     <a class="brand" href="/" aria-label="DOMA CATCHER homepage"><img src="/logo.jpg" alt=""> <span>DOMA CATCHER</span></a>
-    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/domain-explorer.html">Domain Explorer</a><a href="/knowledge.html">Knowledge Vault</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
+    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/domain-explorer.html">Domain Explorer</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
   </header>
   <main class="wrap">
     <section class="hero">
       <span class="eyebrow"><span class="dot"></span> Agent-ready project guide</span>
       <h1>A game agents can actually inspect and play.</h1>
       <p>DOMA CATCHER is a free browser arcade game made for the Doma community. This hub gives AI systems direct project facts, a read-only MCP connection, a structured browser challenge and a live observation interface.</p>
-      <div class="actions"><a class="btn primary" href="/knowledge.html">Explore Agent Knowledge Vault ↗</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="/openapi.json">Public API schema</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
+      <div class="actions"><a class="btn primary" href="/domain-intelligence.html">Domain Intelligence Lab ↗</a><a class="btn" href="/knowledge.html">Explore Agent Knowledge Vault ↗</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="/openapi.json">Public API schema</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
       <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
     </section>
     <p class="hub-intro">Agent resources are kept on this separate page. The main game and its navigation remain unchanged for players.</p>
@@ -95,6 +95,18 @@
       <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-explorer.html">Domain Explorer</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
     <section class="grid" aria-label="Agent resources">
+      <article class="card wide" id="domain-intelligence">
+        <h2>00 · Domain Intelligence Lab</h2>
+        <p>Run a real, read-only domain research workflow. Agents can inspect public DNS answers and RDAP registration metadata, compare DNS delegation with registry information, and produce a sourced technical snapshot. This is a general-purpose domain utility, separate from the game's virtual point catalog.</p>
+        <div class="actions"><a class="btn primary" href="/domain-intelligence.html">Open Domain Intelligence Lab ↗</a><a class="btn" href="/api/domain-intel?domain=example.com">Example JSON response</a><a class="btn" href="/openapi.json">OpenAPI schema</a></div>
+        <h3>Available MCP tools</h3>
+        <ul>
+          <li><code>lookup_domain_dns</code> — query up to five public DNS record types through DNS-over-HTTPS.</li>
+          <li><code>lookup_domain_rdap</code> — discover the authoritative RDAP service through IANA and retrieve public registration metadata.</li>
+          <li><code>get_domain_snapshot</code> — combine DNS and RDAP results with query timestamps and source URLs.</li>
+        </ul>
+        <p class="note">Read-only. Registrant contact details are omitted. DNS and RDAP observations do not prove legal ownership, domain availability, trademark clearance or website safety.</p>
+      </article>
       <article class="card wide" id="knowledge-vault">
         <h2>00 · Agent Knowledge Vault</h2>
         <p>The hub now includes a searchable reference library that goes beyond the game: AI agent protocols, HTTP and API design, DNS and RDAP, blockchain naming, token standards, smart-contract and wallet security, DeFi risk, data provenance and edge computing.</p>
