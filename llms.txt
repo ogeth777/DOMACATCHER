@@ -1,3 +1,22 @@
+## AgentRoot DNS Discovery
+
+This domain publishes a manifest describing its machine-readable agent capabilities:
+
+- Manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
+- Declared MCP server: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP)
+- Installable game/project skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- Installable DNS audit skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+
+To enable DNS-based discovery, the domain owner must publish this TXT record:
+
+```text
+Host: _agentroot
+Type: TXT
+Value: v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json
+```
+
+The manifest is a declaration, not proof of verification. AgentRoot resolution and indexing require the DNS TXT pointer to be visible and the manifest to pass the protocol validator.
+
 
 ## Domain Intelligence Lab
 
