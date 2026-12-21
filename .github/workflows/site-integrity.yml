@@ -24,6 +24,8 @@ jobs:
         run: |
           node --check game.js
           node --check domain-catalog.js
+          node --check knowledge-base.js
+          node --check api/knowledge-base.js
           node --check api/mcp.js
           node --check api/domain-catalog.js
           node --check api/analytics.js
