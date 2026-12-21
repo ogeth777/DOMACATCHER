@@ -44,8 +44,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.3.0') {
-  throw new Error('Expected MCP server version 1.3.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== '1.4.0') {
+  throw new Error('Expected MCP server version 1.4.0, received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
@@ -63,7 +63,10 @@ const required = [
   'get_domain_catalog_stats',
   'list_knowledge_categories',
   'search_knowledge',
-  'get_knowledge_article'
+  'get_knowledge_article',
+  'lookup_domain_dns',
+  'lookup_domain_rdap',
+  'get_domain_snapshot'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -142,6 +145,26 @@ if (!knowledgeApiResponse.ok) throw new Error(`Knowledge API: HTTP ${knowledgeAp
 const knowledgeApi = await knowledgeApiResponse.json();
 if (knowledgeApi.ok !== true || !knowledgeApi.articles?.some(article => article.id === 'wallet-signing-safety')) {
   throw new Error('Knowledge API search did not return the expected wallet article');
+}
+
+const domainSnapshotResult = await rpc('tools/call', 10, {
+  name: 'get_domain_snapshot',
+  arguments: { domain: 'example.com', recordTypes: ['A'] }
+});
+if (domainSnapshotResult?.isError) throw new Error('get_domain_snapshot returned an MCP error');
+const domainSnapshotText = (domainSnapshotResult?.content || []).find(item => item.type === 'text')?.text;
+let domainSnapshot;
+try { domainSnapshot = JSON.parse(domainSnapshotText || 'null'); } catch { throw new Error('get_domain_snapshot did not return valid JSON text'); }
+if (domainSnapshot?.domain !== 'example.com' || !domainSnapshot?.dns?.recordSets?.some(set => set.type === 'A') || typeof domainSnapshot?.rdap?.found !== 'boolean') {
+  throw new Error('get_domain_snapshot returned an incomplete domain snapshot');
+}
+
+const domainApiUrl = new URL('/api/domain-intel?domain=example.com&type=A', endpoint);
+const domainApiResponse = await fetch(domainApiUrl, { headers: { accept: 'application/json' } });
+if (!domainApiResponse.ok) throw new Error(`Domain Intelligence API: HTTP ${domainApiResponse.status}`);
+const domainApi = await domainApiResponse.json();
+if (domainApi.ok !== true || domainApi.domain !== 'example.com' || !domainApi.dns?.recordSets?.some(set => set.type === 'A') || typeof domainApi.rdap?.found !== 'boolean') {
+  throw new Error('Domain Intelligence API returned an incomplete snapshot');
 }
 
 const analyticsUrl = new URL('/api/analytics', endpoint);
@@ -225,5 +248,7 @@ console.log(JSON.stringify({
   knowledgeSearchHits: knowledgeSearch.total,
   knowledgeArticleId: knowledgeArticle.id,
   knowledgeApiStatus: knowledgeApi.ok,
+  domainIntelligenceApiStatus: domainApi.ok,
+  domainMcpSnapshot: domainSnapshot.domain,
   status: 'PASS'
 }, null, 2));
