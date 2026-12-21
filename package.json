@@ -5,7 +5,7 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@d3-inc/d3-edge-cloudflare-adapter": "0.5.0"
+    "@d3-inc/d3-dna-cloudflare-adapter": "0.13.0"
   },
   "devDependencies": {
     "wrangler": "^4.176.1"
