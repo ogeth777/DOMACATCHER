@@ -11,6 +11,7 @@ const startBtn = document.getElementById('startBtn');
 const restartBtn = document.getElementById('restartBtn');
 const backToMenuBtn = document.getElementById('backToMenuBtn');
 const ingameMenuBtn = document.getElementById('ingameMenuBtn');
+const quickLeaderboardBtn = document.getElementById('quickLeaderboardBtn');
 const agentGameStatus = document.getElementById('agentGameStatus');
 const pauseBtn = document.getElementById('pauseBtn');
 const pauseScreen = document.getElementById('pauseScreen');
@@ -777,10 +778,20 @@ function closeLeaderboard() {
         const home = document.getElementById('backToMenuBtn');
         if (home) home.focus();
     } else {
-        ingameMenuBtn.focus();
+        if (leaderboardReturnFocus && leaderboardReturnFocus.isConnected) {
+            leaderboardReturnFocus.focus();
+        } else {
+            ingameMenuBtn.focus();
+        }
     }
 }
-document.getElementById('openLeaderboardBtn').addEventListener('click', () => openLeaderboard(false));
+let leaderboardReturnFocus = ingameMenuBtn;
+function openLeaderboardFrom(trigger) {
+    if (trigger instanceof HTMLElement) leaderboardReturnFocus = trigger;
+    openLeaderboard(false);
+}
+document.getElementById('openLeaderboardBtn').addEventListener('click', event => openLeaderboardFrom(event.currentTarget));
+quickLeaderboardBtn.addEventListener('click', event => openLeaderboardFrom(event.currentTarget));
 document.getElementById('closeLeaderboardBtn').addEventListener('click', closeLeaderboard);
 document.getElementById('skipRecordBtn').addEventListener('click', () => { recordPrompt.hidden = true; });
 document.getElementById('leaderboardRefreshBtn').addEventListener('click', loadLeaderboard);
