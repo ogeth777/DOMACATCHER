@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "Read-only MCP for DOMA CATCHER game facts, catalog, missions and browser-play guidance.",
+  "description": "Read-only MCP for DOMA CATCHER game facts, searchable domain catalog, game catalog statistics, missions and browser-play guidance.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
   },
-  "version": "1.1.1",
+  "version": "1.2.0",
   "remotes": [
     {
       "type": "streamable-http",
