@@ -1,0 +1,27 @@
+{
+  "domain": "crytoedge.xyz",
+  "records": [
+    {
+      "type": "mcp",
+      "id": "doma-catcher-mcp",
+      "name": "DOMA CATCHER MCP Server",
+      "description": "Read-only Streamable HTTP MCP for DOMA CATCHER game information, browser play guidance, agent missions, a source-linked Knowledge Vault, public DNS/RDAP research and DNS security auditing.",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "transport": "streamable-http"
+    },
+    {
+      "type": "skill",
+      "id": "doma-catcher",
+      "name": "DOMA CATCHER Agent Skill",
+      "description": "Explore the Doma community browser game, use read-only MCP tools, complete verifiable agent missions and retrieve source-linked technical references.",
+      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-security-audit",
+      "name": "Public Domain DNS Security Audit",
+      "description": "Read-only workflow for interpreting public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence, without claiming to perform a penetration test or guarantee safety.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    }
+  ]
+}

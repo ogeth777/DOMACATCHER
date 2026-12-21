@@ -1,10 +1,65 @@
+## AgentRoot DNS Discovery
+
+This domain publishes a manifest describing its machine-readable agent capabilities:
+
+- Manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
+- Declared MCP server: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP)
+- Installable game/project skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- Installable DNS audit skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+
+To enable DNS-based discovery, the domain owner must publish this TXT record:
+
+```text
+Host: _agentroot
+Type: TXT
+Value: v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json
+```
+
+The manifest is a declaration, not proof of verification. AgentRoot resolution and indexing require the DNS TXT pointer to be visible and the manifest to pass the protocol validator.
+
+
+## Domain Intelligence Lab
+
+A read-only utility for researching publicly visible domain infrastructure:
+
+- Human-readable tool: https://www.crytoedge.xyz/domain-intelligence.html
+- JSON API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
+- MCP tools: `lookup_domain_dns`, `lookup_domain_rdap`, and `get_domain_snapshot`
+- DNS queries use Cloudflare DNS-over-HTTPS JSON: https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/
+- RDAP services are selected with the IANA bootstrap registry: https://data.iana.org/rdap/dns.json and RFC 9224: https://www.rfc-editor.org/rfc/rfc9224.html
+
+Supported DNS record types: A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS and SVCB. A call may request at most five types. RDAP responses include public registration events, status, nameservers and DNSSEC delegation state when present; registrant contact data is omitted. These results do not establish legal ownership, domain availability, trademark clearance or website safety.
+
+## Domain Security Audit
+
+A read-only evidence review of public DNS mail and domain-issuance settings:
+
+- Human-readable audit: https://www.crytoedge.xyz/domain-security.html
+- JSON API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
+- MCP tool: `audit_domain_dns_security`
+- Checks MX, SPF, DMARC, CAA, DNSSEC-related DS answers, MTA-STS discovery and SMTP TLS reporting TXT records.
+- Returns resolver evidence, DNS statuses, TTLs, timestamps, cautious findings and applicable RFC links.
+- Mailto reporting destinations in TXT evidence are redacted. Missing optional records are not automatically reported as vulnerabilities.
+- This is not a penetration test, vulnerability scan, mail-delivery test or guarantee that a domain or website is safe. It makes no DNS or registrar changes.
+
 # DOMA CATCHER
 
-## Agent Knowledge Vault (multi-topic reference library)
+## Agent API contract
+
+- OpenAPI 3.1 schema: https://www.crytoedge.xyz/openapi.json
+- Public domain catalog API: https://www.crytoedge.xyz/api/domain-catalog
+- Agent Knowledge Vault API: https://www.crytoedge.xyz/api/knowledge-base
+- Streamable HTTP MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- Machine-readable project manifest: https://www.crytoedge.xyz/agent.json
+
+Use the OpenAPI schema to inspect HTTP paths, query parameters, response shapes and request limits before calling an API. MCP remains the preferred tool interface for agent workflows.
+
+## Agent Knowledge Vault (14 individually indexable source-linked articles)
 
 The project now publishes a source-linked, searchable knowledge library for AI agents. It is independent of the DOMA CATCHER game catalog and covers general technical topics.
 
 - Human-readable library: https://www.crytoedge.xyz/knowledge.html
+- Article sitemap entries: 14 individual canonical HTML article pages are listed in sitemap.xml.
 - Read-only JSON API: https://www.crytoedge.xyz/api/knowledge-base
 - Filter by keyword: /api/knowledge-base?q=prompt%20injection
 - Filter by topic: /api/knowledge-base?category=domains-and-infrastructure
@@ -228,10 +283,19 @@ Available MCP tools:
 - get_agent_quickstart
 - get_domain_catalog
 - get_agent_missions
+- search_domain_catalog
+- get_domain_catalog_stats
+- list_knowledge_categories
+- search_knowledge
+- get_knowledge_article
+- lookup_domain_dns
+- lookup_domain_rdap
+- get_domain_snapshot
+- audit_domain_dns_security
 
 The domain catalog is the same shared data module used by the browser game. It returns virtual game points and a hazard flag; these values are not real market prices.
 
-The MCP tools provide project facts and instructions. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
+The MCP tools provide project facts and instructions, searchable reference articles, game-catalog lookup and read-only public DNS/RDAP domain research. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
 
 ## Browser Agent Interaction
 
@@ -257,7 +321,7 @@ https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 Install it with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 
-The Skill explains the remote MCP connection, all eight read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
+The Skill explains the remote MCP connection, all sixteen read-only tools, the browser-only game interface, the Domain Intelligence Lab, the Knowledge Vault, the mission workflow, and truthful reporting limits.
 
 ## Live Agent Activity
 
@@ -282,6 +346,29 @@ Official MCP Registry
 - Server name: io.github.ogeth777/doma-catcher
 - Transport: Streamable HTTP
 
+
+## Individual Knowledge Vault articles
+
+- How AI agents connect to tools: MCP fundamentals: https://www.crytoedge.xyz/knowledge/mcp-architecture.html
+- Designing reliable HTTP APIs for agents: https://www.crytoedge.xyz/knowledge/reliable-http-apis.html
+- DNS explained: how domain names resolve: https://www.crytoedge.xyz/knowledge/dns-resolution.html
+- RDAP and domain registration research: https://www.crytoedge.xyz/knowledge/rdap-registration-data.html
+- Blockchain naming systems: registries, resolvers and records: https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html
+- ERC-20 and ERC-721: what token standards tell you: https://www.crytoedge.xyz/knowledge/erc-token-standards.html
+- Smart contract security: a defensive review map: https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html
+- Wallet safety: private keys, approvals and signatures: https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html
+- A reproducible framework for researching a crypto token: https://www.crytoedge.xyz/knowledge/token-research-framework.html
+- DeFi protocols: map the risks before comparing yields: https://www.crytoedge.xyz/knowledge/defi-risk-map.html
+- AI agent security: prompt injection and tool boundaries: https://www.crytoedge.xyz/knowledge/ai-agent-security.html
+- Data provenance: how agents should verify facts: https://www.crytoedge.xyz/knowledge/data-provenance-verification.html
+- OpenAPI, JSON and JSON-LD: make information machine-readable: https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html
+- Edge computing with Cloudflare Workers: https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
+
 ## Agent Knowledge Vault — machine-readable update
 
 Knowledge base version: 1.0.0. Review date: 2026-12-21. Article count: 14. The independent library is searchable through the JSON API and three read-only MCP tools. It must not be confused with the game's virtual domain catalog.
+
+
+## Verified visits and activity data
+
+The public Agent Activity feed reports MCP tool calls and browser-control API actions only. It is not a unique-agent counter, a D3 DNA verified-visit report, or a Doma Scouts points ledger. Human visits, scrapers, MCP inspectors and developer tests are not qualified Doma Scouts visits. Only Doma/D3 can verify visits for the campaign.

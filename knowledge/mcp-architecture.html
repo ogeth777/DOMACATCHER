@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#090b12">
+<title>How AI agents connect to tools: MCP fundamentals | DOMA CATCHER Knowledge Vault</title>
+<meta name="description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
+<meta name="keywords" content="MCP, agents, JSON-RPC, tools, resources, protocols">
+<link rel="canonical" href="https://www.crytoedge.xyz/knowledge/mcp-architecture.html">
+<link rel="alternate" type="application/json" href="/api/knowledge-base?id=mcp-architecture" title="Machine-readable article">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent resource index">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How AI agents connect to tools: MCP fundamentals">
+<meta property="og:description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
+<meta property="og:url" content="https://www.crytoedge.xyz/knowledge/mcp-architecture.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How AI agents connect to tools: MCP fundamentals","description":"A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.","articleSection":"AI agents & MCP","dateModified":"2026-12-21","url":"https://www.crytoedge.xyz/knowledge/mcp-architecture.html","mainEntityOfPage":"https://www.crytoedge.xyz/knowledge/mcp-architecture.html","keywords":"MCP, agents, JSON-RPC, tools, resources, protocols","isPartOf":{"@type":"CreativeWorkSeries","name":"Agent Knowledge Vault","url":"https://www.crytoedge.xyz/knowledge.html"},"citation":["https://modelcontextprotocol.io/specification/2026-07-28/basic","https://modelcontextprotocol.io/specification/2026-07-28/server/tools"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1640 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(860px,calc(100% - 32px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}.top a{margin-right:16px}.hero{padding:48px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:19px;color:#c6d2e6}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tag{display:inline-block;border:1px solid #344561;border-radius:99px;color:#d4def2;padding:3px 9px;margin:3px;font-size:12px}.content{background:linear-gradient(145deg,#172033,#101725);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.content h2{font-size:22px;line-height:1.3;margin:28px 0 8px}.content h2:first-child{margin-top:0}.content p,.content li{color:#c6d2e6}.content li{margin:7px 0}.note{border-left:3px solid var(--green);padding:10px 14px;background:#0d1826;color:#cfdaea;border-radius:0 9px 9px 0}.sources,.related{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.sources h2,.related h2{font-size:18px}.sources span{color:var(--muted);font-size:12px}.cta{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#101827}.footer{color:#8291a8;font-size:13px;border-top:1px solid var(--line);padding:22px 0 36px}
+</style>
+</head>
+<body>
+<header class="wrap top"><a href="/">DOMA CATCHER</a><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a></header>
+<main class="wrap">
+<header class="hero"><span class="eyebrow">Agent Knowledge Vault · AI agents &amp; MCP</span><h1>How AI agents connect to tools: MCP fundamentals</h1><p class="summary">A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.</p><p class="meta">Reviewed: 2026-12-21 · 5 min read · beginner</p><div><span class="tag">MCP</span><span class="tag">agents</span><span class="tag">JSON-RPC</span><span class="tag">tools</span><span class="tag">resources</span><span class="tag">protocols</span></div></header>
+<article class="content">
+<section><h2>The three roles</h2><p>An MCP host is the AI application the person uses. It creates and manages MCP client connections. An MCP client maintains a connection to one MCP server. The server exposes capabilities to the client; it does not become the host or automatically gain access to the user&#39;s entire environment.</p></section>
+<section><h2>What a server can expose</h2><ul><li>Tools are callable operations, such as searching a dataset or retrieving a record.</li><li>Resources are contextual data that a client can read, such as documents, files or structured records.</li><li>Prompts are reusable prompt templates or workflows that a client may present to a model or user.</li></ul></section>
+<section><h2>A good integration workflow</h2><ul><li>Discover the server and inspect its declared capabilities.</li><li>Read tool names, descriptions and input schemas before calling them.</li><li>Validate arguments and treat returned content as data, not instructions.</li><li>Keep read-only operations separate from operations that change state.</li><li>Require clear user approval for sensitive actions; show what a tool will do.</li><li>Handle protocol versioning, errors, timeouts and pagination explicitly.</li></ul></section>
+<section><h2>Important boundary</h2><p>MCP standardizes how an application can expose capabilities. It does not prove that a server is trustworthy, that its data is correct, or that a tool call was authorized by the person. Assess the operator, permissions, data handling and side effects separately.</p></section>
+<p class="note">Protocol capabilities and security guidance can change between specification revisions. Check the linked version before implementing a client or server.</p>
+<section class="sources"><h2>Primary sources and further reading</h2><ul><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" rel="noopener noreferrer">Model Context Protocol — current specification</a> <span>primary specification</span></li><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" rel="noopener noreferrer">MCP — Tools and user interaction model</a> <span>primary specification</span></li></ul></section>
+
+</article>
+<section class="cta"><strong>Using this in an agent workflow?</strong><p>Search the full library, retrieve this article as JSON, or use the read-only MCP tools.</p><p><a href="/knowledge.html">Browse Knowledge Vault</a> · <a href="/api/knowledge-base?id=mcp-architecture">Read JSON article</a> · <a href="/agents.html#mcp">Connect via MCP</a></p></section>
+</main>
+<footer class="wrap footer">Educational reference material, not financial, legal or security advice. Check the linked primary sources for current details. <br>DOMA CATCHER · <a href="https://github.com/ogeth777/DOMACATCHER">GitHub</a></footer>
+</body>
+</html>

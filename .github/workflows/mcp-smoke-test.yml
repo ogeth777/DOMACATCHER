@@ -2,13 +2,19 @@ name: MCP endpoint smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, cloudflare-migration]
     paths:
       - "api/mcp.js"
+      - "cloudflare/**"
+      - "wrangler.jsonc"
       - "api/knowledge-base.js"
       - "knowledge-base.js"
       - "knowledge.html"
       - "api/domain-catalog.js"
+      - "openapi.json"
+      - "domain-intelligence.html"
+      - "api/domain-intel.js"
+      - "domain-intelligence.js"
       - "api/analytics.js"
       - "analytics.js"
       - "AGENTS.md"
@@ -39,9 +45,33 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-      - name: Wait for Vercel production deployment
-        run: sleep 75
-      - name: Test live MCP initialize and tools/list
+      - name: Select MCP endpoint for this branch
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == "cloudflare-migration" ]]; then
+            echo "MCP_URL=https://domacatcher-preview.aleksandrovich-nft.workers.dev/api/mcp" >> "$GITHUB_ENV"
+            echo "HEALTH_URL=https://domacatcher-preview.aleksandrovich-nft.workers.dev/health" >> "$GITHUB_ENV"
+          else
+            echo "MCP_URL=https://www.crytoedge.xyz/api/mcp" >> "$GITHUB_ENV"
+          fi
+      - name: Wait for the selected deployment to be ready
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+            if [[ "$GITHUB_REF_NAME" == "cloudflare-migration" ]]; then
+              health="$(curl --fail --silent "$HEALTH_URL" || true)"
+              mcp_meta="$(curl --fail --silent "$MCP_URL" || true)"
+              if echo "$health" | grep -q '"database":true' && echo "$health" | grep -q '"productionDatabase":false' && echo "$health" | grep -q '"storage":"isolated preview D1"' && echo "$mcp_meta" | grep -q '"version":"1.5.0"'; then
+                echo "Cloudflare preview is deployed with isolated D1 and MCP 1.5.0."
+                exit 0
+              fi
+            elif curl --fail --silent "$MCP_URL" >/dev/null; then
+              echo "Production MCP endpoint is responding."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The selected deployment did not reach its expected ready state."
+          exit 1
+      - name: Test MCP initialize, tools, and read-only APIs
         run: node scripts/mcp-smoke-test.mjs
-        env:
-          MCP_URL: https://www.crytoedge.xyz/api/mcp

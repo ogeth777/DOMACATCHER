@@ -24,9 +24,17 @@ jobs:
         run: |
           node --check game.js
           node --check domain-catalog.js
+          node --check domain-intelligence.js
           node --check knowledge-base.js
           node --check api/knowledge-base.js
           node --check api/mcp.js
           node --check api/domain-catalog.js
+          node --check api/domain-intel.js
           node --check api/analytics.js
           node --check analytics.js
+          node --check cloudflare/worker.js
+      - name: Validate OpenAPI contract
+        run: |
+          node --input-type=module -e 'import { readFile } from "node:fs/promises"; const spec = JSON.parse(await readFile("openapi.json", "utf8")); if (spec.openapi !== "3.1.0" || !spec.paths["/api/mcp"] || !spec.paths["/api/domain-catalog"] || !spec.paths["/api/knowledge-base"] || !spec.paths["/api/domain-intel"]) process.exit(1);'
+      - name: Validate Cloudflare migration configuration
+        run: node scripts/cloudflare-integrity-test.mjs

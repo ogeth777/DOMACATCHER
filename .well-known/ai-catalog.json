@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.3.0",
-      "description": "Read-only MCP for game data plus a searchable, source-linked agent knowledge library across Web3, domains, APIs, security, data and cloud.",
+      "version": "1.5.0",
+      "description": "Read-only MCP for game data, a source-linked technical library, DNS/RDAP research and evidence-based DNS security auditing.",
       "tags": [
         "MCP",
         "Doma",
@@ -29,7 +29,11 @@
         "Smart-Contracts",
         "DeFi",
         "Data-Provenance",
-        "Cloudflare-Workers"
+        "Cloudflare-Workers",
+        "Domain-Intelligence",
+        "DNS-over-HTTPS",
+        "DNS-Security-Audit",
+        "AgentRoot"
       ]
     }
   ]

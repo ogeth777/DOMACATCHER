@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#090b12">
+<title>DNS explained: how domain names resolve | DOMA CATCHER Knowledge Vault</title>
+<meta name="description" content="Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.">
+<meta name="keywords" content="DNS, domains, nameservers, A, AAAA, CNAME, MX, TXT, DNSSEC">
+<link rel="canonical" href="https://www.crytoedge.xyz/knowledge/dns-resolution.html">
+<link rel="alternate" type="application/json" href="/api/knowledge-base?id=dns-resolution" title="Machine-readable article">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent resource index">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DNS explained: how domain names resolve">
+<meta property="og:description" content="Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.">
+<meta property="og:url" content="https://www.crytoedge.xyz/knowledge/dns-resolution.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"DNS explained: how domain names resolve","description":"Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.","articleSection":"Domains & naming","dateModified":"2026-12-21","url":"https://www.crytoedge.xyz/knowledge/dns-resolution.html","mainEntityOfPage":"https://www.crytoedge.xyz/knowledge/dns-resolution.html","keywords":"DNS, domains, nameservers, A, AAAA, CNAME, MX, TXT, DNSSEC","isPartOf":{"@type":"CreativeWorkSeries","name":"Agent Knowledge Vault","url":"https://www.crytoedge.xyz/knowledge.html"},"citation":["https://www.rfc-editor.org/info/rfc1034/","https://www.rfc-editor.org/info/rfc1035/","https://www.rfc-editor.org/rfc/rfc4033.html"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1640 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(860px,calc(100% - 32px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}.top a{margin-right:16px}.hero{padding:48px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:19px;color:#c6d2e6}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tag{display:inline-block;border:1px solid #344561;border-radius:99px;color:#d4def2;padding:3px 9px;margin:3px;font-size:12px}.content{background:linear-gradient(145deg,#172033,#101725);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.content h2{font-size:22px;line-height:1.3;margin:28px 0 8px}.content h2:first-child{margin-top:0}.content p,.content li{color:#c6d2e6}.content li{margin:7px 0}.note{border-left:3px solid var(--green);padding:10px 14px;background:#0d1826;color:#cfdaea;border-radius:0 9px 9px 0}.sources,.related{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.sources h2,.related h2{font-size:18px}.sources span{color:var(--muted);font-size:12px}.cta{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#101827}.footer{color:#8291a8;font-size:13px;border-top:1px solid var(--line);padding:22px 0 36px}
+</style>
+</head>
+<body>
+<header class="wrap top"><a href="/">DOMA CATCHER</a><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a></header>
+<main class="wrap">
+<header class="hero"><span class="eyebrow">Agent Knowledge Vault · Domains &amp; naming</span><h1>DNS explained: how domain names resolve</h1><p class="summary">Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.</p><p class="meta">Reviewed: 2026-12-21 · 6 min read · beginner</p><div><span class="tag">DNS</span><span class="tag">domains</span><span class="tag">nameservers</span><span class="tag">A</span><span class="tag">AAAA</span><span class="tag">CNAME</span><span class="tag">MX</span><span class="tag">TXT</span><span class="tag">DNSSEC</span></div></header>
+<article class="content">
+<section><h2>The hierarchy</h2><p>DNS is a distributed, hierarchical naming system. A resolver follows referrals through the DNS hierarchy and obtains records from authoritative name servers for the relevant zone. A domain registrar sells or manages registrations; a registry maintains the top-level-domain database; a DNS operator hosts authoritative DNS. These roles may be provided by different companies.</p></section>
+<section><h2>Records agents commonly encounter</h2><ul><li>A maps a name to an IPv4 address.</li><li>AAAA maps a name to an IPv6 address.</li><li>CNAME aliases one DNS name to another name.</li><li>MX identifies mail exchangers for a domain.</li><li>TXT stores text data used by services such as domain verification and email policy.</li><li>NS identifies name servers for a zone or delegation.</li><li>SOA contains administrative information about a DNS zone.</li></ul></section>
+<section><h2>Caching and DNSSEC</h2><p>Resolvers cache DNS answers according to TTL values, so a record change may not be visible everywhere immediately. DNSSEC adds cryptographic origin authentication and integrity for DNS data; it is not encryption and does not hide DNS queries.</p></section>
+<section><h2>What DNS does not prove</h2><p>A successful DNS lookup shows what the queried resolver returned at that time. It does not by itself prove legal ownership, business identity, website safety, or that a wallet address published in a record is controlled by the named person.</p></section>
+<p class="note">DNS answers can vary by resolver, location, cache state and time. Record the resolver and observation time when reproducibility matters.</p>
+<section class="sources"><h2>Primary sources and further reading</h2><ul><li><a href="https://www.rfc-editor.org/info/rfc1034/" rel="noopener noreferrer">IETF RFC 1034 — Domain Names: Concepts and Facilities</a> <span>Internet standard</span></li><li><a href="https://www.rfc-editor.org/info/rfc1035/" rel="noopener noreferrer">IETF RFC 1035 — Domain Names: Implementation and Specification</a> <span>Internet standard</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc4033.html" rel="noopener noreferrer">IETF RFC 4033 — DNS Security Introduction and Requirements</a> <span>Internet standard</span></li></ul></section>
+<section class="related"><h2>Related articles</h2><ul><li><a href="/knowledge/rdap-registration-data.html">RDAP and domain registration research</a></li><li><a href="/knowledge/ens-and-decentralized-names.html">Blockchain naming systems: registries, resolvers and records</a></li></ul></section>
+</article>
+<section class="cta"><strong>Using this in an agent workflow?</strong><p>Search the full library, retrieve this article as JSON, or use the read-only MCP tools.</p><p><a href="/knowledge.html">Browse Knowledge Vault</a> · <a href="/api/knowledge-base?id=dns-resolution">Read JSON article</a> · <a href="/agents.html#mcp">Connect via MCP</a></p></section>
+</main>
+<footer class="wrap footer">Educational reference material, not financial, legal or security advice. Check the linked primary sources for current details. <br>DOMA CATCHER · <a href="https://github.com/ogeth777/DOMACATCHER">GitHub</a></footer>
+</body>
+</html>

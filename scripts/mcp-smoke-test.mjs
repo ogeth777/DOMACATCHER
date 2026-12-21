@@ -44,8 +44,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.3.0') {
-  throw new Error('Expected MCP server version 1.3.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== '1.5.0') {
+  throw new Error('Expected MCP server version 1.5.0, received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
@@ -63,7 +63,11 @@ const required = [
   'get_domain_catalog_stats',
   'list_knowledge_categories',
   'search_knowledge',
-  'get_knowledge_article'
+  'get_knowledge_article',
+  'lookup_domain_dns',
+  'lookup_domain_rdap',
+  'get_domain_snapshot',
+  'audit_domain_dns_security'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -144,20 +148,111 @@ if (knowledgeApi.ok !== true || !knowledgeApi.articles?.some(article => article.
   throw new Error('Knowledge API search did not return the expected wallet article');
 }
 
+const domainSnapshotResult = await rpc('tools/call', 10, {
+  name: 'get_domain_snapshot',
+  arguments: { domain: 'example.com', recordTypes: ['A'] }
+});
+if (domainSnapshotResult?.isError) throw new Error('get_domain_snapshot returned an MCP error');
+const domainSnapshotText = (domainSnapshotResult?.content || []).find(item => item.type === 'text')?.text;
+let domainSnapshot;
+try { domainSnapshot = JSON.parse(domainSnapshotText || 'null'); } catch { throw new Error('get_domain_snapshot did not return valid JSON text'); }
+if (domainSnapshot?.domain !== 'example.com' || !domainSnapshot?.dns?.recordSets?.some(set => set.type === 'A') || typeof domainSnapshot?.rdap?.found !== 'boolean') {
+  throw new Error('get_domain_snapshot returned an incomplete domain snapshot');
+}
+
+const domainApiUrl = new URL('/api/domain-intel?domain=example.com&type=A', endpoint);
+const domainApiResponse = await fetch(domainApiUrl, { headers: { accept: 'application/json' } });
+if (!domainApiResponse.ok) throw new Error(`Domain Intelligence API: HTTP ${domainApiResponse.status}`);
+const domainApi = await domainApiResponse.json();
+if (domainApi.ok !== true || domainApi.domain !== 'example.com' || !domainApi.dns?.recordSets?.some(set => set.type === 'A') || typeof domainApi.rdap?.found !== 'boolean') {
+  throw new Error('Domain Intelligence API returned an incomplete snapshot');
+}
+
+const domainSecurityUrl = new URL('/api/domain-security?domain=example.com', endpoint);
+const domainSecurityResponse = await fetch(domainSecurityUrl, { headers: { accept: 'application/json' } });
+if (!domainSecurityResponse.ok) throw new Error('Domain Security Audit API: HTTP ' + domainSecurityResponse.status);
+const domainSecurity = await domainSecurityResponse.json();
+if (domainSecurity.ok !== true || domainSecurity.domain !== 'example.com' || !Array.isArray(domainSecurity.findings) || !domainSecurity.findings.some(item => item.id === 'spf') || !domainSecurity.evidence?.dmarc) {
+  throw new Error('Domain Security Audit API returned an incomplete DNS evidence report');
+}
+
+const auditToolResult = await rpc('tools/call', 17, { name: 'audit_domain_dns_security', arguments: { domain: 'example.com' } });
+if (auditToolResult?.isError) throw new Error('audit_domain_dns_security returned an MCP error');
+const auditToolText = (auditToolResult?.content || []).find(item => item.type === 'text')?.text;
+let auditToolData;
+try { auditToolData = JSON.parse(auditToolText || 'null'); } catch { throw new Error('audit_domain_dns_security did not return valid JSON text'); }
+if (auditToolData?.domain !== 'example.com' || !Array.isArray(auditToolData.findings) || !auditToolData.evidence?.ds) {
+  throw new Error('audit_domain_dns_security returned incomplete findings or evidence');
+}
+
 const analyticsUrl = new URL('/api/analytics', endpoint);
 const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
 if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
 const analyticsHealth = await analyticsResponse.json();
-if (analyticsHealth.ready !== true) throw new Error('Production analytics endpoint is not ready');
+if (analyticsHealth.preview === true) {
+  if (analyticsHealth.ready !== false || analyticsHealth.storage !== 'isolated preview D1') {
+    throw new Error('Preview browser analytics must remain write-disabled and use isolated storage');
+  }
+} else if (analyticsHealth.ready !== true) {
+  throw new Error('Production analytics endpoint is not ready');
+}
+if (analyticsHealth.preview === true) {
+  const healthResponse = await fetch(new URL('/health', endpoint), { headers: { accept: 'application/json' } });
+  if (!healthResponse.ok) throw new Error(`Preview health check: HTTP ${healthResponse.status}`);
+  const health = await healthResponse.json();
+  if (health.database !== true || health.productionDatabase !== false || health.preview !== true || health.storage !== 'isolated preview D1') {
+    throw new Error('Preview Worker must use its isolated D1 database, not production D1');
+  }
+
+  const analyticsWriteProbe = await fetch(new URL('/api/analytics', endpoint), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ event: 'page_view', source: 'web', properties: { page: '/preview-smoke-test' } })
+  });
+  if (analyticsWriteProbe.status !== 202) {
+    throw new Error('Preview analytics write probe returned an unexpected status');
+  }
+  const analyticsWriteResult = await analyticsWriteProbe.json();
+  if (analyticsWriteResult.stored !== false || analyticsWriteResult.preview !== true) {
+    throw new Error('Preview analytics must acknowledge without persisting');
+  }
+
+  const leaderboardWriteProbe = await fetch(new URL('/api/leaderboard', endpoint), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}'
+  });
+  if (leaderboardWriteProbe.status !== 405) {
+    throw new Error('Preview leaderboard must reject score writes before reaching production');
+  }
+  const leaderboardWriteResult = await leaderboardWriteProbe.json();
+  if (leaderboardWriteResult.preview !== true) {
+    throw new Error('Preview leaderboard rejection did not identify the preview environment');
+  }
+
+  const oversizedBatch = Array.from({ length: 21 }, (_, index) => ({
+    jsonrpc: '2.0',
+    id: 100 + index,
+    method: 'ping'
+  }));
+  const batchResponse = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(oversizedBatch)
+  });
+  if (batchResponse.status !== 413) {
+    throw new Error('Preview MCP endpoint must reject batches larger than 20 requests');
+  }
+}
 const detailedHealthAvailable = typeof analyticsHealth.posthogConfigured === 'boolean' || typeof analyticsHealth.activityRelayConfigured === 'boolean';
-if (detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
+if (analyticsHealth.preview !== true && detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
   throw new Error('PostHog or D1 activity relay is not configured in production');
 }
 
 console.log(JSON.stringify({
   endpoint,
   analyticsHealth,
-  analyticsHealthMode: detailedHealthAvailable ? 'full' : 'legacy-ready',
+  analyticsHealthMode: analyticsHealth.preview === true ? 'preview-isolated' : (detailedHealthAvailable ? 'full' : 'legacy-ready'),
   protocolVersion: initialized.protocolVersion,
   server: initialized.serverInfo,
   toolCount: names.length,
@@ -171,5 +266,9 @@ console.log(JSON.stringify({
   knowledgeSearchHits: knowledgeSearch.total,
   knowledgeArticleId: knowledgeArticle.id,
   knowledgeApiStatus: knowledgeApi.ok,
+  domainIntelligenceApiStatus: domainApi.ok,
+  domainMcpSnapshot: domainSnapshot.domain,
+  domainSecurityFindings: domainSecurity.findings.length,
+  domainSecurityMcpTool: 'PASS',
   status: 'PASS'
 }, null, 2));

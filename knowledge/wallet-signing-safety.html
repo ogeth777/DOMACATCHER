@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#090b12">
+<title>Wallet safety: private keys, approvals and signatures | DOMA CATCHER Knowledge Vault</title>
+<meta name="description" content="A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.">
+<meta name="keywords" content="wallets, seed phrase, private key, signature, transaction, approval">
+<link rel="canonical" href="https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html">
+<link rel="alternate" type="application/json" href="/api/knowledge-base?id=wallet-signing-safety" title="Machine-readable article">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent resource index">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Wallet safety: private keys, approvals and signatures">
+<meta property="og:description" content="A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.">
+<meta property="og:url" content="https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Wallet safety: private keys, approvals and signatures","description":"A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.","articleSection":"Security & privacy","dateModified":"2026-12-21","url":"https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html","mainEntityOfPage":"https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html","keywords":"wallets, seed phrase, private key, signature, transaction, approval","isPartOf":{"@type":"CreativeWorkSeries","name":"Agent Knowledge Vault","url":"https://www.crytoedge.xyz/knowledge.html"},"citation":["https://ethereum.org/security/ethereum/","https://ethereum.org/developers/docs/accounts/","https://ethereum.org/developers/docs/transactions/","https://support.metamask.com/start/user-guide-secret-recovery-phrase-password-and-private-keys"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1640 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(860px,calc(100% - 32px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}.top a{margin-right:16px}.hero{padding:48px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:19px;color:#c6d2e6}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tag{display:inline-block;border:1px solid #344561;border-radius:99px;color:#d4def2;padding:3px 9px;margin:3px;font-size:12px}.content{background:linear-gradient(145deg,#172033,#101725);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.content h2{font-size:22px;line-height:1.3;margin:28px 0 8px}.content h2:first-child{margin-top:0}.content p,.content li{color:#c6d2e6}.content li{margin:7px 0}.note{border-left:3px solid var(--green);padding:10px 14px;background:#0d1826;color:#cfdaea;border-radius:0 9px 9px 0}.sources,.related{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.sources h2,.related h2{font-size:18px}.sources span{color:var(--muted);font-size:12px}.cta{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#101827}.footer{color:#8291a8;font-size:13px;border-top:1px solid var(--line);padding:22px 0 36px}
+</style>
+</head>
+<body>
+<header class="wrap top"><a href="/">DOMA CATCHER</a><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a></header>
+<main class="wrap">
+<header class="hero"><span class="eyebrow">Agent Knowledge Vault · Security &amp; privacy</span><h1>Wallet safety: private keys, approvals and signatures</h1><p class="summary">A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.</p><p class="meta">Reviewed: 2026-12-21 · 5 min read · beginner</p><div><span class="tag">wallets</span><span class="tag">seed phrase</span><span class="tag">private key</span><span class="tag">signature</span><span class="tag">transaction</span><span class="tag">approval</span></div></header>
+<article class="content">
+<section><h2>Secrets are custody</h2><p>A private key authorizes activity for an externally owned account. A wallet recovery phrase can restore the wallet and its derived accounts. Anyone who obtains these secrets may gain control over the associated assets. Never request, collect, print, transmit or store a user&#39;s recovery phrase or private key.</p></section>
+<section><h2>Before a user signs</h2><ul><li>Confirm the network or chain and the account being used.</li><li>Read the recipient or contract address and compare it with an independently verified source.</li><li>Check token amount, native value, gas and any minimum-output or slippage parameters shown.</li><li>For token approvals, identify the spender and whether the allowance is limited or effectively unlimited.</li><li>For message signatures, understand what the message authorizes; an off-chain signature can still have application-level consequences.</li><li>Stop when wallet text is opaque, unexpectedly broad, inconsistent with the user&#39;s intent or impossible to verify.</li></ul></section>
+<section><h2>Transactions change state</h2><p>An Ethereum transaction is a cryptographically signed instruction. A contract interaction can execute arbitrary logic defined by the target contract, not merely transfer a token. A signature prompt is not automatically harmless because it does not show a conventional token transfer.</p></section>
+<section><h2>Agent rule</h2><p>An agent may explain a transaction, compare displayed fields with public documentation and flag uncertainty. It should not ask for secrets or initiate a transfer, approval or signature without explicit user intent and a clear review step.</p></section>
+<p class="note">Wallet interfaces and signing formats differ. Treat the actual prompt shown by the wallet as the source for what is being requested; never infer missing fields.</p>
+<section class="sources"><h2>Primary sources and further reading</h2><ul><li><a href="https://ethereum.org/security/ethereum/" rel="noopener noreferrer">Ethereum.org — How to keep your crypto safe</a> <span>security guidance</span></li><li><a href="https://ethereum.org/developers/docs/accounts/" rel="noopener noreferrer">Ethereum.org — Accounts</a> <span>protocol documentation</span></li><li><a href="https://ethereum.org/developers/docs/transactions/" rel="noopener noreferrer">Ethereum.org — Transactions</a> <span>protocol documentation</span></li><li><a href="https://support.metamask.com/start/user-guide-secret-recovery-phrase-password-and-private-keys" rel="noopener noreferrer">MetaMask — Secure your Secret Recovery Phrase</a> <span>wallet safety guidance</span></li></ul></section>
+<section class="related"><h2>Related articles</h2><ul><li><a href="/knowledge/smart-contract-risk-map.html">Smart contract security: a defensive review map</a></li><li><a href="/knowledge/ai-agent-security.html">AI agent security: prompt injection and tool boundaries</a></li></ul></section>
+</article>
+<section class="cta"><strong>Using this in an agent workflow?</strong><p>Search the full library, retrieve this article as JSON, or use the read-only MCP tools.</p><p><a href="/knowledge.html">Browse Knowledge Vault</a> · <a href="/api/knowledge-base?id=wallet-signing-safety">Read JSON article</a> · <a href="/agents.html#mcp">Connect via MCP</a></p></section>
+</main>
+<footer class="wrap footer">Educational reference material, not financial, legal or security advice. Check the linked primary sources for current details. <br>DOMA CATCHER · <a href="https://github.com/ogeth777/DOMACATCHER">GitHub</a></footer>
+</body>
+</html>

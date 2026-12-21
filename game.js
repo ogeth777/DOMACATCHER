@@ -717,7 +717,9 @@ gameMenuScreen.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && gameMenuScreen.classList.contains('active')) closeGameMenu();
 });
-const leaderboardEndpoint = 'https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev';
+const leaderboardEndpoint = location.hostname === 'domacatcher-preview.aleksandrovich-nft.workers.dev'
+    ? '/api/leaderboard'
+    : 'https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev';
 const leaderboardScreen = document.getElementById('leaderboardScreen');
 const leaderboardList = document.getElementById('leaderboardList');
 const leaderboardStatus = document.getElementById('leaderboardStatus');

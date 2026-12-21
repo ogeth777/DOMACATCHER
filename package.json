@@ -5,9 +5,9 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@d3-inc/d3-dna-vercel-middleware": "^0.10.1",
-    "@modelcontextprotocol/node": "2.1.3",
-    "@modelcontextprotocol/server": "2.6.0",
-    "zod": "4.6.7"
+    "@d3-inc/d3-dna-cloudflare-adapter": "0.13.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.1"
   }
 }

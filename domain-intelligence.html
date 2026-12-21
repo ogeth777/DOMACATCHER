@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Domain Intelligence Lab | DOMA CATCHER</title>
+  <meta name="description" content="A read-only domain research tool for AI agents and people. Inspect DNS answers and RDAP registration metadata from public sources.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-intelligence.html">
+  <link rel="alternate" type="application/json" href="/api/domain-intel?domain=example.com" title="Domain intelligence JSON API">
+  <link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI 3.1 schema">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff;--green:#73e6b2;--yellow:#f6d36b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(1060px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0}.brand{font-weight:850;letter-spacing:.04em;color:var(--text);text-decoration:none}.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+    .hero{padding:42px 0 24px;max-width:820px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,58px);letter-spacing:-.045em;line-height:1.04;margin:10px 0}.hero p{color:var(--muted);font-size:18px}
+    .panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#172033,#101725);padding:22px;margin:18px 0}.form{display:grid;grid-template-columns:1fr auto;gap:10px}.form input{min-width:0;padding:14px 15px;border:1px solid #3a4967;border-radius:10px;background:#080d18;color:var(--text);font:inherit}.btn{border:1px solid #6559aa;border-radius:10px;padding:12px 18px;background:linear-gradient(110deg,#7252d8,#365dd2);color:white;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.hint{font-size:13px;color:#91a1bb}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:6px 10px;border:1px solid #3a4967;border-radius:999px;color:#cbd8f3;font-size:12px;background:#0d1626;cursor:pointer}
+    .results{display:grid;grid-template-columns:1fr 1fr;gap:14px}.result-card{border:1px solid var(--line);border-radius:14px;background:#101827;padding:18px;min-width:0}.result-card h2{margin:0 0 12px;font-size:19px}.record{padding:10px 0;border-top:1px solid #29344b;overflow-wrap:anywhere}.record:first-child{border-top:0}.muted{color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid #26334c;border-radius:10px;padding:14px;color:#dce7ff;font-size:12px}.status{min-height:24px;color:var(--green);font-size:13px}.warn{border-left:3px solid var(--yellow);padding-left:12px;color:#c9d2e6;font-size:13px}.footer{border-top:1px solid var(--line);margin-top:42px;padding:24px 0 40px;color:#8291aa;font-size:13px}
+    @media(max-width:760px){.results{grid-template-columns:1fr}.form{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="wrap top"><a class="brand" href="/">DOMA CATCHER · AGENT HUB</a><nav><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-explorer.html">Game Catalog</a><a href="/api/domain-intel?domain=example.com">JSON API</a></nav></header>
+  <main class="wrap">
+    <section class="hero"><span class="eyebrow">Public read-only research utility</span><h1>Domain Intelligence Lab</h1><p>Inspect a domain's public DNS answers and RDAP registration metadata in one structured snapshot. Useful for domain research, infrastructure checks, agent workflows and technical due diligence.</p></section>
+    <section class="panel">
+      <form class="form" id="lookup-form"><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" aria-label="Domain name" required maxlength="253"><button class="btn" id="lookup-button" type="submit">Inspect domain</button></form>
+      <div class="chips" aria-label="Example domains"><button class="chip" type="button" data-domain="example.com">example.com</button><button class="chip" type="button" data-domain="cloudflare.com">cloudflare.com</button><button class="chip" type="button" data-domain="iana.org">iana.org</button></div>
+      <p class="hint">No account, wallet, signature or payment. Queries use Cloudflare DNS-over-HTTPS and the IANA RDAP bootstrap to locate the relevant registry service.</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="results" id="results" aria-live="polite">
+      <article class="result-card"><h2>DNS records</h2><p class="muted">Enter a domain to inspect public DNS answers.</p></article>
+      <article class="result-card"><h2>RDAP registration data</h2><p class="muted">The relevant RDAP service is selected from IANA's bootstrap registry.</p></article>
+    </section>
+    <section class="panel">
+      <h2>Use it from an AI agent</h2>
+      <p>Read the JSON API or connect to the MCP server to use these tools from an agent runtime.</p>
+      <pre>GET /api/domain-intel?domain=example.com
+
+MCP tools:
+- lookup_domain_dns(domain, recordTypes?)
+- lookup_domain_rdap(domain)
+- get_domain_snapshot(domain, recordTypes?)</pre>
+      <p><a href="/openapi.json">OpenAPI 3.1 schema</a> · <a href="/agents.html#mcp">MCP connection instructions</a> · <a href="/knowledge.html">Source-linked Knowledge Vault</a></p>
+      <p class="warn">DNS and RDAP data are technical reference signals. They do not prove legal ownership, domain availability, trademark clearance or website safety. Registries may redact data or have incomplete records. Verify important findings with the authoritative registry.</p>
+    </section>
+    <footer class="footer">Sources: <a href="https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/">Cloudflare DNS-over-HTTPS JSON</a> · <a href="https://data.iana.org/rdap/dns.json">IANA RDAP bootstrap</a> · <a href="https://www.rfc-editor.org/rfc/rfc9224.html">RFC 9224</a>. <br><a href="/">Game</a> · <a href="/agents.html">Agent Hub</a> · <a href="/knowledge.html">Knowledge Vault</a> · <a href="/domain-security.html">DNS Security Audit</a></footer>
+  </main>
+<script>
+(() => {
+  const form=document.getElementById('lookup-form');
+  const input=document.getElementById('domain');
+  const button=document.getElementById('lookup-button');
+  const status=document.getElementById('status');
+  const results=document.getElementById('results');
+  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(className)e.className=className;return e;};
+  function renderDns(dns){
+    const card=node('article',undefined,'result-card');card.append(node('h2','DNS records'));
+    card.append(node('p','Resolver: '+dns.resolver,'hint'));
+    for(const set of dns.recordSets||[]){
+      const group=node('div',undefined,'record');group.append(node('strong',set.type+' · '+set.status));
+      group.append(node('p','DNSSEC validated: '+(set.dnssecValidated?'yes':'not indicated'),'hint'));
+      if(!set.records.length)group.append(node('p','No answer records returned.','muted'));
+      for(const record of set.records)group.append(node('pre',record.data+'  (TTL '+record.ttl+'s)'));
+      card.append(group);
+    }
+    return card;
+  }
+  function renderRdap(rdap){
+    const card=node('article',undefined,'result-card');card.append(node('h2','RDAP registration data'));
+    card.append(node('p',rdap.found?'Registration record found':'No registration record returned','hint'));
+    if(!rdap.found){card.append(node('p',rdap.reason||'No additional detail.','muted'));return card;}
+    const fields=[
+      ['Registered name',rdap.registeredName],['RDAP handle',rdap.handle],['Statuses',(rdap.statuses||[]).join(', ')||'Not published'],
+      ['Nameservers',(rdap.nameservers||[]).join(', ')||'Not published'],['DNSSEC delegation',rdap.dnssec===null?'Not indicated':(rdap.dnssec?'Signed':'Not signed')]
+    ];
+    for(const [label,value] of fields){const row=node('div',undefined,'record');row.append(node('strong',label));row.append(node('p',value||'Not published','muted'));card.append(row);}
+    for(const event of rdap.events||[]){const row=node('div',undefined,'record');row.append(node('strong',event.action));row.append(node('p',event.date||'Date not published','muted'));card.append(row);}
+    card.append(node('p','Registrant contact details are omitted.','hint'));
+    return card;
+  }
+  async function lookup(domain){
+    button.disabled=true;status.textContent='Querying DNS and RDAP…';
+    results.replaceChildren();
+    try{
+      const response=await fetch('/api/domain-intel?domain='+encodeURIComponent(domain),{headers:{Accept:'application/json'}});
+      const data=await response.json();
+      if(!response.ok||!data.ok)throw new Error(data.error||'Lookup failed');
+      results.append(renderDns(data.dns),renderRdap(data.rdap));
+      status.textContent='Snapshot completed at '+new Date(data.queriedAt).toLocaleString();
+      const links=node('p','');links.className='hint';const api=node('a','Open raw JSON');api.href='/api/domain-intel?domain='+encodeURIComponent(data.domain);links.append(api);results.after(links);
+    }catch(error){status.textContent=error.message||'Lookup failed.';results.append(node('p',status.textContent,'warn'));}
+    finally{button.disabled=false;}
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();lookup(input.value.trim());});
+  document.querySelectorAll('[data-domain]').forEach(item=>item.addEventListener('click',()=>{input.value=item.dataset.domain;lookup(input.value);}));
+})();
+</script>
+</body>
+</html>
