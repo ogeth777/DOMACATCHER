@@ -111,7 +111,8 @@
     "domain_intelligence_lab": "https://www.crytoedge.xyz/domain-intelligence.html",
     "domain_intelligence_api": "https://www.crytoedge.xyz/api/domain-intel",
     "domain_security_audit": "https://www.crytoedge.xyz/domain-security.html",
-    "domain_security_api": "https://www.crytoedge.xyz/api/domain-security"
+    "domain_security_api": "https://www.crytoedge.xyz/api/domain-security",
+    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -170,5 +171,9 @@
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
     "openapi": "https://www.crytoedge.xyz/openapi.json"
   },
-  "agent_activity_semantics": "The public Agent Activity feed shows MCP tool calls and browser-control API actions only. It is not a count of unique agents, D3 DNA verified visits, or Doma Scouts points. Only Doma/D3 can determine which real-agent visits qualify."
+  "agent_activity_semantics": "The public Agent Activity feed shows MCP tool calls and browser-control API actions only. It is not a count of unique agents, D3 DNA verified visits, or Doma Scouts points. Only Doma/D3 can determine which real-agent visits qualify.",
+  "discovery_protocols": [
+    "MCP Streamable HTTP",
+    "AgentRoot DNS manifest"
+  ]
 }
