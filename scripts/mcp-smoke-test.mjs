@@ -149,8 +149,8 @@ const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'applic
 if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
 const analyticsHealth = await analyticsResponse.json();
 if (analyticsHealth.preview === true) {
-  if (analyticsHealth.ready !== false || analyticsHealth.storage !== 'disabled on preview') {
-    throw new Error('Preview analytics must remain write-disabled');
+  if (analyticsHealth.ready !== false || analyticsHealth.storage !== 'isolated preview D1') {
+    throw new Error('Preview browser analytics must remain write-disabled and use isolated storage');
   }
 } else if (analyticsHealth.ready !== true) {
   throw new Error('Production analytics endpoint is not ready');
