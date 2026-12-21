@@ -179,7 +179,7 @@ async function sessionHash(env, request) {
 }
 
 async function recordMcpCall(env, request, toolName) {
-  if (!env.DB) return;
+  if (!env.DB || env.PREVIEW_MODE === "true") return;
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_activity (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT NOT NULL, source TEXT NOT NULL, tool_name TEXT, page TEXT, session_hash TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
     try { await env.DB.prepare("ALTER TABLE agent_activity ADD COLUMN session_hash TEXT").run(); } catch (_) {}
@@ -382,7 +382,8 @@ async function handleAnalytics(request, env) {
   const requestOrigin = new URL(request.url).origin;
   if (origin && origin !== requestOrigin && !PRODUCTION_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, headers);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-  if (request.method === "GET") return json({ service: "domacatcher-analytics", ready: Boolean(env.DB), storage: "Cloudflare D1" }, 200, headers);
+  if (request.method === "GET") return json({ service: "domacatcher-analytics", ready: Boolean(env.DB) && env.PREVIEW_MODE !== "true", preview: env.PREVIEW_MODE === "true", storage: "Cloudflare D1" }, 200, headers);
+  if (env.PREVIEW_MODE === "true") return json({ ok: true, stored: false, preview: true }, 202, headers);
   if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405, headers);
   let body;
   try {
@@ -413,7 +414,10 @@ async function servePreviewAsset(request, env) {
   });
 }
 
-async function handleLeaderboard(request) {
+async function handleLeaderboard(request, env) {
+  if (env.PREVIEW_MODE === "true" && request.method !== "GET" && request.method !== "HEAD") {
+    return json({ error: "Leaderboard writes are disabled on preview deployments.", preview: true }, 403, apiCors(request));
+  }
   const incoming = new URL(request.url);
   const target = new URL("https://domacatcher-leaderboard.aleksandrovich-nft.workers.dev/");
   target.search = incoming.search;
@@ -440,7 +444,7 @@ const domacatcherHandler = {
     if (url.pathname === "/api/domain-catalog") return handleDomainCatalog(request);
     if (url.pathname === "/api/knowledge-base") return handleKnowledgeBase(request);
     if (url.pathname === "/api/analytics") return handleAnalytics(request, env);
-    if (url.pathname === "/api/leaderboard") return handleLeaderboard(request);
+    if (url.pathname === "/api/leaderboard") return handleLeaderboard(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not Found" }, 404, apiCors(request));
     return servePreviewAsset(request, env);
   }
