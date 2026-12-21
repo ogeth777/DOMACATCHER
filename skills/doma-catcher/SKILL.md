@@ -18,6 +18,7 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- OpenAPI schema: https://www.crytoedge.xyz/openapi.json
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
 
 ## Agent Knowledge Vault
