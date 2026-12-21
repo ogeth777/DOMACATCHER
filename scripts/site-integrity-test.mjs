@@ -36,6 +36,7 @@ const mcpServerCard = await parseJson('../.well-known/mcp/server-card.json');
 const aiCatalog = await parseJson('../.well-known/ai-catalog.json');
 const serverManifest = await parseJson('../server.json');
 const knowledgePage = await read('../knowledge.html');
+const robots = await read('../robots.txt');
 const knowledgeApi = await read('../api/knowledge-base.js');
 
 assert.equal(agent.name, 'DOMA CATCHER');
@@ -222,6 +223,24 @@ assert.equal(domainSnapshot.dns.recordSets[0].records[0].data, '192.0.2.1');
 assert.equal(domainSnapshot.rdap.registeredName, 'EXAMPLE.COM');
 assert.equal(domainSnapshot.rdap.dnssec, true);
 assert.ok(!('entities' in domainSnapshot.rdap), 'Public RDAP response must omit registrant entity/contact data');
+
+
+const staticKnowledgePages = await Promise.all(KNOWLEDGE_BASE.articles.map(async (article) => {
+  const page = await read(`../knowledge/${article.id}.html`);
+  assert.ok(page.includes(`<title>${article.title} | DOMA CATCHER Knowledge Vault</title>`), `Missing title for ${article.id}`);
+  assert.ok(page.includes(`https://www.crytoedge.xyz/knowledge/${article.id}.html`), `Missing canonical URL for ${article.id}`);
+  assert.ok(page.includes('application/ld+json'), `Missing structured metadata for ${article.id}`);
+  assert.ok(page.includes('Primary sources and further reading'), `Missing source section for ${article.id}`);
+  assert.ok(page.includes('/api/knowledge-base?id=' + article.id), `Missing JSON article link for ${article.id}`);
+  assert.ok(sitemap.includes(`https://www.crytoedge.xyz/knowledge/${article.id}.html`), `Missing sitemap entry for ${article.id}`);
+  return article.id;
+}));
+assert.equal(staticKnowledgePages.length, KNOWLEDGE_BASE.articles.length);
+assert.ok(knowledgePage.includes('Direct article pages'));
+assert.ok(knowledgePage.includes('/knowledge/mcp-architecture.html'));
+assert.ok(robots.includes('User-agent: OAI-SearchBot'));
+assert.ok(robots.includes('User-agent: Claude-SearchBot'));
+assert.ok(robots.includes('User-agent: PerplexityBot'));
 
 const names = catalog.map((item) => item.name);
 assert.equal(new Set(names).size, names.length, 'Domain names must be unique');
