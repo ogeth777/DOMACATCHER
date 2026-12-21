@@ -17,7 +17,7 @@ A read-only evidence review of public DNS mail and domain-issuance settings:
 
 - Human-readable audit: https://www.crytoedge.xyz/domain-security.html
 - JSON API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
-- MCP tool: \`audit_domain_dns_security\`
+- MCP tool: `audit_domain_dns_security`
 - Checks MX, SPF, DMARC, CAA, DNSSEC-related DS answers, MTA-STS discovery and SMTP TLS reporting TXT records.
 - Returns resolver evidence, DNS statuses, TTLs, timestamps, cautious findings and applicable RFC links.
 - Mailto reporting destinations in TXT evidence are redacted. Missing optional records are not automatically reported as vulnerabilities.
