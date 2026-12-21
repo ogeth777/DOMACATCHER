@@ -44,8 +44,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.2.0') {
-  throw new Error('Expected MCP server version 1.2.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== '1.3.0') {
+  throw new Error('Expected MCP server version 1.3.0, received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
@@ -60,7 +60,10 @@ const required = [
   'get_domain_catalog',
   'get_agent_missions',
   'search_domain_catalog',
-  'get_domain_catalog_stats'
+  'get_domain_catalog_stats',
+  'list_knowledge_categories',
+  'search_knowledge',
+  'get_knowledge_article'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -95,10 +98,51 @@ if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
 let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
-if (!Array.isArray(missions?.missions) || missions.missions.length < 6) throw new Error('get_agent_missions returned an incomplete mission list');
+if (!Array.isArray(missions?.missions) || missions.missions.length < 12) throw new Error('get_agent_missions returned an incomplete mission list');
 
 const quickstartResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
+
+const categoriesResult = await rpc('tools/call', 7, { name: 'list_knowledge_categories', arguments: {} });
+if (categoriesResult?.isError) throw new Error('list_knowledge_categories returned an MCP error');
+const categoriesText = (categoriesResult?.content || []).find(item => item.type === 'text')?.text;
+let knowledgeCategories;
+try { knowledgeCategories = JSON.parse(categoriesText || 'null'); } catch { throw new Error('list_knowledge_categories did not return valid JSON text'); }
+if (!Array.isArray(knowledgeCategories?.categories) || knowledgeCategories.categories.length < 5 || knowledgeCategories.totalArticles < 10) {
+  throw new Error('list_knowledge_categories returned an incomplete knowledge library');
+}
+
+const knowledgeSearchResult = await rpc('tools/call', 8, {
+  name: 'search_knowledge',
+  arguments: { query: 'prompt injection', category: 'security-and-privacy', limit: 5 }
+});
+if (knowledgeSearchResult?.isError) throw new Error('search_knowledge returned an MCP error');
+const knowledgeSearchText = (knowledgeSearchResult?.content || []).find(item => item.type === 'text')?.text;
+let knowledgeSearch;
+try { knowledgeSearch = JSON.parse(knowledgeSearchText || 'null'); } catch { throw new Error('search_knowledge did not return valid JSON text'); }
+if (!knowledgeSearch?.articles?.some(article => article.id === 'ai-agent-security')) {
+  throw new Error('search_knowledge did not find the expected AI agent security article');
+}
+
+const knowledgeArticleResult = await rpc('tools/call', 9, {
+  name: 'get_knowledge_article',
+  arguments: { id: 'ai-agent-security' }
+});
+if (knowledgeArticleResult?.isError) throw new Error('get_knowledge_article returned an MCP error');
+const knowledgeArticleText = (knowledgeArticleResult?.content || []).find(item => item.type === 'text')?.text;
+let knowledgeArticle;
+try { knowledgeArticle = JSON.parse(knowledgeArticleText || 'null'); } catch { throw new Error('get_knowledge_article did not return valid JSON text'); }
+if (knowledgeArticle?.id !== 'ai-agent-security' || !Array.isArray(knowledgeArticle.sources) || !knowledgeArticle.sources.length) {
+  throw new Error('get_knowledge_article returned an incomplete article');
+}
+
+const knowledgeApiUrl = new URL('/api/knowledge-base?q=wallet', endpoint);
+const knowledgeApiResponse = await fetch(knowledgeApiUrl, { headers: { accept: 'application/json' } });
+if (!knowledgeApiResponse.ok) throw new Error(`Knowledge API: HTTP ${knowledgeApiResponse.status}`);
+const knowledgeApi = await knowledgeApiResponse.json();
+if (knowledgeApi.ok !== true || !knowledgeApi.articles?.some(article => article.id === 'wallet-signing-safety')) {
+  throw new Error('Knowledge API search did not return the expected wallet article');
+}
 
 const analyticsUrl = new URL('/api/analytics', endpoint);
 const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
@@ -122,5 +166,10 @@ console.log(JSON.stringify({
   filteredLegendaryEntries: filteredCatalog.domains.length,
   catalogHazards: catalogStats.hazards.length,
   agentMissionCount: missions.missions.length,
+  knowledgeCategoryCount: knowledgeCategories.categories.length,
+  knowledgeArticleCount: knowledgeCategories.totalArticles,
+  knowledgeSearchHits: knowledgeSearch.total,
+  knowledgeArticleId: knowledgeArticle.id,
+  knowledgeApiStatus: knowledgeApi.ok,
   status: 'PASS'
 }, null, 2));
