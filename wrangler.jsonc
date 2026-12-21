@@ -8,7 +8,10 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/health"],
+    "run_worker_first": [
+      "/api/*",
+      "/health"
+    ],
     "not_found_handling": "none",
     "html_handling": "drop-trailing-slash",
     "serve_directly": false
@@ -20,5 +23,14 @@
       "database_id": "ab427abd-38a7-4ed4-ac60-98020a1d197d"
     }
   ],
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } }
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
+  "vars": {
+    "FAIL_MODE": "open"
+  }
 }
