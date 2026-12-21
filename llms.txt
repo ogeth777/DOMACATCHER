@@ -139,6 +139,11 @@ Created for the Doma community.
 Official website:
 https://www.crytoedge.xyz/
 
+## MCP Directory Listings
+
+- Public Glama MCP Connector: https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- Official MCP Registry listing: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
+
 ## Automatic AI Discovery
 
 AI Catalog (specVersion 1.0): https://www.crytoedge.xyz/.well-known/ai-catalog.json
