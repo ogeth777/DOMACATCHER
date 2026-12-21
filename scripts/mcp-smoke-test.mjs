@@ -55,7 +55,9 @@ const required = [
   'get_agent_challenge',
   'get_agent_quickstart',
   'get_domain_catalog',
-  'get_agent_missions'
+  'get_agent_missions',
+  'search_domain_catalog',
+  'get_domain_catalog_stats'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -69,6 +71,22 @@ if (!Array.isArray(catalog?.domains) || catalog.domains.length < 10) {
   throw new Error('get_domain_catalog returned an empty or incomplete domain list');
 }
 
+const searchResult = await rpc('tools/call', 4, { name: 'search_domain_catalog', arguments: { category: 'legendary', sort: 'points_desc', limit: 5 } });
+if (searchResult?.isError) throw new Error('search_domain_catalog returned an MCP error');
+const searchText = (searchResult?.content || []).find(item => item.type === 'text')?.text;
+let filteredCatalog;
+try { filteredCatalog = JSON.parse(searchText || 'null'); } catch { throw new Error('search_domain_catalog did not return valid JSON text'); }
+if (!Array.isArray(filteredCatalog?.domains) || !filteredCatalog.domains.length || !filteredCatalog.domains.every(domain => domain.category === 'legendary')) {
+  throw new Error('search_domain_catalog returned invalid filtered results');
+}
+
+const statsResult = await rpc('tools/call', 5, { name: 'get_domain_catalog_stats', arguments: {} });
+if (statsResult?.isError) throw new Error('get_domain_catalog_stats returned an MCP error');
+const statsText = (statsResult?.content || []).find(item => item.type === 'text')?.text;
+let catalogStats;
+try { catalogStats = JSON.parse(statsText || 'null'); } catch { throw new Error('get_domain_catalog_stats did not return valid JSON text'); }
+if (!catalogStats?.totalDomains || !Array.isArray(catalogStats.hazards)) throw new Error('get_domain_catalog_stats returned invalid statistics');
+
 const missionsResult = await rpc('tools/call', 4, { name: 'get_agent_missions', arguments: {} });
 if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP error');
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
@@ -76,7 +94,7 @@ let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
 if (!Array.isArray(missions?.missions) || missions.missions.length < 4) throw new Error('get_agent_missions returned an incomplete mission list');
 
-const quickstartResult = await rpc('tools/call', 5, { name: 'get_agent_quickstart', arguments: {} });
+const quickstartResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
 
 const analyticsUrl = new URL('/api/analytics', endpoint);
@@ -98,6 +116,8 @@ console.log(JSON.stringify({
   toolCount: names.length,
   requiredTools: required,
   domainCatalogEntries: catalog.domains.length,
+  filteredLegendaryEntries: filteredCatalog.domains.length,
+  catalogHazards: catalogStats.hazards.length,
   agentMissionCount: missions.missions.length,
   status: 'PASS'
 }, null, 2));
