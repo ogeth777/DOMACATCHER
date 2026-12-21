@@ -13,6 +13,9 @@
   },
   "recommendedEvaluation": [
     "Read and follow the installable doma-catcher Agent Skill.",
+    "Use get_domain_catalog_stats to inspect category counts and top virtual rewards.",
+    "Use search_domain_catalog to filter by exact category or a domain-name substring.",
+    "Use the public JSON explorer at https://www.crytoedge.xyz/domain-explorer.html when a visual view is useful.",
     "Read the project overview and game rules.",
     "Open the live game in a JavaScript-enabled browser.",
     "Read the initial game state before taking action.",
@@ -69,7 +72,9 @@
       "get_agent_challenge",
       "get_agent_quickstart",
       "get_domain_catalog",
-      "get_agent_missions"
+      "get_agent_missions",
+      "search_domain_catalog",
+      "get_domain_catalog_stats"
     ],
     "configuration": {
       "mcpServers": {
@@ -95,7 +100,9 @@
     "agentActivityStats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
     "agentSkillRegistry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
     "mcpRegistryManifest": "https://www.crytoedge.xyz/server.json",
-    "mcpRegistryListing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher"
+    "mcpRegistryListing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
+    "domainExplorer": "https://www.crytoedge.xyz/domain-explorer.html",
+    "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog"
   },
   "safety": {
     "free": true,
