@@ -181,7 +181,7 @@ if (auditToolResult?.isError) throw new Error('audit_domain_dns_security returne
 const auditToolText = (auditToolResult?.content || []).find(item => item.type === 'text')?.text;
 let auditToolData;
 try { auditToolData = JSON.parse(auditToolText || 'null'); } catch { throw new Error('audit_domain_dns_security did not return valid JSON text'); }
-if (auditToolData?.domain !== 'example.com' || !Array.isArray(auditToolData.findings) || !auditToolData.evidence?.dnssec) {
+if (auditToolData?.domain !== 'example.com' || !Array.isArray(auditToolData.findings) || !auditToolData.evidence?.ds) {
   throw new Error('audit_domain_dns_security returned incomplete findings or evidence');
 }
 
