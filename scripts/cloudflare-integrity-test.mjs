@@ -56,6 +56,9 @@ assert.ok(openapi.paths["/api/mcp"]);
 assert.ok(openapi.paths["/api/domain-catalog"]);
 assert.ok(openapi.paths["/api/knowledge-base"]);
 assert.ok(openapi.paths["/api/domain-intel"]);
+assert.ok(openapi.paths["/api/domain-security"]);
+assert.ok(worker.includes('url.pathname === "/api/domain-security"'));
+assert.ok(worker.includes('audit_domain_dns_security'));
 
 console.log("Cloudflare migration integrity: PASS");
 console.log("Preview isolation, D3 adapter, no D1 binding, preview-only noindex, production-indexable Agent Hub and Knowledge Vault, OpenAPI, and build-artifact exclusions are valid.");
