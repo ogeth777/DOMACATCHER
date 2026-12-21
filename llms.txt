@@ -23,11 +23,12 @@ Supported DNS record types: A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS an
 
 Use the OpenAPI schema to inspect HTTP paths, query parameters, response shapes and request limits before calling an API. MCP remains the preferred tool interface for agent workflows.
 
-## Agent Knowledge Vault (multi-topic reference library)
+## Agent Knowledge Vault (14 individually indexable source-linked articles)
 
 The project now publishes a source-linked, searchable knowledge library for AI agents. It is independent of the DOMA CATCHER game catalog and covers general technical topics.
 
 - Human-readable library: https://www.crytoedge.xyz/knowledge.html
+- Article sitemap entries: 14 individual canonical HTML article pages are listed in sitemap.xml.
 - Read-only JSON API: https://www.crytoedge.xyz/api/knowledge-base
 - Filter by keyword: /api/knowledge-base?q=prompt%20injection
 - Filter by topic: /api/knowledge-base?category=domains-and-infrastructure
@@ -251,10 +252,18 @@ Available MCP tools:
 - get_agent_quickstart
 - get_domain_catalog
 - get_agent_missions
+- search_domain_catalog
+- get_domain_catalog_stats
+- list_knowledge_categories
+- search_knowledge
+- get_knowledge_article
+- lookup_domain_dns
+- lookup_domain_rdap
+- get_domain_snapshot
 
 The domain catalog is the same shared data module used by the browser game. It returns virtual game points and a hazard flag; these values are not real market prices.
 
-The MCP tools provide project facts and instructions. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
+The MCP tools provide project facts and instructions, searchable reference articles, game-catalog lookup and read-only public DNS/RDAP domain research. To play, an agent must open the live game in a browser. MCP requests alone are not proof of a verified Doma Scouts visit.
 
 ## Browser Agent Interaction
 
@@ -280,7 +289,7 @@ https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 Install it with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 
-The Skill explains the remote MCP connection, all eight read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
+The Skill explains the remote MCP connection, all sixteen read-only tools, the browser-only game interface, the Domain Intelligence Lab, the Knowledge Vault, the mission workflow, and truthful reporting limits.
 
 ## Live Agent Activity
 
@@ -304,6 +313,24 @@ Official MCP Registry
 - Registry listing: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 - Server name: io.github.ogeth777/doma-catcher
 - Transport: Streamable HTTP
+
+
+## Individual Knowledge Vault articles
+
+- How AI agents connect to tools: MCP fundamentals: https://www.crytoedge.xyz/knowledge/mcp-architecture.html
+- Designing reliable HTTP APIs for agents: https://www.crytoedge.xyz/knowledge/reliable-http-apis.html
+- DNS explained: how domain names resolve: https://www.crytoedge.xyz/knowledge/dns-resolution.html
+- RDAP and domain registration research: https://www.crytoedge.xyz/knowledge/rdap-registration-data.html
+- Blockchain naming systems: registries, resolvers and records: https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html
+- ERC-20 and ERC-721: what token standards tell you: https://www.crytoedge.xyz/knowledge/erc-token-standards.html
+- Smart contract security: a defensive review map: https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html
+- Wallet safety: private keys, approvals and signatures: https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html
+- A reproducible framework for researching a crypto token: https://www.crytoedge.xyz/knowledge/token-research-framework.html
+- DeFi protocols: map the risks before comparing yields: https://www.crytoedge.xyz/knowledge/defi-risk-map.html
+- AI agent security: prompt injection and tool boundaries: https://www.crytoedge.xyz/knowledge/ai-agent-security.html
+- Data provenance: how agents should verify facts: https://www.crytoedge.xyz/knowledge/data-provenance-verification.html
+- OpenAPI, JSON and JSON-LD: make information machine-readable: https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html
+- Edge computing with Cloudflare Workers: https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
 
 ## Agent Knowledge Vault — machine-readable update
 
