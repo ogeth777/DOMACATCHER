@@ -190,16 +190,15 @@
       "audit_domain_dns_security"
     ],
     "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
-    "note": "MCP calls retrieve information. Production access last returned HTTP 402 payment_required with a USD 0.001 quote and requires explicit human approval. Stop and ask the human if challenged; never follow payment handoff URLs or pay automatically. Playing the game requires a separate browser session and does not require payment.",
+    "note": "The public production MCP endpoint was tested on 2026-12-21: get_game_overview returned HTTP 200 without payment approval. MCP tools are read-only; playing the browser game requires a separate browser session.",
     "version": "1.5.0",
     "access": {
       "last_checked_at": "2026-12-21",
-      "last_observed_http_status": 402,
-      "last_observed_error": "payment_required",
-      "quoted_price_usd": "0.001",
-      "explicit_user_approval_required": true,
-      "automatic_payment_allowed": false,
-      "production_no_payment_handshake_verified": false
+      "last_observed_http_status": 200,
+      "last_observed_tool": "get_game_overview",
+      "payment_required": false,
+      "no_payment_tool_call_verified": true,
+      "automatic_payment_allowed": false
     }
   },
   "discovery": {

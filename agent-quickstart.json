@@ -105,13 +105,12 @@
     "toolCount": 17,
     "accessStatus": {
       "lastCheckedAt": "2026-12-21",
-      "lastObservedHttpStatus": 402,
-      "lastObservedError": "payment_required",
-      "quotedPriceUsd": "0.001",
-      "explicitUserApprovalRequired": true,
+      "lastObservedHttpStatus": 200,
+      "lastObservedTool": "get_game_overview",
+      "paymentRequired": false,
+      "noPaymentToolCallVerified": true,
       "automaticPaymentAllowed": false,
-      "productionNoPaymentHandshakeVerified": false,
-      "instruction": "Stop and ask the human on HTTP 402. Never follow payment handoff URLs, sign or pay automatically."
+      "instruction": "The production read-only get_game_overview call returned HTTP 200 without payment approval. If any future request returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign or pay automatically."
     }
   },
   "machineReadableResources": {
@@ -154,7 +153,7 @@
     "fakeTrafficOrVisitClaimsAllowed": false,
     "visitVerification": "Only Doma/D3 can determine whether a visit is verified.",
     "scope": "gameplay_only",
-    "note": "These free-access fields describe gameplay only. Production MCP access is separate and currently requires explicit user approval after an HTTP 402 response."
+    "note": "These free-access fields describe gameplay only. The production MCP endpoint was tested separately: get_game_overview returned HTTP 200 without payment approval."
   },
   "missionsCount": 15,
   "domainIntelligence": {
