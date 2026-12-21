@@ -2,7 +2,7 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog } from '../domain-catalog.js';
 
 const GAME_OVERVIEW = {
@@ -262,11 +262,15 @@ async function trackMcpEvent(eventName, details = {}) {
     const context = mcpRequestContext.getStore() || {};
     if (context.skipTracking) return;
     const hasSessionId = typeof context.sessionId === 'string' && context.sessionId.length > 0;
+    // Only a real MCP-Session-Id may identify a session. Never turn a
+    // sessionless request into a synthetic "unique agent" by assigning a UUID.
     const distinctId = hasSessionId
         ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
-        : randomUUID();
+        : null;
     const properties = {
         page: '/api/mcp',
+        mcp_project: 'doma-catcher',
+        session_attributed: hasSessionId,
         ...(hasSessionId ? { session_id: distinctId } : {}),
         ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
         ...(context.protocolVersion ? { protocol_version: String(context.protocolVersion).slice(0, 40) } : {}),
