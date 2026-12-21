@@ -19,13 +19,13 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
 **OpenAPI 3.1 schema:** https://www.crytoedge.xyz/openapi.json
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; current MCP smoke tests cover all 13 tools)  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; the public connector listing is separate from the migration preview; the current preview smoke test covers all 17 tools)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
 ## Cloudflare migration (staging)
 
-A separate `cloudflare-migration` branch contains a Vercel-free Cloudflare Workers implementation. The isolated preview is available at https://domacatcher-preview.aleksandrovich-nft.workers.dev and has been verified with the game UI, the 16-tool Streamable HTTP MCP server, the Domain Catalog API, the Knowledge Vault API and the OpenAPI 3.1 schema.
+A separate `cloudflare-migration` branch contains a Vercel-free Cloudflare Workers implementation. The isolated preview is available at https://domacatcher-preview.aleksandrovich-nft.workers.dev and has been verified with the game UI, the 17-tool Streamable HTTP MCP server, the Domain Catalog API, the Knowledge Vault API and the OpenAPI 3.1 schema.
 
 The migration is tracked in [Draft PR #2](https://github.com/ogeth777/DOMACATCHER/pull/2). It is intentionally not merged: the connected Cloudflare account does not yet contain the `crytoedge.xyz` zone, and the D3 DNA adapter is pass-through until the correct zone/account and `POLICY_ADAPTER_KEY` are configured. The preview is noindex and its analytics/leaderboard writes are disabled. Do not use the preview as the public production URL.
 
@@ -37,7 +37,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for MCP release **1.3.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full thirteen-tool MCP interface and Knowledge Vault retrieval.
+The repository publishes an AI Catalog and MCP Server Card for MCP release **1.5.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the `cloudflare-migration` preview workflow checks the 17-tool MCP interface, the DNS Security Audit API and the audit MCP tool; the public production connector remains separate until cutover.
 
 ## AI Browser Challenge
 
@@ -84,7 +84,7 @@ The server is read-only and exposes seventeen read-only tools, including three K
 
 ## MCP endpoint smoke test
 
-A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all thirteen MCP tools are discoverable and tests category listing, article search, full article retrieval and the Knowledge Vault JSON API, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms the preview's 17 MCP tools are discoverable, tests the DNS Security Audit via both REST and MCP, checks domain research and Knowledge Vault retrieval, and verifies that preview analytics and leaderboard writes remain isolated. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
 
 ## Publish to the MCP Registry
 
