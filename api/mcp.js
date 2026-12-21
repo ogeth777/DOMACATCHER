@@ -5,6 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
+import { DNS_RECORD_TYPES, lookupDomainDns, lookupDomainRdap, getDomainSnapshot } from '../domain-intelligence.js';
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -39,7 +40,9 @@ const GAME_OVERVIEW = {
         domainExplorer: 'https://www.crytoedge.xyz/domain-explorer.html',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
         knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
-        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base'
+        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
+        domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
+        domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel'
     }
 };
 
@@ -495,7 +498,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.3.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.4.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -567,6 +570,8 @@ function buildServer() {
             knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
             knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
             knowledgeTools: ['list_knowledge_categories', 'search_knowledge', 'get_knowledge_article'],
+            domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
+            domainIntelligenceTools: ['lookup_domain_dns', 'lookup_domain_rdap', 'get_domain_snapshot'],
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage'],
             reporting: 'Report only actions and values directly observed.'
         }); }
@@ -619,6 +624,51 @@ function buildServer() {
         async () => {
             await trackMcpTool('get_domain_catalog_stats');
             return textResult(getPublicDomainCatalogSummary());
+        }
+    );
+
+    server.registerTool(
+        'lookup_domain_dns',
+        {
+            title: 'Look up public DNS records',
+            description: 'Query public DNS-over-HTTPS for a domain. Read-only and limited to five record types per call. This does not establish ownership or safety.',
+            inputSchema: z.object({
+                domain: z.string().trim().min(1).max(253),
+                recordTypes: z.array(z.string().refine(value => DNS_RECORD_TYPES.includes(value.toUpperCase()))).min(1).max(5).optional()
+            })
+        },
+        async (args) => {
+            await trackMcpTool('lookup_domain_dns');
+            return textResult(await lookupDomainDns(args.domain, args.recordTypes));
+        }
+    );
+
+    server.registerTool(
+        'lookup_domain_rdap',
+        {
+            title: 'Look up domain RDAP registration data',
+            description: 'Use the IANA RDAP bootstrap to query the relevant registry for public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership.',
+            inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+        },
+        async (args) => {
+            await trackMcpTool('lookup_domain_rdap');
+            return textResult(await lookupDomainRdap(args.domain));
+        }
+    );
+
+    server.registerTool(
+        'get_domain_snapshot',
+        {
+            title: 'Get a domain DNS and RDAP snapshot',
+            description: 'Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.',
+            inputSchema: z.object({
+                domain: z.string().trim().min(1).max(253),
+                recordTypes: z.array(z.string().refine(value => DNS_RECORD_TYPES.includes(value.toUpperCase()))).min(1).max(5).optional()
+            })
+        },
+        async (args) => {
+            await trackMcpTool('get_domain_snapshot');
+            return textResult(await getDomainSnapshot(args.domain, args.recordTypes));
         }
     );
 
