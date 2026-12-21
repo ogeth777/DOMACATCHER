@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [packageText, wranglerText, ignoreText, worker, indexHtml, agentsHtml, robots, openapiText] = await Promise.all([
+const [packageText, wranglerText, ignoreText, worker, indexHtml, agentsHtml, knowledgeHtml, robots, openapiText] = await Promise.all([
   readFile("package.json", "utf8"),
   readFile("wrangler.jsonc", "utf8"),
   readFile(".assetsignore", "utf8"),
   readFile("cloudflare/worker.js", "utf8"),
   readFile("index.html", "utf8"),
   readFile("agents.html", "utf8"),
+  readFile("knowledge.html", "utf8"),
   readFile("robots.txt", "utf8"),
   readFile("openapi.json", "utf8")
 ]);
@@ -41,13 +42,20 @@ assert.ok(ignoreText.includes("*.map"));
 assert.ok(ignoreText.includes(".env.*"));
 assert.ok(ignoreText.includes("*.pem"));
 assert.ok(indexHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
-assert.ok(agentsHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
-assert.ok(robots.includes("Disallow: /"));
+assert.ok(!agentsHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
+assert.ok(!knowledgeHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
+assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")'));
+assert.ok(robots.includes("User-agent: OAI-SearchBot"));
+assert.ok(robots.includes("User-agent: Claude-SearchBot"));
+assert.ok(robots.includes("User-agent: PerplexityBot"));
+assert.ok(robots.includes("Sitemap: https://www.crytoedge.xyz/sitemap.xml"));
+assert.ok(!robots.includes("Disallow: /"));
 assert.equal(openapi.openapi, "3.1.0");
 assert.ok(openapi.servers.some(server => server.url.includes("domacatcher-preview")));
 assert.ok(openapi.paths["/api/mcp"]);
 assert.ok(openapi.paths["/api/domain-catalog"]);
 assert.ok(openapi.paths["/api/knowledge-base"]);
+assert.ok(openapi.paths["/api/domain-intel"]);
 
 console.log("Cloudflare migration integrity: PASS");
-console.log("Preview isolation, D3 adapter, no D1 binding, noindex, OpenAPI, and build-artifact exclusions are valid.");
+console.log("Preview isolation, D3 adapter, no D1 binding, preview-only noindex, production-indexable Agent Hub and Knowledge Vault, OpenAPI, and build-artifact exclusions are valid.");
