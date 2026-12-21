@@ -1,4 +1,6 @@
 .git/
+.wrangler/
+dist/
 .github/
 api/
 scripts/
@@ -10,3 +12,11 @@ wrangler.jsonc
 README.md
 PUBLISH-MCP.md
 AGENTS.md
+bun.lock
+bun.lockb
+package-lock.json
+npm-shrinkwrap.json
+pnpm-lock.yaml
+yarn.lock
+*.map
+*.log
