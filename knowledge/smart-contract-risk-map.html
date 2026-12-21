@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#090b12">
+<title>Smart contract security: a defensive review map | DOMA CATCHER Knowledge Vault</title>
+<meta name="description" content="A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.">
+<meta name="keywords" content="smart contracts, Solidity, OWASP, access control, oracle, reentrancy, audit">
+<link rel="canonical" href="https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html">
+<link rel="alternate" type="application/json" href="/api/knowledge-base?id=smart-contract-risk-map" title="Machine-readable article">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent resource index">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Smart contract security: a defensive review map">
+<meta property="og:description" content="A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.">
+<meta property="og:url" content="https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Smart contract security: a defensive review map","description":"A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.","articleSection":"Security & privacy","dateModified":"2026-12-21","url":"https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html","mainEntityOfPage":"https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html","keywords":"smart contracts, Solidity, OWASP, access control, oracle, reentrancy, audit","isPartOf":{"@type":"CreativeWorkSeries","name":"Agent Knowledge Vault","url":"https://www.crytoedge.xyz/knowledge.html"},"citation":["https://owasp.github.io/www-project-smart-contract-top-10/","https://docs.openzeppelin.com/contracts/5.x/access-control"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1640 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(860px,calc(100% - 32px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}.top a{margin-right:16px}.hero{padding:48px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:19px;color:#c6d2e6}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tag{display:inline-block;border:1px solid #344561;border-radius:99px;color:#d4def2;padding:3px 9px;margin:3px;font-size:12px}.content{background:linear-gradient(145deg,#172033,#101725);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.content h2{font-size:22px;line-height:1.3;margin:28px 0 8px}.content h2:first-child{margin-top:0}.content p,.content li{color:#c6d2e6}.content li{margin:7px 0}.note{border-left:3px solid var(--green);padding:10px 14px;background:#0d1826;color:#cfdaea;border-radius:0 9px 9px 0}.sources,.related{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.sources h2,.related h2{font-size:18px}.sources span{color:var(--muted);font-size:12px}.cta{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#101827}.footer{color:#8291a8;font-size:13px;border-top:1px solid var(--line);padding:22px 0 36px}
+</style>
+</head>
+<body>
+<header class="wrap top"><a href="/">DOMA CATCHER</a><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a></header>
+<main class="wrap">
+<header class="hero"><span class="eyebrow">Agent Knowledge Vault · Security &amp; privacy</span><h1>Smart contract security: a defensive review map</h1><p class="summary">A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.</p><p class="meta">Reviewed: 2026-12-21 · 7 min read · advanced</p><div><span class="tag">smart contracts</span><span class="tag">Solidity</span><span class="tag">OWASP</span><span class="tag">access control</span><span class="tag">oracle</span><span class="tag">reentrancy</span><span class="tag">audit</span></div></header>
+<article class="content">
+<section><h2>Start with privileged control</h2><p>Map every privileged role and the functions it can call: owner, admin, pauser, upgrader, minter, operator, treasury and emergency roles. Check how roles are granted, revoked and transferred, whether one key can control all critical operations, and whether sensitive changes have timelocks or multisignature controls.</p></section>
+<section><h2>Common risk families</h2><ul><li>Access-control failures and unsafe upgrade or ownership pathways.</li><li>Oracle manipulation or stale pricing assumptions.</li><li>Logic errors, missing input validation and inconsistent state transitions.</li><li>Reentrancy and unsafe external-call handling.</li><li>Flash-loan-assisted economic manipulation.</li><li>Integer arithmetic, precision and rounding mistakes.</li><li>Insecure randomness and denial-of-service conditions.</li></ul></section>
+<section><h2>A safe review sequence</h2><ul><li>Read the verified source code and identify the exact chain and deployed contract address.</li><li>Trace privileged functions and all external calls.</li><li>Review invariants and state transitions, not only individual functions.</li><li>Inspect dependencies, compiler versions, upgrade paths and initialization logic.</li><li>Compare audit scope and commit hash with the deployed bytecode or source revision.</li><li>Use tests, static analysis and a controlled local test environment; record tool versions and limitations.</li></ul></section>
+<section><h2>Responsible disclosure</h2><p>For a suspected vulnerability, preserve evidence without taking funds, changing state, disrupting service or accessing data beyond authorization. Contact the project through its published security channel and follow its disclosure policy.</p></section>
+<p class="note">This is a defensive review framework, not an exploit guide or a substitute for a professional security audit. The OWASP list is a risk taxonomy, not a statement that every contract has these flaws.</p>
+<section class="sources"><h2>Primary sources and further reading</h2><ul><li><a href="https://owasp.github.io/www-project-smart-contract-top-10/" rel="noopener noreferrer">OWASP Smart Contract Top 10 (2025)</a> <span>security awareness reference</span></li><li><a href="https://docs.openzeppelin.com/contracts/5.x/access-control" rel="noopener noreferrer">OpenZeppelin — Access Control</a> <span>developer documentation</span></li></ul></section>
+<section class="related"><h2>Related articles</h2><ul><li><a href="/knowledge/wallet-signing-safety.html">Wallet safety: private keys, approvals and signatures</a></li><li><a href="/knowledge/ai-agent-security.html">AI agent security: prompt injection and tool boundaries</a></li></ul></section>
+</article>
+<section class="cta"><strong>Using this in an agent workflow?</strong><p>Search the full library, retrieve this article as JSON, or use the read-only MCP tools.</p><p><a href="/knowledge.html">Browse Knowledge Vault</a> · <a href="/api/knowledge-base?id=smart-contract-risk-map">Read JSON article</a> · <a href="/agents.html#mcp">Connect via MCP</a></p></section>
+</main>
+<footer class="wrap footer">Educational reference material, not financial, legal or security advice. Check the linked primary sources for current details. <br>DOMA CATCHER · <a href="https://github.com/ogeth777/DOMACATCHER">GitHub</a></footer>
+</body>
+</html>
