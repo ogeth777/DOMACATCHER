@@ -1,5 +1,23 @@
 # DOMA CATCHER
 
+## Agent Knowledge Vault (multi-topic reference library)
+
+The project now publishes a source-linked, searchable knowledge library for AI agents. It is independent of the DOMA CATCHER game catalog and covers general technical topics.
+
+- Human-readable library: https://www.crytoedge.xyz/knowledge.html
+- Read-only JSON API: https://www.crytoedge.xyz/api/knowledge-base
+- Filter by keyword: /api/knowledge-base?q=prompt%20injection
+- Filter by topic: /api/knowledge-base?category=domains-and-infrastructure
+- Retrieve one article: /api/knowledge-base?id=smart-contract-risk-map
+- MCP category listing: list_knowledge_categories
+- MCP article search: search_knowledge
+- MCP full article retrieval: get_knowledge_article
+
+Topics include MCP and agent architecture, HTTP/API design, DNS, RDAP, ENS and decentralized naming, ERC-20/ERC-721 standards, smart-contract security, wallet-signing safety, token research, DeFi risk, agent prompt-injection defense, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
+
+Every article includes structured sections, keywords, primary-source links and freshness or scope notes. The library is educational reference material, not financial, legal or security advice. For changing policies, software versions, market data or deployed contract details, check the linked primary source at the time of use.
+
+
 Official website: https://www.crytoedge.xyz/
 
 DOMA CATCHER is a free browser-based Web3 arcade game created for the Doma community.
@@ -263,3 +281,7 @@ Official MCP Registry
 - Registry listing: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 - Server name: io.github.ogeth777/doma-catcher
 - Transport: Streamable HTTP
+
+## Agent Knowledge Vault — machine-readable update
+
+Knowledge base version: 1.0.0. Review date: 2026-12-21. Article count: 14. The independent library is searchable through the JSON API and three read-only MCP tools. It must not be confused with the game's virtual domain catalog.
