@@ -12,6 +12,12 @@
     <loc>https://www.crytoedge.xyz/agents.html</loc>
   </url>
   <url>
+    <loc>https://www.crytoedge.xyz/domain-explorer.html</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/api/domain-catalog</loc>
+  </url>
+  <url>
     <loc>https://www.crytoedge.xyz/agent.json</loc>
   </url>
   <url>
