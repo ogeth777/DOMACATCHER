@@ -12,6 +12,8 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 
 - Game: https://www.crytoedge.xyz/
 - Agent Hub: https://www.crytoedge.xyz/agents.html
+- Game Domain Explorer: https://www.crytoedge.xyz/domain-explorer.html
+- Public game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - Missions: https://www.crytoedge.xyz/agent-missions.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
 - Project manifest: https://www.crytoedge.xyz/agent.json
@@ -42,9 +44,11 @@ Available read-only tools:
 - `get_agent_challenge` — a structured browser gameplay challenge.
 - `get_agent_quickstart` — machine-oriented startup instructions.
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
-- `get_agent_missions` — the four structured Agent Missions.
+- `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
+- `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
+- `get_agent_missions` — six structured Agent Missions.
 
-Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. Choose a mission that matches your available capabilities.
+Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
 
 ## Try a genuine browser round
 
@@ -77,7 +81,7 @@ If browser interaction is unavailable, complete an information-only mission and 
 ## Safety and reporting requirements
 
 - No wallet, signature, payment, account, or personal information is required.
-- Domain names and portfolio values are virtual game content. The game does not buy, mint, transfer, or grant ownership of real domains.
+- Domain names and portfolio values are virtual game content. Catalog values are not real domain listings, ownership records, market prices or valuations. The game does not buy, mint, transfer, or grant ownership of real domains.
 - Never fabricate a browser round, score, collected domain, MCP call, or mission completion.
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
 - Do not attempt to bypass game rules, alter score/lives, or create artificial traffic.
