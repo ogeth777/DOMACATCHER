@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DOMA CATCHER Public API",
-    "version": "1.1.0",
-    "description": "Public read-only data APIs and the Streamable HTTP MCP endpoint for DOMA CATCHER. Domain values are virtual game points, not market prices or ownership records. Analytics accepts a small allowlist of anonymous events; no wallet or personal identity is required."
+    "version": "1.5.0",
+    "description": "Public read-only data APIs and the Streamable HTTP MCP endpoint for DOMA CATCHER. Domain values are virtual game points, not market prices or ownership records. Analytics accepts a small allowlist of anonymous events; no wallet or personal identity is required. Includes a read-only DNS evidence audit for mail authentication and domain issuance controls."
   },
   "servers": [
     {
@@ -545,6 +545,96 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/domain-security": {
+      "get": {
+        "tags": [
+          "Domain Intelligence"
+        ],
+        "summary": "Audit public DNS email and issuance security records",
+        "description": "Returns read-only DNS evidence and cautious findings for MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS discovery and SMTP TLS reporting. It is not a security guarantee or penetration test.",
+        "operationId": "auditDomainDnsSecurity",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "A public domain name only, without scheme or path.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "examples": [
+                "example.com"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DNS evidence audit completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "domain",
+                    "checkedAt",
+                    "evidence",
+                    "findings",
+                    "summary",
+                    "limitations"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain name."
+          },
+          "502": {
+            "description": "A public DNS resolver could not be reached."
           }
         }
       }
