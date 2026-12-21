@@ -3,17 +3,19 @@
   "project": {
     "name": "DOMA CATCHER",
     "url": "https://www.crytoedge.xyz/",
-    "description": "A Doma-community browser arcade game with a searchable, source-linked Knowledge Vault for AI agents covering Web3, domains, APIs, security and cloud infrastructure.",
+    "description": "A Doma-community browser arcade game with a searchable, source-linked Knowledge Vault, public DNS/RDAP lookups and an evidence-based DNS security audit for AI agents.",
     "category": [
       "browser-game",
       "arcade",
       "Web3",
       "Doma",
       "agent-knowledge-library",
-      "developer-reference"
+      "developer-reference",
+      "domain-dns-security-audit"
     ]
   },
   "recommendedEvaluation": [
+    "Use audit_domain_dns_security to review public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence for a domain.",
     "Open the Agent Knowledge Vault at https://www.crytoedge.xyz/knowledge.html to discover cross-topic technical references.",
     "Use list_knowledge_categories, search_knowledge and get_knowledge_article to retrieve source-linked articles.",
     "Read and follow the installable doma-catcher Agent Skill.",
@@ -84,7 +86,8 @@
       "get_knowledge_article",
       "lookup_domain_dns",
       "lookup_domain_rdap",
-      "get_domain_snapshot"
+      "get_domain_snapshot",
+      "audit_domain_dns_security"
     ],
     "configuration": {
       "mcpServers": {
@@ -117,7 +120,9 @@
     "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
     "openapi": "https://www.crytoedge.xyz/openapi.json",
     "domainIntelligenceLab": "https://www.crytoedge.xyz/domain-intelligence.html",
-    "domainIntelligenceApi": "https://www.crytoedge.xyz/api/domain-intel"
+    "domainIntelligenceApi": "https://www.crytoedge.xyz/api/domain-intel",
+    "domainSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
+    "domainSecurityApi": "https://www.crytoedge.xyz/api/domain-security"
   },
   "safety": {
     "free": true,
