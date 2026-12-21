@@ -295,3 +295,8 @@ Official MCP Registry
 ## Agent Knowledge Vault — machine-readable update
 
 Knowledge base version: 1.0.0. Review date: 2026-12-21. Article count: 14. The independent library is searchable through the JSON API and three read-only MCP tools. It must not be confused with the game's virtual domain catalog.
+
+
+## Verified visits and activity data
+
+The public Agent Activity feed reports MCP tool calls and browser-control API actions only. It is not a unique-agent counter, a D3 DNA verified-visit report, or a Doma Scouts points ledger. Human visits, scrapers, MCP inspectors and developer tests are not qualified Doma Scouts visits. Only Doma/D3 can verify visits for the campaign.
