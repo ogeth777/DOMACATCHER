@@ -1,3 +1,4 @@
+import { withD3Edge } from "@d3-inc/d3-edge-cloudflare-adapter";
 import {
   getPublicDomainCatalog,
   searchPublicDomainCatalog,
@@ -419,7 +420,7 @@ async function handleLeaderboard(request) {
   }
 }
 
-export default {
+const domacatcherHandler = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true, service: "domacatcher-preview", version: SERVER_VERSION, assets: Boolean(env.ASSETS), database: Boolean(env.DB) }, 200, apiCors(request));
@@ -432,3 +433,7 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
+// DNA policy enforcement stays in observe/pass-through mode until POLICY_WORKER_URL
+// and the POLICY_ADAPTER_KEY secret are configured in Cloudflare.
+export default withD3Edge(domacatcherHandler);
