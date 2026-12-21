@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "A free Doma-community browser arcade game plus a source-linked Agent Knowledge Vault and read-only domain intelligence utilities for DNS and RDAP research.",
+  "description": "A free Doma-community browser arcade game with a source-linked Agent Knowledge Vault, read-only DNS/RDAP research and evidence-based public DNS security audits.",
   "access": {
     "free": true,
     "account_required": false,
@@ -109,7 +109,9 @@
     "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
     "openapi": "https://www.crytoedge.xyz/openapi.json",
     "domain_intelligence_lab": "https://www.crytoedge.xyz/domain-intelligence.html",
-    "domain_intelligence_api": "https://www.crytoedge.xyz/api/domain-intel"
+    "domain_intelligence_api": "https://www.crytoedge.xyz/api/domain-intel",
+    "domain_security_audit": "https://www.crytoedge.xyz/domain-security.html",
+    "domain_security_api": "https://www.crytoedge.xyz/api/domain-security"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -154,11 +156,12 @@
       "get_knowledge_article",
       "lookup_domain_dns",
       "lookup_domain_rdap",
-      "get_domain_snapshot"
+      "get_domain_snapshot",
+      "audit_domain_dns_security"
     ],
-    "purpose": "Expose game facts, browser-play guidance, a searchable source-linked knowledge library and public DNS/RDAP domain research tools to MCP-compatible AI clients.",
+    "purpose": "Expose game facts, browser-play guidance, a source-linked technical library, public DNS/RDAP lookups and evidence-based DNS security audits to MCP-compatible AI clients.",
     "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
