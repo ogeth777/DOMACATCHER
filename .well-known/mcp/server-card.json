@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "DOMA CATCHER",
   "description": "Read-only MCP tools for DOMA CATCHER game facts, domain catalog, Agent Missions, installable Agent Skill, and browser-play guidance.",
   "websiteUrl": "https://www.crytoedge.xyz/",
