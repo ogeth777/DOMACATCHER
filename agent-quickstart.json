@@ -128,5 +128,6 @@
     "url": "https://www.crytoedge.xyz/openapi.json",
     "version": "3.1.0",
     "purpose": "Discover the public read-only JSON APIs and MCP JSON-RPC endpoint."
-  }
+  },
+  "agentActivitySemantics": "The public activity feed is internal MCP/browser-control telemetry. It may include developers, MCP inspectors and tests; it is not a D3 DNA verified-visit counter or a source of Doma Scouts points."
 }
