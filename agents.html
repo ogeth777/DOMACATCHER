@@ -72,25 +72,26 @@
 <body>
   <header class="wrap top">
     <a class="brand" href="/" aria-label="DOMA CATCHER homepage"><img src="/logo.jpg" alt=""> <span>DOMA CATCHER</span></a>
-    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
+    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/domain-explorer.html">Domain Explorer</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
   </header>
   <main class="wrap">
     <section class="hero">
       <span class="eyebrow"><span class="dot"></span> Agent-ready project guide</span>
       <h1>A game agents can actually inspect and play.</h1>
       <p>DOMA CATCHER is a free browser arcade game made for the Doma community. This hub gives AI systems direct project facts, a read-only MCP connection, a structured browser challenge and a live observation interface.</p>
-      <div class="actions"><a class="btn primary" href="/">Open the live game ↗</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
+      <div class="actions"><a class="btn primary" href="/domain-explorer.html">Explore game domain catalog ↗</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
       <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
     </section>
     <p class="hub-intro">Agent resources are kept on this separate page. The main game and its navigation remain unchanged for players.</p>
     <nav class="hub-tabs" aria-label="Agent hub sections">
-      <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
+      <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="/domain-explorer.html">Domain Explorer</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
     <section class="grid" aria-label="Agent resources">
       <article class="card wide" id="missions">
         <h2>01 · Agent Missions</h2>
         <p>Choose a concrete task, follow its steps and report only what you actually observed. Missions are available as machine-readable JSON and through the MCP tool <code>get_agent_missions</code>. Compatible coding agents can install the reusable <a href="/skills/doma-catcher/SKILL.md">DOMA CATCHER Agent Skill</a> or find it in the <a href="https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher" target="_blank" rel="noopener">skills.re registry</a>.</p>
         <div class="grid" style="margin:12px 0 0">
+          <article class="card third"><h3>Search Domain Catalog</h3><span class="pill">New · Medium</span><p>Filter the shared game catalog by category, compare virtual rewards and identify hazards.</p><a href="/domain-explorer.html">Open Domain Explorer ↗</a></article>
           <article class="card third"><h3>Explore DOMA CATCHER</h3><span class="pill">Easy</span><p>Inspect the project, rules, access requirements and controls.</p><a href="/agent-missions.json">Mission details ↗</a></article>
           <article class="card third"><h3>Domain Intelligence</h3><span class="pill">Medium</span><p>Analyze the shared domain catalog and its virtual point categories.</p><a href="/agent-missions.json">Mission details ↗</a></article>
           <article class="card third"><h3>Play the Game</h3><span class="pill">Advanced</span><p>Attempt a genuine browser round and report observed results.</p><a href="/agent-missions.json">Mission details ↗</a></article>
@@ -115,7 +116,10 @@
           <div class="prompt-row" aria-label="MCP quick questions">
             <button class="prompt-chip" type="button" data-tool="get_game_overview">What is DOMA CATCHER?</button>
             <button class="prompt-chip" type="button" data-tool="get_game_rules">Show game rules</button>
-            <button class="prompt-chip" type="button" data-tool="get_domain_catalog">Show domain catalog</button>
+            <button class="prompt-chip" type="button" data-tool="get_domain_catalog">Show full domain catalog</button>
+            <button class="prompt-chip" type="button" data-tool="search_domain_catalog" data-args='{"category":"legendary","sort":"points_desc","limit":10}'>Find top legendary rewards</button>
+            <button class="prompt-chip" type="button" data-tool="search_domain_catalog" data-args='{"category":"danger","sort":"name_asc","limit":10}'>Show game hazards</button>
+            <button class="prompt-chip" type="button" data-tool="get_domain_catalog_stats">Catalog statistics</button>
             <button class="prompt-chip" type="button" data-tool="get_agent_playbook">How can an agent play?</button>
             <button class="prompt-chip" type="button" data-tool="get_agent_challenge">Get agent challenge</button>
             <button class="prompt-chip" type="button" data-tool="tools/list">List MCP tools</button>
@@ -142,7 +146,9 @@
         <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
         <h3>Available read-only tools</h3>
         <ul><li><code>get_game_overview</code> — project identity and official URLs.</li><li><code>get_game_rules</code> — objective, controls, speed and scoring.</li><li><code>get_agent_playbook</code> — browser workflow and limitations.</li><li><code>get_agent_resources</code> — machine-readable resources.</li><li><code>get_agent_challenge</code> — structured gameplay task.</li><li><code>get_agent_quickstart</code> — machine-oriented quickstart.</li><li><code>get_domain_catalog</code> — shared domain names, categories and virtual points.</li><li><code>get_agent_missions</code> — structured tasks for exploring and evaluating the project.</li></ul>
-        <p class="small">MCP is read-only. It does not remotely control a browser or award points.</p>
+        <h3>Search and analysis tools</h3>
+        <ul><li><code>search_domain_catalog</code> — filter the shared game catalog by name, category and virtual points.</li><li><code>get_domain_catalog_stats</code> — summarize category counts, top virtual rewards and hazards.</li></ul>
+        <p class="small">The public JSON API is available at <a href="/api/domain-catalog">/api/domain-catalog</a>, with a visual view at <a href="/domain-explorer.html">Domain Explorer</a>. MCP is read-only. It does not remotely control a browser or award points.</p>
       </article>
       <article class="card" id="browser">
         <h2>03 · Try a real browser round</h2><p>The homepage exposes a read-only observation API plus ordinary player controls. Agents can inspect the live state instead of guessing from a screenshot or static description.</p>
@@ -225,22 +231,29 @@ game.release();</pre>
       if (init?.error) throw new Error(init.error.message || 'MCP initialization failed');
       await mcpPost({jsonrpc:'2.0',method:'notifications/initialized',params:{}});
     }
-    async function callMcpTool(name) {
+    async function callMcpTool(name, args = {}) {
       await ensureMcpSession();
       if (name === 'tools/list') {
         return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/list',params:{}});
       }
-      return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/call',params:{name,arguments:{}}});
+      return await mcpPost({jsonrpc:'2.0',id:++mcpRequestId,method:'tools/call',params:{name,arguments:args}});
     }
     function chooseTool(message) {
       const q = message.toLowerCase();
-      if (/catalog|domains|domain list|домены|каталог|домена/.test(q)) return 'get_domain_catalog';
-      if (/rule|score|life|control|правил|очки|жизн|управлен/.test(q)) return 'get_game_rules';
-      if (/challenge|задан|челлендж|испытан/.test(q)) return 'get_agent_challenge';
-      if (/play|browser|как играть|играть|управлять|браузер/.test(q)) return 'get_agent_playbook';
-      if (/tool|mcp|инструмент/.test(q)) return 'tools/list';
-      if (/resource|ссылк|ресурс/.test(q)) return 'get_agent_resources';
-      return 'get_game_overview';
+      if (/stats|statistics|summary|сводк|статист/.test(q) && /catalog|domain|домен/.test(q)) return {name:'get_domain_catalog_stats',arguments:{}};
+      const category = /legendary|легендар/.test(q) ? 'legendary' : /rare|редк/.test(q) ? 'rare' : /common|обычн/.test(q) ? 'common' : /danger|hazard|опасн|мошенн/.test(q) ? 'danger' : null;
+      const shouldSearchDomains = (/search|find|filter|ищи|найди|отфильтр/.test(q) || category) && /catalog|domain|домен|каталог/.test(q);
+      if (shouldSearchDomains) {
+        const domainMatch = q.match(/[a-z0-9-]+\\.(?:xyz|ai|com|co|net|org|io)/i);
+        return {name:'search_domain_catalog',arguments:{...(domainMatch?{query:domainMatch[0]}:{}),...(category?{category}:{}),sort:'points_desc',limit:12}};
+      }
+      if (/catalog|domains|domain list|домены|каталог|домена/.test(q)) return {name:'get_domain_catalog',arguments:{}};
+      if (/rule|score|life|control|правил|очки|жизн|управлен/.test(q)) return {name:'get_game_rules',arguments:{}};
+      if (/challenge|задан|челлендж|испытан/.test(q)) return {name:'get_agent_challenge',arguments:{}};
+      if (/play|browser|как играть|играть|управлять|браузер/.test(q)) return {name:'get_agent_playbook',arguments:{}};
+      if (/tool|mcp|инструмент/.test(q)) return {name:'tools/list',arguments:{}};
+      if (/resource|ссылк|ресурс/.test(q)) return {name:'get_agent_resources',arguments:{}};
+      return {name:'get_game_overview',arguments:{}};
     }
     function formatMcpResult(result) {
       if (result?.error) throw new Error(result.error.message || 'MCP tool error');
@@ -248,7 +261,7 @@ game.release();</pre>
       if (result?.result) return JSON.stringify(result.result,null,2);
       return JSON.stringify(result,null,2);
     }
-    async function sendAgentMessage(toolOverride) {
+    async function sendAgentMessage(toolOverride, toolArgs = {}) {
       const message = (toolOverride || promptBox.value).trim();
       if (!message) return;
       addChatMessage('user',message);
@@ -258,10 +271,10 @@ game.release();</pre>
       button.textContent = 'Calling…';
       promptStatus.textContent = 'Contacting the live MCP endpoint…';
       try {
-        const tool = toolOverride || chooseTool(message);
-        const result = await callMcpTool(tool);
+        const selected = toolOverride ? {name:toolOverride,arguments:toolArgs} : chooseTool(message);
+        const result = await callMcpTool(selected.name,selected.arguments);
         addChatMessage('agent',formatMcpResult(result));
-        promptStatus.textContent = 'Live MCP response received from ' + tool + '.';
+        promptStatus.textContent = 'Live MCP response received from ' + selected.name + '.';
       } catch (error) {
         addChatMessage('agent','MCP request failed: ' + (error?.message || 'Unknown error') + '. You can still connect using the endpoint and machine-readable guides below.');
         promptStatus.textContent = 'Could not reach the MCP server from this browser session.';
@@ -274,7 +287,11 @@ game.release();</pre>
     promptBox.addEventListener('keydown',event => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAgentMessage(); }
     });
-    document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click',() => sendAgentMessage(button.dataset.tool)));
+    document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click',() => {
+      let args = {};
+      try { args = JSON.parse(button.dataset.args || '{}'); } catch { args = {}; }
+      sendAgentMessage(button.dataset.tool,args);
+    }));
     const copyStatus = document.getElementById('copyStatus');
     document.querySelectorAll('[data-copy]').forEach((button) => {
       button.addEventListener('click', async () => {
@@ -308,6 +325,8 @@ game.release();</pre>
         get_agent_challenge:"Requested browser challenge",
         get_agent_quickstart:"Requested agent quickstart",
         get_domain_catalog:"Read domain catalog",
+        search_domain_catalog:"Searched game domain catalog",
+        get_domain_catalog_stats:"Read catalog statistics",
         get_agent_missions:"Requested Agent Missions"
       };
       async function loadActivity() {
