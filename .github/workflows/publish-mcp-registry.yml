@@ -6,6 +6,8 @@ on:
     paths:
       - "server.json"
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
@@ -33,22 +35,9 @@ jobs:
       - name: Validate Agent Hub and machine-readable resources
         run: node scripts/site-integrity-test.mjs
 
-      - name: Wait for Cloudflare Worker custom-domain route
-        shell: bash
-        run: |
-          for attempt in $(seq 1 30); do
-            RESPONSE="$(curl -fsS "https://www.crytoedge.xyz/api/mcp" || true)"
-            if echo "$RESPONSE" | grep -q '"version":"1.5.0"' && echo "$RESPONSE" | grep -q '"tools":17'; then
-              echo "Cloudflare Worker 1.5.0 with 17 tools is responding on the canonical domain."
-              exit 0
-            fi
-            echo "Waiting for canonical Cloudflare route (attempt $attempt/30)..."
-            sleep 10
-          done
-          echo "The canonical domain did not expose Cloudflare Worker 1.5.0. Check DNS delegation and Worker routing."
-          exit 1
-
-      - name: Smoke-test the live Cloudflare MCP endpoint
+      - name: Smoke-test the canonical production MCP endpoint
+        env:
+          MCP_URL: https://www.crytoedge.xyz/api/mcp
         run: node scripts/mcp-smoke-test.mjs
 
       - name: Install official MCP Registry publisher
