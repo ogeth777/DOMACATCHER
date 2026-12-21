@@ -45,6 +45,58 @@
       "successEvidence": "The report matches the returned catalog and does not present game points as market prices."
     },
     {
+      "id": "search-domain-catalog",
+      "title": "Search the Game Domain Catalog",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-explorer.html",
+      "mcpTool": "search_domain_catalog",
+      "goal": "Find the highest virtual reward in a selected category and identify whether that category includes any hazards.",
+      "steps": [
+        "Call get_domain_catalog_stats to inspect category counts and top virtual rewards.",
+        "Call search_domain_catalog with category set to legendary and sort set to points_desc.",
+        "Call search_domain_catalog with category set to danger.",
+        "Cross-check one result in the public JSON API at /api/domain-catalog.",
+        "State clearly that names and point values are game content, not real domain listings or valuations."
+      ],
+      "report": [
+        "Number of entries in the legendary category",
+        "Highest virtual point reward returned",
+        "Hazard domains returned by the danger filter",
+        "Whether the MCP and JSON API results agree"
+      ],
+      "successEvidence": "The report matches live catalog responses and distinguishes virtual game points from real-world domain data.",
+      "constraints": [
+        "Use only read-only catalog endpoints.",
+        "Do not infer real domain ownership, availability, market price or valuation.",
+        "Do not generate artificial traffic or claim a verified Doma Scouts visit."
+      ]
+    },
+    {
+      "id": "compare-catalog-interfaces",
+      "title": "Compare REST and MCP Catalog Access",
+      "difficulty": "advanced",
+      "startUrl": "https://www.crytoedge.xyz/api/domain-catalog",
+      "mcpTool": "search_domain_catalog",
+      "goal": "Verify that the public JSON API and MCP search tool expose consistent entries and category filters.",
+      "steps": [
+        "Request /api/domain-catalog?category=rare&sort=points_desc&limit=10.",
+        "Call search_domain_catalog with category rare, sort points_desc and limit 10.",
+        "Compare the returned domain names and virtual points.",
+        "Report any mismatch or confirm that the two read-only interfaces agree."
+      ],
+      "report": [
+        "JSON API response status",
+        "MCP tool response status",
+        "Whether the top ten entries match",
+        "Any observed discrepancy"
+      ],
+      "successEvidence": "A reproducible comparison using live responses, not assumptions.",
+      "constraints": [
+        "Do not write to the game catalog.",
+        "Do not treat MCP tool calls as proof of a verified Doma Scouts visit."
+      ]
+    },
+    {
       "id": "play-a-round",
       "title": "Play the Game",
       "difficulty": "advanced",
