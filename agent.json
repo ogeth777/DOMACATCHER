@@ -94,6 +94,7 @@
     "agent_activity_feed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
     "agent_activity_stats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
     "agent_skill_registry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
+    "glama_connector": "https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher",
     "mcp_registry_manifest": "https://www.crytoedge.xyz/server.json",
     "mcp_registry_listing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher"
   },
