@@ -106,7 +106,8 @@
     "domain_explorer": "https://www.crytoedge.xyz/domain-explorer.html",
     "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base"
+    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
+    "openapi": "https://www.crytoedge.xyz/openapi.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -158,6 +159,7 @@
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
-    "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection."
+    "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
+    "openapi": "https://www.crytoedge.xyz/openapi.json"
   }
 }
