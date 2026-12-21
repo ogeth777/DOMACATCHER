@@ -221,14 +221,23 @@ export async function auditDomainDnsSecurity(input) {
   const mta = evidence.mtaSts.records.map((record) => record.data).filter((value) => /^\s*"?v=STSv1\b/i.test(value));
   const tlsRpt = evidence.tlsReporting.records.map((record) => record.data).filter((value) => /^\s*"?v=TLSRPTv1\b/i.test(value));
 
-  if (!mx.length) {
+  const nullMxRecords = mx.filter((record) => /^0\\s+\\.\\s*$/.test(String(record.data || '').trim()));
+  const hasNullMx = nullMxRecords.length > 0;
+  const publishesOnlyNullMx = mx.length === 1 && nullMxRecords.length === 1;
+  const mailEnabled = mx.length > 0 && !publishesOnlyNullMx;
+
+  if (publishesOnlyNullMx) {
+    add('mx-records', 'info', 'Null MX published — domain does not accept email', 'The domain publishes MX 0 ., the RFC 7505 No Service MX. This explicitly states that the domain does not accept email; it is not a normal mail exchanger.', ['mx']);
+  } else if (hasNullMx) {
+    add('mx-records', 'warning', 'Null MX mixed with other MX answers', 'RFC 7505 requires a Null MX to be the only MX record. The resolver returned a Null MX alongside other MX answers; review the zone configuration.', ['mx']);
+  } else if (!mx.length) {
     add('mx-records', 'info', 'No MX answer returned', 'The resolver returned no MX answer for the apex domain. This is not a problem for a domain that does not receive email.', ['mx']);
   } else {
-    add('mx-records', 'pass', 'MX records found', 'The domain publishes ' + mx.length + ' MX answer record(s).', ['mx']);
+    add('mx-records', 'pass', 'MX records found', 'The domain publishes ' + mx.length + ' ordinary MX answer record(s).', ['mx']);
   }
 
   if (spf.length === 0) {
-    add('spf', mx.length ? 'warning' : 'info', 'No SPF record found', mx.length ? 'MX records are present, but no TXT record beginning with v=spf1 was returned. Verify the intended email-sending configuration.' : 'No SPF record was returned. Add one only if this domain sends email.', ['txt', 'mx']);
+    add('spf', mailEnabled ? 'warning' : 'info', 'No SPF record found', mailEnabled ? 'MX records are present, but no TXT record beginning with v=spf1 was returned. Verify the intended email-sending configuration.' : 'No SPF record was returned. Add one only if this domain sends email.', ['txt', 'mx']);
   } else if (spf.length > 1) {
     add('spf', 'warning', 'Multiple SPF records found', 'More than one SPF record was returned. A domain should publish a single SPF policy record; review the DNS configuration.', ['txt']);
   } else if (/(^|\s)\+all(?:\s|$)/i.test(spf[0])) {
