@@ -957,6 +957,36 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     .game-menu-footer { font-size: 7px; letter-spacing: .1em; }
 }
 
+
+/* Quick leaderboard action beside the game menu */
+.quick-leaderboard-btn {
+    min-width: 112px;
+    padding: 8px 11px;
+    border-color: rgba(165, 139, 255, .48);
+    background: linear-gradient(145deg, rgba(47, 35, 91, .48), rgba(11, 17, 35, .94));
+    color: #d0c4ff;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .11em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px rgba(145, 115, 255, .06);
+}
+.quick-leaderboard-btn:hover {
+    border-color: rgba(186, 168, 255, .85);
+    background: linear-gradient(145deg, rgba(86, 64, 153, .62), rgba(18, 24, 48, .98));
+    color: #fff;
+    box-shadow: 0 0 22px rgba(145, 115, 255, .18);
+}
+.quick-leaderboard-short { display: none; }
+@media (max-width: 520px) {
+    .quick-leaderboard-btn {
+        min-width: 50px;
+        padding: 8px 8px;
+        font-size: 8px;
+        letter-spacing: .07em;
+    }
+    .quick-leaderboard-full { display: none; }
+    .quick-leaderboard-short { display: inline; }
+}
 </style>
 </head>
 
@@ -985,6 +1015,10 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
                 </div>
 
                 <button id="pauseBtn" class="mini-cyber-btn" type="button" disabled hidden>PAUSE</button>
+                <button id="quickLeaderboardBtn" class="mini-cyber-btn quick-leaderboard-btn" type="button" aria-label="Open leaderboard" title="Open leaderboard">
+                    <span class="quick-leaderboard-full">LEADERBOARD</span>
+                    <span class="quick-leaderboard-short" aria-hidden="true">RANK</span>
+                </button>
                 <button id="ingameMenuBtn" class="mini-cyber-btn" type="button">MENU</button>
             </div>
 
