@@ -44,6 +44,9 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
+if (initialized.serverInfo.version !== '1.2.0') {
+  throw new Error('Expected MCP server version 1.2.0, received ' + (initialized.serverInfo.version || 'unknown'));
+}
 
 const listed = await rpc('tools/list', 2, {});
 const names = (listed?.tools || []).map(tool => tool.name);
@@ -92,7 +95,7 @@ if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
 let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
-if (!Array.isArray(missions?.missions) || missions.missions.length < 4) throw new Error('get_agent_missions returned an incomplete mission list');
+if (!Array.isArray(missions?.missions) || missions.missions.length < 6) throw new Error('get_agent_missions returned an incomplete mission list');
 
 const quickstartResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
