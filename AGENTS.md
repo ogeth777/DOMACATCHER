@@ -18,7 +18,8 @@ Do not confuse this repository with other projects or domains.
 
 - Read-only MCP tools: get_game_overview, get_game_rules, get_agent_playbook, get_agent_resources, get_agent_challenge, get_agent_quickstart, get_domain_catalog, get_agent_missions.
 - Browser interface: window.DOMACatcherAgent on the live game page after game.js loads.
-- Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, and the .well-known discovery documents.
+- Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, the searchable game catalog JSON API at /api/domain-catalog, and the .well-known discovery documents.
+- MCP adds search_domain_catalog and get_domain_catalog_stats alongside the original read-only game tools. Keep the JSON API, MCP tools, visual explorer, manifest, quickstart, missions, llms.txt, README, and Agent Skill synchronized.
 - Agent Skill: skills/doma-catcher/SKILL.md.
 
 ## Development rules
@@ -39,6 +40,7 @@ node scripts/site-integrity-test.mjs
 node --check game.js
 node --check domain-catalog.js
 node --check api/mcp.js
+node --check api/domain-catalog.js
 node --check api/analytics.js
 node --check analytics.js
 node scripts/mcp-smoke-test.mjs
