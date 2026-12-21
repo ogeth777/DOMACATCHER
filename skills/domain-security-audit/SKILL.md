@@ -1,6 +1,6 @@
 ---
 name: domain-security-audit
-description: Inspect and explain public DNS evidence for a domain's email authentication and certificate-issuance controls using DOMA CATCHER's read-only REST API or MCP tool. Use when an agent needs an evidence-based MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS or SMTP TLS reporting review.
+description: Inspect and explain public DNS evidence for a domain's email authentication and certificate-issuance controls using DOMA CATCHER's read-only REST API or MCP tool.
 license: Proprietary
 ---
 
@@ -18,32 +18,34 @@ This skill describes how to run and interpret a read-only DNS evidence audit. It
 
 ## MCP tool
 
-Call \`audit_domain_dns_security\` with:
+Call `audit_domain_dns_security` with one public domain name.
 
-\`\`\`json
+Example arguments:
+
+```json
 {
   "domain": "example.com"
 }
-\`\`\`
+```
 
 The result contains:
-- \`checkedAt\`: the timestamp of the audit.
-- \`evidence\`: resolver responses for MX, apex TXT/SPF, _dmarc TXT, CAA, DS, _mta-sts TXT and _smtp._tls TXT, including status, TTL and resolver DNSSEC authenticated-data indication.
-- \`findings\`: short interpretations linked to evidence keys.
-- \`summary\`: counts of observed controls, review items, informational notes and unclear results.
-- \`limitations\`: what the checks do not prove.
-- \`sources\`: applicable RFC references.
+- checkedAt: the audit timestamp.
+- evidence: resolver responses for MX, apex TXT/SPF, _dmarc TXT, CAA, DS, _mta-sts TXT and _smtp._tls TXT, including status, TTL and resolver DNSSEC authenticated-data indication.
+- findings: short interpretations linked to evidence keys.
+- summary: counts of observed controls, review items, informational notes and unclear results.
+- limitations: what the checks do not prove.
+- sources: applicable RFC references.
 
 The equivalent REST request is:
 
-\`\`\`text
+```text
 GET https://www.crytoedge.xyz/api/domain-security?domain=example.com
-\`\`\`
+```
 
 ## Recommended workflow
 
 1. Query one public domain name only; do not include a scheme, port or path.
-2. Record the domain and exact \`checkedAt\` timestamp.
+2. Record the domain and exact checkedAt timestamp.
 3. Inspect the raw evidence before accepting each finding.
 4. Distinguish an absent optional record from a configuration concern.
 5. For mail-related findings, inspect whether the domain publishes MX records and consider whether it actually sends or receives email.
