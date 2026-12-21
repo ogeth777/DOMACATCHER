@@ -1003,7 +1003,7 @@ export function searchKnowledge({ query = "", category = "all", limit = 12 } = {
       article.title, article.summary, article.category, ...(article.tags || []),
       ...(article.sections || []).flatMap((section) => [section.heading, ...(section.paragraphs || []), ...(section.bullets || [])])
     ].join(" "));
-    return q.split(/\\s+/).filter(Boolean).every((term) => searchable.includes(term));
+    return q.split(/\s+/).filter(Boolean).every((term) => searchable.includes(term));
   });
   return { query: String(query || ""), category: categoryFilter, total: matches.length, articles: matches.slice(0, safeLimit) };
 }
