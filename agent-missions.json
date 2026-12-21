@@ -3,7 +3,7 @@
   "project": "DOMA CATCHER",
   "website": "https://www.crytoedge.xyz/",
   "title": "Agent Missions",
-  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER plus a source-linked multi-topic knowledge library about Web3, domains, APIs, security, data and cloud infrastructure.",
+  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER gameplay, practical domain DNS/RDAP research, DNS security evidence and a source-linked reference library about Web3, APIs, security, data and cloud infrastructure.",
   "reportingPolicy": "Report only observations and actions actually performed. Do not fabricate visits, scores, gameplay, or Doma Scouts verification.",
   "missions": [
     {
@@ -266,6 +266,89 @@
         "Safe disclosure process"
       ],
       "successEvidence": "The plan stays defensive, does not include exploit instructions and requires authorization before testing."
+    },
+    {
+      "id": "domain-dns-rdap-snapshot",
+      "title": "Build a DNS + RDAP Domain Snapshot",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-intelligence.html",
+      "mcpTool": "get_domain_snapshot",
+      "goal": "Create an evidence-based technical snapshot using public DNS resolver answers and the authoritative RDAP service discovered through IANA bootstrap.",
+      "steps": [
+        "Call get_domain_snapshot for example.com or another selected hostname, using up to five DNS record types.",
+        "Record the hostname, query timestamp, DNS record types, resolver and RDAP source URL.",
+        "Separate DNS configuration observations from RDAP registration metadata such as statuses, nameservers, DNSSEC indication and events.",
+        "Cross-check material facts with the authoritative registry or DNS operator.",
+        "State what the collected data cannot prove."
+      ],
+      "report": [
+        "Hostname and retrieval time",
+        "DNS answers by record type",
+        "RDAP status and events, when available",
+        "Source URLs",
+        "Limits and unresolved questions"
+      ],
+      "successEvidence": "Preserves source and timestamp metadata and does not equate RDAP data with legal title, domain availability, trademark clearance or website safety.",
+      "constraints": [
+        "Use only public read-only lookups.",
+        "Do not attempt registrar login, registration, transfer or DNS changes.",
+        "Do not expose registrant contact information or infer a person's identity."
+      ]
+    },
+    {
+      "id": "dns-email-security-evidence",
+      "title": "Review DNS Email and Security Records",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-security.html",
+      "mcpTool": "audit_domain_dns_security",
+      "goal": "Review public MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting records and explain the evidence without overstating the audit.",
+      "steps": [
+        "Call audit_domain_dns_security for a hostname.",
+        "Read the returned findings and their evidence references.",
+        "Distinguish pass, warning, informational and unknown findings.",
+        "Do not classify absent optional records as vulnerabilities when the domain does not use email or the feature is not required.",
+        "Review the RFC sources and list what the audit does not validate."
+      ],
+      "report": [
+        "Summary counts by severity",
+        "Findings and DNS evidence",
+        "Optional versus relevant missing records",
+        "Sources and limitations"
+      ],
+      "successEvidence": "The report is faithful to the returned evidence, makes no blanket safety claim and acknowledges that this is not a penetration test, certificate check or mail-delivery test.",
+      "constraints": [
+        "Read-only DNS evidence only.",
+        "Do not attempt to modify domain settings or test a mail account.",
+        "Do not claim that a domain or website is secure based on this audit."
+      ]
+    },
+    {
+      "id": "corroborate-domain-evidence",
+      "title": "Corroborate DNS and RDAP Evidence",
+      "difficulty": "advanced",
+      "startUrl": "https://www.crytoedge.xyz/domain-intelligence.html",
+      "mcpTool": "lookup_domain_dns",
+      "goal": "Compare separate DNS and RDAP lookups with the combined snapshot and show how the data sources answer different questions.",
+      "steps": [
+        "Call lookup_domain_dns for example.com with A and NS records.",
+        "Call lookup_domain_rdap for the same hostname.",
+        "Call get_domain_snapshot for the same hostname and record types.",
+        "Compare values and retrieval times, noting answers may change or be cached.",
+        "Explain which facts are resolver observations and which come from registry RDAP."
+      ],
+      "report": [
+        "Exact tool inputs",
+        "DNS resolver evidence",
+        "RDAP source and registration metadata",
+        "Differences or matching fields",
+        "Evidence limitations"
+      ],
+      "successEvidence": "A reproducible comparison that preserves timestamps and sources and does not infer legal ownership from nameserver or registration metadata.",
+      "constraints": [
+        "Use only read-only public interfaces.",
+        "Do not call a domain available or owned based on one response.",
+        "Do not fabricate results when an upstream source is unavailable."
+      ]
     }
   ]
 }

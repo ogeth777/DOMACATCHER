@@ -5,6 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
+import { auditDomainDnsSecurity, getDomainSnapshot, lookupDomainDns, lookupDomainRdap, DNS_RECORD_TYPES } from '../domain-intelligence.js';
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -39,7 +40,19 @@ const GAME_OVERVIEW = {
         domainExplorer: 'https://www.crytoedge.xyz/domain-explorer.html',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
         knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
-        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base'
+        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
+            domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
+            domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
+            domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
+            domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
+            domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
+            serverVersion: '1.5.0',
+            toolCount: 17,
+        domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
+        domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
+        domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
+        domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
+        domainApiContract: 'https://www.crytoedge.xyz/domain-api.json'
     }
 };
 
@@ -495,7 +508,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.3.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.5.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -703,6 +716,47 @@ function buildServer() {
             return textResult(article);
         }
     );
+
+
+    server.registerTool('lookup_domain_dns', {
+        title: 'Look up public DNS records',
+        description: 'Query public DNS-over-HTTPS for a hostname. Read-only; accepts one to five record types and does not establish ownership, availability or website safety.',
+        inputSchema: z.object({ domain: z.string().trim().min(1).max(253), recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional() })
+    }, async (args) => {
+        await trackMcpTool('lookup_domain_dns');
+        try { return textResult(await lookupDomainDns(args.domain, args.recordTypes)); }
+        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS lookup failed') }) }] }; }
+    });
+
+    server.registerTool('lookup_domain_rdap', {
+        title: 'Look up domain RDAP registration data',
+        description: 'Use the IANA RDAP bootstrap to query the relevant registry for public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership or domain availability.',
+        inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+    }, async (args) => {
+        await trackMcpTool('lookup_domain_rdap');
+        try { return textResult(await lookupDomainRdap(args.domain)); }
+        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'RDAP lookup failed') }) }] }; }
+    });
+
+    server.registerTool('get_domain_snapshot', {
+        title: 'Get a domain DNS and RDAP snapshot',
+        description: 'Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.',
+        inputSchema: z.object({ domain: z.string().trim().min(1).max(253), recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional() })
+    }, async (args) => {
+        await trackMcpTool('get_domain_snapshot');
+        try { return textResult(await getDomainSnapshot(args.domain, args.recordTypes)); }
+        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'Domain snapshot failed') }) }] }; }
+    });
+
+    server.registerTool('audit_domain_dns_security', {
+        title: 'Audit public DNS security records',
+        description: 'Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Not a penetration test or safety guarantee.',
+        inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+    }, async (args) => {
+        await trackMcpTool('audit_domain_dns_security');
+        try { return textResult(await auditDomainDnsSecurity(args.domain)); }
+        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS security audit failed') }) }] }; }
+    });
 
     return server;
 }
