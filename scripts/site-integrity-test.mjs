@@ -118,7 +118,7 @@ assert.ok(skill.includes('Agent Knowledge Vault'));
 assert.ok(skill.includes('get_agent_missions'));
 assert.ok(skill.includes('fifteen structured Agent Missions'));
 assert.ok(readme.includes('seventeen tools'));
-assert.ok(llms.includes('Current tools: 17 read-only tools'));
+assert.ok(llms.includes('Implemented tool set: 17 read-only tools'));
 assert.ok(quickstart.machineReadableResources.marketCharts === agent.machine_readable_resources.market_charts);
 assert.ok(quickstart.machineReadableResources.marketDataManifest === agent.machine_readable_resources.market_data_manifest);
 assert.ok(skill.includes('window.DOMACatcherAgent'));
