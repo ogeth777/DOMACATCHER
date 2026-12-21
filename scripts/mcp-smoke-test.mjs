@@ -170,7 +170,7 @@ if (domainApi.ok !== true || domainApi.domain !== 'example.com' || !domainApi.dn
 
 const domainSecurityUrl = new URL('/api/domain-security?domain=example.com', endpoint);
 const domainSecurityResponse = await fetch(domainSecurityUrl, { headers: { accept: 'application/json' } });
-if (!domainSecurityResponse.ok) throw new Error(\`Domain Security Audit API: HTTP \${domainSecurityResponse.status}\`);
+if (!domainSecurityResponse.ok) throw new Error('Domain Security Audit API: HTTP ' + domainSecurityResponse.status);
 const domainSecurity = await domainSecurityResponse.json();
 if (domainSecurity.ok !== true || domainSecurity.domain !== 'example.com' || !Array.isArray(domainSecurity.findings) || !domainSecurity.findings.some(item => item.id === 'spf') || !domainSecurity.evidence?.dmarc) {
   throw new Error('Domain Security Audit API returned an incomplete DNS evidence report');
