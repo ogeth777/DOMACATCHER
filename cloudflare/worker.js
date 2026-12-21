@@ -539,4 +539,48 @@ const domacatcherHandler = {
 
 // DNA policy enforcement stays in observe/pass-through mode until POLICY_WORKER_URL
 // and the POLICY_ADAPTER_KEY secret are configured in Cloudflare.
-export default withD3Edge(domacatcherHandler);
+const domaD3Worker = withD3Edge(domacatcherHandler);
+
+export default {
+  async fetch(request, env, ctx) {
+    const response = await domaD3Worker.fetch(request, env, ctx);
+    const pathname = new URL(request.url).pathname;
+    if (request.method !== "GET" || (pathname !== "/" && pathname !== "/index.html") || !response.ok) return response;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType && !contentType.toLowerCase().includes("text/html")) return response;
+
+    let html = await response.text();
+    if (!html.includes('id="quickLeaderboardBtn"')) {
+      const menuButtonPattern = /(<button\b(?=[^>]*\bid=["']ingameMenuBtn["'])[^>]*>[\s\S]*?<\/button>)/i;
+      if (!menuButtonPattern.test(html)) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+
+      const quickButton = '<button id="quickLeaderboardBtn" class="mini-cyber-btn quick-leaderboard-btn" type="button" aria-label="Open leaderboard" aria-controls="leaderboardScreen" title="Open leaderboard"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v4a5 5 0 0 1-10 0z"></path><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"></path></svg><span class="quick-leaderboard-full">LEADERBOARD</span><span class="quick-leaderboard-short" aria-hidden="true">RANK</span></button>';
+      html = html.replace(menuButtonPattern, quickButton + "$1");
+    }
+
+    if (!html.includes("doma-quick-leaderboard-style")) {
+      const style = '<style id="doma-quick-leaderboard-style">.quick-leaderboard-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;padding:8px 11px!important;border:1px solid rgba(165,139,255,.58)!important;border-radius:10px!important;background:linear-gradient(145deg,rgba(49,37,96,.86),rgba(11,17,35,.96))!important;color:#d9ceff!important;font-family:inherit;font-size:9px!important;font-weight:850;letter-spacing:.1em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 18px rgba(145,115,255,.08);transition:all .2s}.quick-leaderboard-btn:hover{border-color:rgba(193,177,255,.92)!important;background:linear-gradient(145deg,rgba(83,63,148,.94),rgba(18,24,48,.99))!important;color:#fff!important;box-shadow:0 0 22px rgba(145,115,255,.2)}.quick-leaderboard-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.quick-leaderboard-short{display:none}@media(max-width:600px){.quick-leaderboard-btn{min-width:48px;padding:8px 8px!important;font-size:9px!important;letter-spacing:.06em}.quick-leaderboard-full{display:none}.quick-leaderboard-short{display:inline}}</style>';
+      html = html.includes("</head>") ? html.replace("</head>", style + "</head>") : style + html;
+    }
+
+    if (!html.includes("doma-quick-leaderboard-handler")) {
+      const script = '<script id="doma-quick-leaderboard-handler">window.addEventListener("DOMContentLoaded", function () { var quickButton = document.getElementById("quickLeaderboardBtn"); var menuLeaderboardButton = document.getElementById("openLeaderboardBtn"); if (quickButton && menuLeaderboardButton && quickButton.dataset.bound !== "true") { quickButton.dataset.bound = "true"; quickButton.addEventListener("click", function () { menuLeaderboardButton.click(); }); } });</script>';
+      html = html.includes("</body>") ? html.replace("</body>", script + "</body>") : html + script;
+    }
+
+    const headers = new Headers(response.headers);
+    headers.delete("Content-Length");
+    headers.delete("Content-Encoding");
+    headers.delete("ETag");
+    headers.delete("Last-Modified");
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "no-store, max-age=0");
+    headers.set("X-DOMA-UI-Version", "quick-leaderboard-2026-12-22");
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    return new Response(html, { status: response.status, statusText: response.statusText, headers });
+  }
+};
