@@ -41,10 +41,11 @@ assert.ok(ignoreText.includes("bun.lock"));
 assert.ok(ignoreText.includes("*.map"));
 assert.ok(ignoreText.includes(".env.*"));
 assert.ok(ignoreText.includes("*.pem"));
-assert.ok(indexHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
+assert.ok(!indexHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
 assert.ok(!agentsHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
 assert.ok(!knowledgeHtml.includes('name="robots" content="noindex, nofollow, noarchive"'));
-assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")'));
+assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")')); // Preview remains noindex at the HTTP layer.
+assert.ok(!indexHtml.includes('name="robots" content="noindex, nofollow, noarchive"')); // Production homepage is indexable.
 assert.ok(robots.includes("User-agent: OAI-SearchBot"));
 assert.ok(robots.includes("User-agent: Claude-SearchBot"));
 assert.ok(robots.includes("User-agent: PerplexityBot"));
