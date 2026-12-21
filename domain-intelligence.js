@@ -195,8 +195,9 @@ export async function getDomainSnapshot(input, recordTypes, fetchImpl = fetch) {
 }
 
 
+
 function sanitizeDnsText(value) {
-  return String(value || "").replace(/mailto:[^,;\\s"]+/gi, "mailto:[redacted]");
+  return String(value || "").replace(/mailto:[^,;\s"]+/gi, "mailto:[redacted]");
 }
 
 async function queryPublicDns(name, type, fetchImpl = fetch) {
@@ -219,16 +220,12 @@ async function queryPublicDns(name, type, fetchImpl = fetch) {
     dnssecValidated: payload.AD === true,
     records: Array.isArray(payload.Answer)
       ? payload.Answer.map(record => ({
-          name: String(record.name || "").replace(/\\.$/, ""),
+          name: String(record.name || "").replace(/\.$/, ""),
           ttl: Number.isFinite(record.TTL) ? record.TTL : null,
           data: sanitizeDnsText(record.data)
         }))
       : []
   };
-}
-
-function firstPolicyValue(records, prefix) {
-  return records.find(record => new RegExp("^\\\\s*\\\\\"?" + prefix, "i").test(record.data))?.data || null;
 }
 
 /**
@@ -256,15 +253,15 @@ export async function auditDomainDnsSecurity(input, fetchImpl = fetch) {
 
   const mx = evidence.mx.records;
   const rootTxt = evidence.txt.records.map(record => record.data);
-  const spf = rootTxt.filter(value => /^\\s*"?v=spf1\\b/i.test(value));
+  const spf = rootTxt.filter(value => /^\s*"?v=spf1\b/i.test(value));
   const dmarc = evidence.dmarc.records.map(record => record.data)
-    .filter(value => /^\\s*"?v=DMARC1\\b/i.test(value));
+    .filter(value => /^\s*"?v=DMARC1\b/i.test(value));
   const caa = evidence.caa.records;
   const ds = evidence.ds.records;
   const mta = evidence.mtaSts.records.map(record => record.data)
-    .filter(value => /^\\s*"?v=STSv1\\b/i.test(value));
+    .filter(value => /^\s*"?v=STSv1\b/i.test(value));
   const tlsRpt = evidence.tlsReporting.records.map(record => record.data)
-    .filter(value => /^\\s*"?v=TLSRPTv1\\b/i.test(value));
+    .filter(value => /^\s*"?v=TLSRPTv1\b/i.test(value));
 
   if (!mx.length) {
     add("mx-records", "info", "No MX answer returned",
@@ -286,7 +283,7 @@ export async function auditDomainDnsSecurity(input, fetchImpl = fetch) {
     add("spf", "warning", "Multiple SPF records found",
       "More than one SPF record was returned. A domain should publish a single SPF policy record; review the DNS configuration.",
       ["txt"]);
-  } else if (/(^|\\s)\\+all(?:\\s|$)/i.test(spf[0])) {
+  } else if (/(^|\s)\+all(?:\s|$)/i.test(spf[0])) {
     add("spf", "warning", "SPF uses +all",
       "The SPF policy appears to authorize every sender. Review this policy with the domain's mail administrator.",
       ["txt"]);
@@ -307,7 +304,7 @@ export async function auditDomainDnsSecurity(input, fetchImpl = fetch) {
       "More than one DMARC policy record was returned. Verify the DNS configuration against the DMARC specification.",
       ["dmarc"]);
   } else {
-    const policy = dmarc[0].match(/(?:^|;)\\s*p\\s*=\\s*(none|quarantine|reject)\\b/i)?.[1]?.toLowerCase() || null;
+    const policy = dmarc[0].match(/(?:^|;)\s*p\s*=\s*(none|quarantine|reject)\b/i)?.[1]?.toLowerCase() || null;
     if (policy === "none") {
       add("dmarc", "info", "DMARC monitoring policy",
         "A DMARC record is present with p=none. It requests reporting/monitoring rather than quarantine or rejection.",
@@ -334,7 +331,7 @@ export async function auditDomainDnsSecurity(input, fetchImpl = fetch) {
   }
 
   if (ds.length) {
-    const validated = entries.some(([key, result]) => key === "ds" && result.dnssecValidated);
+    const validated = evidence.ds.dnssecValidated;
     add("dnssec", validated ? "pass" : "unknown",
       validated ? "DS record returned with resolver validation indication" : "DS record returned; validation not indicated",
       validated
