@@ -8,21 +8,24 @@ This branch contains the Cloudflare Worker runtime for the DOMA CATCHER site.
 - Entrypoint: `cloudflare/worker.js`
 - Static assets: repository root, excluding files in `.assetsignore`
 - D1 binding: `DB` → `domacatcher-leaderboard`
-- Public staging URL: `https://domacatcher-preview.aleksandrovich-nft.workers.dev`
+- Preview URL: `https://domacatcher-preview.aleksandrovich-nft.workers.dev`
 
-Cloudflare Workers Builds watches the `cloudflare-migration` branch. The deploy command is `npx wrangler deploy`.
+Cloudflare Workers Builds watches the `cloudflare-migration` branch and automatically runs `npx wrangler deploy` after each push.
 
 ## D3 DNA
 
-The Worker is wrapped with `withD3Edge` from `@d3-inc/d3-edge-cloudflare-adapter`. It remains a transparent pass-through until the runtime variables are configured.
+The Worker is wrapped with the current `@d3-inc/d3-dna-cloudflare-adapter` package and uses its `withD3Edge` export.
 
-To enable D3 DNA observation:
-1. Set the org API key as a Cloudflare Worker secret named `POLICY_ADAPTER_KEY`.
-2. Set the non-secret Worker variable `POLICY_WORKER_URL` to `https://edge-api.d3.com/v1/decision`.
-3. Redeploy and verify requests in the D3 DNA dashboard.
+DNA remains disabled and transparent until an organization API key is configured. To enable observation:
 
-Do not put the key in Git, `wrangler.jsonc`, build variables, or chat. Keep `FAIL_MODE=open` for the initial observation rollout. Do not enable blocking until real traffic has been reviewed.
+1. Set your D3 organization API key as a Cloudflare Worker secret named `DNA_API_KEY`.
+2. Keep `DNA_FAIL_MODE="open"` for the initial observation rollout.
+3. Redeploy and verify that requests appear in the D3 DNA dashboard.
 
-## Staging safeguards
+The adapter uses D3's default decision endpoint unless you explicitly set `DNA_ENDPOINT`. Legacy `POLICY_*` variable names remain supported by the adapter, but the current `DNA_*` names are preferred.
 
-The `_headers` file applies `X-Robots-Tag: noindex, nofollow` to the staging site. Remove or replace this rule only when preparing the production custom-domain Worker.
+Do not put the key in Git, `wrangler.jsonc`, build variables or chat. Do not enable blocking until real traffic has been reviewed.
+
+## Preview safeguards
+
+The preview Worker adds `X-Robots-Tag: noindex, nofollow` to static responses and also ships a root `_headers` file. The main domain is not attached to this preview Worker.
