@@ -7,7 +7,9 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Market data guide:** https://www.crytoedge.xyz/market-data.json  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
+**MCP Architecture article:** https://www.crytoedge.xyz/knowledge/mcp-architecture.html  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
+**Knowledge Vault article index:** https://www.crytoedge.xyz/knowledge-articles.json  
 **Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
 **Public game catalog API:** https://www.crytoedge.xyz/api/domain-catalog  
 **Cline install quickstart:** https://github.com/ogeth777/DOMACATCHER/blob/main/llms-install.md  

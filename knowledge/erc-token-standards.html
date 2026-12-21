@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>ERC-20 and ERC-721: what token standards tell you | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/erc-token-standards.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=erc-token-standards" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ERC-20 and ERC-721: what token standards tell you">
+  <meta property="og:description" content="Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/erc-token-standards.html">
+  <meta property="article:section" content="Web3 &amp; DeFi">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ERC-20 and ERC-721: what token standards tell you">
+  <meta name="twitter:description" content="Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"ERC-20 and ERC-721: what token standards tell you","description":"Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.","url":"https://www.crytoedge.xyz/knowledge/erc-token-standards.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/erc-token-standards.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Web3 \u0026 DeFi","keywords":"ERC-20, ERC-721, tokens, NFT, allowance, contracts","timeRequired":"PT5M","articleBody":"ERC-20\nERC-20 defines a common interface for fungible tokens on Ethereum-compatible environments: balances, transfers, approvals and allowances are among its central concepts. An allowance can authorize another address or contract to spend tokens on behalf of an owner, so agents should identify the spender and allowance amount before describing an approval.\n\nERC-721\nERC-721 defines an interface for non-fungible tokens. Each token is individually identified within its contract, and the standard includes ownership and transfer operations. The standard does not guarantee that the media, metadata, legal rights or real-world asset linked to a token will remain available or valuable.\n\nIdentity and compatibility\nA token symbol or name is not a globally unique identifier.\nIdentify a token using its network or chain ID and contract address.\nCheck decimals and returned values before converting raw integers into human-readable units.\nInspect approval and operator permissions separately from a token balance.\nStandards define interface behaviour; they do not certify code quality, backing, liquidity or legitimacy.","citation":["https://eips.ethereum.org/EIPS/eip-20","https://eips.ethereum.org/EIPS/eip-721"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"ERC-20 and ERC-721: what token standards tell you","item":"https://www.crytoedge.xyz/knowledge/erc-token-standards.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=erc-token-standards">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Web3 &amp; DeFi</div>
+    <span class="eyebrow">Web3 &amp; DeFi</span>
+    <h1>ERC-20 and ERC-721: what token standards tell you</h1>
+    <p class="summary">Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.</p>
+    <p class="meta">Updated 2026-12-21 · 5 min read · beginner · standard-linked</p>
+    <div class="chips"><span class="chip">ERC-20</span><span class="chip">ERC-721</span><span class="chip">tokens</span><span class="chip">NFT</span><span class="chip">allowance</span><span class="chip">contracts</span></div>
+    <article>
+      <section class="content-section"><h2>ERC-20</h2><p>ERC-20 defines a common interface for fungible tokens on Ethereum-compatible environments: balances, transfers, approvals and allowances are among its central concepts. An allowance can authorize another address or contract to spend tokens on behalf of an owner, so agents should identify the spender and allowance amount before describing an approval.</p></section>
+<section class="content-section"><h2>ERC-721</h2><p>ERC-721 defines an interface for non-fungible tokens. Each token is individually identified within its contract, and the standard includes ownership and transfer operations. The standard does not guarantee that the media, metadata, legal rights or real-world asset linked to a token will remain available or valuable.</p></section>
+<section class="content-section"><h2>Identity and compatibility</h2><ul><li>A token symbol or name is not a globally unique identifier.</li><li>Identify a token using its network or chain ID and contract address.</li><li>Check decimals and returned values before converting raw integers into human-readable units.</li><li>Inspect approval and operator permissions separately from a token balance.</li><li>Standards define interface behaviour; they do not certify code quality, backing, liquidity or legitimacy.</li></ul></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>Do not infer token safety, investment quality or legal ownership from a standards label alone.</p><p>Source update: 2026-12-21 · standard-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener noreferrer">Ethereum Improvement Proposal 20 — ERC-20</a><span>token standard</span></li><li><a href="https://eips.ethereum.org/EIPS/eip-721" target="_blank" rel="noopener noreferrer">Ethereum Improvement Proposal 721 — ERC-721</a><span>token standard</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/token-research-framework.html">A reproducible framework for researching a crypto token</a><p>A neutral evidence checklist for identifying a token and checking supply, holders, liquidity, unlocks and contract controls.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/defi-risk-map.html">DeFi protocols: map the risks before comparing yields</a><p>A structured way to inspect lending, staking, liquidity and yield products without treating advertised APY as guaranteed return.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

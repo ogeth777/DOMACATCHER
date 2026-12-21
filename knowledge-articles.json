@@ -1,0 +1,558 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "DOMA CATCHER Agent Knowledge Vault",
+  "description": "A multi-topic, source-linked knowledge library for AI agents covering protocols, domains, Web3, security, data and developer infrastructure.",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-21",
+  "totalArticles": 14,
+  "totalCategories": 6,
+  "categories": [
+    {
+      "id": "ai-agent-systems",
+      "name": "AI agents & MCP",
+      "description": "Agent protocols, tools, permissions and workflows.",
+      "articleCount": 1
+    },
+    {
+      "id": "web-apis-data",
+      "name": "APIs & data formats",
+      "description": "HTTP, API contracts and structured information.",
+      "articleCount": 3
+    },
+    {
+      "id": "domains-and-infrastructure",
+      "name": "Domains & naming",
+      "description": "DNS, RDAP and blockchain naming systems.",
+      "articleCount": 3
+    },
+    {
+      "id": "web3-fundamentals",
+      "name": "Web3 & DeFi",
+      "description": "Token standards, on-chain research and protocol risks.",
+      "articleCount": 3
+    },
+    {
+      "id": "security-and-privacy",
+      "name": "Security & privacy",
+      "description": "Defensive security for contracts, wallets and agents.",
+      "articleCount": 3
+    },
+    {
+      "id": "cloud-and-devtools",
+      "name": "Cloud & developer tools",
+      "description": "Edge computing and interoperable documentation.",
+      "articleCount": 1
+    }
+  ],
+  "articles": [
+    {
+      "id": "mcp-architecture",
+      "title": "How AI agents connect to tools: MCP fundamentals",
+      "category": "ai-agent-systems",
+      "categoryName": "AI agents & MCP",
+      "summary": "A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.",
+      "tags": [
+        "MCP",
+        "agents",
+        "JSON-RPC",
+        "tools",
+        "resources",
+        "protocols"
+      ],
+      "difficulty": "beginner",
+      "readTimeMinutes": 5,
+      "freshness": "specification-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/mcp-architecture.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=mcp-architecture",
+      "sources": [
+        {
+          "title": "Model Context Protocol — current specification",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic",
+          "type": "primary specification"
+        },
+        {
+          "title": "MCP — Tools and user interaction model",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "type": "primary specification"
+        }
+      ]
+    },
+    {
+      "id": "reliable-http-apis",
+      "title": "Designing reliable HTTP APIs for agents",
+      "category": "web-apis-data",
+      "categoryName": "APIs & data formats",
+      "summary": "How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.",
+      "tags": [
+        "HTTP",
+        "REST",
+        "API",
+        "idempotency",
+        "pagination",
+        "OpenAPI"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 5,
+      "freshness": "evergreen",
+      "url": "https://www.crytoedge.xyz/knowledge/reliable-http-apis.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=reliable-http-apis",
+      "sources": [
+        {
+          "title": "IETF RFC 9110 — HTTP Semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "type": "Internet standard"
+        },
+        {
+          "title": "OpenAPI Specification",
+          "url": "https://spec.openapis.org/oas/latest.html",
+          "type": "API specification"
+        }
+      ]
+    },
+    {
+      "id": "dns-resolution",
+      "title": "DNS explained: how domain names resolve",
+      "category": "domains-and-infrastructure",
+      "categoryName": "Domains & naming",
+      "summary": "Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.",
+      "tags": [
+        "DNS",
+        "domains",
+        "nameservers",
+        "A",
+        "AAAA",
+        "CNAME",
+        "MX",
+        "TXT",
+        "DNSSEC"
+      ],
+      "difficulty": "beginner",
+      "readTimeMinutes": 6,
+      "freshness": "evergreen",
+      "url": "https://www.crytoedge.xyz/knowledge/dns-resolution.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=dns-resolution",
+      "sources": [
+        {
+          "title": "IETF RFC 1034 — Domain Names: Concepts and Facilities",
+          "url": "https://www.rfc-editor.org/info/rfc1034/",
+          "type": "Internet standard"
+        },
+        {
+          "title": "IETF RFC 1035 — Domain Names: Implementation and Specification",
+          "url": "https://www.rfc-editor.org/info/rfc1035/",
+          "type": "Internet standard"
+        },
+        {
+          "title": "IETF RFC 4033 — DNS Security Introduction and Requirements",
+          "url": "https://www.rfc-editor.org/rfc/rfc4033.html",
+          "type": "Internet standard"
+        }
+      ]
+    },
+    {
+      "id": "rdap-registration-data",
+      "title": "RDAP and domain registration research",
+      "category": "domains-and-infrastructure",
+      "categoryName": "Domains & naming",
+      "summary": "Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.",
+      "tags": [
+        "RDAP",
+        "WHOIS",
+        "ICANN",
+        "domain research",
+        "registration"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 4,
+      "freshness": "policy-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=rdap-registration-data",
+      "sources": [
+        {
+          "title": "ICANN — RDAP overview and implementation resources",
+          "url": "https://www.icann.org/rdap/",
+          "type": "primary policy and protocol resource"
+        },
+        {
+          "title": "ICANN — RDAP FAQs",
+          "url": "https://www.icann.org/en/contracted-parties/registry-operators/registration-data-access-protocol/rdap-faqs-31-08-2018-en",
+          "type": "primary reference"
+        }
+      ]
+    },
+    {
+      "id": "ens-and-decentralized-names",
+      "title": "Blockchain naming systems: registries, resolvers and records",
+      "category": "domains-and-infrastructure",
+      "categoryName": "Domains & naming",
+      "summary": "A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.",
+      "tags": [
+        "ENS",
+        "decentralized naming",
+        "registry",
+        "resolver",
+        "reverse resolution",
+        "DNSSEC"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 5,
+      "freshness": "implementation-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=ens-and-decentralized-names",
+      "sources": [
+        {
+          "title": "ENS — Protocol overview",
+          "url": "https://docs.ens.domains/learn/protocol/",
+          "type": "primary documentation"
+        },
+        {
+          "title": "ENS — Resolution process",
+          "url": "https://docs.ens.domains/resolution/",
+          "type": "primary documentation"
+        },
+        {
+          "title": "ENS — Registry concepts",
+          "url": "https://docs.ens.domains/registry/ens/",
+          "type": "primary documentation"
+        }
+      ]
+    },
+    {
+      "id": "erc-token-standards",
+      "title": "ERC-20 and ERC-721: what token standards tell you",
+      "category": "web3-fundamentals",
+      "categoryName": "Web3 & DeFi",
+      "summary": "Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.",
+      "tags": [
+        "ERC-20",
+        "ERC-721",
+        "tokens",
+        "NFT",
+        "allowance",
+        "contracts"
+      ],
+      "difficulty": "beginner",
+      "readTimeMinutes": 5,
+      "freshness": "standard-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/erc-token-standards.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=erc-token-standards",
+      "sources": [
+        {
+          "title": "Ethereum Improvement Proposal 20 — ERC-20",
+          "url": "https://eips.ethereum.org/EIPS/eip-20",
+          "type": "token standard"
+        },
+        {
+          "title": "Ethereum Improvement Proposal 721 — ERC-721",
+          "url": "https://eips.ethereum.org/EIPS/eip-721",
+          "type": "token standard"
+        }
+      ]
+    },
+    {
+      "id": "smart-contract-risk-map",
+      "title": "Smart contract security: a defensive review map",
+      "category": "security-and-privacy",
+      "categoryName": "Security & privacy",
+      "summary": "A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.",
+      "tags": [
+        "smart contracts",
+        "Solidity",
+        "OWASP",
+        "access control",
+        "oracle",
+        "reentrancy",
+        "audit"
+      ],
+      "difficulty": "advanced",
+      "readTimeMinutes": 7,
+      "freshness": "risk-list-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=smart-contract-risk-map",
+      "sources": [
+        {
+          "title": "OWASP Smart Contract Top 10 (2025)",
+          "url": "https://owasp.github.io/www-project-smart-contract-top-10/",
+          "type": "security awareness reference"
+        },
+        {
+          "title": "OpenZeppelin — Access Control",
+          "url": "https://docs.openzeppelin.com/contracts/5.x/access-control",
+          "type": "developer documentation"
+        }
+      ]
+    },
+    {
+      "id": "wallet-signing-safety",
+      "title": "Wallet safety: private keys, approvals and signatures",
+      "category": "security-and-privacy",
+      "categoryName": "Security & privacy",
+      "summary": "A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.",
+      "tags": [
+        "wallets",
+        "seed phrase",
+        "private key",
+        "signature",
+        "transaction",
+        "approval"
+      ],
+      "difficulty": "beginner",
+      "readTimeMinutes": 5,
+      "freshness": "security-guidance-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=wallet-signing-safety",
+      "sources": [
+        {
+          "title": "Ethereum.org — How to keep your crypto safe",
+          "url": "https://ethereum.org/security/ethereum/",
+          "type": "security guidance"
+        },
+        {
+          "title": "Ethereum.org — Accounts",
+          "url": "https://ethereum.org/developers/docs/accounts/",
+          "type": "protocol documentation"
+        },
+        {
+          "title": "Ethereum.org — Transactions",
+          "url": "https://ethereum.org/developers/docs/transactions/",
+          "type": "protocol documentation"
+        },
+        {
+          "title": "MetaMask — Secure your Secret Recovery Phrase",
+          "url": "https://support.metamask.com/start/user-guide-secret-recovery-phrase-password-and-private-keys",
+          "type": "wallet safety guidance"
+        }
+      ]
+    },
+    {
+      "id": "token-research-framework",
+      "title": "A reproducible framework for researching a crypto token",
+      "category": "web3-fundamentals",
+      "categoryName": "Web3 & DeFi",
+      "summary": "A neutral evidence checklist for identifying a token and checking supply, holders, liquidity, unlocks and contract controls.",
+      "tags": [
+        "token research",
+        "on-chain data",
+        "supply",
+        "liquidity",
+        "holders",
+        "vesting",
+        "FDV"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 6,
+      "freshness": "data-dependent",
+      "url": "https://www.crytoedge.xyz/knowledge/token-research-framework.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=token-research-framework",
+      "sources": [
+        {
+          "title": "Ethereum.org — Accounts",
+          "url": "https://ethereum.org/developers/docs/accounts/",
+          "type": "protocol documentation"
+        },
+        {
+          "title": "Ethereum Improvement Proposal 20 — ERC-20",
+          "url": "https://eips.ethereum.org/EIPS/eip-20",
+          "type": "token standard"
+        },
+        {
+          "title": "OWASP Smart Contract Top 10",
+          "url": "https://owasp.github.io/www-project-smart-contract-top-10/",
+          "type": "security reference"
+        }
+      ]
+    },
+    {
+      "id": "defi-risk-map",
+      "title": "DeFi protocols: map the risks before comparing yields",
+      "category": "web3-fundamentals",
+      "categoryName": "Web3 & DeFi",
+      "summary": "A structured way to inspect lending, staking, liquidity and yield products without treating advertised APY as guaranteed return.",
+      "tags": [
+        "DeFi",
+        "lending",
+        "liquidity",
+        "oracle",
+        "bridge",
+        "stablecoin",
+        "yield"
+      ],
+      "difficulty": "advanced",
+      "readTimeMinutes": 6,
+      "freshness": "data-dependent",
+      "url": "https://www.crytoedge.xyz/knowledge/defi-risk-map.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=defi-risk-map",
+      "sources": [
+        {
+          "title": "OWASP Smart Contract Top 10 (2025)",
+          "url": "https://owasp.github.io/www-project-smart-contract-top-10/",
+          "type": "security reference"
+        },
+        {
+          "title": "OpenZeppelin — Access Control",
+          "url": "https://docs.openzeppelin.com/contracts/5.x/access-control",
+          "type": "developer documentation"
+        },
+        {
+          "title": "Ethereum.org — Transactions",
+          "url": "https://ethereum.org/developers/docs/transactions/",
+          "type": "protocol documentation"
+        }
+      ]
+    },
+    {
+      "id": "ai-agent-security",
+      "title": "AI agent security: prompt injection and tool boundaries",
+      "category": "security-and-privacy",
+      "categoryName": "Security & privacy",
+      "summary": "Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.",
+      "tags": [
+        "AI agents",
+        "prompt injection",
+        "tool security",
+        "least privilege",
+        "secrets",
+        "memory"
+      ],
+      "difficulty": "advanced",
+      "readTimeMinutes": 6,
+      "freshness": "security-guidance-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/ai-agent-security.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security",
+      "sources": [
+        {
+          "title": "OWASP — AI Agent Security Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+          "type": "security guidance"
+        },
+        {
+          "title": "OWASP — API Security Top 10",
+          "url": "https://api-security.owasp.org/editions/2023/en/0x10-api-security-risks/",
+          "type": "security awareness reference"
+        },
+        {
+          "title": "MCP — Tools and user interaction model",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "type": "protocol guidance"
+        }
+      ]
+    },
+    {
+      "id": "data-provenance-verification",
+      "title": "Data provenance: how agents should verify facts",
+      "category": "web-apis-data",
+      "categoryName": "APIs & data formats",
+      "summary": "A lightweight evidence model for tracking where a fact came from, when it was retrieved and how it was transformed.",
+      "tags": [
+        "data provenance",
+        "verification",
+        "citations",
+        "timestamps",
+        "block height",
+        "research"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 5,
+      "freshness": "evergreen",
+      "url": "https://www.crytoedge.xyz/knowledge/data-provenance-verification.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=data-provenance-verification",
+      "sources": [
+        {
+          "title": "W3C — PROV Overview",
+          "url": "https://www.w3.org/TR/prov-overview/",
+          "type": "provenance model"
+        },
+        {
+          "title": "W3C — JSON-LD 1.1",
+          "url": "https://www.w3.org/TR/json-ld11/",
+          "type": "linked-data recommendation"
+        },
+        {
+          "title": "IETF RFC 9110 — HTTP Semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "type": "Internet standard"
+        }
+      ]
+    },
+    {
+      "id": "openapi-jsonld-interoperability",
+      "title": "OpenAPI, JSON and JSON-LD: make information machine-readable",
+      "category": "web-apis-data",
+      "categoryName": "APIs & data formats",
+      "summary": "Choose the right format for API contracts, structured records and linked data while keeping schemas separate from truth.",
+      "tags": [
+        "OpenAPI",
+        "JSON",
+        "JSON-LD",
+        "schemas",
+        "interoperability",
+        "metadata"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 5,
+      "freshness": "specification-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=openapi-jsonld-interoperability",
+      "sources": [
+        {
+          "title": "OpenAPI Specification",
+          "url": "https://spec.openapis.org/oas/latest.html",
+          "type": "API specification"
+        },
+        {
+          "title": "IETF RFC 8259 — JSON Data Interchange Format",
+          "url": "https://www.rfc-editor.org/info/rfc8259/",
+          "type": "Internet standard"
+        },
+        {
+          "title": "W3C — JSON-LD 1.1",
+          "url": "https://www.w3.org/TR/json-ld11/",
+          "type": "linked-data recommendation"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-edge-computing",
+      "title": "Edge computing with Cloudflare Workers",
+      "category": "cloud-and-devtools",
+      "categoryName": "Cloud & developer tools",
+      "summary": "Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.",
+      "tags": [
+        "Cloudflare",
+        "Workers",
+        "edge computing",
+        "D1",
+        "KV",
+        "R2",
+        "Durable Objects"
+      ],
+      "difficulty": "intermediate",
+      "readTimeMinutes": 5,
+      "freshness": "platform-linked",
+      "url": "https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html",
+      "apiUrl": "https://www.crytoedge.xyz/api/knowledge-base?id=cloudflare-edge-computing",
+      "sources": [
+        {
+          "title": "Cloudflare Workers documentation",
+          "url": "https://developers.cloudflare.com/workers/",
+          "type": "platform documentation"
+        },
+        {
+          "title": "Cloudflare — How Workers works",
+          "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/",
+          "type": "platform architecture"
+        },
+        {
+          "title": "Cloudflare — Storage options",
+          "url": "https://developers.cloudflare.com/workers/platform/storage-options/",
+          "type": "platform documentation"
+        }
+      ]
+    }
+  ],
+  "api": {
+    "index": "https://www.crytoedge.xyz/api/knowledge-base",
+    "article": "https://www.crytoedge.xyz/api/knowledge-base?id=<article-id>"
+  },
+  "reportingPolicy": "Articles are educational reference material. Preserve source links and freshness notes. Verify time-sensitive claims against primary sources."
+}

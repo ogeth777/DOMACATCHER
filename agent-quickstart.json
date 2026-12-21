@@ -117,7 +117,8 @@
     "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
     "marketCharts": "https://www.crytoedge.xyz/market-charts.html",
-    "marketDataManifest": "https://www.crytoedge.xyz/market-data.json"
+    "marketDataManifest": "https://www.crytoedge.xyz/market-data.json",
+    "knowledgeArticlesIndex": "https://www.crytoedge.xyz/knowledge-articles.json"
   },
   "safety": {
     "free": true,

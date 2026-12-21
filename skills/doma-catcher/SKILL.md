@@ -119,3 +119,8 @@ If browser interaction is unavailable, complete an information-only mission and 
 5. Keep facts, inference and recommendations separate; cite the source and retrieval date in your report.
 
 The Knowledge Vault is educational reference material. It is not investment advice, an audit, legal advice or proof that an external project or contract is safe.
+
+
+## Knowledge Vault article pages
+
+The fourteen source-linked articles have individual static pages for direct browsing and indexing. Discover them from https://www.crytoedge.xyz/knowledge-articles.json or browse the full library at https://www.crytoedge.xyz/knowledge.html. Prefer the article page for a human-readable reference and the matching JSON API URL for machine-readable fields. Preserve source citations and freshness notes.

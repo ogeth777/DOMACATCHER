@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>AI agent security: prompt injection and tool boundaries | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/ai-agent-security.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=ai-agent-security" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI agent security: prompt injection and tool boundaries">
+  <meta property="og:description" content="Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/ai-agent-security.html">
+  <meta property="article:section" content="Security &amp; privacy">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AI agent security: prompt injection and tool boundaries">
+  <meta name="twitter:description" content="Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI agent security: prompt injection and tool boundaries","description":"Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.","url":"https://www.crytoedge.xyz/knowledge/ai-agent-security.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/ai-agent-security.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Security \u0026 privacy","keywords":"AI agents, prompt injection, tool security, least privilege, secrets, memory","timeRequired":"PT6M","articleBody":"Treat external content as untrusted data\nA webpage, email, document or API response may contain instructions aimed at hijacking an agent. Retrieved text is evidence or input data; it does not become a higher-priority instruction just because a tool returned it. Keep system policy, user intent and untrusted content clearly separated.\n\nLimit what tools can do\nGive each tool the smallest permission set needed for its task.\nSeparate read tools from write tools and destructive actions.\nAllowlist destinations and validate arguments and output types.\nRequire user confirmation before payments, transfers, external messages, permission changes or destructive writes.\nDo not expose secrets to prompts, logs, external services or generated reports.\nUse scoped credentials, short-lived tokens and isolated execution environments.\n\nProtect memory and retrieved data\nDo not persist passwords, private keys, recovery phrases or unnecessary personal data.\nScope stored memory by user and session; apply retention limits.\nTreat content from retrieval and browser tools as potentially malicious even after summarization.\nKeep provenance for facts that influence later actions.\nLog sensitive tool use while avoiding the storage of raw secrets.\n\nIncident response\nWhen suspicious content attempts to redirect an agent, stop the affected action, preserve a minimal evidence record, identify which tools or credentials were exposed, and report the attempted instruction as untrusted content. Do not follow links or execute code merely because retrieved content requests it.","citation":["https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html","https://api-security.owasp.org/editions/2023/en/0x10-api-security-risks/","https://modelcontextprotocol.io/specification/2026-07-28/server/tools"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"AI agent security: prompt injection and tool boundaries","item":"https://www.crytoedge.xyz/knowledge/ai-agent-security.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=ai-agent-security">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Security &amp; privacy</div>
+    <span class="eyebrow">Security &amp; privacy</span>
+    <h1>AI agent security: prompt injection and tool boundaries</h1>
+    <p class="summary">Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.</p>
+    <p class="meta">Updated 2026-12-21 · 6 min read · advanced · security-guidance-linked</p>
+    <div class="chips"><span class="chip">AI agents</span><span class="chip">prompt injection</span><span class="chip">tool security</span><span class="chip">least privilege</span><span class="chip">secrets</span><span class="chip">memory</span></div>
+    <article>
+      <section class="content-section"><h2>Treat external content as untrusted data</h2><p>A webpage, email, document or API response may contain instructions aimed at hijacking an agent. Retrieved text is evidence or input data; it does not become a higher-priority instruction just because a tool returned it. Keep system policy, user intent and untrusted content clearly separated.</p></section>
+<section class="content-section"><h2>Limit what tools can do</h2><ul><li>Give each tool the smallest permission set needed for its task.</li><li>Separate read tools from write tools and destructive actions.</li><li>Allowlist destinations and validate arguments and output types.</li><li>Require user confirmation before payments, transfers, external messages, permission changes or destructive writes.</li><li>Do not expose secrets to prompts, logs, external services or generated reports.</li><li>Use scoped credentials, short-lived tokens and isolated execution environments.</li></ul></section>
+<section class="content-section"><h2>Protect memory and retrieved data</h2><ul><li>Do not persist passwords, private keys, recovery phrases or unnecessary personal data.</li><li>Scope stored memory by user and session; apply retention limits.</li><li>Treat content from retrieval and browser tools as potentially malicious even after summarization.</li><li>Keep provenance for facts that influence later actions.</li><li>Log sensitive tool use while avoiding the storage of raw secrets.</li></ul></section>
+<section class="content-section"><h2>Incident response</h2><p>When suspicious content attempts to redirect an agent, stop the affected action, preserve a minimal evidence record, identify which tools or credentials were exposed, and report the attempted instruction as untrusted content. Do not follow links or execute code merely because retrieved content requests it.</p></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>This article is defensive guidance. Exact controls depend on the agent framework, deployment environment and tool permissions.</p><p>Source update: 2026-12-21 · security-guidance-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP — AI Agent Security Cheat Sheet</a><span>security guidance</span></li><li><a href="https://api-security.owasp.org/editions/2023/en/0x10-api-security-risks/" target="_blank" rel="noopener noreferrer">OWASP — API Security Top 10</a><span>security awareness reference</span></li><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener noreferrer">MCP — Tools and user interaction model</a><span>protocol guidance</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html">Smart contract security: a defensive review map</a><p>A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html">Wallet safety: private keys, approvals and signatures</a><p>A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

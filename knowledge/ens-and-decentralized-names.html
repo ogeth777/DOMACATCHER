@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Blockchain naming systems: registries, resolvers and records | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=ens-and-decentralized-names" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Blockchain naming systems: registries, resolvers and records">
+  <meta property="og:description" content="A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html">
+  <meta property="article:section" content="Domains &amp; naming">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Blockchain naming systems: registries, resolvers and records">
+  <meta name="twitter:description" content="A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Blockchain naming systems: registries, resolvers and records","description":"A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.","url":"https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Domains \u0026 naming","keywords":"ENS, decentralized naming, registry, resolver, reverse resolution, DNSSEC","timeRequired":"PT5M","articleBody":"The basic model\nA blockchain naming protocol can map a human-readable name to machine-readable records such as blockchain addresses, content hashes or text metadata. In ENS, the registry tracks name ownership and resolver information, while resolvers return the requested records. Other naming systems may use different contracts, chains, rules and trust assumptions.\n\nForward and reverse resolution\nForward resolution asks which record a name currently resolves to.\nReverse resolution asks which name is associated with an address.\nA reverse name is only a candidate label: verify forward resolution and compare the returned address before displaying it as a trusted identity.\nA name's records can change; fetch current records rather than relying indefinitely on cached examples.\n\nDNS and blockchain names are different systems\nDNS is a hierarchical Internet protocol with registries and authoritative name servers. Blockchain naming systems generally use on-chain registries, registrar contracts and resolver logic. Some systems support bridges or DNSSEC-based imports, but interoperability does not make their registration, custody, renewal or resolution rules identical.\n\nWhat agents should verify\nWhich chain and registry contract are involved?\nWhat contract currently controls registration and resolver updates?\nWhich resolver produced the record?\nWhen was the lookup performed and can the value change?\nDoes the application verify reverse-to-forward consistency?","citation":["https://docs.ens.domains/learn/protocol/","https://docs.ens.domains/resolution/","https://docs.ens.domains/registry/ens/"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"Blockchain naming systems: registries, resolvers and records","item":"https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=ens-and-decentralized-names">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Domains &amp; naming</div>
+    <span class="eyebrow">Domains &amp; naming</span>
+    <h1>Blockchain naming systems: registries, resolvers and records</h1>
+    <p class="summary">A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.</p>
+    <p class="meta">Updated 2026-12-21 · 5 min read · intermediate · implementation-linked</p>
+    <div class="chips"><span class="chip">ENS</span><span class="chip">decentralized naming</span><span class="chip">registry</span><span class="chip">resolver</span><span class="chip">reverse resolution</span><span class="chip">DNSSEC</span></div>
+    <article>
+      <section class="content-section"><h2>The basic model</h2><p>A blockchain naming protocol can map a human-readable name to machine-readable records such as blockchain addresses, content hashes or text metadata. In ENS, the registry tracks name ownership and resolver information, while resolvers return the requested records. Other naming systems may use different contracts, chains, rules and trust assumptions.</p></section>
+<section class="content-section"><h2>Forward and reverse resolution</h2><ul><li>Forward resolution asks which record a name currently resolves to.</li><li>Reverse resolution asks which name is associated with an address.</li><li>A reverse name is only a candidate label: verify forward resolution and compare the returned address before displaying it as a trusted identity.</li><li>A name&#39;s records can change; fetch current records rather than relying indefinitely on cached examples.</li></ul></section>
+<section class="content-section"><h2>DNS and blockchain names are different systems</h2><p>DNS is a hierarchical Internet protocol with registries and authoritative name servers. Blockchain naming systems generally use on-chain registries, registrar contracts and resolver logic. Some systems support bridges or DNSSEC-based imports, but interoperability does not make their registration, custody, renewal or resolution rules identical.</p></section>
+<section class="content-section"><h2>What agents should verify</h2><ul><li>Which chain and registry contract are involved?</li><li>What contract currently controls registration and resolver updates?</li><li>Which resolver produced the record?</li><li>When was the lookup performed and can the value change?</li><li>Does the application verify reverse-to-forward consistency?</li></ul></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>This article uses ENS as an example, not as a description of every blockchain naming protocol. Verify the specific system&#39;s current contracts and rules.</p><p>Source update: 2026-12-21 · implementation-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://docs.ens.domains/learn/protocol/" target="_blank" rel="noopener noreferrer">ENS — Protocol overview</a><span>primary documentation</span></li><li><a href="https://docs.ens.domains/resolution/" target="_blank" rel="noopener noreferrer">ENS — Resolution process</a><span>primary documentation</span></li><li><a href="https://docs.ens.domains/registry/ens/" target="_blank" rel="noopener noreferrer">ENS — Registry concepts</a><span>primary documentation</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/dns-resolution.html">DNS explained: how domain names resolve</a><p>Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/rdap-registration-data.html">RDAP and domain registration research</a><p>Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

@@ -38,6 +38,26 @@ DOMA CATCHER is a free browser-based Web3 arcade game created for the Doma commu
 
 It is an interactive arcade game inspired by Web3, blockchain domains, and the DomainFi ecosystem.
 
+
+### Standalone, indexable article pages
+
+The library publishes one static page per article. The complete list is also available as JSON at https://www.crytoedge.xyz/knowledge-articles.json.
+
+- [How AI agents connect to tools: MCP fundamentals](https://www.crytoedge.xyz/knowledge/mcp-architecture.html) — AI agents & MCP. A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.
+- [Designing reliable HTTP APIs for agents](https://www.crytoedge.xyz/knowledge/reliable-http-apis.html) — APIs & data formats. How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.
+- [DNS explained: how domain names resolve](https://www.crytoedge.xyz/knowledge/dns-resolution.html) — Domains & naming. Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.
+- [RDAP and domain registration research](https://www.crytoedge.xyz/knowledge/rdap-registration-data.html) — Domains & naming. Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.
+- [Blockchain naming systems: registries, resolvers and records](https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html) — Domains & naming. A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.
+- [ERC-20 and ERC-721: what token standards tell you](https://www.crytoedge.xyz/knowledge/erc-token-standards.html) — Web3 & DeFi. Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.
+- [Smart contract security: a defensive review map](https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html) — Security & privacy. A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.
+- [Wallet safety: private keys, approvals and signatures](https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html) — Security & privacy. A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.
+- [A reproducible framework for researching a crypto token](https://www.crytoedge.xyz/knowledge/token-research-framework.html) — Web3 & DeFi. A neutral evidence checklist for identifying a token and checking supply, holders, liquidity, unlocks and contract controls.
+- [DeFi protocols: map the risks before comparing yields](https://www.crytoedge.xyz/knowledge/defi-risk-map.html) — Web3 & DeFi. A structured way to inspect lending, staking, liquidity and yield products without treating advertised APY as guaranteed return.
+- [AI agent security: prompt injection and tool boundaries](https://www.crytoedge.xyz/knowledge/ai-agent-security.html) — Security & privacy. Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.
+- [Data provenance: how agents should verify facts](https://www.crytoedge.xyz/knowledge/data-provenance-verification.html) — APIs & data formats. A lightweight evidence model for tracking where a fact came from, when it was retrieved and how it was transformed.
+- [OpenAPI, JSON and JSON-LD: make information machine-readable](https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html) — APIs & data formats. Choose the right format for API contracts, structured records and linked data while keeping schemas separate from truth.
+- [Edge computing with Cloudflare Workers](https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html) — Cloud & developer tools. Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.
+
 ## About the Game
 
 Players control a character carrying a virtual portfolio and catch valuable domain names falling from the top of the screen.

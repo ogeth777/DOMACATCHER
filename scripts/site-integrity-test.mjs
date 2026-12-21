@@ -31,6 +31,8 @@ const aiCatalog = await parseJson('../.well-known/ai-catalog.json');
 const llms = await read('../llms.txt');
 const readme = await read('../README.md');
 const knowledgePage = await read('../knowledge.html');
+const knowledgeIndex = await parseJson('../knowledge-articles.json');
+
 const knowledgeApi = await read('../api/knowledge-base.js');
 
 assert.equal(agent.name, 'DOMA CATCHER');
@@ -137,6 +139,23 @@ assert.ok(api.includes("registerTool(\n        'search_knowledge'"));
 assert.ok(api.includes("registerTool(\n        'get_knowledge_article'"));
 assert.ok(api.includes("version: '1.3.0'"));
 assert.equal(KNOWLEDGE_BASE.articles.length, 14);
+assert.equal(knowledgeIndex.totalArticles, KNOWLEDGE_BASE.articles.length);
+assert.equal(knowledgeIndex.articles.length, KNOWLEDGE_BASE.articles.length);
+assert.equal(agent.machine_readable_resources.knowledge_articles_index, 'https://www.crytoedge.xyz/knowledge-articles.json');
+assert.equal(quickstart.machineReadableResources.knowledgeArticlesIndex, agent.machine_readable_resources.knowledge_articles_index);
+assert.ok(aiCatalog.entries.some((entry) => entry.identifier === 'urn:air:crytoedge.xyz:data:knowledge-vault' && entry.url === agent.machine_readable_resources.knowledge_articles_index));
+assert.ok(knowledgePage.includes('All Knowledge Vault articles'));
+assert.ok(llms.includes('Standalone, indexable article pages'));
+for (const item of knowledgeIndex.articles) {
+  assert.ok(KNOWLEDGE_BASE.articles.some((article) => article.id === item.id), 'Knowledge index contains an unknown article: ' + item.id);
+  assert.ok(sitemap.includes('/knowledge/' + item.id + '.html'), 'Sitemap is missing ' + item.id);
+  assert.ok(llms.includes('/knowledge/' + item.id + '.html'), 'llms.txt is missing ' + item.id);
+  const page = await read('../knowledge/' + item.id + '.html');
+  const article = KNOWLEDGE_BASE.articles.find((entry) => entry.id === item.id);
+  assert.ok(page.includes(article.title), 'Standalone page is missing article title: ' + item.id);
+  assert.ok(page.includes('rel=\"canonical\" href=\"' + item.url + '\"'), 'Standalone page has incorrect canonical URL: ' + item.id);
+  assert.ok(page.includes('application/ld+json'), 'Standalone page has no structured data: ' + item.id);
+}
 assert.equal(getKnowledgeCategories().length, 6);
 assert.equal(getKnowledgeArticle('mcp-architecture')?.id, 'mcp-architecture');
 assert.ok(searchKnowledge({ query: 'prompt injection' }).articles.some((article) => article.id === 'ai-agent-security'));

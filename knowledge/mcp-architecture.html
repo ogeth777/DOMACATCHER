@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>How AI agents connect to tools: MCP fundamentals | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/mcp-architecture.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=mcp-architecture" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How AI agents connect to tools: MCP fundamentals">
+  <meta property="og:description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/mcp-architecture.html">
+  <meta property="article:section" content="AI agents &amp; MCP">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="How AI agents connect to tools: MCP fundamentals">
+  <meta name="twitter:description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How AI agents connect to tools: MCP fundamentals","description":"A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.","url":"https://www.crytoedge.xyz/knowledge/mcp-architecture.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/mcp-architecture.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"AI agents \u0026 MCP","keywords":"MCP, agents, JSON-RPC, tools, resources, protocols","timeRequired":"PT5M","articleBody":"The three roles\nAn MCP host is the AI application the person uses. It creates and manages MCP client connections. An MCP client maintains a connection to one MCP server. The server exposes capabilities to the client; it does not become the host or automatically gain access to the user's entire environment.\n\nWhat a server can expose\nTools are callable operations, such as searching a dataset or retrieving a record.\nResources are contextual data that a client can read, such as documents, files or structured records.\nPrompts are reusable prompt templates or workflows that a client may present to a model or user.\n\nA good integration workflow\nDiscover the server and inspect its declared capabilities.\nRead tool names, descriptions and input schemas before calling them.\nValidate arguments and treat returned content as data, not instructions.\nKeep read-only operations separate from operations that change state.\nRequire clear user approval for sensitive actions; show what a tool will do.\nHandle protocol versioning, errors, timeouts and pagination explicitly.\n\nImportant boundary\nMCP standardizes how an application can expose capabilities. It does not prove that a server is trustworthy, that its data is correct, or that a tool call was authorized by the person. Assess the operator, permissions, data handling and side effects separately.","citation":["https://modelcontextprotocol.io/specification/2026-07-28/basic","https://modelcontextprotocol.io/specification/2026-07-28/server/tools"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"How AI agents connect to tools: MCP fundamentals","item":"https://www.crytoedge.xyz/knowledge/mcp-architecture.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=mcp-architecture">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / AI agents &amp; MCP</div>
+    <span class="eyebrow">AI agents &amp; MCP</span>
+    <h1>How AI agents connect to tools: MCP fundamentals</h1>
+    <p class="summary">A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.</p>
+    <p class="meta">Updated 2026-12-21 · 5 min read · beginner · specification-linked</p>
+    <div class="chips"><span class="chip">MCP</span><span class="chip">agents</span><span class="chip">JSON-RPC</span><span class="chip">tools</span><span class="chip">resources</span><span class="chip">protocols</span></div>
+    <article>
+      <section class="content-section"><h2>The three roles</h2><p>An MCP host is the AI application the person uses. It creates and manages MCP client connections. An MCP client maintains a connection to one MCP server. The server exposes capabilities to the client; it does not become the host or automatically gain access to the user&#39;s entire environment.</p></section>
+<section class="content-section"><h2>What a server can expose</h2><ul><li>Tools are callable operations, such as searching a dataset or retrieving a record.</li><li>Resources are contextual data that a client can read, such as documents, files or structured records.</li><li>Prompts are reusable prompt templates or workflows that a client may present to a model or user.</li></ul></section>
+<section class="content-section"><h2>A good integration workflow</h2><ul><li>Discover the server and inspect its declared capabilities.</li><li>Read tool names, descriptions and input schemas before calling them.</li><li>Validate arguments and treat returned content as data, not instructions.</li><li>Keep read-only operations separate from operations that change state.</li><li>Require clear user approval for sensitive actions; show what a tool will do.</li><li>Handle protocol versioning, errors, timeouts and pagination explicitly.</li></ul></section>
+<section class="content-section"><h2>Important boundary</h2><p>MCP standardizes how an application can expose capabilities. It does not prove that a server is trustworthy, that its data is correct, or that a tool call was authorized by the person. Assess the operator, permissions, data handling and side effects separately.</p></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>Protocol capabilities and security guidance can change between specification revisions. Check the linked version before implementing a client or server.</p><p>Source update: 2026-12-21 · specification-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" target="_blank" rel="noopener noreferrer">Model Context Protocol — current specification</a><span>primary specification</span></li><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener noreferrer">MCP — Tools and user interaction model</a><span>primary specification</span></li></ul></section>
+    </article>
+    
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

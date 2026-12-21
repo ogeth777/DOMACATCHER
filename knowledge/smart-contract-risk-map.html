@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Smart contract security: a defensive review map | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=smart-contract-risk-map" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Smart contract security: a defensive review map">
+  <meta property="og:description" content="A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html">
+  <meta property="article:section" content="Security &amp; privacy">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Smart contract security: a defensive review map">
+  <meta name="twitter:description" content="A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Smart contract security: a defensive review map","description":"A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.","url":"https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Security \u0026 privacy","keywords":"smart contracts, Solidity, OWASP, access control, oracle, reentrancy, audit","timeRequired":"PT7M","articleBody":"Start with privileged control\nMap every privileged role and the functions it can call: owner, admin, pauser, upgrader, minter, operator, treasury and emergency roles. Check how roles are granted, revoked and transferred, whether one key can control all critical operations, and whether sensitive changes have timelocks or multisignature controls.\n\nCommon risk families\nAccess-control failures and unsafe upgrade or ownership pathways.\nOracle manipulation or stale pricing assumptions.\nLogic errors, missing input validation and inconsistent state transitions.\nReentrancy and unsafe external-call handling.\nFlash-loan-assisted economic manipulation.\nInteger arithmetic, precision and rounding mistakes.\nInsecure randomness and denial-of-service conditions.\n\nA safe review sequence\nRead the verified source code and identify the exact chain and deployed contract address.\nTrace privileged functions and all external calls.\nReview invariants and state transitions, not only individual functions.\nInspect dependencies, compiler versions, upgrade paths and initialization logic.\nCompare audit scope and commit hash with the deployed bytecode or source revision.\nUse tests, static analysis and a controlled local test environment; record tool versions and limitations.\n\nResponsible disclosure\nFor a suspected vulnerability, preserve evidence without taking funds, changing state, disrupting service or accessing data beyond authorization. Contact the project through its published security channel and follow its disclosure policy.","citation":["https://owasp.github.io/www-project-smart-contract-top-10/","https://docs.openzeppelin.com/contracts/5.x/access-control"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"Smart contract security: a defensive review map","item":"https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=smart-contract-risk-map">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Security &amp; privacy</div>
+    <span class="eyebrow">Security &amp; privacy</span>
+    <h1>Smart contract security: a defensive review map</h1>
+    <p class="summary">A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.</p>
+    <p class="meta">Updated 2026-12-21 · 7 min read · advanced · risk-list-linked</p>
+    <div class="chips"><span class="chip">smart contracts</span><span class="chip">Solidity</span><span class="chip">OWASP</span><span class="chip">access control</span><span class="chip">oracle</span><span class="chip">reentrancy</span><span class="chip">audit</span></div>
+    <article>
+      <section class="content-section"><h2>Start with privileged control</h2><p>Map every privileged role and the functions it can call: owner, admin, pauser, upgrader, minter, operator, treasury and emergency roles. Check how roles are granted, revoked and transferred, whether one key can control all critical operations, and whether sensitive changes have timelocks or multisignature controls.</p></section>
+<section class="content-section"><h2>Common risk families</h2><ul><li>Access-control failures and unsafe upgrade or ownership pathways.</li><li>Oracle manipulation or stale pricing assumptions.</li><li>Logic errors, missing input validation and inconsistent state transitions.</li><li>Reentrancy and unsafe external-call handling.</li><li>Flash-loan-assisted economic manipulation.</li><li>Integer arithmetic, precision and rounding mistakes.</li><li>Insecure randomness and denial-of-service conditions.</li></ul></section>
+<section class="content-section"><h2>A safe review sequence</h2><ul><li>Read the verified source code and identify the exact chain and deployed contract address.</li><li>Trace privileged functions and all external calls.</li><li>Review invariants and state transitions, not only individual functions.</li><li>Inspect dependencies, compiler versions, upgrade paths and initialization logic.</li><li>Compare audit scope and commit hash with the deployed bytecode or source revision.</li><li>Use tests, static analysis and a controlled local test environment; record tool versions and limitations.</li></ul></section>
+<section class="content-section"><h2>Responsible disclosure</h2><p>For a suspected vulnerability, preserve evidence without taking funds, changing state, disrupting service or accessing data beyond authorization. Contact the project through its published security channel and follow its disclosure policy.</p></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>This is a defensive review framework, not an exploit guide or a substitute for a professional security audit. The OWASP list is a risk taxonomy, not a statement that every contract has these flaws.</p><p>Source update: 2026-12-21 · risk-list-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://owasp.github.io/www-project-smart-contract-top-10/" target="_blank" rel="noopener noreferrer">OWASP Smart Contract Top 10 (2025)</a><span>security awareness reference</span></li><li><a href="https://docs.openzeppelin.com/contracts/5.x/access-control" target="_blank" rel="noopener noreferrer">OpenZeppelin — Access Control</a><span>developer documentation</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html">Wallet safety: private keys, approvals and signatures</a><p>A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/ai-agent-security.html">AI agent security: prompt injection and tool boundaries</a><p>Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

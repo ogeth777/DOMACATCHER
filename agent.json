@@ -114,7 +114,8 @@
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
     "market_charts": "https://www.crytoedge.xyz/market-charts.html",
-    "market_data_manifest": "https://www.crytoedge.xyz/market-data.json"
+    "market_data_manifest": "https://www.crytoedge.xyz/market-data.json",
+    "knowledge_articles_index": "https://www.crytoedge.xyz/knowledge-articles.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,

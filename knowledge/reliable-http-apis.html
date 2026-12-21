@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Designing reliable HTTP APIs for agents | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/reliable-http-apis.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=reliable-http-apis" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Designing reliable HTTP APIs for agents">
+  <meta property="og:description" content="How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/reliable-http-apis.html">
+  <meta property="article:section" content="APIs &amp; data formats">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Designing reliable HTTP APIs for agents">
+  <meta name="twitter:description" content="How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Designing reliable HTTP APIs for agents","description":"How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.","url":"https://www.crytoedge.xyz/knowledge/reliable-http-apis.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/reliable-http-apis.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"APIs \u0026 data formats","keywords":"HTTP, REST, API, idempotency, pagination, OpenAPI","timeRequired":"PT5M","articleBody":"Use HTTP methods intentionally\nHTTP defines method semantics that automation clients rely on. GET is a safe method intended for retrieval; PUT and DELETE are idempotent in their intended server effect. Do not hide a state-changing action behind a GET URL: crawlers, previews and retrying clients may fetch it without intending to change anything.\n\nMake responses predictable\nReturn the correct status code and a consistent JSON error shape.\nValidate query parameters, request bodies, types, lengths and allowed values.\nDocument authentication, authorization, rate limits and pagination.\nReturn stable identifiers and explicit units; do not overload a field with different meanings.\nSet cache headers according to the freshness and sensitivity of the data.\nMake retries safe: use idempotency keys for operations where duplicate execution would be harmful.\n\nDescribe the contract\nPublish an OpenAPI description for HTTP endpoints. Include schemas, required fields, response codes, examples, authentication requirements and deprecation policy. Agents should inspect the contract before calling an unfamiliar endpoint and should not infer write capabilities from a URL name alone.\n\nA useful agent checklist\nIs this request read-only or state-changing?\nWhat is the maximum page size and how does pagination work?\nCan the same request safely be retried?\nWhat does an empty result mean?\nAre timestamps, currencies, chain IDs and units explicit?\nDoes the response identify the source and observation time?","citation":["https://www.rfc-editor.org/rfc/rfc9110.html","https://spec.openapis.org/oas/latest.html"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"Designing reliable HTTP APIs for agents","item":"https://www.crytoedge.xyz/knowledge/reliable-http-apis.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=reliable-http-apis">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / APIs &amp; data formats</div>
+    <span class="eyebrow">APIs &amp; data formats</span>
+    <h1>Designing reliable HTTP APIs for agents</h1>
+    <p class="summary">How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.</p>
+    <p class="meta">Updated 2026-12-21 · 5 min read · intermediate · evergreen</p>
+    <div class="chips"><span class="chip">HTTP</span><span class="chip">REST</span><span class="chip">API</span><span class="chip">idempotency</span><span class="chip">pagination</span><span class="chip">OpenAPI</span></div>
+    <article>
+      <section class="content-section"><h2>Use HTTP methods intentionally</h2><p>HTTP defines method semantics that automation clients rely on. GET is a safe method intended for retrieval; PUT and DELETE are idempotent in their intended server effect. Do not hide a state-changing action behind a GET URL: crawlers, previews and retrying clients may fetch it without intending to change anything.</p></section>
+<section class="content-section"><h2>Make responses predictable</h2><ul><li>Return the correct status code and a consistent JSON error shape.</li><li>Validate query parameters, request bodies, types, lengths and allowed values.</li><li>Document authentication, authorization, rate limits and pagination.</li><li>Return stable identifiers and explicit units; do not overload a field with different meanings.</li><li>Set cache headers according to the freshness and sensitivity of the data.</li><li>Make retries safe: use idempotency keys for operations where duplicate execution would be harmful.</li></ul></section>
+<section class="content-section"><h2>Describe the contract</h2><p>Publish an OpenAPI description for HTTP endpoints. Include schemas, required fields, response codes, examples, authentication requirements and deprecation policy. Agents should inspect the contract before calling an unfamiliar endpoint and should not infer write capabilities from a URL name alone.</p></section>
+<section class="content-section"><h2>A useful agent checklist</h2><ul><li>Is this request read-only or state-changing?</li><li>What is the maximum page size and how does pagination work?</li><li>Can the same request safely be retried?</li><li>What does an empty result mean?</li><li>Are timestamps, currencies, chain IDs and units explicit?</li><li>Does the response identify the source and observation time?</li></ul></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>The linked OpenAPI page tracks the latest published specification. Verify supported versions in your toolchain.</p><p>Source update: 2026-12-21 · evergreen</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener noreferrer">IETF RFC 9110 — HTTP Semantics</a><span>Internet standard</span></li><li><a href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noopener noreferrer">OpenAPI Specification</a><span>API specification</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/data-provenance-verification.html">Data provenance: how agents should verify facts</a><p>A lightweight evidence model for tracking where a fact came from, when it was retrieved and how it was transformed.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html">OpenAPI, JSON and JSON-LD: make information machine-readable</a><p>Choose the right format for API contracts, structured records and linked data while keeping schemas separate from truth.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

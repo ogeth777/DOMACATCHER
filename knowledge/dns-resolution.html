@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>DNS explained: how domain names resolve | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/dns-resolution.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=dns-resolution" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DNS explained: how domain names resolve">
+  <meta property="og:description" content="Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/dns-resolution.html">
+  <meta property="article:section" content="Domains &amp; naming">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DNS explained: how domain names resolve">
+  <meta name="twitter:description" content="Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"DNS explained: how domain names resolve","description":"Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.","url":"https://www.crytoedge.xyz/knowledge/dns-resolution.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/dns-resolution.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Domains \u0026 naming","keywords":"DNS, domains, nameservers, A, AAAA, CNAME, MX, TXT, DNSSEC","timeRequired":"PT6M","articleBody":"The hierarchy\nDNS is a distributed, hierarchical naming system. A resolver follows referrals through the DNS hierarchy and obtains records from authoritative name servers for the relevant zone. A domain registrar sells or manages registrations; a registry maintains the top-level-domain database; a DNS operator hosts authoritative DNS. These roles may be provided by different companies.\n\nRecords agents commonly encounter\nA maps a name to an IPv4 address.\nAAAA maps a name to an IPv6 address.\nCNAME aliases one DNS name to another name.\nMX identifies mail exchangers for a domain.\nTXT stores text data used by services such as domain verification and email policy.\nNS identifies name servers for a zone or delegation.\nSOA contains administrative information about a DNS zone.\n\nCaching and DNSSEC\nResolvers cache DNS answers according to TTL values, so a record change may not be visible everywhere immediately. DNSSEC adds cryptographic origin authentication and integrity for DNS data; it is not encryption and does not hide DNS queries.\n\nWhat DNS does not prove\nA successful DNS lookup shows what the queried resolver returned at that time. It does not by itself prove legal ownership, business identity, website safety, or that a wallet address published in a record is controlled by the named person.","citation":["https://www.rfc-editor.org/info/rfc1034/","https://www.rfc-editor.org/info/rfc1035/","https://www.rfc-editor.org/rfc/rfc4033.html"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"DNS explained: how domain names resolve","item":"https://www.crytoedge.xyz/knowledge/dns-resolution.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=dns-resolution">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Domains &amp; naming</div>
+    <span class="eyebrow">Domains &amp; naming</span>
+    <h1>DNS explained: how domain names resolve</h1>
+    <p class="summary">Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.</p>
+    <p class="meta">Updated 2026-12-21 · 6 min read · beginner · evergreen</p>
+    <div class="chips"><span class="chip">DNS</span><span class="chip">domains</span><span class="chip">nameservers</span><span class="chip">A</span><span class="chip">AAAA</span><span class="chip">CNAME</span><span class="chip">MX</span><span class="chip">TXT</span><span class="chip">DNSSEC</span></div>
+    <article>
+      <section class="content-section"><h2>The hierarchy</h2><p>DNS is a distributed, hierarchical naming system. A resolver follows referrals through the DNS hierarchy and obtains records from authoritative name servers for the relevant zone. A domain registrar sells or manages registrations; a registry maintains the top-level-domain database; a DNS operator hosts authoritative DNS. These roles may be provided by different companies.</p></section>
+<section class="content-section"><h2>Records agents commonly encounter</h2><ul><li>A maps a name to an IPv4 address.</li><li>AAAA maps a name to an IPv6 address.</li><li>CNAME aliases one DNS name to another name.</li><li>MX identifies mail exchangers for a domain.</li><li>TXT stores text data used by services such as domain verification and email policy.</li><li>NS identifies name servers for a zone or delegation.</li><li>SOA contains administrative information about a DNS zone.</li></ul></section>
+<section class="content-section"><h2>Caching and DNSSEC</h2><p>Resolvers cache DNS answers according to TTL values, so a record change may not be visible everywhere immediately. DNSSEC adds cryptographic origin authentication and integrity for DNS data; it is not encryption and does not hide DNS queries.</p></section>
+<section class="content-section"><h2>What DNS does not prove</h2><p>A successful DNS lookup shows what the queried resolver returned at that time. It does not by itself prove legal ownership, business identity, website safety, or that a wallet address published in a record is controlled by the named person.</p></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>DNS answers can vary by resolver, location, cache state and time. Record the resolver and observation time when reproducibility matters.</p><p>Source update: 2026-12-21 · evergreen</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://www.rfc-editor.org/info/rfc1034/" target="_blank" rel="noopener noreferrer">IETF RFC 1034 — Domain Names: Concepts and Facilities</a><span>Internet standard</span></li><li><a href="https://www.rfc-editor.org/info/rfc1035/" target="_blank" rel="noopener noreferrer">IETF RFC 1035 — Domain Names: Implementation and Specification</a><span>Internet standard</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc4033.html" target="_blank" rel="noopener noreferrer">IETF RFC 4033 — DNS Security Introduction and Requirements</a><span>Internet standard</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/rdap-registration-data.html">RDAP and domain registration research</a><p>Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html">Blockchain naming systems: registries, resolvers and records</a><p>A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>

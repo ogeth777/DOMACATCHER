@@ -50,6 +50,22 @@
         "Price-History",
         "AI-Agents"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:knowledge-vault",
+      "displayName": "Agent Knowledge Vault Article Index",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/knowledge-articles.json",
+      "version": "1.0.0",
+      "description": "Index of fourteen standalone, source-linked educational articles covering MCP, APIs, DNS, RDAP, Web3 standards, wallet and smart-contract security, DeFi, agent security, data provenance and Cloudflare Workers.",
+      "tags": [
+        "Knowledge-Vault",
+        "AI-Agents",
+        "Research",
+        "Web3",
+        "Security",
+        "APIs"
+      ]
     }
   ]
 }

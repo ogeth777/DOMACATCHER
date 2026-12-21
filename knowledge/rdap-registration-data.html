@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>RDAP and domain registration research | DOMA CATCHER Knowledge Vault</title>
+  <meta name="description" content="Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/knowledge/rdap-registration-data.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/api/knowledge-base?id=rdap-registration-data" title="Machine-readable article JSON">
+  <link rel="alternate" type="application/json" href="/knowledge-articles.json" title="Knowledge Vault article index">
+  <link rel="alternate" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" title="DOMA CATCHER AI Catalog">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RDAP and domain registration research">
+  <meta property="og:description" content="Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/rdap-registration-data.html">
+  <meta property="article:section" content="Domains &amp; naming">
+  <meta property="article:modified_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RDAP and domain registration research">
+  <meta name="twitter:description" content="Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"RDAP and domain registration research","description":"Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.","url":"https://www.crytoedge.xyz/knowledge/rdap-registration-data.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/knowledge/rdap-registration-data.html"},"dateModified":"2026-12-21","author":{"@type":"Organization","name":"DOMA CATCHER"},"publisher":{"@type":"Organization","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz"},"articleSection":"Domains \u0026 naming","keywords":"RDAP, WHOIS, ICANN, domain research, registration","timeRequired":"PT4M","articleBody":"What RDAP provides\nThe Registration Data Access Protocol (RDAP) is a standardized way to query domain registration data. It was developed by the IETF as the successor to traditional WHOIS services and provides structured responses, internationalization support and a way to discover authoritative RDAP servers.\n\nA careful lookup workflow\nStart with an ICANN-recognized lookup or the relevant registry's official RDAP service.\nRecord the exact domain, lookup time and responding RDAP server.\nInspect status values, registrar, events and nameserver data when these fields are present.\nExpect some contact data to be redacted or unavailable under applicable policy.\nCross-check DNS separately: registration data and live DNS configuration answer different questions.\n\nDo not overclaim\nRDAP is a registration-data protocol, not a guarantee of legal title, current DNS routing, a domain's sale status, or the identity of the person operating a website. A missing or redacted field is not proof that the domain has no registrant. Availability checks can also race with new registrations.","citation":["https://www.icann.org/rdap/","https://www.icann.org/en/contracted-parties/registry-operators/registration-data-access-protocol/rdap-faqs-31-08-2018-en"],"isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crytoedge.xyz/"},{"@type":"ListItem","position":2,"name":"Agent Knowledge Vault","item":"https://www.crytoedge.xyz/knowledge.html"},{"@type":"ListItem","position":3,"name":"RDAP and domain registration research","item":"https://www.crytoedge.xyz/knowledge/rdap-registration-data.html"}]}</script>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--purple:#b99cff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1640 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#082d3a 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    nav{display:flex;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.04em}
+    main{padding:38px 0 64px}.crumbs{font-size:13px;color:var(--muted);margin-bottom:20px}.eyebrow,.category{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--purple);font-weight:750}
+    h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:1.12rem;color:#c6d2e7;max-width:780px}
+    .meta{color:var(--muted);font-size:13px;margin:18px 0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 30px}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#cad7ec;font-size:12px}
+    article{border-top:1px solid var(--line);padding-top:12px}.content-section{margin:26px 0}.content-section h2{font-size:1.35rem;margin:0 0 10px}.content-section p{color:#d5deed}.content-section li{padding:4px 0;color:#d5deed}
+    .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
+    .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=rdap-registration-data">JSON API</a></nav>
+  </header>
+  <main class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / Domains &amp; naming</div>
+    <span class="eyebrow">Domains &amp; naming</span>
+    <h1>RDAP and domain registration research</h1>
+    <p class="summary">Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.</p>
+    <p class="meta">Updated 2026-12-21 · 4 min read · intermediate · policy-linked</p>
+    <div class="chips"><span class="chip">RDAP</span><span class="chip">WHOIS</span><span class="chip">ICANN</span><span class="chip">domain research</span><span class="chip">registration</span></div>
+    <article>
+      <section class="content-section"><h2>What RDAP provides</h2><p>The Registration Data Access Protocol (RDAP) is a standardized way to query domain registration data. It was developed by the IETF as the successor to traditional WHOIS services and provides structured responses, internationalization support and a way to discover authoritative RDAP servers.</p></section>
+<section class="content-section"><h2>A careful lookup workflow</h2><ul><li>Start with an ICANN-recognized lookup or the relevant registry&#39;s official RDAP service.</li><li>Record the exact domain, lookup time and responding RDAP server.</li><li>Inspect status values, registrar, events and nameserver data when these fields are present.</li><li>Expect some contact data to be redacted or unavailable under applicable policy.</li><li>Cross-check DNS separately: registration data and live DNS configuration answer different questions.</li></ul></section>
+<section class="content-section"><h2>Do not overclaim</h2><p>RDAP is a registration-data protocol, not a guarantee of legal title, current DNS routing, a domain&#39;s sale status, or the identity of the person operating a website. A missing or redacted field is not proof that the domain has no registrant. Availability checks can also race with new registrations.</p></section>
+      <aside class="note"><strong>Scope and freshness</strong><p>RDAP requirements and access policies are jurisdiction- and registry-dependent. Recheck ICANN&#39;s current guidance before drawing conclusions.</p><p>Source update: 2026-12-21 · policy-linked</p></aside>
+      <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://www.icann.org/rdap/" target="_blank" rel="noopener noreferrer">ICANN — RDAP overview and implementation resources</a><span>primary policy and protocol resource</span></li><li><a href="https://www.icann.org/en/contracted-parties/registry-operators/registration-data-access-protocol/rdap-faqs-31-08-2018-en" target="_blank" rel="noopener noreferrer">ICANN — RDAP FAQs</a><span>primary reference</span></li></ul></section>
+    </article>
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="https://www.crytoedge.xyz/knowledge/dns-resolution.html">DNS explained: how domain names resolve</a><p>Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.</p></li><li><a href="https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html">Blockchain naming systems: registries, resolvers and records</a><p>A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.</p></li></ul></aside>
+  </main>
+  <footer class="wrap footer">
+    Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/api/mcp">MCP details</a></nav>
+  </footer>
+</body>
+</html>
