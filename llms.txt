@@ -5,7 +5,7 @@
 A read-only market dashboard for selected Binance Spot USDT pairs, with interactive price history and rolling 24-hour pair statistics.
 
 - Human-readable dashboard: https://www.crytoedge.xyz/market-charts.html
-- Machine-readable data guide: https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/market-data.json
+- Machine-readable data guide: https://www.crytoedge.xyz/market-data.json
 - Market-data source: Binance Spot public market-data API (no API key for the public endpoints used).
 - Multi-pair rolling ticker: GET https://data-api.binance.vision/api/v3/ticker/24hr?symbols=<URL-encoded-JSON-array>
 - Candles: GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=168
