@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.1.1",
-      "description": "Read-only MCP tools for DOMA CATCHER game facts, domain catalog, Agent Missions, installable Agent Skill, and browser-play guidance.",
+      "version": "1.2.0",
+      "description": "Read-only MCP for DOMA CATCHER game facts, searchable game domain catalog, catalog statistics, Agent Missions and browser-play guidance.",
       "tags": [
         "MCP",
         "Doma",
@@ -20,7 +20,8 @@
         "browser-game",
         "AI-agents",
         "Agent-Missions",
-        "Agent-Skill"
+        "Agent-Skill",
+        "Domain-Explorer"
       ]
     }
   ]
