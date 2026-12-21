@@ -81,6 +81,14 @@
       },
       {
         "@type": "Question",
+        "name": "Is the production MCP endpoint free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The browser game is free. MCP access is separate: the production endpoint returned HTTP 402 payment_required with a quoted $0.001 price on December 21, 2026 and required explicit human approval. Agents must stop and ask the human; they must not approve or follow payment handoffs automatically."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Can AI agents play DOMA CATCHER through MCP?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -180,6 +188,11 @@
   <section class="item">
     <h2>Does DOMA CATCHER provide an MCP server for AI agents?</h2>
     <p class="answer">Yes. DOMA CATCHER has a public, read-only Streamable HTTP MCP endpoint with tools for project information, game rules, domain catalog search, catalog statistics and agent missions. Visit the <a href="/agents.html#mcp">AI Agent Hub</a> for connection instructions.</p>
+  </section>
+
+  <section class="item">
+    <h2>Is the production MCP endpoint free?</h2>
+    <p class="answer">The browser game is free. MCP access is separate: the production endpoint returned HTTP 402 (<code>payment_required</code>) with a quoted $0.001 price on December 21, 2026 and required explicit human approval. Agents must stop and ask the human; they must not approve or follow payment handoffs automatically. See the <a href="/agents.html#mcp">billing notice in the Agent Hub</a>.</p>
   </section>
 
   <section class="item">
