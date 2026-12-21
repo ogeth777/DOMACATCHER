@@ -46,20 +46,29 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_NAME" == "cloudflare-migration" ]]; then
             echo "MCP_URL=https://domacatcher-preview.aleksandrovich-nft.workers.dev/api/mcp" >> "$GITHUB_ENV"
+            echo "HEALTH_URL=https://domacatcher-preview.aleksandrovich-nft.workers.dev/health" >> "$GITHUB_ENV"
           else
             echo "MCP_URL=https://www.crytoedge.xyz/api/mcp" >> "$GITHUB_ENV"
           fi
-      - name: Wait for selected MCP endpoint
+      - name: Wait for the selected deployment to be ready
         shell: bash
         run: |
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent "$MCP_URL" >/dev/null; then
-              echo "MCP endpoint is responding."
+          for attempt in $(seq 1 60); do
+            if [[ "$GITHUB_REF_NAME" == "cloudflare-migration" ]]; then
+              health="$(curl --fail --silent "$HEALTH_URL" || true)"
+              if echo "$health" | grep -q '"database":false' && echo "$health" | grep -q '"storage":"unbound on preview"'; then
+                if curl --fail --silent "$MCP_URL" >/dev/null; then
+                  echo "Cloudflare preview is deployed and isolated from D1."
+                  exit 0
+                fi
+              fi
+            elif curl --fail --silent "$MCP_URL" >/dev/null; then
+              echo "Production MCP endpoint is responding."
               exit 0
             fi
             sleep 5
           done
-          echo "MCP endpoint did not become ready."
+          echo "The selected deployment did not reach its expected ready state."
           exit 1
       - name: Test MCP initialize, tools, and read-only APIs
         run: node scripts/mcp-smoke-test.mjs
