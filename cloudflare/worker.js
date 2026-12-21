@@ -391,7 +391,14 @@ async function handleAnalytics(request, env) {
       storage: preview ? "disabled on preview" : "Cloudflare D1"
     }, 200, headers);
   }
-  if (env.PREVIEW_MODE === "true") return json({ ok: true, stored: false, preview: true }, 202, headers);
+  if (env.PREVIEW_MODE === "true") {
+    return json({
+      ok: true,
+      stored: false,
+      preview: true,
+      note: "Analytics writes are disabled on preview."
+    }, 202, headers);
+  }
   if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405, headers);
   let body;
   try {
