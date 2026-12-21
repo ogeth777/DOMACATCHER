@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "api/mcp.js"
+      - "api/domain-catalog.js"
       - "api/analytics.js"
       - "analytics.js"
       - "AGENTS.md"
@@ -16,6 +17,10 @@ on:
       - "agents.html"
       - "agent-quickstart.json"
       - "domain-catalog.js"
+      - "domain-explorer.html"
+      - "agent.json"
+      - "agent-missions.json"
+      - ".well-known/**"
       - "game.js"
       - "index.html"
       - "llms.txt"
