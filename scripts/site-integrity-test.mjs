@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DOMAIN_TYPES, getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
-import { DNS_RECORD_TYPES, isDomainInputError, lookupDomainDns } from '../domain-intelligence.js';
+import { auditDomainDnsSecurity, DNS_RECORD_TYPES, isDomainInputError, lookupDomainDns } from '../domain-intelligence.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const parseJson = async (path) => JSON.parse(await read(path));
@@ -262,6 +262,31 @@ assert.ok(agents.includes('audit_domain_dns_security'));
 assert.ok(domainApiContract.evidencePolicy.some((item) => item.includes('not proof of legal ownership')));
 assert.deepEqual(DNS_RECORD_TYPES, ['A','AAAA','CAA','CNAME','MX','NS','SOA','SRV','TXT','HTTPS','SVCB']);
 await assert.rejects(lookupDomainDns('https://example.com'), isDomainInputError);
+const originalFetch = globalThis.fetch;
+try {
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    const type = url.searchParams.get('type');
+    const name = url.searchParams.get('name');
+    const records = type === 'MX' && name === 'example.com'
+      ? [{ name: 'example.com.', TTL: 60, data: '0 .' }]
+      : [];
+    return new Response(JSON.stringify({ Status: 0, AD: true, Answer: records }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/dns-json' }
+    });
+  };
+  const nullMxAudit = await auditDomainDnsSecurity('example.com');
+  const mxFinding = nullMxAudit.findings.find((finding) => finding.id === 'mx-records');
+  const spfFinding = nullMxAudit.findings.find((finding) => finding.id === 'spf');
+  const dmarcFinding = nullMxAudit.findings.find((finding) => finding.id === 'dmarc');
+  assert.equal(mxFinding.severity, 'info');
+  assert.match(mxFinding.title, /Null MX.*does not accept email/);
+  assert.equal(spfFinding.severity, 'info', 'Null MX should not make absent SPF look like a misconfigured receiving mail domain');
+  assert.equal(dmarcFinding.severity, 'info', 'Null MX should not make absent DMARC look like a misconfigured receiving mail domain');
+} finally {
+  globalThis.fetch = originalFetch;
+}
 assert.ok(smokeTest.includes('lookup_domain_dns'));
 assert.ok(smokeTest.includes('audit_domain_dns_security'));
 const names = catalog.map((item) => item.name);
