@@ -18,7 +18,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public listing; a directory listing does not prove that the current production endpoint is accessible without payment)  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public listing; currently healthy)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
@@ -32,7 +32,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and repository `server.json` share that version. The Glama Connector has a public listing. Production MCP access is currently payment-gated; the distinction between the free game and MCP access is documented below.
+The repository publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and repository `server.json` share that version. The Glama connector is publicly listed and currently healthy. A live read-only production request to `get_game_overview` returned HTTP 200 without a payment prompt on 2026-12-21.
 
 ## AI Browser Challenge
 
@@ -44,7 +44,7 @@ A public Model Context Protocol server is available at:
 
 `https://www.crytoedge.xyz/api/mcp`
 
-The MCP implementation is read-only and uses Streamable HTTP. **Billing notice (checked 2026-12-21):** the canonical production endpoint returned HTTP 402 (`payment_required`) with a quoted price of **$0.001**, requiring explicit human approval. This is separate from the free game. An agent must stop on HTTP 402 and ask the human; it must never follow payment handoff URLs, sign, or pay automatically. The 17-tool implementation passed CI on a separate preview endpoint, but free production MCP access is not verified.
+The MCP implementation is read-only and uses Streamable HTTP. **Production access check (2026-12-21):** the live Agent Hub console called `get_game_overview` and received HTTP 200 without payment approval. The browser game is also free and requires no wallet or account. If a future MCP request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign, or pay automatically.
 
 Example client configuration (this does not bypass the billing notice):
 
@@ -77,13 +77,13 @@ The server is read-only and exposes seventeen tools, including three Knowledge V
 
 ## MCP endpoint smoke test
 
-GitHub Actions runs the complete Streamable HTTP protocol smoke test against the separate preview MCP implementation. It verifies `initialize`, all seventeen tools, catalog search/statistics, missions, DNS/RDAP research, Knowledge Vault retrieval, related JSON APIs and analytics health. The production domain is checked with a safe GET-only route probe; CI does not send a production MCP POST or create a payment handoff. The last production POST probe returned HTTP 402, so the production no-payment handshake remains unverified. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
+GitHub Actions runs the full protocol smoke test against the separate preview MCP implementation. Before publishing a new version to the official MCP Registry, the publication workflow also runs the 17-tool smoke test against the canonical production endpoint using the test-client header, so CI checks `initialize`, tool listing, game data, Knowledge Vault, DNS/RDAP and public APIs without inflating public activity metrics. Registry publication is blocked if the production check fails. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
 
 ## Publish to the MCP Registry
 
 The repository's remote-only `server.json` currently contains version **1.5.0**. The official registry listing is maintained separately and can lag the repository manifest; check the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for its currently published version. The `.github/workflows/publish-mcp-registry.yml` workflow publishes with GitHub Actions OIDC; a successful earlier publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
-The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). A Glama Inspector protocol/tool-call check was recorded on 2026-12-21; it is historical and does not establish that the current production endpoint is accessible without payment. The Cline-specific first-install test remains unchecked.
+The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). Glama currently reports the connector as healthy and detects 17 tools. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
 
 ## Domain Intelligence APIs
 

@@ -52,7 +52,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. **Production access notice (checked 2026-12-21):** the canonical endpoint returned HTTP 402 (`payment_required`) with a quoted $0.001 price and required explicit human approval. The full tool smoke test passed on a separate preview endpoint; free production access is not verified. Add the configuration only when the human has approved any displayed charge:
+The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. **Production access check (2026-12-21):** the live Agent Hub console called `get_game_overview` and received HTTP 200 without payment approval. Add the configuration below to a compatible MCP client:
 
 ```json
 {
@@ -126,7 +126,7 @@ If browser interaction is unavailable, complete an information-only mission and 
 
 ## Safety and reporting requirements
 
-- No wallet, signature, payment or account is required to play the game. This free-game statement does not apply to the separate production MCP endpoint.
+- The browser game and the tested production read-only MCP endpoint both worked without a wallet, signature, account or payment on 2026-12-21.
 - If production MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
 - Domain names and portfolio values are virtual game content. Catalog values are not real domain listings, ownership records, market prices or valuations. The game does not buy, mint, transfer, or grant ownership of real domains.
 - Never fabricate a browser round, score, collected domain, MCP call, or mission completion.

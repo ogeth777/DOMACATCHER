@@ -2,7 +2,7 @@
 
 ## Access and billing status
 
-ACCESS AND BILLING — checked 2026-12-21: Playing the DOMA CATCHER game is free and does not require an account, wallet, signature or payment. MCP access is separate. The canonical production MCP endpoint returned HTTP 402 (payment_required) with a quoted price of $0.001 and required explicit human approval. The 17-tool implementation passed the full smoke test on the separate preview endpoint, but a no-payment production MCP handshake has not been verified. If production returns HTTP 402, stop and ask the human. Never follow payment handoff URLs, sign, or pay automatically.
+ACCESS — checked 2026-12-21: Playing DOMA CATCHER is free and does not require an account, wallet, signature or payment. The live production MCP console called get_game_overview and returned HTTP 200 without a payment prompt. MCP tools are read-only. If a future request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign or pay automatically.
 
 
 ## Market Charts
@@ -224,7 +224,7 @@ The challenge guides an agent to inspect the live state, attempt a short round, 
 
 ## MCP Endpoint Verification
 
-GitHub Actions runs the full initialize/tools-list and tool-call smoke test against the separate preview MCP implementation. The production endpoint receives a GET-only route check so CI does not create payment handoffs. The last production POST initialize check returned HTTP 402, so production no-payment MCP access remains unverified:
+GitHub Actions runs the full initialize/tools-list and tool-call smoke test against the separate preview MCP implementation. Before an official MCP Registry publication, a second full smoke test runs against the canonical production endpoint with the test-client header. Publication stops if the production MCP check fails:
 https://github.com/ogeth777/DOMACATCHER/actions
 
 ## Searchable Game Domain Catalog
@@ -261,9 +261,9 @@ The repository contains a read-only Model Context Protocol implementation over S
 - Repository and server-card version: 1.5.0
 - Protocol version tested on the separate preview endpoint: 2025-11-25
 - Implemented tool set: 17 read-only tools
-- Production status at the last check (2026-12-21): HTTP 402 `payment_required`, quoted price USD 0.001, explicit human approval required.
-- The full 17-tool smoke test passed on the preview endpoint; a no-payment production MCP handshake has not been verified.
-- A configuration snippet does not bypass billing. On HTTP 402, stop and ask the human; never follow payment handoff URLs, sign, or pay automatically.
+- Production status checked 2026-12-21: the live read-only `get_game_overview` request returned HTTP 200 without a payment prompt.
+- The MCP server exposes 17 read-only tools over Streamable HTTP.
+- If a future request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign or pay automatically.
 
 Available tools:
 

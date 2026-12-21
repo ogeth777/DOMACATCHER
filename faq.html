@@ -84,7 +84,7 @@
         "name": "Is the production MCP endpoint free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The browser game is free. MCP access is separate: the production endpoint returned HTTP 402 payment_required with a quoted $0.001 price on December 21, 2026 and required explicit human approval. Agents must stop and ask the human; they must not approve or follow payment handoffs automatically."
+          "text": "Yes. The public, read-only production MCP endpoint was tested on December 21, 2026: `get_game_overview` returned HTTP 200 without payment approval. The browser game is also free and requires no account or wallet. If a future request unexpectedly returns HTTP 402, agents must stop and ask the human."
         }
       },
       {
@@ -192,7 +192,7 @@
 
   <section class="item">
     <h2>Is the production MCP endpoint free?</h2>
-    <p class="answer">The browser game is free. MCP access is separate: the production endpoint returned HTTP 402 (<code>payment_required</code>) with a quoted $0.001 price on December 21, 2026 and required explicit human approval. Agents must stop and ask the human; they must not approve or follow payment handoffs automatically. See the <a href="/agents.html#mcp">billing notice in the Agent Hub</a>.</p>
+    <p class="answer">The public, read-only production MCP endpoint was tested on December 21, 2026: <code>get_game_overview</code> returned HTTP 200 without payment approval. The browser game is also free and requires no account or wallet. If a future request unexpectedly returns HTTP 402, agents must stop and ask the human. See the <a href="/agents.html#mcp">MCP connection instructions</a>.</p>
   </section>
 
   <section class="item">
