@@ -102,7 +102,17 @@
     },
     "serverVersion": "1.5.0",
     "protocolVersion": "2025-11-25",
-    "toolCount": 17
+    "toolCount": 17,
+    "accessStatus": {
+      "lastCheckedAt": "2026-12-21",
+      "lastObservedHttpStatus": 402,
+      "lastObservedError": "payment_required",
+      "quotedPriceUsd": "0.001",
+      "explicitUserApprovalRequired": true,
+      "automaticPaymentAllowed": false,
+      "productionNoPaymentHandshakeVerified": false,
+      "instruction": "Stop and ask the human on HTTP 402. Never follow payment handoff URLs, sign or pay automatically."
+    }
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
@@ -142,7 +152,9 @@
     "personalDataRequired": false,
     "domainOwnershipGranted": false,
     "fakeTrafficOrVisitClaimsAllowed": false,
-    "visitVerification": "Only Doma/D3 can determine whether a visit is verified."
+    "visitVerification": "Only Doma/D3 can determine whether a visit is verified.",
+    "scope": "gameplay_only",
+    "note": "These free-access fields describe gameplay only. Production MCP access is separate and currently requires explicit user approval after an HTTP 402 response."
   },
   "missionsCount": 15,
   "domainIntelligence": {
