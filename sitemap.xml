@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.crytoedge.xyz/</loc>
@@ -13,30 +14,5 @@
   </url>
   <url>
     <loc>https://www.crytoedge.xyz/domain-explorer.html</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/api/domain-catalog</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent-quickstart.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/server.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent-challenge.json</loc>
-  </url>
-  <url><loc>https://www.crytoedge.xyz/agent-missions.json</loc></url>
-  <url>
-    <loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc>
   </url>
 </urlset>
