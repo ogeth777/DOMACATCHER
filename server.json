@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "Read-only MCP for browser games, DNS/RDAP research, DNS security and source-linked agent knowledge.",
+  "description": "Read-only MCP for game, DNS/RDAP and agent knowledge; production access may require payment approval.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
