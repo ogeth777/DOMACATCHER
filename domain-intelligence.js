@@ -193,3 +193,208 @@ export async function getDomainSnapshot(input, recordTypes, fetchImpl = fetch) {
     disclaimer: "A DNS/RDAP snapshot is technical reference data, not proof of legal ownership, domain availability, trademark clearance, or website safety. Verify material decisions against the authoritative registry and current DNS delegation."
   };
 }
+
+
+function sanitizeDnsText(value) {
+  return String(value || "").replace(/mailto:[^,;\\s"]+/gi, "mailto:[redacted]");
+}
+
+async function queryPublicDns(name, type, fetchImpl = fetch) {
+  const url = new URL(DNS_RESOLVER);
+  url.searchParams.set("name", name);
+  url.searchParams.set("type", type);
+  const response = await fetchImpl(url, {
+    method: "GET",
+    headers: { Accept: "application/dns-json" },
+    signal: timeoutSignal()
+  });
+  if (!response.ok) throw new Error("DNS resolver returned HTTP " + response.status + " for " + type + ".");
+  const payload = await response.json();
+  const statusCode = Number.isInteger(payload.Status) ? payload.Status : null;
+  return {
+    queryName: name,
+    type,
+    statusCode,
+    status: statusCode === null ? "UNKNOWN" : dnsStatusName(statusCode),
+    dnssecValidated: payload.AD === true,
+    records: Array.isArray(payload.Answer)
+      ? payload.Answer.map(record => ({
+          name: String(record.name || "").replace(/\\.$/, ""),
+          ttl: Number.isFinite(record.TTL) ? record.TTL : null,
+          data: sanitizeDnsText(record.data)
+        }))
+      : []
+  };
+}
+
+function firstPolicyValue(records, prefix) {
+  return records.find(record => new RegExp("^\\\\s*\\\\\"?" + prefix, "i").test(record.data))?.data || null;
+}
+
+/**
+ * Read-only evidence-based review of publicly visible DNS email and issuance controls.
+ * This intentionally reports observations rather than a numeric security score.
+ */
+export async function auditDomainDnsSecurity(input, fetchImpl = fetch) {
+  const domain = normalizeDomain(input);
+  const checks = [
+    ["mx", domain, "MX"],
+    ["txt", domain, "TXT"],
+    ["dmarc", "_dmarc." + domain, "TXT"],
+    ["caa", domain, "CAA"],
+    ["ds", domain, "DS"],
+    ["mtaSts", "_mta-sts." + domain, "TXT"],
+    ["tlsReporting", "_smtp._tls." + domain, "TXT"]
+  ];
+  const entries = await Promise.all(checks.map(async ([key, name, type]) =>
+    [key, await queryPublicDns(name, type, fetchImpl)]
+  ));
+  const evidence = Object.fromEntries(entries);
+  const findings = [];
+  const add = (id, severity, title, detail, evidenceRefs) =>
+    findings.push({ id, severity, title, detail, evidence: evidenceRefs });
+
+  const mx = evidence.mx.records;
+  const rootTxt = evidence.txt.records.map(record => record.data);
+  const spf = rootTxt.filter(value => /^\\s*"?v=spf1\\b/i.test(value));
+  const dmarc = evidence.dmarc.records.map(record => record.data)
+    .filter(value => /^\\s*"?v=DMARC1\\b/i.test(value));
+  const caa = evidence.caa.records;
+  const ds = evidence.ds.records;
+  const mta = evidence.mtaSts.records.map(record => record.data)
+    .filter(value => /^\\s*"?v=STSv1\\b/i.test(value));
+  const tlsRpt = evidence.tlsReporting.records.map(record => record.data)
+    .filter(value => /^\\s*"?v=TLSRPTv1\\b/i.test(value));
+
+  if (!mx.length) {
+    add("mx-records", "info", "No MX answer returned",
+      "The resolver returned no MX answer for the apex domain. This is not a problem for a domain that does not receive email.",
+      ["mx"]);
+  } else {
+    add("mx-records", "pass", "MX records found",
+      "The domain publishes " + mx.length + " MX answer record(s).",
+      ["mx"]);
+  }
+
+  if (spf.length === 0) {
+    add("spf", mx.length ? "warning" : "info", "No SPF record found",
+      mx.length
+        ? "MX records are present, but no TXT record beginning with v=spf1 was returned. Verify the intended email-sending configuration."
+        : "No SPF record was returned. Add one only if this domain sends email.",
+      ["txt", "mx"]);
+  } else if (spf.length > 1) {
+    add("spf", "warning", "Multiple SPF records found",
+      "More than one SPF record was returned. A domain should publish a single SPF policy record; review the DNS configuration.",
+      ["txt"]);
+  } else if (/(^|\\s)\\+all(?:\\s|$)/i.test(spf[0])) {
+    add("spf", "warning", "SPF uses +all",
+      "The SPF policy appears to authorize every sender. Review this policy with the domain's mail administrator.",
+      ["txt"]);
+  } else {
+    add("spf", "pass", "One SPF record found",
+      "One SPF policy record was returned. This check does not evaluate every included mechanism or the complete SPF lookup limit.",
+      ["txt"]);
+  }
+
+  if (dmarc.length === 0) {
+    add("dmarc", mx.length ? "warning" : "info", "No DMARC record found",
+      mx.length
+        ? "No DMARC TXT record was returned at _dmarc. Verify the intended domain email-authentication policy."
+        : "No DMARC record was returned. This may be intentional when the domain does not send or receive email.",
+      ["dmarc", "mx"]);
+  } else if (dmarc.length > 1) {
+    add("dmarc", "warning", "Multiple DMARC records found",
+      "More than one DMARC policy record was returned. Verify the DNS configuration against the DMARC specification.",
+      ["dmarc"]);
+  } else {
+    const policy = dmarc[0].match(/(?:^|;)\\s*p\\s*=\\s*(none|quarantine|reject)\\b/i)?.[1]?.toLowerCase() || null;
+    if (policy === "none") {
+      add("dmarc", "info", "DMARC monitoring policy",
+        "A DMARC record is present with p=none. It requests reporting/monitoring rather than quarantine or rejection.",
+        ["dmarc"]);
+    } else if (policy === "quarantine" || policy === "reject") {
+      add("dmarc", "pass", "DMARC enforcement policy published",
+        "A DMARC record is present with p=" + policy + ". This reports the published policy only; it does not test mail delivery or alignment.",
+        ["dmarc"]);
+    } else {
+      add("dmarc", "unknown", "DMARC policy needs review",
+        "A DMARC record was returned, but a recognized p= policy could not be extracted.",
+        ["dmarc"]);
+    }
+  }
+
+  if (caa.length) {
+    add("caa", "pass", "CAA records found",
+      "The domain publishes " + caa.length + " CAA answer record(s), which can express which certificate authorities may issue certificates.",
+      ["caa"]);
+  } else {
+    add("caa", "info", "No CAA answer returned",
+      "No CAA record was returned. CAA is optional; the absence of a record does not by itself mean HTTPS is unsafe.",
+      ["caa"]);
+  }
+
+  if (ds.length) {
+    const validated = entries.some(([key, result]) => key === "ds" && result.dnssecValidated);
+    add("dnssec", validated ? "pass" : "unknown",
+      validated ? "DS record returned with resolver validation indication" : "DS record returned; validation not indicated",
+      validated
+        ? "A DS answer was returned and the DNS-over-HTTPS resolver set the authenticated-data flag. This is resolver evidence, not an independent end-to-end DNSSEC test."
+        : "A DS answer was returned, but this resolver response did not indicate authenticated data. Confirm the delegation chain with an independent DNSSEC validator.",
+      ["ds"]);
+  } else {
+    add("dnssec", "info", "No DS answer returned",
+      "No DS record was returned for the domain. The response alone does not establish whether the zone is intentionally unsigned or whether DNSSEC is configured correctly.",
+      ["ds"]);
+  }
+
+  add("mta-sts", mta.length ? "pass" : "info",
+    mta.length ? "MTA-STS TXT record found" : "No MTA-STS TXT record returned",
+    mta.length
+      ? "An MTA-STS discovery TXT record was returned. This check does not fetch or validate the HTTPS policy file."
+      : "No MTA-STS discovery TXT record was returned. MTA-STS is optional.",
+    ["mtaSts"]);
+
+  add("tls-reporting", tlsRpt.length ? "pass" : "info",
+    tlsRpt.length ? "SMTP TLS reporting TXT record found" : "No SMTP TLS reporting TXT record returned",
+    tlsRpt.length
+      ? "An SMTP TLS reporting TXT record was returned. Reporting delivery and mailbox ownership are not tested."
+      : "No SMTP TLS reporting TXT record was returned. TLS reporting is optional.",
+    ["tlsReporting"]);
+
+  return {
+    domain,
+    checkedAt: new Date().toISOString(),
+    resolver: DNS_RESOLVER,
+    checks: [
+      "MX mail-routing records",
+      "SPF policy in apex TXT records",
+      "DMARC policy at _dmarc",
+      "CAA certificate-authority policy",
+      "DS delegation records and resolver AD indication",
+      "MTA-STS discovery TXT record",
+      "SMTP TLS reporting TXT record"
+    ],
+    evidence,
+    findings,
+    summary: {
+      pass: findings.filter(item => item.severity === "pass").length,
+      warning: findings.filter(item => item.severity === "warning").length,
+      info: findings.filter(item => item.severity === "info").length,
+      unknown: findings.filter(item => item.severity === "unknown").length
+    },
+    limitations: [
+      "This is a DNS evidence review, not a penetration test, vulnerability scan, mail-delivery test, certificate check or guarantee that a domain or website is safe.",
+      "No DNS, registrar, mail-server or account settings are changed.",
+      "SPF includes, DMARC policy inheritance, MTA-STS policy files, TLS report delivery and complete DNSSEC chains are not fully validated.",
+      "TXT values containing mailto destinations are redacted in the returned evidence."
+    ],
+    sources: [
+      "https://www.rfc-editor.org/rfc/rfc7208",
+      "https://www.rfc-editor.org/rfc/rfc7489",
+      "https://www.rfc-editor.org/rfc/rfc8659",
+      "https://www.rfc-editor.org/rfc/rfc8461",
+      "https://www.rfc-editor.org/rfc/rfc8460",
+      "https://www.rfc-editor.org/rfc/rfc4034"
+    ]
+  };
+}
