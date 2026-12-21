@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>Game Domain Explorer | DOMA CATCHER</title>
+  <meta name="description" content="Search and explore the shared DOMA CATCHER game domain catalog by category and virtual game points. Public JSON API and read-only MCP tools for AI agents.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-explorer.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Game Domain Explorer — DOMA CATCHER">
+  <meta property="og:description" content="A searchable, machine-readable view of the shared DOMA CATCHER game catalog.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/domain-explorer.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <style>
+    :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--panel2:#0c1524;--line:#253750;--text:#edf4ff;--muted:#90a2ba;--cyan:#65e8f7;--purple:#b99cff;--green:#78e6b7;--red:#ff7e9f;--gold:#f5d879}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -5%,#1b2851 0,transparent 34%),radial-gradient(ellipse at 100% 25%,#073541 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}a:hover{color:white}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #ffffff13}.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:850;letter-spacing:.06em}.brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--cyan)}
+    .hero{padding:58px 0 28px;max-width:820px}.eyebrow{color:var(--green);font:700 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}.hero h1{margin:13px 0 14px;font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.055em}.hero h1 span{color:var(--cyan)}.hero p{max-width:730px;color:var(--muted);font-size:17px}
+    .notice{margin:20px 0 26px;padding:13px 16px;border:1px solid #665833;border-radius:12px;background:#241f15;color:#e5d29a;font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 30px}.stat{padding:17px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#142138,#0d1727)}.stat small{display:block;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.12em}.stat strong{display:block;margin-top:7px;font:700 25px ui-monospace,monospace}
+    .panel{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#111e32,#0b1423);box-shadow:0 20px 70px #0004}.toolbar{display:grid;grid-template-columns:1fr 190px 190px;gap:10px;margin:0 0 14px}.field{display:flex;align-items:center;gap:9px;min-width:0;padding:0 13px;border:1px solid #344761;border-radius:10px;background:#080f1d}.field input,.field select{width:100%;height:44px;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}.field select option{background:#101a2b}.field:focus-within{border-color:var(--cyan)}
+    .table-wrap{overflow:auto;border:1px solid #273a54;border-radius:12px}table{width:100%;min-width:630px;border-collapse:collapse}thead{background:#17243a}th{padding:12px 14px;text-align:left;color:#95a9c2;font:10px ui-monospace,monospace;letter-spacing:.1em;white-space:nowrap}td{padding:14px;border-top:1px solid #1e3047;color:#dce8f7;font-size:13px}td.num,th.num{text-align:right}.domain{font-weight:800}.category{display:inline-flex;padding:4px 8px;border:1px solid #3c5572;border-radius:999px;color:#bfd7f1;font:10px ui-monospace,monospace;text-transform:uppercase}.category.legendary{border-color:#806a37;color:var(--gold)}.category.rare{border-color:#7454a2;color:#d2b9ff}.category.common{border-color:#276a75;color:#8ce8f0}.category.danger{border-color:#91435b;color:#ff9cb4}.points{font:12px ui-monospace,monospace;font-weight:700}.hazard{color:var(--red);font-size:11px}.empty{padding:26px;text-align:center;color:var(--muted)}.result-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 2px 0;color:var(--muted);font:11px ui-monospace,monospace}
+    .agent-box{margin-top:22px;padding:18px;border:1px solid #314764;border-radius:14px;background:#0b1525}.agent-box h2{margin:0 0 5px;font-size:17px}.agent-box p{margin:5px 0 12px;color:var(--muted);font-size:13px}.code{overflow:auto;padding:13px;border:1px solid #263a54;border-radius:9px;background:#070d17;color:#d9e7fa;font:12px/1.7 ui-monospace,monospace;white-space:pre}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{display:inline-flex;align-items:center;min-height:40px;padding:9px 13px;border:1px solid #39516e;border-radius:9px;background:#16243a;color:#eaf7ff;text-decoration:none;font-weight:700;font-size:12px}.btn.primary{border-color:#398b99;background:linear-gradient(110deg,#164a5b,#253768)}
+    footer{padding:28px 0 40px;margin-top:42px;border-top:1px solid #ffffff14;color:#7f91a9;font-size:12px}
+    @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.toolbar .field:first-child{grid-column:span 2}.hero{padding-top:40px}.panel{padding:14px}}
+    @media(max-width:520px){.wrap{width:calc(100% - 26px)}.top{align-items:flex-start;flex-direction:column}.nav{gap:12px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.toolbar{grid-template-columns:1fr}.toolbar .field:first-child{grid-column:auto}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","name":"DOMA CATCHER Game Domain Explorer","url":"https://www.crytoedge.xyz/domain-explorer.html","description":"Searchable view of the shared DOMA CATCHER virtual game domain catalog."}
+  </script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="/"><img src="/logo.jpg" alt=""> DOMA CATCHER</a>
+    <nav class="nav" aria-label="Main navigation"><a href="/">Play game</a><a href="/agents.html">Agent Hub</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">PUBLIC GAME DATA · READ-ONLY</div>
+      <h1>Explore the <span>domain catalog.</span></h1>
+      <p>Search the same shared catalog used by DOMA CATCHER. Filter game items by category, inspect virtual point rewards and identify hazards. The data is available to both people and MCP-compatible agents.</p>
+    </section>
+    <div class="notice"><strong>Important:</strong> These domain names and point values belong to the game catalog. They are not real listings, ownership records, domain valuations, market prices or financial data.</div>
+    <section class="stats" aria-label="Catalog statistics">
+      <div class="stat"><small>CATALOG ENTRIES</small><strong id="totalCount">—</strong></div>
+      <div class="stat"><small>COMMON ITEMS</small><strong id="commonCount">—</strong></div>
+      <div class="stat"><small>RARE + LEGENDARY</small><strong id="premiumCount">—</strong></div>
+      <div class="stat"><small>HAZARDS</small><strong id="dangerCount">—</strong></div>
+    </section>
+    <section class="panel" aria-labelledby="catalogHeading">
+      <h2 id="catalogHeading" style="margin:0 0 5px">Search game domains</h2>
+      <p style="margin:0 0 17px;color:var(--muted);font-size:13px">The explorer reads live JSON from the public catalog API.</p>
+      <div class="toolbar">
+        <label class="field"><span aria-hidden="true">⌕</span><input id="query" type="search" maxlength="80" placeholder="Search domain name…" aria-label="Search domain name"></label>
+        <label class="field"><select id="category" aria-label="Filter category"><option value="all">All categories</option><option value="common">Common</option><option value="rare">Rare</option><option value="legendary">Legendary</option><option value="danger">Danger</option></select></label>
+        <label class="field"><select id="sort" aria-label="Sort results"><option value="points_desc">Highest points</option><option value="points_asc">Lowest points</option><option value="name_asc">Name A–Z</option></select></label>
+      </div>
+      <div id="status" class="result-foot" role="status" aria-live="polite">Loading the shared game catalog…</div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead><tr><th>DOMAIN</th><th>CATEGORY</th><th class="num">VIRTUAL POINTS</th><th>NOTES</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="result-foot"><span id="resultCount">—</span><span>Source: shared DOMA CATCHER game catalog</span></div>
+    </section>
+    <section class="agent-box">
+      <h2>Use this data from an AI agent</h2>
+      <p>For simple HTTP clients, call the JSON API. MCP clients can use <code>search_domain_catalog</code> or <code>get_domain_catalog_stats</code> at the same read-only endpoint as the game server.</p>
+      <div class="code">GET https://www.crytoedge.xyz/api/domain-catalog?category=legendary&amp;sort=points_desc&amp;limit=10
+
+POST https://www.crytoedge.xyz/api/mcp
+tools/call → search_domain_catalog
+{"category":"rare","sort":"points_desc","limit":10}</div>
+      <div class="actions"><a class="btn primary" href="/api/domain-catalog">Open full JSON catalog ↗</a><a class="btn" href="/agents.html#mcp">MCP connection guide</a><a class="btn" href="/agent-missions.json">Agent missions JSON</a><a class="btn" href="/">Play the game</a></div>
+    </section>
+  </main>
+  <footer class="wrap">DOMA CATCHER · Free Doma community browser game · Public read-only game catalog · No wallet or payment required.</footer>
+  <script>
+    (() => {
+      const endpoint = "/api/domain-catalog";
+      const query = document.getElementById("query");
+      const category = document.getElementById("category");
+      const sort = document.getElementById("sort");
+      const rows = document.getElementById("rows");
+      const status = document.getElementById("status");
+      const resultCount = document.getElementById("resultCount");
+      let requestNumber = 0;
+      let debounceTimer;
+
+      function formatPoints(value) {
+        return Number(value).toLocaleString("en-US");
+      }
+      function updateSummary(data) {
+        const counts = data.categoryCounts || {};
+        document.getElementById("totalCount").textContent = Number(data.totalCatalogEntries || 0).toLocaleString("en-US");
+        document.getElementById("commonCount").textContent = Number(counts.common || 0).toLocaleString("en-US");
+        document.getElementById("premiumCount").textContent = (Number(counts.rare || 0) + Number(counts.legendary || 0)).toLocaleString("en-US");
+        document.getElementById("dangerCount").textContent = Number(counts.danger || 0).toLocaleString("en-US");
+      }
+      function render(domains) {
+        rows.replaceChildren();
+        if (!domains.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.className = "empty";
+          td.textContent = "No catalog entries match these filters.";
+          tr.appendChild(td);
+          rows.appendChild(tr);
+          return;
+        }
+        for (const domain of domains) {
+          const tr = document.createElement("tr");
+          const name = document.createElement("td");
+          name.className = "domain";
+          name.textContent = domain.name;
+          const type = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = "category " + domain.category;
+          pill.textContent = domain.category;
+          type.appendChild(pill);
+          const points = document.createElement("td");
+          points.className = "num points";
+          points.textContent = formatPoints(domain.points);
+          const note = document.createElement("td");
+          note.textContent = domain.isHazard ? "Hazard · avoid in game" : "Game reward item";
+          if (domain.isHazard) note.className = "hazard";
+          tr.append(name,type,points,note);
+          rows.appendChild(tr);
+        }
+      }
+      async function load() {
+        const thisRequest = ++requestNumber;
+        const params = new URLSearchParams({
+          q: query.value.trim(),
+          category: category.value,
+          sort: sort.value,
+          limit: "37"
+        });
+        status.textContent = "Fetching catalog data…";
+        try {
+          const response = await fetch(endpoint + "?" + params.toString(), {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error("Catalog API returned HTTP " + response.status);
+          const data = await response.json();
+          if (thisRequest !== requestNumber) return;
+          if (data.scoreType !== "virtual_game_points" || !Array.isArray(data.domains)) {
+            throw new Error("Unexpected catalog response.");
+          }
+          updateSummary(data);
+          render(data.domains);
+          status.textContent = data.disclaimer;
+          resultCount.textContent = data.resultCount + " matching entries · " + data.totalCatalogEntries + " total";
+        } catch (error) {
+          if (thisRequest !== requestNumber) return;
+          status.textContent = error.message || "Catalog temporarily unavailable.";
+          rows.replaceChildren();
+          resultCount.textContent = "No live results";
+        }
+      }
+      function scheduleLoad() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(load, 160);
+      }
+      query.addEventListener("input", scheduleLoad);
+      category.addEventListener("change", load);
+      sort.addEventListener("change", load);
+      load();
+    })();
+  </script>
+</body>
+</html>
