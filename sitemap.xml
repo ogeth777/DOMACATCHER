@@ -77,4 +77,16 @@
     <loc>https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/domain-intelligence.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/domain-security.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

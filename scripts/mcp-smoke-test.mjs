@@ -44,8 +44,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.3.0') {
-  throw new Error('Expected MCP server version 1.3.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== '1.5.0') {
+  throw new Error('Expected MCP server version 1.5.0, received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
@@ -63,10 +63,15 @@ const required = [
   'get_domain_catalog_stats',
   'list_knowledge_categories',
   'search_knowledge',
-  'get_knowledge_article'
+  'get_knowledge_article',
+  'lookup_domain_dns',
+  'lookup_domain_rdap',
+  'get_domain_snapshot',
+  'audit_domain_dns_security'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
+if (names.length !== 17) throw new Error('Expected 17 MCP tools, received ' + names.length);
 
 const catalogResult = await rpc('tools/call', 3, { name: 'get_domain_catalog', arguments: {} });
 if (catalogResult?.isError) throw new Error('get_domain_catalog returned an MCP error');
@@ -98,7 +103,35 @@ if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
 let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
-if (!Array.isArray(missions?.missions) || missions.missions.length < 12) throw new Error('get_agent_missions returned an incomplete mission list');
+if (!Array.isArray(missions?.missions) || missions.missions.length < 15) throw new Error('get_agent_missions returned an incomplete mission list');
+
+
+async function callToolJson(name, args, id) {
+  const result = await rpc('tools/call', id, { name, arguments: args });
+  if (result?.isError) throw new Error(name + ' returned an MCP error');
+  const raw = (result?.content || []).find(item => item.type === 'text')?.text;
+  try { return JSON.parse(raw || 'null'); } catch { throw new Error(name + ' did not return valid JSON'); }
+}
+
+const dnsLookup = await callToolJson('lookup_domain_dns', { domain: 'example.com', recordTypes: ['A', 'MX'] }, 20);
+if (dnsLookup.domain !== 'example.com' || !dnsLookup.recordSets?.some(item => item.type === 'A')) throw new Error('lookup_domain_dns returned incomplete DNS evidence');
+const rdapLookup = await callToolJson('lookup_domain_rdap', { domain: 'example.com' }, 21);
+if (rdapLookup.domain !== 'example.com' || typeof rdapLookup.found !== 'boolean') throw new Error('lookup_domain_rdap returned incomplete registry evidence');
+const domainSnapshot = await callToolJson('get_domain_snapshot', { domain: 'example.com', recordTypes: ['A', 'AAAA', 'MX', 'NS', 'TXT'] }, 22);
+if (domainSnapshot.domain !== 'example.com' || !domainSnapshot.dns?.recordSets || typeof domainSnapshot.rdap?.found !== 'boolean') throw new Error('get_domain_snapshot returned incomplete DNS/RDAP evidence');
+const dnsAudit = await callToolJson('audit_domain_dns_security', { domain: 'example.com' }, 23);
+if (dnsAudit.domain !== 'example.com' || !Array.isArray(dnsAudit.findings) || !dnsAudit.summary || !dnsAudit.evidence?.dmarc) throw new Error('audit_domain_dns_security returned incomplete evidence');
+
+const domainApiUrl = new URL('/api/domain-intel?domain=example.com&type=A&type=MX', endpoint);
+const domainApiResponse = await fetch(domainApiUrl, { headers: { accept: 'application/json' } });
+if (!domainApiResponse.ok) throw new Error(`Domain intelligence API: HTTP ${domainApiResponse.status}`);
+const domainApi = await domainApiResponse.json();
+if (domainApi.ok !== true || domainApi.domain !== 'example.com' || !domainApi.dns?.recordSets || !domainApi.rdap) throw new Error('Domain intelligence API returned incomplete data');
+const domainSecurityUrl = new URL('/api/domain-security?domain=example.com', endpoint);
+const domainSecurityResponse = await fetch(domainSecurityUrl, { headers: { accept: 'application/json' } });
+if (!domainSecurityResponse.ok) throw new Error(`Domain security API: HTTP ${domainSecurityResponse.status}`);
+const domainSecurity = await domainSecurityResponse.json();
+if (domainSecurity.ok !== true || !Array.isArray(domainSecurity.findings) || !domainSecurity.summary) throw new Error('Domain security API returned incomplete data');
 
 const quickstartResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
@@ -170,6 +203,12 @@ console.log(JSON.stringify({
   knowledgeArticleCount: knowledgeCategories.totalArticles,
   knowledgeSearchHits: knowledgeSearch.total,
   knowledgeArticleId: knowledgeArticle.id,
+  domainDnsRecordSets: dnsLookup.recordSets.length,
+  domainRdapFound: rdapLookup.found,
+  domainSnapshotRecordSets: domainSnapshot.dns.recordSets.length,
+  domainSecurityFindings: dnsAudit.findings.length,
+  domainApiStatus: domainApi.ok,
+  domainSecurityApiStatus: domainSecurity.ok,
   knowledgeApiStatus: knowledgeApi.ok,
   status: 'PASS'
 }, null, 2));
