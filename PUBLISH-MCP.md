@@ -4,14 +4,14 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 
 - **Registry name:** `io.github.ogeth777/doma-catcher`
 - **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
-- **Version:** `1.1.0`
+- **Version:** `1.2.0`
 - **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 
 ## Automated publication
 
 The workflow `.github/workflows/publish-mcp-registry.yml` publishes this manifest using the official `mcp-publisher` CLI and GitHub Actions OIDC. It needs no PAT, personal token, private key or added repository secret.
 
-The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. Before publishing, it:
+The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.2.0`. Before publishing, it:
 
 1. Runs the site-integrity checks.
 2. Performs a live MCP POST smoke test against the production endpoint.
