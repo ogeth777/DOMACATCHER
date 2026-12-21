@@ -114,7 +114,7 @@
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
     "market_charts": "https://www.crytoedge.xyz/market-charts.html",
-    "market_data_manifest": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/market-data.json"
+    "market_data_manifest": "https://www.crytoedge.xyz/market-data.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
