@@ -22,9 +22,12 @@ const api = await read('../api/mcp.js');
 const sitemap = await read('../sitemap.xml');
 const domainExplorer = await read('../domain-explorer.html');
 const domainApi = await read('../api/domain-catalog.js');
+const serverManifest = await parseJson('../server.json');
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
+assert.equal(serverManifest.version, '1.2.0');
+assert.ok(serverManifest.description.length <= 100);
 assert.equal(quickstart.project.url, agent.website);
 assert.equal(challenge.website, agent.website);
 assert.equal(quickstart.browser.global, 'window.DOMACatcherAgent');
@@ -90,6 +93,7 @@ assert.ok(sitemap.includes('/domain-explorer.html'));
 assert.ok(sitemap.includes('/api/domain-catalog'));
 assert.ok(domainExplorer.includes('/api/domain-catalog'));
 assert.ok(domainExplorer.includes('virtual_game_points'));
+assert.ok(domainExplorer.includes('/analytics.js'));
 assert.ok(domainApi.includes('searchPublicDomainCatalog'));
 
 const names = catalog.map((item) => item.name);
