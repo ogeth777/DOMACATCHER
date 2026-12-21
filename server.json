@@ -7,12 +7,21 @@
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
   },
-  "version": "1.1.0",
+  "version": "1.1.1",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://www.crytoedge.xyz/api/mcp"
     }
   ],
-  "websiteUrl": "https://www.crytoedge.xyz/"
+  "websiteUrl": "https://www.crytoedge.xyz/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ]
 }
