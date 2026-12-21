@@ -144,7 +144,7 @@ assert.ok(agents.includes('browserApiActions'));
 assert.ok(agents.includes('Browser API actions'));
 assert.ok(analyticsApi.includes("req.method === 'GET'"));
 assert.ok(agent.mcp_server.tools.includes('get_agent_missions'));
-assert.ok(index.includes('<script type="module" src="game.js"></script>'));
+assert.ok(index.includes('<script type="module" src="/game-leaderboard.js"></script>'));
 assert.ok(index.includes('AI AGENTS · EXPLORE MISSIONS'));
 assert.ok(index.includes('/analytics.js'));
 assert.ok(agents.includes('Live Agent Activity'));
