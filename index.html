@@ -92,50 +92,111 @@
                 <button id="ingameMenuBtn" class="mini-cyber-btn" type="button">MENU</button>
             </div>
 
-            <div id="startScreen" class="overlay-screen active">
-                <img src="logo.jpg" alt="DOMA CATCHER game logo" class="menu-logo">
+                        <div id="startScreen" class="overlay-screen active">
+                <div class="start-kicker"><span class="start-kicker-dot"></span> DOMA ECOSYSTEM ARCADE</div>
+                <div class="start-logo-frame">
+                    <img src="logo.jpg" alt="DOMA CATCHER emblem" class="menu-logo">
+                </div>
 
                 <h1 class="glitch" data-text="DOMA CATCHER">DOMA CATCHER</h1>
-
-                <p>
-                    DOMA CATCHER is a free Web3 arcade game where you catch
-                    valuable domain names, avoid suspicious and scam domains,
-                    earn points and build your virtual portfolio.
-                    Choose your speed and challenge yourself.
-                    Created for the Doma community.
+                <p class="start-tagline">Catch domains. Dodge danger. Build your virtual portfolio.</p>
+                <p class="start-description">
+                    A free Web3 arcade game created for the Doma community. Catch valuable domain names,
+                    avoid suspicious domains and challenge yourself across five speed levels.
                 </p>
 
-                <div class="difficulty-row">
-                    <div class="difficulty-label">SPEED</div>
+                <div class="start-feature-row" aria-label="Game highlights">
+                    <span class="start-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 10 11l4 4 6-8"/><path d="M14 7h6v6"/></svg> Catch domains</span>
+                    <span class="start-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg> Avoid risky names</span>
+                    <span class="start-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 6V4h8v2M12 10v5m-2.5-2.5h5"/></svg> Build your portfolio</span>
+                </div>
 
-                    <div class="difficulty-buttons">
-                        <button type="button" class="diff-btn active" data-mult="1">x1</button>
-                        <button type="button" class="diff-btn" data-mult="2">x2</button>
-                        <button type="button" class="diff-btn" data-mult="3">x3</button>
-                        <button type="button" class="diff-btn" data-mult="4">x4</button>
-                        <button type="button" class="diff-btn" data-mult="5">x5</button>
+                <div class="difficulty-row">
+                    <div class="difficulty-heading">
+                        <span class="difficulty-label">CHOOSE YOUR PACE</span>
+                        <span class="difficulty-hint">Higher speed · Higher challenge</span>
+                    </div>
+                    <div class="difficulty-buttons" role="group" aria-label="Select game speed">
+                        <button type="button" class="diff-btn active" data-mult="1" aria-pressed="true">x1</button>
+                        <button type="button" class="diff-btn" data-mult="2" aria-pressed="false">x2</button>
+                        <button type="button" class="diff-btn" data-mult="3" aria-pressed="false">x3</button>
+                        <button type="button" class="diff-btn" data-mult="4" aria-pressed="false">x4</button>
+                        <button type="button" class="diff-btn" data-mult="5" aria-pressed="false">x5</button>
                     </div>
                 </div>
 
-                <button id="startBtn" class="cyber-btn">START MINTING</button>
-                <a class="agent-discovery-link" href="/agents.html#missions">AI AGENTS · EXPLORE MISSIONS ↗</a>
+                <button id="startBtn" class="cyber-btn" type="button">
+                    <span>START MINTING</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+                <a class="agent-discovery-link" href="/agents.html#missions">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/></svg>
+                    EXPLORE AI AGENT MISSIONS
+                    <span aria-hidden="true">↗</span>
+                </a>
             </div>
 
-            <div id="gameMenuScreen" class="game-menu-screen" role="dialog" aria-modal="true" aria-labelledby="gameMenuTitle" aria-hidden="true">
+                        <div id="gameMenuScreen" class="game-menu-screen" role="dialog" aria-modal="true" aria-labelledby="gameMenuTitle" aria-hidden="true">
                 <div class="game-menu-panel">
-                    <button id="closeGameMenuBtn" class="game-menu-close" type="button" aria-label="Close menu">×</button>
-                    <p class="game-menu-eyebrow">DOMA CATCHER</p>
-                    <h2 id="gameMenuTitle" class="neon-text">MENU</h2>
+                    <div class="game-menu-header">
+                        <div class="game-menu-brand">
+                            <span class="game-menu-brand-mark"><img src="logo.jpg" alt=""></span>
+                            <span class="game-menu-brand-copy">
+                                <strong>DOMA CATCHER</strong>
+                                <small>Explore the ecosystem</small>
+                            </span>
+                        </div>
+                        <button id="closeGameMenuBtn" class="game-menu-close" type="button" aria-label="Close menu">×</button>
+                    </div>
+                    <div class="game-menu-title-wrap">
+                        <p class="game-menu-eyebrow">YOUR NEXT MOVE</p>
+                        <h2 id="gameMenuTitle" class="neon-text">MENU</h2>
+                        <p class="game-menu-description">Choose a destination and keep exploring.</p>
+                    </div>
                     <nav class="game-menu-links" aria-label="Game menu">
-                        <a class="game-menu-link" href="/faq.html"><span>How to Play</span><span aria-hidden="true">↗</span></a>
-                        <button class="game-menu-link game-menu-leaderboard" id="openLeaderboardBtn" type="button"><span>Leaderboard</span><span aria-hidden="true">↗</span></button>
-                        <a class="game-menu-link" href="/agents.html"><span>Agent Hub</span><span aria-hidden="true">↗</span></a>
-                        <a class="game-menu-link" href="/domain-explorer.html"><span>Game Domain Explorer</span><span aria-hidden="true">↗</span></a>
-                        <a class="game-menu-link" href="/domain-intelligence.html"><span>Domain Intelligence Lab</span><span aria-hidden="true">↗</span></a>
-                        <a class="game-menu-link" href="/domain-security.html"><span>DNS Security Audit</span><span aria-hidden="true">↗</span></a>
-                        <a class="game-menu-link" href="/market-charts.html"><span>Market Charts</span><span aria-hidden="true">↗</span></a>
-                        <a class="game-menu-link game-menu-mission" href="/agents.html#missions"><span><strong>Agent Missions</strong><small>Explore the project, inspect domain data, test the game and evaluate agent tools.</small></span><b>NEW</b></a>
+                        <a class="game-menu-link" href="/faq.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 5v14a3 3 0 0 1 3-3h12M9 7h7m-7 4h7"/></svg></span>
+                            <span class="game-menu-text"><strong>How to Play</strong><small>Learn the rules and controls</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <button class="game-menu-link game-menu-leaderboard" id="openLeaderboardBtn" type="button">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></span>
+                            <span class="game-menu-text"><strong>Leaderboard</strong><small>See the top player scores</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </button>
+                        <a class="game-menu-link" href="/agents.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 17h6M2 12h2m16 0h2"/></svg></span>
+                            <span class="game-menu-text"><strong>Agent Hub</strong><small>Tools, APIs and agent resources</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="game-menu-link" href="/domain-explorer.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+                            <span class="game-menu-text"><strong>Game Domain Explorer</strong><small>Explore the domain catalogue</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="game-menu-link" href="/domain-intelligence.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4m-2-20a7 7 0 0 0-4 12.7c.8.6 1.3 1.4 1.4 2.3h3.2c.1-.9.6-1.7 1.4-2.3A7 7 0 0 0 12 2z"/><path d="M12 6v4m-2-2h4"/></svg></span>
+                            <span class="game-menu-text"><strong>Domain Intelligence Lab</strong><small>Research domain signals</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="game-menu-link" href="/domain-security.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                            <span class="game-menu-text"><strong>DNS Security Audit</strong><small>Review DNS security signals</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="game-menu-link" href="/market-charts.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M15 6h5v5"/></svg></span>
+                            <span class="game-menu-text"><strong>Market Charts</strong><small>Track selected crypto markets</small></span>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="game-menu-link game-menu-mission" href="/agents.html#missions">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.5 6.5L20 11l-6.5 1.5L12 19l-1.5-6.5L4 11l6.5-1.5zM19 16l.6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6z"/></svg></span>
+                            <span class="game-menu-text"><strong>Agent Missions</strong><small>Inspect data, test the game and evaluate agent tools</small></span>
+                            <b class="game-menu-new">NEW</b>
+                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
+                        </a>
                     </nav>
+                    <div class="game-menu-footer"><span class="game-menu-footer-dot"></span> DOMA CATCHER · BUILT FOR THE DOMA COMMUNITY</div>
                 </div>
             </div>
 
