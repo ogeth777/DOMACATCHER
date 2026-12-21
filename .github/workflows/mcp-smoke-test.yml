@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "api/mcp.js"
+      - "api/knowledge-base.js"
+      - "knowledge-base.js"
+      - "knowledge.html"
       - "api/domain-catalog.js"
       - "api/analytics.js"
       - "analytics.js"
