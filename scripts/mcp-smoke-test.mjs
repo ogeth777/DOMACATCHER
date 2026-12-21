@@ -99,7 +99,7 @@ try { catalogStats = JSON.parse(statsText || 'null'); } catch { throw new Error(
 if (!catalogStats?.totalDomains || !Array.isArray(catalogStats.hazards)) throw new Error('get_domain_catalog_stats returned invalid statistics');
 
 const missionsResult = await rpc('tools/call', 4, { name: 'get_agent_missions', arguments: {} });
-if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP error');
+if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP error: ' + JSON.stringify(missionsResult).slice(0, 1200));
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
 let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
