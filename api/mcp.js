@@ -305,7 +305,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.1.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.1.1' });
 
     server.registerTool(
         'get_game_overview',
