@@ -112,7 +112,9 @@
     "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
     "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
-    "openapi": "https://www.crytoedge.xyz/openapi.json"
+    "openapi": "https://www.crytoedge.xyz/openapi.json",
+    "domainIntelligenceLab": "https://www.crytoedge.xyz/domain-intelligence.html",
+    "domainIntelligenceApi": "https://www.crytoedge.xyz/api/domain-intel"
   },
   "safety": {
     "free": true,
@@ -129,5 +131,28 @@
     "version": "3.1.0",
     "purpose": "Discover the public read-only JSON APIs and MCP JSON-RPC endpoint."
   },
-  "agentActivitySemantics": "The public activity feed is internal MCP/browser-control telemetry. It may include developers, MCP inspectors and tests; it is not a D3 DNA verified-visit counter or a source of Doma Scouts points."
+  "agentActivitySemantics": "The public activity feed is internal MCP/browser-control telemetry. It may include developers, MCP inspectors and tests; it is not a D3 DNA verified-visit counter or a source of Doma Scouts points.",
+  "version": "1.4.0",
+  "domainResearch": {
+    "tools": [
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot"
+    ],
+    "api": "https://www.crytoedge.xyz/api/domain-intel?domain=example.com",
+    "supportedDnsRecordTypes": [
+      "A",
+      "AAAA",
+      "CAA",
+      "CNAME",
+      "MX",
+      "NS",
+      "SOA",
+      "SRV",
+      "TXT",
+      "HTTPS",
+      "SVCB"
+    ],
+    "safety": "Read-only public DNS and RDAP lookups. Contact details are omitted; results do not prove legal ownership, domain availability or website safety."
+  }
 }
