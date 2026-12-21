@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "A free browser arcade game where players catch falling domain names, avoid dangerous domains, and earn virtual points.",
+  "description": "A free Doma-community browser game plus a source-linked AI Agent Knowledge Vault covering Web3, domains, APIs, security, data and cloud infrastructure.",
   "access": {
     "free": true,
     "account_required": false,
@@ -104,7 +104,9 @@
     "mcp_registry_manifest": "https://www.crytoedge.xyz/server.json",
     "mcp_registry_listing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
     "domain_explorer": "https://www.crytoedge.xyz/domain-explorer.html",
-    "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog"
+    "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
+    "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
+    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -143,10 +145,14 @@
       "get_domain_catalog",
       "get_agent_missions",
       "search_domain_catalog",
-      "get_domain_catalog_stats"
+      "get_domain_catalog_stats",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article"
     ],
-    "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
-    "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
+    "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
+    "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit.",
+    "version": "1.3.0"
   },
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
