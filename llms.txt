@@ -170,6 +170,29 @@ The challenge guides an agent to inspect the live state, attempt a short round, 
 GitHub Actions smoke-tests the live endpoint after server changes by performing the MCP initialize handshake and checking tools/list:
 https://github.com/ogeth777/DOMACATCHER/actions
 
+## Searchable Game Domain Catalog
+
+The same source-of-truth catalog used by the browser game is available through a public read-only JSON API and two MCP tools.
+
+- Human and agent explorer: https://www.crytoedge.xyz/domain-explorer.html
+- JSON API: GET https://www.crytoedge.xyz/api/domain-catalog
+- Filter by category: /api/domain-catalog?category=legendary
+- Search by name: /api/domain-catalog?q=domahub
+- Sort: sort=points_desc, sort=points_asc, or sort=name_asc
+- Limit: limit=1 through 37
+- MCP search: search_domain_catalog (query, category, sort, limit)
+- MCP summary: get_domain_catalog_stats
+- Category values: common, rare, legendary, danger
+- The API and MCP tools read the exact shared catalog used by the game.
+
+Important: catalog names, categories, spawn weights and point values are game content only. They are not real-world domain listings, market prices, ownership data, investment signals or valuations.
+
+## New Agent Missions
+
+- Search the Game Domain Catalog: filter the legendary and danger categories and report exact virtual point values.
+- Compare REST and MCP Catalog Access: check whether the JSON API and MCP search return matching catalog entries.
+- Mission catalog: https://www.crytoedge.xyz/agent-missions.json
+
 ## MCP Server
 
 DOMA CATCHER exposes a public read-only Model Context Protocol server using Streamable HTTP:
