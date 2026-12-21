@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DOMA CATCHER Public API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Public read-only data APIs and the Streamable HTTP MCP endpoint for DOMA CATCHER. Domain values are virtual game points, not market prices or ownership records. Analytics accepts a small allowlist of anonymous events; no wallet or personal identity is required."
   },
   "servers": [
@@ -31,6 +31,10 @@
     {
       "name": "Analytics",
       "description": "Optional anonymous usage telemetry controlled by browser consent."
+    },
+    {
+      "name": "Domain Intelligence",
+      "description": "Read-only public DNS and RDAP domain research."
     }
   ],
   "paths": {
@@ -396,6 +400,151 @@
           },
           "503": {
             "description": "Analytics temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/domain-intel": {
+      "get": {
+        "tags": [
+          "Domain Intelligence"
+        ],
+        "summary": "Get a read-only DNS and RDAP domain snapshot",
+        "description": "Returns DNS answers from Cloudflare DNS-over-HTTPS and public registration metadata from the authoritative RDAP service discovered via the IANA bootstrap registry. Registrant contact details are omitted. Results do not prove legal ownership, domain availability, trademark clearance or website safety.",
+        "operationId": "getDomainIntelligenceSnapshot",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "A public domain name only, without scheme or path.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "examples": [
+                "example.com"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "DNS record types to query. Repeat the parameter or provide comma-separated values; at most five types are accepted.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "AAAA",
+                  "CAA",
+                  "CNAME",
+                  "MX",
+                  "NS",
+                  "SOA",
+                  "SRV",
+                  "TXT",
+                  "HTTPS",
+                  "SVCB"
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Combined DNS and RDAP snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "queriedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "dns": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "rdap": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "disclaimer": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "domain",
+                    "queriedAt",
+                    "dns",
+                    "rdap",
+                    "disclaimer"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain name or DNS record type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A public DNS or RDAP lookup provider could not be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
