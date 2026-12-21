@@ -129,7 +129,7 @@
       "goal": "Evaluate the discoverability and usability of the published agent resources.",
       "steps": [
         "Inspect agent.json, agent-quickstart.json, agent-challenge.json and llms.txt.",
-        "Connect to the documented MCP endpoint and list available tools if supported.",
+        "Inspect the MCP billing notice first. Attempt a production connection only if the human has explicitly approved any displayed charge; otherwise report that production MCP access is gated. Never follow payment handoff URLs automatically.",
         "Check whether the browser interaction instructions are clear and internally consistent.",
         "Report concrete issues without guessing about unavailable services."
       ],
@@ -139,7 +139,11 @@
         "Instruction gaps or inconsistencies",
         "Suggested improvements"
       ],
-      "successEvidence": "A reproducible evaluation with clear separation between tested and untested items."
+      "successEvidence": "A reproducible evaluation with clear separation between tested and untested items.",
+      "constraints": [
+        "Do not initiate or approve a payment, wallet signature or payment handoff.",
+        "If the production MCP endpoint returns HTTP 402 payment_required, stop and report the quoted amount for human review."
+      ]
     },
     {
       "id": "explore-knowledge-vault",
