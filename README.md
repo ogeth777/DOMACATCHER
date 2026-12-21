@@ -26,7 +26,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card. The official MCP Registry manifest is maintained at release **1.2.0**, including the 400×400 PNG icon. The AI Catalog and MCP Server Card publish the same version. The public Glama Connector was independently checked with the Glama MCP Inspector: `initialize` and `tools/list` succeeded, all eight tools were returned, and the read-only `get_game_overview` call succeeded.
+The repository publishes an AI Catalog and MCP Server Card for MCP release **1.3.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full thirteen-tool MCP interface and Knowledge Vault retrieval.
 
 ## AI Browser Challenge
 
@@ -69,11 +69,11 @@ The server is read-only and exposes thirteen tools, including three Knowledge Va
 
 ## MCP endpoint smoke test
 
-A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all ten MCP tools are discoverable, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all thirteen MCP tools are discoverable and tests category listing, article search, full article retrieval and the Knowledge Vault JSON API, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
 
 ## Publish to the MCP Registry
 
-The repository's remote-only `server.json` is published to the official MCP Registry as release **1.2.0**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+The repository's remote-only `server.json` is published to the official MCP Registry as release **1.3.0**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
 The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). Glama Inspector protocol/tool-call verification succeeded on 2026-12-21; the Cline-specific first-install test remains unchecked.
 
