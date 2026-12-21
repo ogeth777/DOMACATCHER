@@ -13,7 +13,8 @@
     "account_required": false,
     "wallet_required": false,
     "payment_required": false,
-    "javascript_required_to_play": true
+    "javascript_required_to_play": true,
+    "scope": "gameplay_only"
   },
   "platforms": [
     "desktop_browser",
@@ -144,7 +145,8 @@
   "safety": {
     "no_wallet_or_payment_needed": true,
     "domain_names_are_virtual_game_content": true,
-    "do_not_claim_verified_visit_without_platform_confirmation": true
+    "do_not_claim_verified_visit_without_platform_confirmation": true,
+    "scope": "gameplay_only"
   },
   "browser_agent_interface": {
     "global": "window.DOMACatcherAgent",
@@ -188,8 +190,17 @@
       "audit_domain_dns_security"
     ],
     "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
-    "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit.",
-    "version": "1.5.0"
+    "note": "MCP calls retrieve information. Production access last returned HTTP 402 payment_required with a USD 0.001 quote and requires explicit human approval. Stop and ask the human if challenged; never follow payment handoff URLs or pay automatically. Playing the game requires a separate browser session and does not require payment.",
+    "version": "1.5.0",
+    "access": {
+      "last_checked_at": "2026-12-21",
+      "last_observed_http_status": 402,
+      "last_observed_error": "payment_required",
+      "quoted_price_usd": "0.001",
+      "explicit_user_approval_required": true,
+      "automatic_payment_allowed": false,
+      "production_no_payment_handshake_verified": false
+    }
   },
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
