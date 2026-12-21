@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
-import { DNS_RECORD_TYPES, lookupDomainDns, lookupDomainRdap, getDomainSnapshot } from '../domain-intelligence.js';
+import { DNS_RECORD_TYPES, lookupDomainDns, lookupDomainRdap, getDomainSnapshot, auditDomainDnsSecurity } from '../domain-intelligence.js';
 import AGENT_MISSIONS from '../agent-missions.json' with { type: 'json' };
 
 const GAME_OVERVIEW = {
@@ -43,7 +43,9 @@ const GAME_OVERVIEW = {
         knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
         knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
         domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
-        domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel'
+        domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
+        domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
+        domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security'
     }
 };
 
@@ -227,7 +229,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.4.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.5.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -295,7 +297,7 @@ function buildServer() {
             observationFrequencyHz: 10,
             mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
             methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            tools: ['get_game_overview', 'get_game_rules', 'get_agent_playbook', 'get_agent_resources', 'get_agent_challenge', 'get_agent_quickstart', 'get_domain_catalog', 'get_agent_missions', 'search_domain_catalog', 'get_domain_catalog_stats', 'list_knowledge_categories', 'search_knowledge', 'get_knowledge_article', 'lookup_domain_dns', 'lookup_domain_rdap', 'get_domain_snapshot'],
+            tools: ['get_game_overview', 'get_game_rules', 'get_agent_playbook', 'get_agent_resources', 'get_agent_challenge', 'get_agent_quickstart', 'get_domain_catalog', 'get_agent_missions', 'search_domain_catalog', 'get_domain_catalog_stats', 'list_knowledge_categories', 'search_knowledge', 'get_knowledge_article', 'lookup_domain_dns', 'lookup_domain_rdap', 'get_domain_snapshot', 'audit_domain_dns_security'],
             missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
             knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
             knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
@@ -399,6 +401,19 @@ function buildServer() {
         async (args) => {
             await trackMcpTool('get_domain_snapshot');
             return textResult(await getDomainSnapshot(args.domain, args.recordTypes));
+        }
+    );
+
+    server.registerTool(
+        'audit_domain_dns_security',
+        {
+            title: 'Audit public domain DNS security settings',
+            description: 'Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Missing optional records are not automatically vulnerabilities; this is not a security guarantee.',
+            inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+        },
+        async (args) => {
+            await trackMcpTool('audit_domain_dns_security');
+            return textResult(await auditDomainDnsSecurity(args.domain));
         }
     );
 
