@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "domacatcher-preview",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/health"],
+    "not_found_handling": "none",
+    "html_handling": "drop-trailing-slash",
+    "serve_directly": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "domacatcher-leaderboard",
+      "database_id": "ab427abd-38a7-4ed4-ac60-98020a1d197d"
+    }
+  ],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } }
+}
