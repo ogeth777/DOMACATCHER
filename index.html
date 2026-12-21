@@ -1206,6 +1206,15 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     </main>
 
     <script defer src="/analytics.js"></script>
-    <script type="module" src="/game-leaderboard.js"></script>
+    <script type="module" src="game.js"></script>
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const quickButton = document.getElementById('quickLeaderboardBtn');
+        const menuLeaderboardButton = document.getElementById('openLeaderboardBtn');
+        if (quickButton && menuLeaderboardButton && quickButton.dataset.leaderboardDirect !== 'true') {
+            quickButton.addEventListener('click', () => menuLeaderboardButton.click());
+        }
+    });
+    </script>
 </body>
 </html>
