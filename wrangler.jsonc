@@ -30,6 +30,8 @@
     }
   },
   "vars": {
-    "DNA_FAIL_MODE": "open"
+    "DNA_FAIL_MODE": "open",
+    "FAIL_MODE": "open",
+    "PREVIEW_MODE": "true"
   }
 }
