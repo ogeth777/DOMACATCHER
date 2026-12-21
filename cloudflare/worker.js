@@ -1,5 +1,5 @@
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { DNS_RECORD_TYPES, lookupDomainDns, lookupDomainRdap, getDomainSnapshot } from "../domain-intelligence.js";
+import { DNS_RECORD_TYPES, DomainInputError, lookupDomainDns, lookupDomainRdap, getDomainSnapshot } from "../domain-intelligence.js";
 import {
   getPublicDomainCatalog,
   searchPublicDomainCatalog,
@@ -394,13 +394,13 @@ async function handleDomainIntelligence(request) {
   try {
     const domain = url.searchParams.get("domain") || "";
     const rawTypes = url.searchParams.getAll("type").flatMap(value => value.split(",")).filter(Boolean);
-    if (rawTypes.length > 5) throw new TypeError("Choose no more than five DNS record types.");
+    if (rawTypes.length > 5) throw new DomainInputError("Choose no more than five DNS record types.");
     const types = rawTypes.map(value => value.toUpperCase());
-    if (types.some(value => !DNS_RECORD_TYPES.includes(value))) throw new TypeError("Unsupported DNS record type. Supported: " + DNS_RECORD_TYPES.join(", "));
+    if (types.some(value => !DNS_RECORD_TYPES.includes(value))) throw new DomainInputError("Unsupported DNS record type. Supported: " + DNS_RECORD_TYPES.join(", "));
     const snapshot = await getDomainSnapshot(domain, types.length ? types : undefined);
     return json({ ok: true, ...snapshot }, 200, headers);
   } catch (error) {
-    const badInput = error instanceof TypeError;
+    const badInput = error instanceof DomainInputError;
     return json({ ok: false, error: badInput ? error.message : "Domain intelligence lookup failed. Retry later." }, badInput ? 400 : 502, apiCors(request));
   }
 }
