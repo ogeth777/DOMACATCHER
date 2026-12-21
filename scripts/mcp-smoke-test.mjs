@@ -44,8 +44,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.4.0') {
-  throw new Error('Expected MCP server version 1.4.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== '1.5.0') {
+  throw new Error('Expected MCP server version 1.5.0, received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
@@ -66,7 +66,8 @@ const required = [
   'get_knowledge_article',
   'lookup_domain_dns',
   'lookup_domain_rdap',
-  'get_domain_snapshot'
+  'get_domain_snapshot',
+  'audit_domain_dns_security'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
@@ -167,6 +168,23 @@ if (domainApi.ok !== true || domainApi.domain !== 'example.com' || !domainApi.dn
   throw new Error('Domain Intelligence API returned an incomplete snapshot');
 }
 
+const domainSecurityUrl = new URL('/api/domain-security?domain=example.com', endpoint);
+const domainSecurityResponse = await fetch(domainSecurityUrl, { headers: { accept: 'application/json' } });
+if (!domainSecurityResponse.ok) throw new Error(\`Domain Security Audit API: HTTP \${domainSecurityResponse.status}\`);
+const domainSecurity = await domainSecurityResponse.json();
+if (domainSecurity.ok !== true || domainSecurity.domain !== 'example.com' || !Array.isArray(domainSecurity.findings) || !domainSecurity.findings.some(item => item.id === 'spf') || !domainSecurity.evidence?.dmarc) {
+  throw new Error('Domain Security Audit API returned an incomplete DNS evidence report');
+}
+
+const auditToolResult = await rpc('tools/call', 17, { name: 'audit_domain_dns_security', arguments: { domain: 'example.com' } });
+if (auditToolResult?.isError) throw new Error('audit_domain_dns_security returned an MCP error');
+const auditToolText = (auditToolResult?.content || []).find(item => item.type === 'text')?.text;
+let auditToolData;
+try { auditToolData = JSON.parse(auditToolText || 'null'); } catch { throw new Error('audit_domain_dns_security did not return valid JSON text'); }
+if (auditToolData?.domain !== 'example.com' || !Array.isArray(auditToolData.findings) || !auditToolData.evidence?.dnssec) {
+  throw new Error('audit_domain_dns_security returned incomplete findings or evidence');
+}
+
 const analyticsUrl = new URL('/api/analytics', endpoint);
 const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
 if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
@@ -250,5 +268,7 @@ console.log(JSON.stringify({
   knowledgeApiStatus: knowledgeApi.ok,
   domainIntelligenceApiStatus: domainApi.ok,
   domainMcpSnapshot: domainSnapshot.domain,
+  domainSecurityFindings: domainSecurity.findings.length,
+  domainSecurityMcpTool: 'PASS',
   status: 'PASS'
 }, null, 2));
