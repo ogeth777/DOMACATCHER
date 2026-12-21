@@ -52,4 +52,23 @@ jobs:
         run: ./mcp-publisher login github-oidc
 
       - name: Publish DOMA CATCHER remote MCP server
-        run: ./mcp-publisher publish server.json
+        shell: bash
+        run: |
+          SERVER_NAME="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("server.json", "utf8")).name)')"
+          SERVER_VERSION="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("server.json", "utf8")).version)')"
+          ENCODED_NAME="${SERVER_NAME//\//%2F}"
+          VERSION_URL="https://registry.modelcontextprotocol.io/v0.1/servers/${ENCODED_NAME}/versions/${SERVER_VERSION}"
+
+          if curl -fsS "${VERSION_URL}" -o registry-version.json; then
+            node -e '
+              const response = JSON.parse(require("fs").readFileSync("registry-version.json", "utf8"));
+              const official = response._meta?.["io.modelcontextprotocol.registry/official"];
+              if (official?.status !== "active" || official?.isLatest !== true) {
+                console.error("The existing Registry version is not active and latest.");
+                process.exit(1);
+              }
+            '
+            echo "Registry already contains active latest ${SERVER_NAME}@${SERVER_VERSION}; skipping immutable duplicate publish."
+          else
+            ./mcp-publisher publish server.json
+          fi
