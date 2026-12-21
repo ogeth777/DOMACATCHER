@@ -144,7 +144,7 @@ assert.ok(index.includes('/api/knowledge-base'));
 assert.ok(api.includes("registerTool(\n        'list_knowledge_categories'"));
 assert.ok(api.includes("registerTool(\n        'search_knowledge'"));
 assert.ok(api.includes("registerTool(\n        'get_knowledge_article'"));
-assert.ok(api.includes("version: '1.3.0'"));
+assert.ok(api.includes("version: '1.5.0'"));
 assert.equal(KNOWLEDGE_BASE.articles.length, 14);
 assert.equal(knowledgeIndex.totalArticles, KNOWLEDGE_BASE.articles.length);
 assert.equal(knowledgeIndex.articles.length, KNOWLEDGE_BASE.articles.length);
