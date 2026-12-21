@@ -13,8 +13,7 @@
       "/health"
     ],
     "not_found_handling": "none",
-    "html_handling": "drop-trailing-slash",
-    "serve_directly": false
+    "html_handling": "drop-trailing-slash"
   },
   "d1_databases": [
     {
