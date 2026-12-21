@@ -1,0 +1,699 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DOMA CATCHER Public API",
+    "version": "1.0.0",
+    "description": "Public read-only data APIs and the Streamable HTTP MCP endpoint for DOMA CATCHER. Domain values are virtual game points, not market prices or ownership records. Analytics accepts a small allowlist of anonymous events; no wallet or personal identity is required."
+  },
+  "servers": [
+    {
+      "url": "https://www.crytoedge.xyz",
+      "description": "Production domain"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Game data",
+      "description": "Read-only catalog of virtual game items."
+    },
+    {
+      "name": "Knowledge Vault",
+      "description": "Source-linked educational reference articles for AI agents."
+    },
+    {
+      "name": "MCP",
+      "description": "Streamable HTTP JSON-RPC endpoint for AI agent tools."
+    },
+    {
+      "name": "Analytics",
+      "description": "Optional anonymous usage telemetry controlled by browser consent."
+    }
+  ],
+  "paths": {
+    "/api/domain-catalog": {
+      "get": {
+        "tags": [
+          "Game data"
+        ],
+        "summary": "Search the game domain catalog",
+        "description": "Returns shared game items and virtual point values. This is not a real domain marketplace, price feed or ownership API.",
+        "operationId": "searchDomainCatalog",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "description": "Alias for q."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "common",
+                "rare",
+                "legendary",
+                "danger"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "points_desc",
+                "points_asc",
+                "name_asc"
+              ],
+              "default": "points_desc"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 37,
+              "default": 37
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered game catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainCatalogResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed"
+          }
+        }
+      }
+    },
+    "/api/knowledge-base": {
+      "get": {
+        "tags": [
+          "Knowledge Vault"
+        ],
+        "summary": "Search or retrieve a Knowledge Vault article",
+        "description": "Without id, returns categories and search results. With id, returns the full structured article and source URLs.",
+        "operationId": "queryKnowledgeBase",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "description": "Retrieve a full article by ID."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Search article titles, summaries, tags and content."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "ai-agent-systems",
+                "web-apis-data",
+                "domains-and-infrastructure",
+                "web3-fundamentals",
+                "security-and-privacy",
+                "cloud-and-devtools"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article detail or search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/KnowledgeArticleResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/KnowledgeSearchResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Article not found"
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "MCP endpoint status",
+        "operationId": "getMcpStatus",
+        "responses": {
+          "200": {
+            "description": "MCP server status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "service": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "const": "Streamable HTTP"
+                    },
+                    "endpoint": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "tools": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "service",
+                    "transport",
+                    "endpoint",
+                    "version",
+                    "tools"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Send a Streamable HTTP JSON-RPC request",
+        "description": "Implements MCP initialize, ping, tools/list, tools/call, resources/list and prompts/list. Send the JSON-RPC message as application/json. MCP requests do not start a browser session or prove a verified Doma Scouts visit.",
+        "operationId": "mcpJsonRpc",
+        "parameters": [
+          {
+            "name": "MCP-Protocol-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "MCP-Session-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional session identifier issued by an MCP client. Only real supplied IDs are used for privacy-preserving aggregate session attribution."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              },
+              "examples": {
+                "initialize": {
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                      "protocolVersion": "2025-11-25",
+                      "capabilities": {},
+                      "clientInfo": {
+                        "name": "agent-client",
+                        "version": "1.0.0"
+                      }
+                    }
+                  }
+                },
+                "toolsList": {
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/list",
+                    "params": {}
+                  }
+                },
+                "callOverview": {
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_game_overview",
+                      "arguments": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted notification with no response body"
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request"
+          },
+          "405": {
+            "description": "Method not allowed"
+          }
+        }
+      }
+    },
+    "/api/analytics": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Analytics service status",
+        "operationId": "getAnalyticsStatus",
+        "responses": {
+          "200": {
+            "description": "Analytics service status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "service": {
+                      "type": "string"
+                    },
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Record an anonymous allowed event",
+        "description": "Used by the first-party browser client after the visitor chooses to allow analytics. Sends only allowlisted event names and selected page/referral metadata. Do not submit sensitive or personal data.",
+        "operationId": "recordAnalyticsEvent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Event stored"
+          },
+          "400": {
+            "description": "Invalid or disallowed event"
+          },
+          "403": {
+            "description": "Origin not allowed"
+          },
+          "503": {
+            "description": "Analytics temporarily unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DomainCatalogResponse": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "scoreType": {
+            "type": "string",
+            "const": "virtual_game_points"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object"
+          },
+          "totalCatalogEntries": {
+            "type": "integer"
+          },
+          "resultCount": {
+            "type": "integer"
+          },
+          "categoryCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainItem"
+            }
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "scoreType",
+          "domains"
+        ]
+      },
+      "DomainItem": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "common",
+              "rare",
+              "legendary",
+              "danger"
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "spawnWeight": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string"
+          },
+          "isHazard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "points",
+          "isHazard"
+        ]
+      },
+      "KnowledgeArticleResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "article": {
+            "type": "object",
+            "description": "Full structured article with category, tags, sections, source URLs and notes."
+          }
+        },
+        "required": [
+          "ok",
+          "article"
+        ]
+      },
+      "KnowledgeSearchResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "totalArticles": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "query": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "totalArticles",
+          "categories"
+        ]
+      },
+      "JsonRpcRequest": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "method"
+        ]
+      },
+      "JsonRpcResponse": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id"
+        ]
+      },
+      "AnalyticsEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "$pageview",
+              "$pageleave",
+              "agent_hub_viewed",
+              "agent_mission_opened",
+              "agent_quickstart_opened",
+              "agent_mcp_console_used",
+              "game_round_started",
+              "game_round_completed",
+              "game_menu_opened",
+              "leaderboard_opened",
+              "browser_api_used"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "browser_api"
+            ]
+          },
+          "distinct_id": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "getState",
+              "getCapabilities",
+              "setSpeed",
+              "start",
+              "restart",
+              "pause",
+              "resume",
+              "move",
+              "moveTo",
+              "release"
+            ]
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "current_url": {
+                "type": "string"
+              },
+              "referrer": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string"
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "event",
+          "source"
+        ]
+      }
+    }
+  }
+}
