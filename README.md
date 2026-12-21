@@ -7,6 +7,8 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
 **Domain Intelligence Lab:** https://www.crytoedge.xyz/domain-intelligence.html  
 **Domain Intelligence API:** https://www.crytoedge.xyz/api/domain-intel?domain=example.com  
+**Domain Security Audit:** https://www.crytoedge.xyz/domain-security.html  
+**Domain Security Audit API:** https://www.crytoedge.xyz/api/domain-security?domain=example.com  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
 **Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
 **Public game catalog API:** https://www.crytoedge.xyz/api/domain-catalog  
@@ -60,7 +62,7 @@ Add it to an MCP-compatible client as a remote Streamable HTTP server. Example c
 }
 ```
 
-The server is read-only and exposes sixteen tools, including three Knowledge Vault tools and three DNS/RDAP domain intelligence tools:
+The server is read-only and exposes seventeen read-only tools, including three Knowledge Vault tools, three DNS/RDAP domain intelligence tools and a DNS security audit:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -71,13 +73,14 @@ The server is read-only and exposes sixteen tools, including three Knowledge Vau
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
-- `get_agent_missions` — twelve structured tasks for exploring the game and the knowledge library.
+- `get_agent_missions` — fifteen structured tasks for exploring the game, technical references and public domain configuration.
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
 - `lookup_domain_dns` — retrieve public DNS answers for up to five record types.
 - `lookup_domain_rdap` — query public registration metadata through the authoritative RDAP service discovered via IANA.
 - `get_domain_snapshot` — combine DNS and RDAP results into one sourced technical snapshot.
+- `audit_domain_dns_security` — review public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence.
 
 ## MCP endpoint smoke test
 
