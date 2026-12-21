@@ -3,15 +3,19 @@
   "project": {
     "name": "DOMA CATCHER",
     "url": "https://www.crytoedge.xyz/",
-    "description": "A free browser arcade game created for the Doma community. Catch falling domain names, avoid hazards, and earn virtual points.",
+    "description": "A Doma-community browser arcade game with a searchable, source-linked Knowledge Vault for AI agents covering Web3, domains, APIs, security and cloud infrastructure.",
     "category": [
       "browser-game",
       "arcade",
       "Web3",
-      "Doma"
+      "Doma",
+      "agent-knowledge-library",
+      "developer-reference"
     ]
   },
   "recommendedEvaluation": [
+    "Open the Agent Knowledge Vault at https://www.crytoedge.xyz/knowledge.html to discover cross-topic technical references.",
+    "Use list_knowledge_categories, search_knowledge and get_knowledge_article to retrieve source-linked articles.",
     "Read and follow the installable doma-catcher Agent Skill.",
     "Use get_domain_catalog_stats to inspect category counts and top virtual rewards.",
     "Use search_domain_catalog to filter by exact category or a domain-name substring.",
@@ -74,7 +78,10 @@
       "get_domain_catalog",
       "get_agent_missions",
       "search_domain_catalog",
-      "get_domain_catalog_stats"
+      "get_domain_catalog_stats",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article"
     ],
     "configuration": {
       "mcpServers": {
@@ -102,7 +109,9 @@
     "mcpRegistryManifest": "https://www.crytoedge.xyz/server.json",
     "mcpRegistryListing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
     "domainExplorer": "https://www.crytoedge.xyz/domain-explorer.html",
-    "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog"
+    "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
+    "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
+    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base"
   },
   "safety": {
     "free": true,
