@@ -1,3 +1,5 @@
+export class DomainInputError extends TypeError {};
+
 export const DNS_RECORD_TYPES = Object.freeze(["A", "AAAA", "CAA", "CNAME", "MX", "NS", "SOA", "SRV", "TXT", "HTTPS", "SVCB"]);
 const DEFAULT_RECORD_TYPES = ["A", "AAAA", "MX", "NS", "TXT"];
 const DNS_RESOLVER = "https://cloudflare-dns.com/dns-query";
@@ -7,24 +9,24 @@ const LOOKUP_TIMEOUT_MS = 8000;
 export function normalizeDomain(input) {
   const raw = typeof input === "string" ? input.trim() : "";
   if (!raw || raw.length > 253 || /[\s/@?#\\]/.test(raw) || raw.includes("://")) {
-    throw new TypeError("Provide a hostname only, such as example.com.");
+    throw new DomainInputError("Provide a hostname only, such as example.com.");
   }
   let url;
   try {
     url = new URL("https://" + raw.replace(/\.$/, "") + "/");
   } catch {
-    throw new TypeError("The domain name is not valid.");
+    throw new DomainInputError("The domain name is not valid.");
   }
   if (url.username || url.password || url.port || url.pathname !== "/" || url.search || url.hash) {
-    throw new TypeError("Provide a domain name only, without a URL, port, or path.");
+    throw new DomainInputError("Provide a domain name only, without a URL, port, or path.");
   }
   const domain = url.hostname.toLowerCase().replace(/\.$/, "");
   if (!domain || domain.length > 253 || !domain.includes(".") || /^(\d{1,3}\.){3}\d{1,3}$/.test(domain)) {
-    throw new TypeError("Provide a public DNS domain name, not an IP address or local hostname.");
+    throw new DomainInputError("Provide a public DNS domain name, not an IP address or local hostname.");
   }
   const labels = domain.split(".");
   if (labels.some(label => !label || label.length > 63 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label))) {
-    throw new TypeError("The domain name contains an invalid DNS label.");
+    throw new DomainInputError("The domain name contains an invalid DNS label.");
   }
   return domain;
 }
@@ -42,11 +44,11 @@ function dnsStatusName(code) {
 function normalizeRecordTypes(recordTypes) {
   if (recordTypes === undefined || recordTypes === null) return DEFAULT_RECORD_TYPES;
   if (!Array.isArray(recordTypes) || recordTypes.length < 1 || recordTypes.length > 5) {
-    throw new TypeError("Choose between one and five DNS record types.");
+    throw new DomainInputError("Choose between one and five DNS record types.");
   }
   const types = [...new Set(recordTypes.map(type => String(type).toUpperCase()))];
   if (types.some(type => !DNS_RECORD_TYPES.includes(type))) {
-    throw new TypeError("Unsupported DNS record type. Supported: " + DNS_RECORD_TYPES.join(", "));
+    throw new DomainInputError("Unsupported DNS record type. Supported: " + DNS_RECORD_TYPES.join(", "));
   }
   return types;
 }
