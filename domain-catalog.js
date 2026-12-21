@@ -52,3 +52,81 @@ export function getPublicDomainCatalog() {
     isHazard: type === 'danger'
   }));
 }
+
+
+// Query helpers shared by the public JSON endpoint and the read-only MCP server.
+// Every value here is a game rule/score, never a real-world domain valuation.
+const PUBLIC_CATEGORIES = Object.freeze(["common", "rare", "legendary", "danger"]);
+const PUBLIC_SORTS = Object.freeze(["points_desc", "points_asc", "name_asc"]);
+
+export function searchPublicDomainCatalog({ query = "", category = "all", sort = "points_desc", limit = 10 } = {}) {
+  const catalog = getPublicDomainCatalog();
+  const normalizedQuery = String(query).trim().slice(0, 80).toLowerCase();
+  const selectedCategory = PUBLIC_CATEGORIES.includes(category) ? category : "all";
+  const selectedSort = PUBLIC_SORTS.includes(sort) ? sort : "points_desc";
+  const safeLimit = Math.max(1, Math.min(37, Number.isInteger(limit) ? limit : 10));
+
+  const matches = catalog.filter((domain) => {
+    const categoryMatch = selectedCategory === "all" || domain.category === selectedCategory;
+    const queryMatch = !normalizedQuery || domain.name.toLowerCase().includes(normalizedQuery);
+    return categoryMatch && queryMatch;
+  });
+
+  matches.sort((a, b) => {
+    if (selectedSort === "name_asc") return a.name.localeCompare(b.name);
+    if (selectedSort === "points_asc") return a.points - b.points;
+    return b.points - a.points;
+  });
+
+  const categories = Object.fromEntries(PUBLIC_CATEGORIES.map((name) => [
+    name,
+    catalog.filter((domain) => domain.category === name).length
+  ]));
+
+  return {
+    schemaVersion: 1,
+    source: "DOMA CATCHER shared game catalog",
+    scoreType: "virtual_game_points",
+    disclaimer: "These entries and point values are game content only. They are not real domain listings, market prices, valuations, ownership records, or investment data.",
+    filters: {
+      query: normalizedQuery || null,
+      category: selectedCategory,
+      sort: selectedSort,
+      limit: safeLimit
+    },
+    totalCatalogEntries: catalog.length,
+    resultCount: matches.length,
+    categoryCounts: categories,
+    domains: matches.slice(0, safeLimit)
+  };
+}
+
+export function getPublicDomainCatalogSummary() {
+  const catalog = getPublicDomainCatalog();
+  const categories = Object.fromEntries(PUBLIC_CATEGORIES.map((name) => {
+    const entries = catalog.filter((domain) => domain.category === name);
+    const totalPoints = entries.reduce((sum, domain) => sum + domain.points, 0);
+    return [name, {
+      count: entries.length,
+      minPoints: entries.length ? Math.min(...entries.map((domain) => domain.points)) : null,
+      maxPoints: entries.length ? Math.max(...entries.map((domain) => domain.points)) : null,
+      averagePoints: entries.length ? Math.round(totalPoints / entries.length) : null
+    }];
+  }));
+  const topRewards = catalog
+    .filter((domain) => !domain.isHazard)
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 5);
+
+  return {
+    schemaVersion: 1,
+    source: "DOMA CATCHER shared game catalog",
+    totalDomains: catalog.length,
+    categoryCounts: Object.fromEntries(PUBLIC_CATEGORIES.map((name) => [name, categories[name].count])),
+    categories,
+    topVirtualRewards: topRewards,
+    hazards: catalog.filter((domain) => domain.isHazard),
+    scoreType: "virtual_game_points",
+    disclaimer: "All names, categories, spawn weights, and point values are game content only. They do not describe real domain availability, market prices, ownership, or investment value."
+  };
+}
