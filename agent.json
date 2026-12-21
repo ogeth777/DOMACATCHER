@@ -4,7 +4,7 @@
   "name": "DOMA CATCHER",
   "website": "https://www.crytoedge.xyz/",
   "agent_quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
-  "domain_catalog": "Available through the read-only MCP tool get_domain_catalog at https://www.crytoedge.xyz/api/mcp",
+  "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
   "description": "A free browser arcade game where players catch falling domain names, avoid dangerous domains, and earn virtual points.",
@@ -76,6 +76,12 @@
       "goal": "Choose and complete a safe structured task from the Agent Missions catalog.",
       "start_url": "https://www.crytoedge.xyz/agent-missions.json",
       "success_evidence": "A factual report that distinguishes actual observations from unavailable or untested capabilities."
+    },
+    {
+      "id": "search_game_domain_catalog",
+      "goal": "Search the shared game catalog by category or domain name and report exact virtual point values.",
+      "start_url": "https://www.crytoedge.xyz/domain-explorer.html",
+      "success_evidence": "The agent uses the live JSON API or read-only MCP tools and clearly labels all values as virtual game points."
     }
   ],
   "machine_readable_resources": {
@@ -96,7 +102,9 @@
     "agent_skill_registry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
     "glama_connector": "https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher",
     "mcp_registry_manifest": "https://www.crytoedge.xyz/server.json",
-    "mcp_registry_listing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher"
+    "mcp_registry_listing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
+    "domain_explorer": "https://www.crytoedge.xyz/domain-explorer.html",
+    "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -133,7 +141,9 @@
       "get_agent_challenge",
       "get_agent_quickstart",
       "get_domain_catalog",
-      "get_agent_missions"
+      "get_agent_missions",
+      "search_domain_catalog",
+      "get_domain_catalog_stats"
     ],
     "purpose": "Expose machine-readable project information and browser-play instructions to MCP-compatible AI clients.",
     "note": "MCP calls retrieve information. Playing the game requires a separate browser session; MCP calls alone do not prove a verified Doma Scouts visit."
