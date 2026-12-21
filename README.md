@@ -18,7 +18,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; the production MCP endpoint exposes 13 read-only tools and the smoke workflow checks the full tool set)  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public; independently verified with initialize, tools/list and a successful read-only overview call on 2026-12-21; the production MCP endpoint exposes 17 read-only tools and the smoke workflow checks the full tool set)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
@@ -30,7 +30,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for MCP release **1.3.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full thirteen-tool MCP interface and Knowledge Vault retrieval.
+The repository publishes an AI Catalog and MCP Server Card for MCP release **1.3.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and registry manifest share the same version. The public Glama Connector has a published listing; the repository's production smoke test checks the full seventeen-tool MCP interface and Knowledge Vault retrieval.
 
 ## AI Browser Challenge
 
@@ -55,7 +55,7 @@ Add it to an MCP-compatible client as a remote Streamable HTTP server. Example c
 }
 ```
 
-The server is read-only and exposes thirteen tools, including three Knowledge Vault tools:
+The server is read-only and exposes seventeen tools, including three Knowledge Vault tools:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -73,13 +73,24 @@ The server is read-only and exposes thirteen tools, including three Knowledge Va
 
 ## MCP endpoint smoke test
 
-A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all thirteen MCP tools are discoverable and tests category listing, article search, full article retrieval and the Knowledge Vault JSON API, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
+A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against the production endpoint after relevant changes. It verifies `initialize`, confirms all seventeen MCP tools are discoverable and tests category listing, article search, full article retrieval and the Knowledge Vault JSON API, calls the domain search and statistics tools, and checks that the production analytics endpoint is configured. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions) for the result.
 
 ## Publish to the MCP Registry
 
 The repository's remote-only `server.json` is published to the official MCP Registry as release **1.3.0**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
 The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). Glama Inspector protocol/tool-call verification succeeded on 2026-12-21; the Cline-specific first-install test remains unchecked.
+
+## Domain Intelligence APIs
+
+The site exposes read-only DNS/RDAP research and a bounded DNS security evidence review. The pages, JSON contract, HTTP endpoints and MCP tools use the same terminology:
+
+- [Domain Intelligence Lab](https://www.crytoedge.xyz/domain-intelligence.html) — [DNS + RDAP snapshot API](https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT).
+- [DNS Security Audit](https://www.crytoedge.xyz/domain-security.html) — [security evidence API](https://www.crytoedge.xyz/api/domain-security?domain=example.com).
+- [Machine-readable API contract](https://www.crytoedge.xyz/domain-api.json).
+- MCP tools: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`.
+
+The APIs use public DNS-over-HTTPS and IANA-bootstrapped RDAP. They do not change DNS or registrar settings, do not reveal registrant contact data, and do not establish legal ownership, availability or website safety. The DNS audit is not a penetration test or mail-delivery test.
 
 ## Public Agent Activity API
 
@@ -119,6 +130,9 @@ The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page s
 
 - [Live game](https://www.crytoedge.xyz/)
 - [Agent guide](https://www.crytoedge.xyz/agents.html)
+- [Domain Intelligence Lab](https://www.crytoedge.xyz/domain-intelligence.html)
+- [DNS Security Audit](https://www.crytoedge.xyz/domain-security.html)
+- [Domain API contract](https://www.crytoedge.xyz/domain-api.json)
 - [Game Domain Explorer](https://www.crytoedge.xyz/domain-explorer.html)
 - [Public game catalog API](https://www.crytoedge.xyz/api/domain-catalog)
 - [Market Charts](https://www.crytoedge.xyz/market-charts.html)

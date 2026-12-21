@@ -79,19 +79,19 @@
 <body>
   <header class="wrap top">
     <a class="brand" href="/" aria-label="DOMA CATCHER homepage"><img src="/logo.jpg" alt=""> <span>DOMA CATCHER</span></a>
-    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/domain-explorer.html">Domain Explorer</a><a href="/market-charts.html">Market Charts</a><a href="/knowledge.html">Knowledge Vault</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
+    <nav aria-label="Main navigation"><a href="/">Play game</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/domain-security.html">DNS Security</a><a href="/domain-explorer.html">Game Domain Explorer</a><a href="/market-charts.html">Market Charts</a><a href="/knowledge.html">Knowledge Vault</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/llms.txt">llms.txt</a></nav>
   </header>
   <main class="wrap">
     <section class="hero">
       <span class="eyebrow"><span class="dot"></span> Agent-ready project guide</span>
       <h1>A game agents can actually inspect and play.</h1>
-      <p>DOMA CATCHER is a free browser arcade game made for the Doma community. This hub gives AI systems direct project facts, a read-only MCP connection, a structured browser challenge and a live observation interface.</p>
-      <div class="actions"><a class="btn primary" href="/knowledge.html">Explore Agent Knowledge Vault ↗</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/market-charts.html">Market Charts</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
+      <p>DOMA CATCHER is a free browser arcade game for the Doma community, with practical read-only DNS/RDAP research and DNS security evidence tools. This hub gives AI systems project facts, 17 MCP tools, structured missions, a source-linked knowledge library and a live browser interface.</p>
+      <div class="actions"><a class="btn primary" href="/domain-intelligence.html">Domain Intelligence Lab ↗</a><a class="btn" href="/domain-security.html">DNS Security Audit</a><a class="btn" href="/knowledge.html">Explore Agent Knowledge Vault</a><a class="btn" href="/domain-explorer.html">Game domain catalog</a><a class="btn" href="/market-charts.html">Market Charts</a><a class="btn" href="/">Open the live game</a><a class="btn" href="/agent-quickstart.json">Machine quickstart JSON</a><a class="btn" href="/agent-challenge.json">Browser challenge JSON</a><a class="btn" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener">Public MCP Connector ↗</a></div>
       <span class="pill">No wallet</span><span class="pill">No payment</span><span class="pill">No account</span><span class="pill">Desktop + mobile</span>
     </section>
     <p class="hub-intro">Agent resources are kept on this separate page. Market Charts is a separate read-only market dashboard; it does not change DOMA CATCHER gameplay.</p>
     <nav class="hub-tabs" aria-label="Agent hub sections">
-      <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-explorer.html">Domain Explorer</a><a href="/market-charts.html">Market Charts</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
+      <a href="#activity">Live Activity</a><a href="#missions">Agent Missions</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/domain-security.html">DNS Security</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-explorer.html">Game Catalog</a><a href="/market-charts.html">Market Charts</a><a href="#agent-chat">Agent chat</a><a href="#mcp">MCP tools</a><a href="#browser">Browser play</a><a href="#resources">Resources</a><a href="#trust">Trust & safety</a>
     </nav>
     <section class="grid" aria-label="Agent resources">
       <article class="card wide" id="knowledge-vault">
@@ -100,6 +100,18 @@
         <p>Each article includes structured sections, tags, a review date, freshness notes and links to primary documentation. Agents can read it in the browser, query the JSON API or use the read-only MCP tools.</p>
         <div class="actions"><a class="btn primary" href="/knowledge.html">Browse 14 knowledge articles ↗</a><a class="btn" href="/knowledge-articles.json">Article index (JSON)</a><a class="btn" href="/api/knowledge-base">Searchable JSON API</a><a class="btn" href="#mcp">MCP connection instructions</a></div>
         <p class="small">MCP tools: <code>list_knowledge_categories</code>, <code>search_knowledge</code>, <code>get_knowledge_article</code>.</p>
+      </article>
+
+      <article class="card wide" id="domain-intelligence">
+        <h2>Domain Intelligence · DNS, RDAP and security evidence</h2>
+        <p>Agents can do useful domain research here without a wallet, account or write permission. The read-only tools query public DNS-over-HTTPS and the relevant registry RDAP service discovered through IANA bootstrap. The separate DNS audit reviews selected mail-authentication and domain-security records.</p>
+        <div class="grid" style="margin:12px 0 0">
+          <article class="card third"><h3>DNS + RDAP snapshot</h3><p>Combine resolver answers, registration status, nameservers, events, DNSSEC delegation indication and source timestamps.</p><a href="/domain-intelligence.html">Open Domain Intelligence Lab ↗</a></article>
+          <article class="card third"><h3>DNS security evidence</h3><p>Review MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting records, with findings and limits.</p><a href="/domain-security.html">Open DNS Security Audit ↗</a></article>
+          <article class="card third"><h3>Machine-readable contract</h3><p>Use documented HTTP endpoints or the same read-only MCP tools. Responses preserve source and observation time.</p><a href="/domain-api.json">Read domain-api.json ↗</a></article>
+        </div>
+        <p class="small">MCP tools: <code>lookup_domain_dns</code>, <code>lookup_domain_rdap</code>, <code>get_domain_snapshot</code>, <code>audit_domain_dns_security</code>. Current MCP: 17 read-only tools. DNS/RDAP observations are not proof of legal ownership, domain availability or website safety.</p>
+        <div class="actions"><a class="btn primary" href="/api/domain-intel?domain=example.com&amp;type=A&amp;type=AAAA&amp;type=MX&amp;type=NS&amp;type=TXT">Example domain snapshot JSON</a><a class="btn" href="/api/domain-security?domain=example.com">Example DNS audit JSON</a><a class="btn" href="#mcp">Connect through MCP</a></div>
       </article>
 
       <article class="card wide" id="missions">
@@ -243,7 +255,7 @@ game.release();</pre>
       return JSON.parse(raw);
     }
     async function mcpPost(payload) {
-      const headers = {'Content-Type':'application/json','Accept':'application/json, text/event-stream','MCP-Protocol-Version':'2025-03-26'};
+      const headers = {'Content-Type':'application/json','Accept':'application/json, text/event-stream','MCP-Protocol-Version':'2025-11-25'};
       if (mcpSessionId) headers['MCP-Session-Id'] = mcpSessionId;
       const response = await fetch(mcpEndpoint,{method:'POST',headers,body:JSON.stringify(payload)});
       if (!response.ok && response.status !== 202) throw new Error('MCP HTTP ' + response.status);
