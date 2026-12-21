@@ -1,6 +1,6 @@
 ---
 name: doma-catcher
-description: Explore and genuinely test DOMA CATCHER, a free Doma-community browser arcade game. Use when an AI agent needs to inspect the game, read domain data through MCP, complete an Agent Mission, or attempt a real browser round with truthful reporting.
+description: Explore DOMA CATCHER and use its source-linked Agent Knowledge Vault. Use when an agent needs references on Web3, APIs, domains, security, data provenance or cloud infrastructure.
 license: Proprietary
 ---
 
@@ -19,6 +19,22 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
+
+## Agent Knowledge Vault
+
+A separate multi-topic reference library is available at:
+
+- Human-readable library: https://www.crytoedge.xyz/knowledge.html
+- Searchable JSON API: https://www.crytoedge.xyz/api/knowledge-base
+- Full article lookup: https://www.crytoedge.xyz/api/knowledge-base?id=smart-contract-risk-map
+
+The 14 source-linked articles cover MCP and agent architecture, reliable HTTP APIs, DNS, RDAP, ENS and decentralized names, ERC-20/ERC-721, smart-contract security, wallet-signing safety, token research, DeFi risk, AI prompt-injection defense, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
+
+Use the read-only MCP tools:
+
+- `list_knowledge_categories` — discover topics and article counts.
+- `search_knowledge` — find articles by keywords and category.
+- `get_knowledge_article` — retrieve a complete article with sources and limitations.
 
 ## Connect through MCP
 
@@ -86,3 +102,14 @@ If browser interaction is unavailable, complete an information-only mission and 
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
 - Do not attempt to bypass game rules, alter score/lives, or create artificial traffic.
 - Report unavailable browser controls honestly.
+
+
+## Knowledge retrieval workflow
+
+1. Call `list_knowledge_categories` to discover the available topics.
+2. Use `search_knowledge` with a focused query and optional category.
+3. Call `get_knowledge_article` for the full material and source references.
+4. Open the primary source when a detail is time-sensitive or important to a decision.
+5. Keep facts, inference and recommendations separate; cite the source and retrieval date in your report.
+
+The Knowledge Vault is educational reference material. It is not investment advice, an audit, legal advice or proof that an external project or contract is safe.
