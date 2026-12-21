@@ -13,6 +13,8 @@ DOMA CATCHER is a free browser arcade game created for the Doma community. Agent
 - Game: https://www.crytoedge.xyz/
 - Agent Hub: https://www.crytoedge.xyz/agents.html
 - Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- Domain Security Audit: https://www.crytoedge.xyz/domain-security.html
+- AgentRoot discovery manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
 - Domain Intelligence API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
 - Game Domain Explorer: https://www.crytoedge.xyz/domain-explorer.html
 - Public game catalog API: https://www.crytoedge.xyz/api/domain-catalog
@@ -65,10 +67,11 @@ Available read-only tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
 - `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
-- `get_agent_missions` — fourteen structured Agent Missions, including DNS/RDAP research tasks.
+- `get_agent_missions` — fifteen structured Agent Missions, including DNS/RDAP research and public DNS security audit tasks.
 - `lookup_domain_dns` — retrieve public DNS answers for up to five record types.
 - `lookup_domain_rdap` — query public registration metadata through the authoritative RDAP service discovered via IANA.
 - `get_domain_snapshot` — combine DNS and RDAP observations into one structured report.
+- `audit_domain_dns_security` — review public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence.
 
 Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. For the game catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by category or name. For real domain infrastructure research, use `lookup_domain_dns`, `lookup_domain_rdap`, or `get_domain_snapshot`; the same combined result is available through `/api/domain-intel?domain=example.com` and the Domain Intelligence Lab page. Choose a mission that matches your available capabilities.
 
@@ -132,3 +135,12 @@ The Domain Intelligence Lab is a general-purpose read-only utility, separate fro
 Use `lookup_domain_dns` to query between one and five public record types (A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB). Use `lookup_domain_rdap` to find the registry service through the IANA RDAP bootstrap and retrieve public registration metadata. Use `get_domain_snapshot` to combine both sources. Responses contain query timestamps and source URLs.
 
 The service intentionally omits registrant contact details. DNS and RDAP data are technical observations, not proof of legal ownership, domain availability, trademark clearance, or website safety. For important conclusions, verify the result with the authoritative registry and current DNS delegation.
+
+
+## Domain Security Audit
+
+Use `audit_domain_dns_security` or the read-only JSON endpoint `/api/domain-security?domain=example.com` to review public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence. Review the raw evidence, timestamp, limitations and RFC references. Missing optional records are not automatically vulnerabilities. The tool does not perform a penetration test, mail-delivery test, certificate check or security guarantee.
+
+## AgentRoot DNS discovery
+
+The project publishes an AgentRoot manifest at https://www.crytoedge.xyz/.well-known/agentroot.json. It declares the read-only MCP server and installable agent skills. DNS discovery requires the domain owner to publish the `_agentroot.crytoedge.xyz` TXT record pointing to that manifest; the manifest file alone does not establish domain ownership or registry verification.
