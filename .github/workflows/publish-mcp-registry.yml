@@ -33,6 +33,9 @@ jobs:
       - name: Validate Agent Hub and machine-readable resources
         run: node scripts/site-integrity-test.mjs
 
+      - name: Wait for Vercel production deployment
+        run: sleep 75
+
       - name: Smoke-test the live public MCP endpoint
         run: node scripts/mcp-smoke-test.mjs
 
