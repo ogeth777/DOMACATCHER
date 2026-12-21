@@ -310,13 +310,14 @@ async function handleMcp(request, env, ctx) {
   let payload;
   try {
     const raw = await request.text();
-    if (raw.length > 1024 * 1024) return json({ error: "Payload too large" }, 413, headers);
+    if (raw.length > 128 * 1024) return json({ error: "Payload too large" }, 413, headers);
     payload = JSON.parse(raw);
   } catch (_) {
     return json(rpcError(null, -32700, "Parse error"), 400, headers);
   }
   const origin = new URL(request.url).origin;
   if (Array.isArray(payload)) {
+    if (payload.length > 20) return json({ error: "Batch too large", maxBatchSize: 20 }, 413, headers);
     const responses = [];
     for (const item of payload) {
       const response = await handleRpc(item, env, origin, request, ctx);
@@ -471,9 +472,10 @@ const domacatcherHandler = {
         service: "domacatcher-preview",
         version: SERVER_VERSION,
         assets: Boolean(env.ASSETS),
-        database: !preview && Boolean(env.DB),
+        database: Boolean(env.DB),
+        productionDatabase: !preview && Boolean(env.DB),
         preview,
-        storage: preview ? "unbound on preview" : (env.DB ? "Cloudflare D1" : "unavailable")
+        storage: preview ? (env.DB ? "isolated preview D1" : "unbound on preview") : (env.DB ? "Cloudflare D1" : "unavailable")
       }, 200, apiCors(request));
     }
     if (url.pathname === "/api/mcp") return handleMcp(request, env, ctx);

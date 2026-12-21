@@ -83,7 +83,7 @@ assert.equal(wrangler.observability.redact_query_string, true);
 assert.equal(wrangler.d1_databases?.[0]?.database_name, 'domacatcher-preview-activity');
 assert.equal(wrangler.d1_databases?.[0]?.database_id, 'af444bcb-b979-4e5d-8029-37cbd417e5d4');
 assert.notEqual(wrangler.d1_databases?.[0]?.database_id, 'ab427abd-38a7-4ed4-ac60-98020a1d197d');
-assert.ok(cloudflareWorker.includes('storage: preview ? "isolated preview D1"'));
+assert.ok(cloudflareWorker.includes('storage: preview ? (env.DB ? "isolated preview D1" : "unbound on preview")'));
 assert.ok(cloudflareWorker.includes('env.PREVIEW_MODE === "true" || request.headers.get("x-doma-test-client") === "1"'));
 assert.ok(cloudflareWorker.includes('Leaderboard writes are disabled on this preview deployment.'));
 assert.ok(cloudflareWorker.includes('Analytics writes are disabled on preview'));

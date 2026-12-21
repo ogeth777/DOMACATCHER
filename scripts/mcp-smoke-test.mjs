@@ -159,8 +159,48 @@ if (analyticsHealth.preview === true) {
   const healthResponse = await fetch(new URL('/health', endpoint), { headers: { accept: 'application/json' } });
   if (!healthResponse.ok) throw new Error(`Preview health check: HTTP ${healthResponse.status}`);
   const health = await healthResponse.json();
-  if (health.database !== false || health.preview !== true || health.storage !== 'unbound on preview') {
-    throw new Error('Preview Worker must not have a D1 database binding');
+  if (health.database !== true || health.productionDatabase !== false || health.preview !== true || health.storage !== 'isolated preview D1') {
+    throw new Error('Preview Worker must use its isolated D1 database, not production D1');
+  }
+
+  const analyticsWriteProbe = await fetch(new URL('/api/analytics', endpoint), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ event: 'page_view', source: 'web', properties: { page: '/preview-smoke-test' } })
+  });
+  if (analyticsWriteProbe.status !== 202) {
+    throw new Error('Preview analytics write probe returned an unexpected status');
+  }
+  const analyticsWriteResult = await analyticsWriteProbe.json();
+  if (analyticsWriteResult.stored !== false || analyticsWriteResult.preview !== true) {
+    throw new Error('Preview analytics must acknowledge without persisting');
+  }
+
+  const leaderboardWriteProbe = await fetch(new URL('/api/leaderboard', endpoint), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}'
+  });
+  if (leaderboardWriteProbe.status !== 405) {
+    throw new Error('Preview leaderboard must reject score writes before reaching production');
+  }
+  const leaderboardWriteResult = await leaderboardWriteProbe.json();
+  if (leaderboardWriteResult.preview !== true) {
+    throw new Error('Preview leaderboard rejection did not identify the preview environment');
+  }
+
+  const oversizedBatch = Array.from({ length: 21 }, (_, index) => ({
+    jsonrpc: '2.0',
+    id: 100 + index,
+    method: 'ping'
+  }));
+  const batchResponse = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(oversizedBatch)
+  });
+  if (batchResponse.status !== 413) {
+    throw new Error('Preview MCP endpoint must reject batches larger than 20 requests');
   }
 }
 const detailedHealthAvailable = typeof analyticsHealth.posthogConfigured === 'boolean' || typeof analyticsHealth.activityRelayConfigured === 'boolean';
