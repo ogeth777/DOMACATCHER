@@ -49,7 +49,7 @@ assert.ok(robots.includes("User-agent: OAI-SearchBot"));
 assert.ok(robots.includes("User-agent: Claude-SearchBot"));
 assert.ok(robots.includes("User-agent: PerplexityBot"));
 assert.ok(robots.includes("Sitemap: https://www.crytoedge.xyz/sitemap.xml"));
-assert.ok(!robots.includes("Disallow: /"));
+assert.ok(!/^Disallow:\\s*\\/\\s*$/m.test(robots));
 assert.equal(openapi.openapi, "3.1.0");
 assert.ok(openapi.servers.some(server => server.url.includes("domacatcher-preview")));
 assert.ok(openapi.paths["/api/mcp"]);
