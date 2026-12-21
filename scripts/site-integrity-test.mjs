@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DOMAIN_TYPES, getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
+import { DNS_RECORD_TYPES, normalizeDomain, getDomainSnapshot } from '../domain-intelligence.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const parseJson = async (path) => JSON.parse(await read(path));
@@ -27,13 +28,22 @@ const api = await read('../api/mcp.js');
 const sitemap = await read('../sitemap.xml');
 const domainExplorer = await read('../domain-explorer.html');
 const domainApi = await read('../api/domain-catalog.js');
+const domainIntelligencePage = await read('../domain-intelligence.html');
+const domainIntelligenceApi = await read('../api/domain-intel.js');
+const domainIntelligenceModule = await read('../domain-intelligence.js');
+const openApi = await parseJson('../openapi.json');
+const mcpServerCard = await parseJson('../.well-known/mcp/server-card.json');
+const aiCatalog = await parseJson('../.well-known/ai-catalog.json');
 const serverManifest = await parseJson('../server.json');
 const knowledgePage = await read('../knowledge.html');
 const knowledgeApi = await read('../api/knowledge-base.js');
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
-assert.equal(serverManifest.version, '1.3.0');
+assert.equal(serverManifest.version, '1.4.0');
+assert.equal(mcpServerCard.version, '1.4.0');
+assert.equal(aiCatalog.entries[0].version, '1.4.0');
+assert.ok(openApi.paths['/api/domain-intel']?.get);
 const homepageDescription = index.match(/<meta name="description" content="([^"]+)"/i)?.[1] || '';
 assert.ok(homepageDescription.length > 0 && homepageDescription.length <= 160, 'Homepage meta description should be concise');
 assert.ok(!index.includes('href="/api/mcp"'), 'Homepage must not link to POST-only MCP endpoint as a normal page');
@@ -48,14 +58,22 @@ assert.equal(quickstart.mcp.endpoint, 'https://www.crytoedge.xyz/api/mcp');
 assert.ok(quickstart.mcp.tools.includes('get_agent_missions'));
 assert.ok(quickstart.mcp.tools.includes('search_domain_catalog'));
 assert.ok(quickstart.mcp.tools.includes('get_domain_catalog_stats'));
+assert.ok(quickstart.mcp.tools.includes('lookup_domain_dns'));
+assert.ok(quickstart.mcp.tools.includes('lookup_domain_rdap'));
+assert.ok(quickstart.mcp.tools.includes('get_domain_snapshot'));
 assert.ok(quickstart.machineReadableResources.missions.endsWith('/agent-missions.json'));
-assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article']);
+assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article','lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot']);
+assert.equal(agent.mcp_server.version, '1.4.0');
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
-assert.equal(missions.missions.length, 12);
+assert.equal(missions.missions.length, 14);
+assert.ok(missions.missions.some(mission => mission.id === 'domain-infrastructure-snapshot'));
+assert.ok(missions.missions.some(mission => mission.id === 'dns-record-audit'));
 assert.ok(agent.machine_readable_resources.agent_missions.endsWith('/agent-missions.json'));
 assert.equal(agent.machine_readable_resources.knowledge_vault, 'https://www.crytoedge.xyz/knowledge.html');
 assert.equal(agent.machine_readable_resources.knowledge_base_api, 'https://www.crytoedge.xyz/api/knowledge-base');
+assert.equal(agent.machine_readable_resources.domain_intelligence_lab, 'https://www.crytoedge.xyz/domain-intelligence.html');
+assert.equal(agent.machine_readable_resources.domain_intelligence_api, 'https://www.crytoedge.xyz/api/domain-intel');
 assert.ok(quickstart.mcp.tools.includes('list_knowledge_categories'));
 assert.ok(quickstart.mcp.tools.includes('search_knowledge'));
 assert.ok(quickstart.mcp.tools.includes('get_knowledge_article'));
@@ -69,6 +87,13 @@ assert.equal(quickstart.machineReadableResources.agentSkill, 'https://www.crytoe
 assert.equal(quickstart.machineReadableResources.agentSkillRegistry, 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher');
 assert.ok(skill.includes('name: doma-catcher'));
 assert.ok(skill.includes('Agent Knowledge Vault'));
+assert.ok(skill.includes('Domain Intelligence Lab'));
+assert.ok(skill.includes('lookup_domain_dns'));
+assert.ok(domainIntelligencePage.includes('Domain Intelligence Lab'));
+assert.ok(domainIntelligenceApi.includes('getDomainSnapshot'));
+assert.ok(domainIntelligenceModule.includes('IANA RDAP bootstrap'));
+assert.ok(agents.includes('Domain Intelligence Lab'));
+assert.ok(agents.includes('lookup_domain_rdap'));
 assert.ok(skill.includes('get_agent_missions'));
 assert.ok(skill.includes('window.DOMACatcherAgent'));
 assert.ok(repoAgentInstructions.includes('Never manufacture visits'));
@@ -131,7 +156,15 @@ assert.ok(index.includes('/api/knowledge-base'));
 assert.ok(api.includes("registerTool(\n        'list_knowledge_categories'"));
 assert.ok(api.includes("registerTool(\n        'search_knowledge'"));
 assert.ok(api.includes("registerTool(\n        'get_knowledge_article'"));
-assert.ok(api.includes("version: '1.3.0'"));
+assert.ok(api.includes("version: '1.4.0'"));
+assert.ok(api.includes("registerTool(\n        'lookup_domain_dns'"));
+assert.ok(api.includes("registerTool(\n        'lookup_domain_rdap'"));
+assert.ok(api.includes("registerTool(\n        'get_domain_snapshot'"));
+assert.ok(cloudflareWorker.includes('SERVER_VERSION = "1.4.0"'));
+assert.ok(cloudflareWorker.includes('lookup_domain_dns'));
+assert.ok(cloudflareWorker.includes('lookup_domain_rdap'));
+assert.ok(cloudflareWorker.includes('get_domain_snapshot'));
+assert.ok(cloudflareWorker.includes('url.pathname === "/api/domain-intel"'));
 assert.equal(KNOWLEDGE_BASE.articles.length, 14);
 assert.equal(getKnowledgeCategories().length, 6);
 assert.equal(getKnowledgeArticle('mcp-architecture')?.id, 'mcp-architecture');
@@ -153,10 +186,42 @@ assert.ok(!sitemap.includes('.json'));
 assert.ok(!sitemap.includes('.md'));
 assert.ok(!sitemap.includes('/api/'));
 assert.ok(sitemap.includes('/domain-explorer.html'));
+assert.ok(sitemap.includes('/domain-intelligence.html'));
 assert.ok(domainExplorer.includes('/api/domain-catalog'));
 assert.ok(domainExplorer.includes('virtual_game_points'));
 assert.ok(domainExplorer.includes('/analytics.js'));
 assert.ok(domainApi.includes('searchPublicDomainCatalog'));
+
+
+assert.deepEqual(DNS_RECORD_TYPES, ['A','AAAA','CAA','CNAME','MX','NS','SOA','SRV','TXT','HTTPS','SVCB']);
+assert.equal(normalizeDomain('Example.COM.'), 'example.com');
+assert.throws(() => normalizeDomain('https://example.com'));
+assert.throws(() => normalizeDomain('localhost'));
+const mockFetch = async (input) => {
+  const url = new URL(String(input));
+  if (url.hostname === 'cloudflare-dns.com') {
+    return new Response(JSON.stringify({ Status: 0, AD: true, Answer: [{ name: 'example.com.', TTL: 300, data: '192.0.2.1' }] }), { status: 200, headers: { 'content-type': 'application/dns-json' } });
+  }
+  if (url.hostname === 'data.iana.org') {
+    return new Response(JSON.stringify({ services: [[['com'], ['https://rdap.example.test']]] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (url.hostname === 'rdap.example.test') {
+    return new Response(JSON.stringify({
+      handle: 'EXAMPLE', ldhName: 'EXAMPLE.COM', status: ['active'],
+      events: [{ eventAction: 'registration', eventDate: '2000-01-01T00:00:00Z' }],
+      nameservers: [{ ldhName: 'a.iana-servers.net' }],
+      secureDNS: { delegationSigned: true },
+      entities: [{ roles: ['registrant'], vcardArray: ['vcard', []] }]
+    }), { status: 200, headers: { 'content-type': 'application/rdap+json' } });
+  }
+  throw new Error('Unexpected mocked URL: ' + url.href);
+};
+const domainSnapshot = await getDomainSnapshot('example.com', ['A'], mockFetch);
+assert.equal(domainSnapshot.domain, 'example.com');
+assert.equal(domainSnapshot.dns.recordSets[0].records[0].data, '192.0.2.1');
+assert.equal(domainSnapshot.rdap.registeredName, 'EXAMPLE.COM');
+assert.equal(domainSnapshot.rdap.dnssec, true);
+assert.ok(!('entities' in domainSnapshot.rdap), 'Public RDAP response must omit registrant entity/contact data');
 
 const names = catalog.map((item) => item.name);
 assert.equal(new Set(names).size, names.length, 'Domain names must be unique');
@@ -173,4 +238,4 @@ const stats = getPublicDomainCatalogSummary();
 assert.equal(stats.totalDomains, catalog.length);
 assert.equal(stats.hazards.length, 1);
 assert.ok(stats.disclaimer.includes('game content only'));
-console.log(JSON.stringify({ status: 'PASS', domainCatalogEntries: catalog.length, uniqueDomains: names.length, knowledgeArticles: KNOWLEDGE_BASE.articles.length, knowledgeCategories: getKnowledgeCategories().length, agentMissions: missions.missions.length }, null, 2));
+console.log(JSON.stringify({ status: 'PASS', domainCatalogEntries: catalog.length, uniqueDomains: names.length, knowledgeArticles: KNOWLEDGE_BASE.articles.length, knowledgeCategories: getKnowledgeCategories().length, agentMissions: missions.missions.length, domainDnsTypes: DNS_RECORD_TYPES.length, domainSnapshotTest: 'PASS' }, null, 2));
