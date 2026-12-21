@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "title": "DOMA CATCHER",
-  "description": "Read-only MCP for DOMA CATCHER data and a source-linked AI Agent Knowledge Vault covering Web3, domains, APIs, security, data and cloud infrastructure.",
+  "description": "Read-only MCP for game information, a source-linked AI Agent Knowledge Vault and public DNS/RDAP domain research.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
