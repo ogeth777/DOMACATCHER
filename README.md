@@ -10,6 +10,8 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (listed; Glama health check not yet run)  
+**Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
 ## What it is
 
@@ -19,7 +21,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The domain publishes an AI Catalog at `https://www.crytoedge.xyz/.well-known/ai-catalog.json` and an MCP Server Card at `https://www.crytoedge.xyz/.well-known/mcp/server-card.json`. These provide machine-readable discovery metadata for compatible clients.
+The repository publishes an AI Catalog and MCP Server Card. The official MCP Registry now has active release **1.1.1**, including the 400×400 PNG icon. The Glama connector page is public, although Glama has not yet run its first health test.
 
 ## AI Browser Challenge
 
@@ -61,7 +63,11 @@ A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against
 
 ## Publish to the MCP Registry
 
-The repository includes a remote-only `server.json` manifest. The remaining one-time step is GitHub device authentication by the repository owner and publishing with the official `mcp-publisher` CLI. See [PUBLISH-MCP.md](./PUBLISH-MCP.md) for the Windows steps. Complete the live MCP POST handshake test before publishing. See [Glama listing instructions](./PUBLISH-MCP.md#list-the-hosted-server-on-glama) for the hosted connector directory.
+The repository's remote-only `server.json` is published to the official MCP Registry as active release **1.1.1**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+
+The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). Glama currently displays **Not tested**; the Cline-specific first-install test remains unchecked.
+
+**Hosting note:** the live website's static `/server.json`, AI Catalog and Server Card still return version 1.1.0, and the latest GitHub Actions probe of `https://www.crytoedge.xyz/api/mcp` timed out. The Registry listing is published, but the live site deployment and MCP endpoint still need a successful external check before claiming full end-to-end availability.
 
 ## Public Agent Activity API
 
