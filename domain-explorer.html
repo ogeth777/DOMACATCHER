@@ -12,6 +12,27 @@
   <meta property="og:description" content="A searchable, machine-readable view of the shared DOMA CATCHER game catalog.">
   <meta property="og:url" content="https://www.crytoedge.xyz/domain-explorer.html">
   <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "DOMA CATCHER Game Domain Explorer",
+    "url": "https://www.crytoedge.xyz/domain-explorer.html",
+    "description": "Explore the shared DOMA CATCHER game domain catalog by category and virtual game points.",
+    "mainEntity": {
+      "@type": "Dataset",
+      "name": "DOMA CATCHER Shared Game Domain Catalog",
+      "description": "A read-only dataset of virtual in-game domain items, categories and scoring values. It does not list real domains for sale or report ownership, market prices or valuations.",
+      "keywords": ["DOMA CATCHER", "Doma community game", "Web3 domain arcade", "virtual game points"],
+      "isAccessibleForFree": true,
+      "distribution": {
+        "@type": "DataDownload",
+        "contentUrl": "https://www.crytoedge.xyz/api/domain-catalog",
+        "encodingFormat": "application/json"
+      }
+    }
+  }
+  </script>
   <style>
     :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--panel2:#0c1524;--line:#253750;--text:#edf4ff;--muted:#90a2ba;--cyan:#65e8f7;--purple:#b99cff;--green:#78e6b7;--red:#ff7e9f;--gold:#f5d879}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -5%,#1b2851 0,transparent 34%),radial-gradient(ellipse at 100% 25%,#073541 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -45,6 +66,11 @@
       <p>Search the same shared catalog used by DOMA CATCHER. Filter game items by category, inspect virtual point rewards and identify hazards. The data is available to both people and MCP-compatible agents.</p>
     </section>
     <div class="notice"><strong>Important:</strong> These domain names and point values belong to the game catalog. They are not real listings, ownership records, domain valuations, market prices or financial data.</div>
+    <section style="max-width:850px;margin:0 0 24px;color:var(--muted)">
+      <h2 style="margin:0 0 8px;color:var(--text);font-size:22px">About the in-game domain catalog</h2>
+      <p style="margin:0 0 10px">The explorer reads the same shared catalog used by the DOMA CATCHER browser game. Common, rare and legendary entries are reward items with different virtual point values. Danger entries are hazards that players should avoid during a round.</p>
+      <p style="margin:0">Search by a domain-name fragment, filter by category, or sort the results. The public JSON API supports the same filters for scripts and AI clients. For MCP setup and browser-play instructions, visit the <a href="/agents.html#mcp">AI Agent Hub</a>. See the <a href="/faq.html">FAQ</a> for details about scoring and gameplay.</p>
+    </section>
     <section class="stats" aria-label="Catalog statistics">
       <div class="stat"><small>CATALOG ENTRIES</small><strong id="totalCount">—</strong></div>
       <div class="stat"><small>COMMON ITEMS</small><strong id="commonCount">—</strong></div>
