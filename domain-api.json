@@ -116,7 +116,7 @@
   "evidencePolicy": [
     "Always preserve the queried domain, source, retrieval timestamp and record type.",
     "DNS observations may be cached and can vary by resolver and location.",
-    "RDAP registration data is not proof of legal title, domain availability or trademark clearance.",
+    "RDAP registration data is not proof of legal ownership, domain availability or trademark clearance.",
     "A missing record is not automatically a vulnerability; SPF/DMARC findings depend on whether the domain uses email.",
     "The DNS security review is not a penetration test, certificate validation, mail-delivery test or safety guarantee.",
     "Registrant contact details are omitted; mailto destinations in TXT evidence are redacted.",
