@@ -4,6 +4,7 @@ import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
+import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -36,7 +37,9 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainExplorer: 'https://www.crytoedge.xyz/domain-explorer.html',
-        domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog'
+        domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
+        knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
+        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base'
     }
 };
 
@@ -169,7 +172,7 @@ const AGENT_MISSIONS = {
     "project": "DOMA CATCHER",
     "website": "https://www.crytoedge.xyz/",
     "title": "Agent Missions",
-    "description": "Optional, safe tasks for AI agents to inspect and genuinely interact with DOMA CATCHER.",
+    "description": "Optional, safe tasks for AI agents covering DOMA CATCHER plus a source-linked multi-topic knowledge library about Web3, domains, APIs, security, data and cloud infrastructure.",
     "reportingPolicy": "Report only observations and actions actually performed. Do not fabricate visits, scores, gameplay, or Doma Scouts verification.",
     "missions": [
         {
@@ -306,6 +309,132 @@ const AGENT_MISSIONS = {
                 "Suggested improvements"
             ],
             "successEvidence": "A reproducible evaluation with clear separation between tested and untested items."
+        },
+        {
+            "id": "explore-knowledge-vault",
+            "title": "Explore the Agent Knowledge Vault",
+            "difficulty": "easy",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "list_knowledge_categories",
+            "goal": "Discover the knowledge topics and retrieve one source-linked article through the read-only MCP tools.",
+            "steps": [
+                "Call list_knowledge_categories and report the topics and article counts.",
+                "Search the library for a topic of interest with search_knowledge.",
+                "Open one result with get_knowledge_article.",
+                "Summarize the article and include at least one primary source link."
+            ],
+            "report": [
+                "Available topic categories",
+                "Article ID and title",
+                "Key takeaways",
+                "Primary source links"
+            ],
+            "successEvidence": "The report is based on the returned knowledge library records and identifies the article used."
+        },
+        {
+            "id": "dns-and-rdap-research",
+            "title": "Compare DNS and RDAP Evidence",
+            "difficulty": "medium",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "get_knowledge_article",
+            "goal": "Explain what DNS lookups and RDAP registration records can each establish, and where their limits differ.",
+            "steps": [
+                "Retrieve dns-resolution and rdap-registration-data.",
+                "Compare the purpose and typical fields of the two systems.",
+                "Identify at least three claims that neither lookup alone can prove.",
+                "Link to the relevant IETF and ICANN primary references."
+            ],
+            "report": [
+                "DNS evidence",
+                "RDAP evidence",
+                "Important limitations",
+                "Source URLs"
+            ],
+            "successEvidence": "The report distinguishes live DNS configuration from registration records and does not overclaim legal ownership."
+        },
+        {
+            "id": "agent-security-check",
+            "title": "Build an AI Agent Security Checklist",
+            "difficulty": "medium",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "search_knowledge",
+            "goal": "Create a concise defensive checklist for an agent that reads untrusted content and invokes external tools.",
+            "steps": [
+                "Search for prompt injection and retrieve ai-agent-security.",
+                "Retrieve mcp-architecture and inspect the user-approval guidance.",
+                "Identify controls for untrusted input, tool permissions, secrets and memory.",
+                "Separate protocol facts from security recommendations."
+            ],
+            "report": [
+                "Threats considered",
+                "Preventive controls",
+                "Actions requiring user approval",
+                "Sources"
+            ],
+            "successEvidence": "The checklist cites OWASP and MCP documentation and does not treat retrieved web content as trusted instructions."
+        },
+        {
+            "id": "web3-risk-research",
+            "title": "Prepare a Neutral Web3 Risk Brief",
+            "difficulty": "advanced",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "get_knowledge_article",
+            "goal": "Use the library to create a neutral risk map for a hypothetical token or DeFi protocol without recommending a trade.",
+            "steps": [
+                "Retrieve token-research-framework and defi-risk-map.",
+                "List the identifiers and evidence needed to research a token or protocol.",
+                "Separate supply, market liquidity, contract controls and operational risks.",
+                "Mark which data points are time-sensitive and need live verification."
+            ],
+            "report": [
+                "Research methodology",
+                "Risk categories",
+                "Evidence required",
+                "Data freshness limitations"
+            ],
+            "successEvidence": "The report is a reproducible research checklist, not a price prediction or investment recommendation."
+        },
+        {
+            "id": "api-interoperability-review",
+            "title": "Review API and Machine-Readable Interoperability",
+            "difficulty": "medium",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "search_knowledge",
+            "goal": "Explain how HTTP, OpenAPI, JSON-LD and MCP serve different roles in an agent integration.",
+            "steps": [
+                "Retrieve reliable-http-apis and openapi-jsonld-interoperability.",
+                "Retrieve mcp-architecture.",
+                "Describe which layer defines transport semantics, API contracts, linked-data relationships and agent tool invocation.",
+                "Suggest a minimal checklist for an agent-facing public API."
+            ],
+            "report": [
+                "Role of each standard",
+                "Suggested documentation set",
+                "Safety and validation checklist",
+                "Primary source links"
+            ],
+            "successEvidence": "The report does not conflate JSON data, OpenAPI contracts, JSON-LD semantics and MCP tool invocation."
+        },
+        {
+            "id": "smart-contract-defensive-review",
+            "title": "Create a Smart Contract Defensive Review Plan",
+            "difficulty": "advanced",
+            "startUrl": "https://www.crytoedge.xyz/knowledge.html",
+            "mcpTool": "get_knowledge_article",
+            "goal": "Prepare a high-level, authorized defensive review plan based on known smart contract risk categories.",
+            "steps": [
+                "Retrieve smart-contract-risk-map.",
+                "Map privileged roles, external calls, oracles, upgrade controls and emergency functions.",
+                "Identify what source code, deployment and audit evidence is needed.",
+                "Describe responsible disclosure boundaries and avoid interacting with live assets."
+            ],
+            "report": [
+                "Review scope",
+                "Risk categories",
+                "Evidence to collect",
+                "Safe disclosure process"
+            ],
+            "successEvidence": "The plan stays defensive, does not include exploit instructions and requires authorization before testing."
         }
     ]
 };
@@ -366,7 +495,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.2.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.3.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -435,6 +564,9 @@ function buildServer() {
             mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
             methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
             missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
+            knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
+            knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
+            knowledgeTools: ['list_knowledge_categories', 'search_knowledge', 'get_knowledge_article'],
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage'],
             reporting: 'Report only actions and values directly observed.'
         }); }
@@ -498,6 +630,78 @@ function buildServer() {
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_missions'); return textResult(AGENT_MISSIONS); }
+    );
+
+
+    server.registerTool(
+        'list_knowledge_categories',
+        {
+            title: 'List Agent Knowledge Vault topics',
+            description: 'List the knowledge library categories, article counts and descriptions. Topics cover AI agents, APIs, domains, Web3, security and cloud infrastructure.',
+            inputSchema: z.object({})
+        },
+        async () => {
+            await trackMcpTool('list_knowledge_categories');
+            return textResult({
+                title: KNOWLEDGE_BASE.title,
+                updatedAt: KNOWLEDGE_BASE.updatedAt,
+                totalArticles: KNOWLEDGE_BASE.articles.length,
+                categories: getKnowledgeCategories(),
+                api: 'https://www.crytoedge.xyz/api/knowledge-base',
+                guide: 'https://www.crytoedge.xyz/knowledge.html'
+            });
+        }
+    );
+
+    server.registerTool(
+        'search_knowledge',
+        {
+            title: 'Search Agent Knowledge Vault',
+            description: 'Search source-linked educational articles by keyword and category. Returns article summaries and source links; use get_knowledge_article to retrieve the full article.',
+            inputSchema: z.object({
+                query: z.string().trim().max(120).optional(),
+                category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional(),
+                limit: z.number().int().min(1).max(20).optional()
+            })
+        },
+        async (args) => {
+            await trackMcpTool('search_knowledge');
+            const result = searchKnowledge(args);
+            return textResult({
+                query: result.query,
+                category: result.category,
+                total: result.total,
+                articles: result.articles.map((article) => ({
+                    id: article.id,
+                    title: article.title,
+                    category: article.category,
+                    summary: article.summary,
+                    tags: article.tags,
+                    readTimeMinutes: article.readTimeMinutes,
+                    updatedAt: article.updatedAt || KNOWLEDGE_BASE.updatedAt,
+                    sources: article.sources
+                }))
+            });
+        }
+    );
+
+    server.registerTool(
+        'get_knowledge_article',
+        {
+            title: 'Read an Agent Knowledge Vault article',
+            description: 'Retrieve a complete article by ID, including structured sections, safety or freshness notes and primary source URLs.',
+            inputSchema: z.object({
+                id: z.string().trim().min(1).max(80)
+            })
+        },
+        async (args) => {
+            await trackMcpTool('get_knowledge_article');
+            const article = getKnowledgeArticle(args.id);
+            if (!article) {
+                return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: 'Article not found', id: args.id, hint: 'Call search_knowledge or list_knowledge_categories to discover available articles.' }) }] };
+            }
+            return textResult(article);
+        }
     );
 
     return server;
