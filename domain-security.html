@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>DNS Security Audit | SPF, DMARC, CAA & DNSSEC Evidence</title>
+  <meta name="description" content="Review public DNS email-authentication and security records: MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting. Read-only evidence with clear limitations.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-security.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DNS Security Audit — DOMA CATCHER">
+  <meta property="og:description" content="A read-only review of public DNS security and email-authentication evidence for a domain.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/domain-security.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/domain-api.json">
+  <link rel="alternate" type="application/json" href="/agent.json">
+  <link rel="alternate" type="text/markdown" href="/llms.txt">
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">
+  <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"DOMA CATCHER DNS Security Audit","url":"https://www.crytoedge.xyz/domain-security.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"A read-only DNS evidence review for mail authentication and selected domain security records.","featureList":["MX lookup","SPF record review","DMARC policy review","CAA records","DS and resolver DNSSEC indication","MTA-STS discovery","SMTP TLS reporting discovery"]}
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#253750;--text:#edf4ff;--muted:#90a2ba;--cyan:#65e8f7;--purple:#b99cff;--green:#78e6b7;--gold:#f5d879;--red:#ff8fa8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -5%,#1b2851 0,transparent 34%),radial-gradient(ellipse at 100% 25%,#073541 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid #ffffff18}.brand{color:var(--text);font-weight:850;letter-spacing:.05em;text-decoration:none}.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.nav a{color:var(--muted);text-decoration:none}.hero{padding:52px 0 24px;max-width:850px}.eyebrow{color:var(--green);font:700 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}.hero p{color:var(--muted);font-size:17px}
+    .panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#111e32,#0b1423);padding:22px;box-shadow:0 20px 70px #0004}.form{display:grid;grid-template-columns:1fr auto;gap:10px}.field{width:100%;min-height:48px;padding:11px 14px;border:1px solid #344761;border-radius:10px;background:#080f1d;color:var(--text);font:inherit}.field:focus{outline:2px solid var(--cyan);outline-offset:2px}.btn{min-height:45px;padding:10px 16px;border:1px solid #398b99;border-radius:10px;background:linear-gradient(110deg,#164a5b,#253768);color:#eff8ff;font-weight:750;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.muted{color:var(--muted)}.small{font-size:12px}.status{min-height:24px;margin:12px 0;color:var(--green);font-size:13px}.status.error{color:var(--red)}
+    .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.summary>div{border:1px solid var(--line);border-radius:11px;background:#0b1525;padding:13px}.summary strong{display:block;font:800 26px ui-monospace,monospace}.summary span{font-size:11px;color:var(--muted)}.finding{padding:15px 0;border-top:1px solid #26384d}.finding:first-child{border-top:0}.badge{display:inline-block;margin-right:8px;border:1px solid #435773;border-radius:999px;padding:2px 8px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.pass{color:var(--green);border-color:#34634f}.warning{color:var(--gold);border-color:#74633d}.info{color:#a7c7e9}.unknown{color:#d5b9ff;border-color:#654e82}.pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #26384d;border-radius:10px;background:#070d17;color:#dce7ff;font:12px/1.65 ui-monospace,monospace}.copyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 8px}.copy{border:1px solid #45516d;border-radius:8px;background:#1e2940;color:var(--text);padding:7px 10px;cursor:pointer}.notice{margin:18px 0;padding:13px 15px;border:1px solid #5c5232;border-radius:11px;background:#211e16;color:#e5d39a;font-size:13px}.footer{border-top:1px solid #ffffff18;margin-top:36px;padding:24px 0 42px;color:#8192a9;font-size:12px}
+    @media(max-width:680px){.top{align-items:flex-start;flex-direction:column}.form{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><a class="brand" href="/">DOMA CATCHER / DNS SECURITY</a><nav class="nav" aria-label="Main navigation"><a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/knowledge.html">Knowledge Vault</a><a href="/">Game</a></nav></header>
+    <section class="hero">
+      <span class="eyebrow">Public DNS evidence · Read-only</span>
+      <h1>DNS Security Audit</h1>
+      <p>Review selected DNS records that relate to email authentication, certificate-authority policy and DNSSEC delegation. The report links every finding to the records used as evidence and separates warnings from optional features.</p>
+    </section>
+    <section class="panel">
+      <h2>Audit a domain</h2>
+      <form id="auditForm" class="form"><input id="domainInput" class="field" value="example.com" placeholder="example.com" required autocomplete="url"><button class="btn" id="auditButton" type="submit">Run DNS audit</button></form>
+      <p class="small muted">Checks: MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting. No changes are made to the domain.</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div id="summary" class="summary" hidden></div>
+      <div id="findings" aria-live="polite"></div>
+      <details style="margin-top:16px"><summary>Show raw DNS evidence (JSON)</summary><pre class="pre" id="evidence"></pre></details>
+    </section>
+    <section class="panel" style="margin-top:18px">
+      <h2>Run it from an AI agent</h2>
+      <p class="muted">MCP provides a structured finding list and source URLs. The same report is available through a public JSON endpoint.</p>
+      <div class="copyrow"><strong>MCP tool arguments</strong><button class="copy" data-copy="mcpExample">Copy</button></div>
+      <pre class="pre" id="mcpExample">{"domain":"example.com"}</pre>
+      <div class="copyrow"><strong>HTTP endpoint</strong><button class="copy" data-copy="httpExample">Copy</button></div>
+      <pre class="pre" id="httpExample">GET https://www.crytoedge.xyz/api/domain-security?domain=example.com</pre>
+      <p class="small">MCP tool: <code>audit_domain_dns_security</code>. Contract: <a href="/domain-api.json">domain-api.json</a>.</p>
+      <div class="actions"><a class="btn" href="/domain-api.json">Read API contract</a><a class="btn" href="/api/domain-security?domain=example.com">Open example JSON</a><a class="btn" href="/agents.html#mcp">Connect MCP</a></div>
+    </section>
+    <aside class="notice">This is not a penetration test, vulnerability scan, certificate validation, email-delivery test or guarantee that a domain or website is safe. The audit does not fully evaluate SPF includes, DMARC alignment, MTA-STS policy files, TLS-report delivery or the complete DNSSEC chain. Missing optional records are not automatically vulnerabilities.</aside>
+    <footer class="footer">DOMA CATCHER · <a href="/knowledge/ai-agent-security.html">Agent security guide</a> · <a href="/knowledge/dns-resolution.html">DNS guide</a> · <a href="/domain-intelligence.html">Domain Intelligence Lab</a> · <a href="/agents.html">Agent Hub</a></footer>
+  </main>
+  <script>
+    const form=document.getElementById('auditForm');
+    const input=document.getElementById('domainInput');
+    const button=document.getElementById('auditButton');
+    const status=document.getElementById('status');
+    const summary=document.getElementById('summary');
+    const findings=document.getElementById('findings');
+    const evidence=document.getElementById('evidence');
+    function addLine(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p);}
+    function render(data){summary.hidden=false;summary.replaceChildren();[['pass','Pass'],['warning','Warnings'],['info','Informational'],['unknown','Unknown']].forEach(([key,label])=>{const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=data.summary[key]??0;const span=document.createElement('span');span.textContent=label;box.append(strong,span);summary.append(box);});findings.replaceChildren();for(const item of data.findings||[]){const section=document.createElement('article');section.className='finding';const badge=document.createElement('span');badge.className='badge '+item.severity;badge.textContent=item.severity;const title=document.createElement('strong');title.textContent=item.title;section.append(badge,title);addLine(section,item.detail);const ref=document.createElement('p');ref.className='small muted';ref.textContent='Evidence: '+(item.evidence||[]).join(', ');section.append(ref);findings.append(section);}evidence.textContent=JSON.stringify({checkedAt:data.checkedAt,checks:data.checks,evidence:data.evidence,limitations:data.limitations,sources:data.sources},null,2);}
+    async function runAudit(){status.className='status';status.textContent='Checking public DNS records…';button.disabled=true;summary.hidden=true;findings.replaceChildren();evidence.textContent='';try{const url=new URL('/api/domain-security',window.location.origin);url.searchParams.set('domain',input.value.trim());const response=await fetch(url,{headers:{Accept:'application/json'}});const data=await response.json();if(!response.ok||data.ok!==true)throw new Error(data.error||'Audit failed.');render(data);status.textContent='DNS evidence retrieved. Checked at '+data.checkedAt+'.';}catch(error){status.className='status error';status.textContent=error.message||'Audit failed.';}finally{button.disabled=false;}}
+    form.addEventListener('submit',event=>{event.preventDefault();runAudit();});
+    document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const el=document.getElementById(button.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1400);}catch{button.textContent='Select and copy';}}));
+    runAudit();
+  </script>
+  <script defer src="/analytics.js"></script>
+</body>
+</html>

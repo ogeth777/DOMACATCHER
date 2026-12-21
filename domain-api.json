@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "DOMA CATCHER Domain Intelligence APIs",
+  "description": "Read-only public DNS and RDAP evidence lookups plus a limited DNS security-record review. These services do not modify domain settings.",
+  "updatedAt": "2026-12-21",
+  "pages": {
+    "domainIntelligence": "https://www.crytoedge.xyz/domain-intelligence.html",
+    "dnsSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
+    "agentHub": "https://www.crytoedge.xyz/agents.html",
+    "knowledgeDns": "https://www.crytoedge.xyz/knowledge/dns-resolution.html",
+    "knowledgeRdap": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html"
+  },
+  "http": {
+    "domainSnapshot": {
+      "method": "GET",
+      "path": "/api/domain-intel",
+      "parameters": {
+        "domain": {
+          "type": "string",
+          "required": true,
+          "description": "Hostname only; do not include scheme, path, port or credentials."
+        },
+        "type": {
+          "type": "array<string>",
+          "required": false,
+          "maximumItems": 5,
+          "allowed": [
+            "A",
+            "AAAA",
+            "CAA",
+            "CNAME",
+            "MX",
+            "NS",
+            "SOA",
+            "SRV",
+            "TXT",
+            "HTTPS",
+            "SVCB"
+          ],
+          "default": [
+            "A",
+            "AAAA",
+            "MX",
+            "NS",
+            "TXT"
+          ]
+        }
+      },
+      "example": "https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT",
+      "output": "JSON with dns.recordSets, rdap metadata, queriedAt and an explicit disclaimer."
+    },
+    "dnsSecurityAudit": {
+      "method": "GET",
+      "path": "/api/domain-security",
+      "parameters": {
+        "domain": {
+          "type": "string",
+          "required": true,
+          "description": "Hostname only; do not include scheme, path, port or credentials."
+        }
+      },
+      "example": "https://www.crytoedge.xyz/api/domain-security?domain=example.com",
+      "output": "JSON with evidence, findings, summary counts, limitations and RFC source URLs."
+    }
+  },
+  "mcp": {
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "transport": "Streamable HTTP",
+    "version": "1.5.0",
+    "tools": [
+      {
+        "name": "lookup_domain_dns",
+        "input": {
+          "domain": "example.com",
+          "recordTypes": [
+            "A",
+            "AAAA",
+            "MX",
+            "NS",
+            "TXT"
+          ]
+        },
+        "purpose": "Query public DNS-over-HTTPS answers."
+      },
+      {
+        "name": "lookup_domain_rdap",
+        "input": {
+          "domain": "example.com"
+        },
+        "purpose": "Discover and query the relevant RDAP service through IANA bootstrap."
+      },
+      {
+        "name": "get_domain_snapshot",
+        "input": {
+          "domain": "example.com",
+          "recordTypes": [
+            "A",
+            "AAAA",
+            "MX",
+            "NS",
+            "TXT"
+          ]
+        },
+        "purpose": "Combine DNS and RDAP evidence."
+      },
+      {
+        "name": "audit_domain_dns_security",
+        "input": {
+          "domain": "example.com"
+        },
+        "purpose": "Review selected DNS security and email-authentication records."
+      }
+    ],
+    "allTools": "See /agent.json and use MCP tools/list for the complete current tool list."
+  },
+  "evidencePolicy": [
+    "Always preserve the queried domain, source, retrieval timestamp and record type.",
+    "DNS observations may be cached and can vary by resolver and location.",
+    "RDAP registration data is not proof of legal title, domain availability or trademark clearance.",
+    "A missing record is not automatically a vulnerability; SPF/DMARC findings depend on whether the domain uses email.",
+    "The DNS security review is not a penetration test, certificate validation, mail-delivery test or safety guarantee.",
+    "Registrant contact details are omitted; mailto destinations in TXT evidence are redacted.",
+    "Do not infer that a page view or MCP tool call is a verified Doma Scouts visit."
+  ],
+  "sources": [
+    "https://data.iana.org/rdap/dns.json",
+    "https://www.rfc-editor.org/rfc/rfc1034/",
+    "https://www.rfc-editor.org/rfc/rfc1035/",
+    "https://www.rfc-editor.org/rfc/rfc7208",
+    "https://www.rfc-editor.org/rfc/rfc7489",
+    "https://www.rfc-editor.org/rfc/rfc8659",
+    "https://www.rfc-editor.org/rfc/rfc8461",
+    "https://www.rfc-editor.org/rfc/rfc8460",
+    "https://www.rfc-editor.org/rfc/rfc4034"
+  ]
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>Domain Intelligence Lab | DNS & RDAP Lookup</title>
+  <meta name="description" content="Research a domain with live DNS and RDAP evidence. Inspect records, registration status, nameservers, events and data sources through agent-ready APIs and MCP tools.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-intelligence.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Domain Intelligence Lab — DOMA CATCHER">
+  <meta property="og:description" content="A read-only DNS and RDAP research lab with structured evidence for people and AI agents.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/domain-intelligence.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="alternate" type="application/json" href="/domain-api.json">
+  <link rel="alternate" type="application/json" href="/agent.json">
+  <link rel="alternate" type="text/markdown" href="/llms.txt">
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">
+  <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"DOMA CATCHER Domain Intelligence Lab","url":"https://www.crytoedge.xyz/domain-intelligence.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Read-only public DNS and RDAP evidence lookup for domain research.","featureList":["DNS record lookup","IANA RDAP bootstrap and registration metadata","Combined DNS and RDAP snapshot","Machine-readable JSON API","Read-only MCP tools"]}
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#253750;--text:#edf4ff;--muted:#90a2ba;--cyan:#65e8f7;--purple:#b99cff;--green:#78e6b7;--gold:#f5d879;--red:#ff8fa8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -5%,#1b2851 0,transparent 34%),radial-gradient(ellipse at 100% 25%,#073541 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}a:hover{color:#fff}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid #ffffff18}.brand{color:var(--text);font-weight:850;letter-spacing:.05em;text-decoration:none}.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.nav a{color:var(--muted);text-decoration:none}.hero{padding:52px 0 24px;max-width:820px}.eyebrow{color:var(--green);font:700 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}.hero p{color:var(--muted);font-size:17px}
+    .panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#111e32,#0b1423);padding:22px;box-shadow:0 20px 70px #0004}.form{display:grid;grid-template-columns:1fr auto;gap:10px}.field{width:100%;min-height:48px;padding:11px 14px;border:1px solid #344761;border-radius:10px;background:#080f1d;color:var(--text);font:inherit}.field:focus{outline:2px solid var(--cyan);outline-offset:2px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 16px;border:1px solid #3c5976;border-radius:10px;background:#172842;color:#eff8ff;text-decoration:none;font-weight:750;cursor:pointer}.btn.primary{border-color:#398b99;background:linear-gradient(110deg,#164a5b,#253768)}.btn:disabled{opacity:.55;cursor:wait}.muted{color:var(--muted)}.small{font-size:12px}.types{display:flex;gap:12px;flex-wrap:wrap;margin:13px 0;color:#c9d6e8;font-size:13px}.types label{display:flex;gap:6px;align-items:center}.status{min-height:24px;margin:12px 0;color:var(--green);font-size:13px}.status.error{color:var(--red)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.card{min-width:0;border:1px solid var(--line);border-radius:14px;background:#0d1728;padding:18px}.card h2{margin:0 0 12px;font-size:18px}.record{padding:10px 0;border-top:1px solid #26384d;overflow-wrap:anywhere}.record:first-child{border-top:0}.tag{display:inline-block;padding:3px 8px;border:1px solid #38516d;border-radius:999px;color:#c4d8ee;font-size:11px}.pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #26384d;border-radius:10px;background:#070d17;color:#dce7ff;font:12px/1.65 ui-monospace,monospace}.copyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 8px}.copy{border:1px solid #45516d;border-radius:8px;background:#1e2940;color:var(--text);padding:7px 10px;cursor:pointer}.notice{margin:18px 0;padding:13px 15px;border:1px solid #5c5232;border-radius:11px;background:#211e16;color:#e5d39a;font-size:13px}.footer{border-top:1px solid #ffffff18;margin-top:36px;padding:24px 0 42px;color:#8192a9;font-size:12px}
+    @media(max-width:680px){.top{align-items:flex-start;flex-direction:column}.form{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><a class="brand" href="/">DOMA CATCHER / DOMAIN INTELLIGENCE</a><nav class="nav" aria-label="Main navigation"><a href="/agents.html">Agent Hub</a><a href="/domain-security.html">DNS Security Audit</a><a href="/knowledge.html">Knowledge Vault</a><a href="/">Game</a></nav></header>
+    <section class="hero">
+      <span class="eyebrow">Read-only evidence · DNS + RDAP</span>
+      <h1>Domain Intelligence Lab</h1>
+      <p>Inspect a hostname using public DNS-over-HTTPS answers and registration data from the authoritative RDAP service discovered through IANA bootstrap. Results include sources and observation times so an agent can cite what it actually checked.</p>
+    </section>
+    <section class="panel" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Research a domain</h2>
+      <form class="form" id="lookupForm"><input class="field" id="domainInput" name="domain" value="example.com" placeholder="example.com" autocomplete="url" required><button class="btn primary" id="lookupButton" type="submit">Run DNS + RDAP lookup</button></form>
+      <div class="types" aria-label="DNS record types">
+        <label><input type="checkbox" name="recordType" value="A" checked> A</label>
+        <label><input type="checkbox" name="recordType" value="AAAA" checked> AAAA</label>
+        <label><input type="checkbox" name="recordType" value="MX" checked> MX</label>
+        <label><input type="checkbox" name="recordType" value="NS" checked> NS</label>
+        <label><input type="checkbox" name="recordType" value="TXT" checked> TXT</label>
+        <label><input type="checkbox" name="recordType" value="CAA"> CAA</label>
+        <label><input type="checkbox" name="recordType" value="SOA"> SOA</label>
+      </div>
+      <p class="small muted">Select 1–5 record types. A lookup is read-only and does not change DNS, registrar data or domain settings.</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="grid" id="results" aria-live="polite"></div>
+    </section>
+    <section class="panel" style="margin-top:18px">
+      <h2>Call it from an AI agent</h2>
+      <p class="muted">Use the MCP tool for structured agent workflows, or call the same-origin JSON endpoint from a normal HTTP client.</p>
+      <div class="copyrow"><strong>MCP tool arguments</strong><button class="copy" data-copy="mcpExample">Copy</button></div>
+      <pre class="pre" id="mcpExample">{
+  "domain": "example.com",
+  "recordTypes": ["A", "AAAA", "MX", "NS", "TXT"]
+}</pre>
+      <div class="copyrow"><strong>HTTP endpoint</strong><button class="copy" data-copy="httpExample">Copy</button></div>
+      <pre class="pre" id="httpExample">GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com&amp;type=A&amp;type=AAAA&amp;type=MX&amp;type=NS&amp;type=TXT</pre>
+      <p class="small">MCP tools: <code>lookup_domain_dns</code>, <code>lookup_domain_rdap</code>, <code>get_domain_snapshot</code>. Contract: <a href="/domain-api.json">domain-api.json</a>.</p>
+      <div class="actions"><a class="btn" href="/domain-api.json">Read API contract</a><a class="btn" href="/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT">Open example JSON</a><a class="btn" href="/agents.html#mcp">Connect MCP</a></div>
+    </section>
+    <aside class="notice">Important limits: DNS answers can be cached or vary by resolver. RDAP provides registration data, not legal title or a definitive availability check. Neither lookup alone proves who controls a domain or whether a website is safe. See the source links in every result and verify important decisions with the relevant registry or authoritative DNS operator.</aside>
+    <footer class="footer">DOMA CATCHER · <a href="/knowledge/dns-resolution.html">DNS guide</a> · <a href="/knowledge/rdap-registration-data.html">RDAP guide</a> · <a href="/domain-security.html">DNS security audit</a> · <a href="/agents.html">Agent Hub</a></footer>
+  </main>
+  <script>
+    const form=document.getElementById('lookupForm');
+    const input=document.getElementById('domainInput');
+    const button=document.getElementById('lookupButton');
+    const status=document.getElementById('status');
+    const results=document.getElementById('results');
+    const esc=(value)=>String(value??'');
+    function card(title,body){const el=document.createElement('article');el.className='card';const h=document.createElement('h2');h.textContent=title;el.append(h);el.append(body);return el;}
+    function line(label,value){const el=document.createElement('div');el.className='record';const b=document.createElement('strong');b.textContent=label+': ';el.append(b,document.createTextNode(esc(value)));return el;}
+    function link(url,label){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a;}
+    function renderDns(dns){const body=document.createElement('div');body.append(line('Resolver',dns.resolver),line('Observed at',dns.queriedAt));for(const set of dns.recordSets||[]){const group=document.createElement('div');group.className='record';const h=document.createElement('strong');h.textContent=set.type+' · '+set.status;group.append(h);if(!set.records?.length){group.append(document.createTextNode(' — no answer records'));}for(const rec of set.records||[]){const p=document.createElement('div');p.className='small';p.textContent=rec.name+' · TTL '+rec.ttl+' · '+rec.data;group.append(p);}body.append(group);}body.append(line('Notes',(dns.notes||[]).join(' ')));return body;}
+    function renderRdap(rdap){const body=document.createElement('div');body.append(line('Registry record found',rdap.found?'Yes':'No'));body.append(line('Registered name',rdap.registeredName||rdap.domain));body.append(line('Statuses',(rdap.statuses||[]).join(', ')||'Not supplied'));body.append(line('Nameservers',(rdap.nameservers||[]).join(', ')||'Not supplied'));body.append(line('DNSSEC delegation signed',rdap.dnssec===null?'Not supplied':String(rdap.dnssec)));body.append(line('Events',(rdap.events||[]).map(e=>e.action+': '+e.date).join('; ')||'Not supplied'));if(rdap.reason)body.append(line('Note',rdap.reason));body.append(line('Observed at',rdap.queriedAt));if(rdap.source){body.append(document.createElement('br'),link(rdap.source,'Open authoritative RDAP response'));}if(rdap.privacy)body.append(line('Privacy',rdap.privacy));return body;}
+    function renderSnapshot(data){results.replaceChildren();if(data.dns)results.append(card('DNS evidence',renderDns(data.dns)));if(data.rdap)results.append(card('RDAP registration evidence',renderRdap(data.rdap)));if(data.disclaimer){const note=document.createElement('p');note.className='small muted';note.textContent=data.disclaimer;results.append(note);}}
+    async function runLookup(){status.className='status';status.textContent='Querying DNS and RDAP sources…';button.disabled=true;results.replaceChildren();try{const selected=[...document.querySelectorAll('input[name="recordType"]:checked')].map(e=>e.value);if(selected.length<1||selected.length>5)throw new Error('Choose between one and five DNS record types.');const url=new URL('/api/domain-intel',window.location.origin);url.searchParams.set('domain',input.value.trim());selected.forEach(type=>url.searchParams.append('type',type));const response=await fetch(url,{headers:{Accept:'application/json'}});const data=await response.json();if(!response.ok||data.ok!==true)throw new Error(data.error||'Lookup failed.');renderSnapshot(data);status.textContent='Evidence retrieved from the public DNS resolver and the domain registry. Observation time: '+data.queriedAt;}catch(error){status.className='status error';status.textContent=error.message||'Lookup failed.';}finally{button.disabled=false;}}
+    form.addEventListener('submit',event=>{event.preventDefault();runLookup();});
+    document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const el=document.getElementById(button.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1400);}catch{button.textContent='Select and copy';}}));
+    runLookup();
+  </script>
+  <script defer src="/analytics.js"></script>
+</body>
+</html>
