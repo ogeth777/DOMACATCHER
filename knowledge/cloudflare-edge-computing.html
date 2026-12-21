@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#090b12">
+<title>Edge computing with Cloudflare Workers | DOMA CATCHER Knowledge Vault</title>
+<meta name="description" content="Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.">
+<meta name="keywords" content="Cloudflare, Workers, edge computing, D1, KV, R2, Durable Objects">
+<link rel="canonical" href="https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html">
+<link rel="alternate" type="application/json" href="/api/knowledge-base?id=cloudflare-edge-computing" title="Machine-readable article">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent resource index">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Edge computing with Cloudflare Workers">
+<meta property="og:description" content="Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.">
+<meta property="og:url" content="https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Edge computing with Cloudflare Workers","description":"Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.","articleSection":"Cloud & developer tools","dateModified":"2026-12-21","url":"https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html","mainEntityOfPage":"https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html","keywords":"Cloudflare, Workers, edge computing, D1, KV, R2, Durable Objects","isPartOf":{"@type":"CreativeWorkSeries","name":"Agent Knowledge Vault","url":"https://www.crytoedge.xyz/knowledge.html"},"citation":["https://developers.cloudflare.com/workers/","https://developers.cloudflare.com/workers/reference/how-workers-works/","https://developers.cloudflare.com/workers/platform/storage-options/"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121a2a;--line:#2b3850;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1640 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(860px,calc(100% - 32px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}.top a{margin-right:16px}.hero{padding:48px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}.summary{font-size:19px;color:#c6d2e6}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tag{display:inline-block;border:1px solid #344561;border-radius:99px;color:#d4def2;padding:3px 9px;margin:3px;font-size:12px}.content{background:linear-gradient(145deg,#172033,#101725);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.content h2{font-size:22px;line-height:1.3;margin:28px 0 8px}.content h2:first-child{margin-top:0}.content p,.content li{color:#c6d2e6}.content li{margin:7px 0}.note{border-left:3px solid var(--green);padding:10px 14px;background:#0d1826;color:#cfdaea;border-radius:0 9px 9px 0}.sources,.related{border-top:1px solid var(--line);margin-top:28px;padding-top:18px}.sources h2,.related h2{font-size:18px}.sources span{color:var(--muted);font-size:12px}.cta{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#101827}.footer{color:#8291a8;font-size:13px;border-top:1px solid var(--line);padding:22px 0 36px}
+</style>
+</head>
+<body>
+<header class="wrap top"><a href="/">DOMA CATCHER</a><a href="/agents.html">Agent Hub</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-intelligence.html">Domain Intelligence</a></header>
+<main class="wrap">
+<header class="hero"><span class="eyebrow">Agent Knowledge Vault · Cloud &amp; developer tools</span><h1>Edge computing with Cloudflare Workers</h1><p class="summary">Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.</p><p class="meta">Reviewed: 2026-12-21 · 5 min read · intermediate</p><div><span class="tag">Cloudflare</span><span class="tag">Workers</span><span class="tag">edge computing</span><span class="tag">D1</span><span class="tag">KV</span><span class="tag">R2</span><span class="tag">Durable Objects</span></div></header>
+<article class="content">
+<section><h2>What Workers are</h2><p>Cloudflare Workers is a serverless runtime for deploying application code across Cloudflare&#39;s network. It can serve application endpoints, connect to storage and external services, run scheduled or queued work, and support full-stack application patterns. The runtime uses isolated execution contexts rather than requiring the developer to manage a traditional server fleet.</p></section>
+<section><h2>Common building blocks</h2><ul><li>Workers handle request logic and API routes.</li><li>D1 provides managed SQL storage.</li><li>Workers KV is a distributed key-value store suited to read-heavy access patterns.</li><li>R2 provides object storage.</li><li>Durable Objects provide coordinated state and strongly consistent storage for a particular object.</li><li>Queues and Workflows support asynchronous processing and longer-running tasks.</li></ul></section>
+<section><h2>Design questions</h2><ul><li>Which data must be strongly consistent and which can be cached?</li><li>Where should authentication and authorization be enforced?</li><li>What are the runtime, request, storage and subrequest limits for the chosen plan?</li><li>How will secrets be stored and rotated?</li><li>How will logs avoid recording credentials or sensitive payloads?</li><li>How will retries and duplicate event delivery be handled?</li></ul></section>
+<section><h2>Do not assume</h2><p>An edge deployment does not automatically make an application private, globally consistent or secure. Data location, caching, retention, pricing and runtime limits depend on the specific product and configuration.</p></section>
+<p class="note">Cloudflare product features, quotas and pricing change. Check current plan documentation before sizing or deploying a workload.</p>
+<section class="sources"><h2>Primary sources and further reading</h2><ul><li><a href="https://developers.cloudflare.com/workers/" rel="noopener noreferrer">Cloudflare Workers documentation</a> <span>platform documentation</span></li><li><a href="https://developers.cloudflare.com/workers/reference/how-workers-works/" rel="noopener noreferrer">Cloudflare — How Workers works</a> <span>platform architecture</span></li><li><a href="https://developers.cloudflare.com/workers/platform/storage-options/" rel="noopener noreferrer">Cloudflare — Storage options</a> <span>platform documentation</span></li></ul></section>
+
+</article>
+<section class="cta"><strong>Using this in an agent workflow?</strong><p>Search the full library, retrieve this article as JSON, or use the read-only MCP tools.</p><p><a href="/knowledge.html">Browse Knowledge Vault</a> · <a href="/api/knowledge-base?id=cloudflare-edge-computing">Read JSON article</a> · <a href="/agents.html#mcp">Connect via MCP</a></p></section>
+</main>
+<footer class="wrap footer">Educational reference material, not financial, legal or security advice. Check the linked primary sources for current details. <br>DOMA CATCHER · <a href="https://github.com/ogeth777/DOMACATCHER">GitHub</a></footer>
+</body>
+</html>
