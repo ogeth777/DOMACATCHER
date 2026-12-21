@@ -835,6 +835,7 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 .game-menu-leaderboard { width: 100%; }
 .game-menu-mission {
     grid-column: 1 / -1;
+    grid-template-columns: 39px minmax(0, 1fr) auto 18px;
     align-items: center;
     border-color: rgba(113, 109, 239, .4);
     background: linear-gradient(105deg, rgba(35, 115, 145, .18), rgba(53, 52, 121, .22), rgba(12, 22, 43, .96));
@@ -881,6 +882,7 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     .game-menu-close { top: 17px; right: 16px; width: 34px; height: 34px; }
     .game-menu-links { grid-template-columns: 1fr; gap: 8px; }
     .game-menu-link { min-height: 62px; padding: 9px 11px; grid-template-columns: 35px minmax(0, 1fr) 18px; border-radius: 13px; }
+    .game-menu-mission { grid-template-columns: 35px minmax(0, 1fr) auto 18px; }
     .game-menu-icon { width: 35px; height: 35px; border-radius: 10px; }
     .game-menu-icon svg { width: 17px; height: 17px; }
     .game-menu-text strong { font-size: 11px; }
