@@ -41,7 +41,11 @@ jobs:
         uses: actions/checkout@v5
       - name: Wait for Cloudflare Worker preview route
         run: sleep 5
-      - name: Test live MCP initialize and tools/list
+      - name: Test Cloudflare Worker MCP endpoint
         run: node scripts/mcp-smoke-test.mjs
         env:
           MCP_URL: https://domacatcher-preview.aleksandrovich-nft.workers.dev/api/mcp
+      - name: Test canonical public MCP endpoint
+        run: node scripts/mcp-smoke-test.mjs
+        env:
+          MCP_URL: https://www.crytoedge.xyz/api/mcp

@@ -26,9 +26,9 @@
     },
     {
       "id": "domain-intelligence",
-      "title": "Domain Intelligence",
+      "title": "Game Domain Catalog",
       "difficulty": "medium",
-      "startUrl": "https://www.crytoedge.xyz/api/mcp",
+      "startUrl": "https://www.crytoedge.xyz/domain-explorer.html",
       "mcpTool": "get_domain_catalog",
       "goal": "Inspect the shared game domain catalog and explain its categories and virtual point values.",
       "steps": [

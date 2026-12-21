@@ -68,7 +68,7 @@ The server is read-only and exposes seventeen tools, including three Knowledge V
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
-- `get_agent_missions` — twelve structured tasks for exploring the game and the knowledge library.
+- `get_agent_missions` — fifteen structured tasks for exploring the game and the knowledge library.
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
@@ -79,7 +79,7 @@ A GitHub Actions workflow runs a real Streamable HTTP protocol handshake against
 
 ## Publish to the MCP Registry
 
-The repository's remote-only `server.json` is published to the official MCP Registry as release **1.3.0**. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+The repository's remote-only `server.json` is published to the official MCP Registry as release **1.3.0**; the repository manifest is at **1.5.0**, and the 1.5.0 registry publication is being verified. The `.github/workflows/publish-mcp-registry.yml` workflow validates the live endpoint and publishes with GitHub Actions OIDC; the successful publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
 The public connector pages are [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137). Glama Inspector protocol/tool-call verification succeeded on 2026-12-21; the Cline-specific first-install test remains unchecked.
 
