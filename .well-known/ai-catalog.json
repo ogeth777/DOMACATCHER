@@ -12,7 +12,7 @@
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
       "version": "1.5.0",
-      "description": "Public read-only MCP with 17 tools for a browser game, live DNS/RDAP domain research, DNS security evidence, 15 safe missions and a 14-article source-linked Knowledge Vault.",
+      "description": "17 read-only tools for the browser game, DNS/RDAP research and Knowledge Vault. Production MCP returned HTTP 402 with a $0.001 quote and requires explicit human approval; the game itself is free.",
       "tags": [
         "MCP",
         "Doma",
