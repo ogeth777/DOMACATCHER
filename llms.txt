@@ -1,5 +1,15 @@
 # DOMA CATCHER
 
+## Agent API contract
+
+- OpenAPI 3.1 schema: https://www.crytoedge.xyz/openapi.json
+- Public domain catalog API: https://www.crytoedge.xyz/api/domain-catalog
+- Agent Knowledge Vault API: https://www.crytoedge.xyz/api/knowledge-base
+- Streamable HTTP MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- Machine-readable project manifest: https://www.crytoedge.xyz/agent.json
+
+Use the OpenAPI schema to inspect HTTP paths, query parameters, response shapes and request limits before calling an API. MCP remains the preferred tool interface for agent workflows.
+
 ## Agent Knowledge Vault (multi-topic reference library)
 
 The project now publishes a source-linked, searchable knowledge library for AI agents. It is independent of the DOMA CATCHER game catalog and covers general technical topics.
