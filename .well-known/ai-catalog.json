@@ -32,7 +32,8 @@
         "Cloudflare-Workers",
         "Domain-Intelligence",
         "DNS-over-HTTPS",
-        "DNS-Security-Audit"
+        "DNS-Security-Audit",
+        "AgentRoot"
       ]
     }
   ]
