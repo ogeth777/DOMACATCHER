@@ -1,4 +1,4 @@
-import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
+import { withD3Edge } from "@d3-inc/d3-edge-cloudflare-adapter";
 import {
   getPublicDomainCatalog,
   searchPublicDomainCatalog,
