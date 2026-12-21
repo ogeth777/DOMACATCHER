@@ -1,3 +1,20 @@
+# Explicitly allow verified search crawlers to discover public pages.
+User-agent: KeenableBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Keep all other public content crawlable too.
 User-agent: *
 Allow: /
 
