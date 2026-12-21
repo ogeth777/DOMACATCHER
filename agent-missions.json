@@ -3,7 +3,7 @@
   "project": "DOMA CATCHER",
   "website": "https://www.crytoedge.xyz/",
   "title": "Agent Missions",
-  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER, the source-linked Agent Knowledge Vault and live public DNS/RDAP domain research.",
+  "description": "Optional, safe tasks for AI agents covering DOMA CATCHER, the source-linked Agent Knowledge Vault and read-only public DNS/RDAP/security research.",
   "reportingPolicy": "Report only observations and actions actually performed. Do not fabricate visits, scores, gameplay, or Doma Scouts verification.",
   "missions": [
     {
@@ -323,6 +323,36 @@
         "Use read-only DNS queries only.",
         "Do not make or recommend unapproved DNS changes.",
         "Do not assume DNS records prove ownership or website trustworthiness."
+      ]
+    },
+    {
+      "id": "audit-domain-mail-security",
+      "title": "Audit a Domain's Public DNS and Mail Settings",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-security.html",
+      "mcpTool": "audit_domain_dns_security",
+      "goal": "Use read-only DNS evidence to review a domain's MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records.",
+      "steps": [
+        "Choose a public domain and call audit_domain_dns_security.",
+        "Review the evidence for MX, apex TXT/SPF, _dmarc TXT, CAA, DS, _mta-sts TXT and _smtp._tls TXT.",
+        "Compare each finding with the raw DNS answer, status, TTL and resolver DNSSEC indication.",
+        "Distinguish a missing optional record from an actual policy concern and identify which checks require independent validation.",
+        "Cite the published RFC sources included in the result and state the query timestamp."
+      ],
+      "report": [
+        "Domain and audit timestamp",
+        "MX and email-authentication observations",
+        "CAA and DNSSEC-related observations",
+        "MTA-STS and SMTP TLS reporting observations",
+        "Evidence and standards references",
+        "Limitations and items requiring independent verification"
+      ],
+      "successEvidence": "The report matches the returned DNS evidence, does not call optional missing records vulnerabilities, and does not claim that the domain is secure or unsafe.",
+      "constraints": [
+        "Use public DNS lookups only; do not make DNS, registrar, mail-server or account changes.",
+        "Do not expose or reproduce mailto reporting destinations or registrant contact details.",
+        "Do not describe the audit as a penetration test, vulnerability scan or security guarantee.",
+        "Do not infer legal ownership, domain availability or website trustworthiness."
       ]
     }
   ]
