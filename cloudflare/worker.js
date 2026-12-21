@@ -1,5 +1,5 @@
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { DNS_RECORD_TYPES, DomainInputError, lookupDomainDns, lookupDomainRdap, getDomainSnapshot } from "../domain-intelligence.js";
+import { DNS_RECORD_TYPES, DomainInputError, lookupDomainDns, lookupDomainRdap, getDomainSnapshot, auditDomainDnsSecurity } from "../domain-intelligence.js";
 import {
   getPublicDomainCatalog,
   searchPublicDomainCatalog,
@@ -14,7 +14,7 @@ import {
 
 const SITE_NAME = "DOMA CATCHER";
 const MCP_VERSION = "2025-11-25";
-const SERVER_VERSION = "1.4.0";
+const SERVER_VERSION = "1.5.0";
 const PRODUCTION_ORIGINS = new Set([
   "https://www.crytoedge.xyz",
   "https://crytoedge.xyz"
@@ -46,7 +46,8 @@ const TOOLS = [
   { name: "get_knowledge_article", title: "Read an Agent Knowledge Vault article", description: "Retrieve a complete article by ID, including structured sections, safety or freshness notes and primary source URLs.", inputSchema: { type: "object", properties: { id: { type: "string", minLength: 1, maxLength: 80 } }, required: ["id"], additionalProperties: false } },
   { name: "lookup_domain_dns", title: "Look up public DNS records", description: "Query public DNS-over-HTTPS for a domain. Read-only and limited to five record types per call. This does not establish ownership or safety.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 }, recordTypes: { type: "array", items: { type: "string", enum: DNS_RECORD_TYPES }, minItems: 1, maxItems: 5 } }, required: ["domain"], additionalProperties: false } },
   { name: "lookup_domain_rdap", title: "Look up domain RDAP registration data", description: "Use the IANA RDAP bootstrap to query the relevant registry for public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 } }, required: ["domain"], additionalProperties: false } },
-  { name: "get_domain_snapshot", title: "Get a domain DNS and RDAP snapshot", description: "Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 }, recordTypes: { type: "array", items: { type: "string", enum: DNS_RECORD_TYPES }, minItems: 1, maxItems: 5 } }, required: ["domain"], additionalProperties: false } }
+  { name: "get_domain_snapshot", title: "Get a domain DNS and RDAP snapshot", description: "Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 }, recordTypes: { type: "array", items: { type: "string", enum: DNS_RECORD_TYPES }, minItems: 1, maxItems: 5 } }, required: ["domain"], additionalProperties: false } },
+  { name: "audit_domain_dns_security", title: "Audit public DNS security records", description: "Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Not a security guarantee.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 } }, required: ["domain"], additionalProperties: false } }
 ];
 
 const GAME_RULES = {
@@ -99,7 +100,9 @@ function overview(origin) {
       knowledgeVault: origin + "/knowledge.html",
       knowledgeBaseApi: origin + "/api/knowledge-base",
       domainIntelligenceLab: origin + "/domain-intelligence.html",
-      domainIntelligenceApi: origin + "/api/domain-intel"
+      domainIntelligenceApi: origin + "/api/domain-intel",
+      domainSecurityAudit: origin + "/domain-security.html",
+      domainSecurityApi: origin + "/api/domain-security"
     }
   };
 }
@@ -254,6 +257,7 @@ async function callTool(name, args, env, origin, request, ctx) {
     case "lookup_domain_dns": return await lookupDomainDns(args.domain, args.recordTypes);
     case "lookup_domain_rdap": return await lookupDomainRdap(args.domain);
     case "get_domain_snapshot": return await getDomainSnapshot(args.domain, args.recordTypes);
+    case "audit_domain_dns_security": return await auditDomainDnsSecurity(args.domain);
     case "get_knowledge_article": {
       const article = getKnowledgeArticle(args.id);
       if (!article) return { _mcpIsError: true, error: "Article not found", id: args.id, hint: "Call search_knowledge or list_knowledge_categories to discover available articles." };
@@ -405,6 +409,21 @@ async function handleDomainIntelligence(request) {
   }
 }
 
+async function handleDomainSecurityAudit(request) {
+  const headers = { ...apiCors(request), "Cache-Control": "public, max-age=60, stale-while-revalidate=300" };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: apiCors(request) });
+  if (request.method !== "GET") return json({ ok: false, error: "Method Not Allowed", allowed: ["GET", "OPTIONS"] }, 405, apiCors(request));
+  const url = new URL(request.url);
+  try {
+    const domain = url.searchParams.get("domain") || "";
+    const result = await auditDomainDnsSecurity(domain);
+    return json({ ok: true, ...result }, 200, headers);
+  } catch (error) {
+    const badInput = error instanceof DomainInputError;
+    return json({ ok: false, error: badInput ? error.message : "Domain security audit failed. Retry later." }, badInput ? 400 : 502, apiCors(request));
+  }
+}
+
 async function handleAnalytics(request, env) {
   const headers = apiCors(request);
   const origin = request.headers.get("Origin") || "";
@@ -510,6 +529,7 @@ const domacatcherHandler = {
     if (url.pathname === "/api/domain-catalog") return handleDomainCatalog(request);
     if (url.pathname === "/api/knowledge-base") return handleKnowledgeBase(request);
     if (url.pathname === "/api/domain-intel") return handleDomainIntelligence(request);
+    if (url.pathname === "/api/domain-security") return handleDomainSecurityAudit(request);
     if (url.pathname === "/api/analytics") return handleAnalytics(request, env);
     if (url.pathname === "/api/leaderboard") return handleLeaderboard(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not Found" }, 404, apiCors(request));
