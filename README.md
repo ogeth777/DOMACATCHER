@@ -3,7 +3,9 @@
 A free browser-based Web3 arcade game created for the Doma community.
 
 **Play:** https://www.crytoedge.xyz/  
-**AI agent guide:** https://www.crytoedge.xyz/agents.html  
+**AI agent guide:** https://www.crytoedge.xyz/agents.html
+**Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
+**Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
 **Game Domain Explorer:** https://www.crytoedge.xyz/domain-explorer.html  
 **Public game catalog API:** https://www.crytoedge.xyz/api/domain-catalog  
 **Cline install quickstart:** https://github.com/ogeth777/DOMACATCHER/blob/main/llms-install.md  
@@ -49,7 +51,7 @@ Add it to an MCP-compatible client as a remote Streamable HTTP server. Example c
 }
 ```
 
-The server is read-only and exposes these ten tools:
+The server is read-only and exposes thirteen tools, including three Knowledge Vault tools:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -60,7 +62,10 @@ The server is read-only and exposes these ten tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
-- `get_agent_missions` — six structured tasks for exploring and evaluating the project.
+- `get_agent_missions` — twelve structured tasks for exploring the game and the knowledge library.
+- `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
+- `search_knowledge` — search source-linked articles by keyword and topic.
+- `get_knowledge_article` — retrieve a complete article with sections and primary sources.
 
 ## MCP endpoint smoke test
 
@@ -115,3 +120,8 @@ The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page s
 - [Agent manifest](https://www.crytoedge.xyz/agent.json)
 - [About](https://www.crytoedge.xyz/about.html)
 - [FAQ](https://www.crytoedge.xyz/faq.html)
+
+
+## Agent Knowledge Vault
+
+The repository also publishes a general-purpose, source-linked knowledge library for AI agents at https://www.crytoedge.xyz/knowledge.html. It includes fourteen curated articles on MCP, APIs, DNS, RDAP, blockchain naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI agent security, data provenance, API metadata standards and Cloudflare Workers. The read-only API is https://www.crytoedge.xyz/api/knowledge-base and the MCP server exposes topic listing, article search and full article retrieval.
