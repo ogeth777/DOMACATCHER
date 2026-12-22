@@ -104,6 +104,7 @@ function releaseAgentControls() {
 }
 
 window.addEventListener('keydown', e => {
+    if (isPlaying && aiPilotActive) stopAiPilot('Human took control');
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (Object.prototype.hasOwnProperty.call(keys, key)) {
         keys[key] = true;
@@ -125,6 +126,7 @@ window.addEventListener('blur', () => {
 // Mouse/Touch controls
 function handlePointer(e) {
     if (!isPlaying) return;
+    if (aiPilotActive) stopAiPilot('Human took control');
     player.targetX = e.clientX;
     player.isFollowingTarget = true;
 }
@@ -504,6 +506,8 @@ function startGame() {
 }
 
 function gameOver() {
+    if (aiPilotActive) stopAiPilot('Round ended');
+    if (aiPilotHudBtn) aiPilotHudBtn.hidden = true;
     isPlaying = false;
     isPaused = false;
     sessionEndedAt = performance.now();
@@ -524,6 +528,8 @@ function gameOver() {
 }
 
 function showMainMenu() {
+    if (aiPilotActive) stopAiPilot('Returned to menu');
+    if (aiPilotHudBtn) aiPilotHudBtn.hidden = true;
     if (sessionStartedAt && !sessionEndedAt) sessionEndedAt = isPaused ? pausedAt : performance.now();
     isPlaying = false;
     isPaused = false;
@@ -650,6 +656,122 @@ function agentMoveTo(x, durationMs = 350) {
     return true;
 }
 
+// Built-in AI pilot: observes real falling items and uses ordinary player movement.
+// It never edits score, lives, game state, storage or network identity.
+let aiPilotActive = false;
+let aiPilotTimer = null;
+let aiPilotLastTarget = null;
+const aiPilotHudBtn = document.getElementById('aiPilotHudBtn');
+const aiPlayBtn = document.getElementById('aiPlayBtn');
+
+function setAiPilotUi(active, statusText) {
+    if (aiPilotHudBtn) {
+        aiPilotHudBtn.hidden = !isPlaying && !isPaused;
+        aiPilotHudBtn.textContent = active ? 'AI PILOT · ON' : 'AI PILOT · OFF';
+        aiPilotHudBtn.setAttribute('aria-pressed', String(active));
+        aiPilotHudBtn.title = active ? 'Stop AI pilot and play manually' : 'Turn AI pilot back on';
+    }
+    if (agentGameStatus && statusText) {
+        agentGameStatus.textContent = statusText;
+    }
+}
+
+function stopAiPilot(reason = 'Stopped') {
+    if (!aiPilotActive) return false;
+    aiPilotActive = false;
+    if (aiPilotTimer !== null) {
+        clearInterval(aiPilotTimer);
+        aiPilotTimer = null;
+    }
+    aiPilotLastTarget = null;
+    releaseAgentControls();
+    setAiPilotUi(false, 'AI pilot stopped. ' + reason + '. Manual controls are active.');
+    window.trackDomaEvent?.('ai_pilot_stopped', { reason });
+    return true;
+}
+
+function chooseAiPilotTarget(state) {
+    const safeItems = state.visibleItems
+        .filter(item => item.type !== 'danger'
+            && Number.isFinite(item.centerX)
+            && Number.isFinite(item.estimatedTimeToPlayerMs)
+            && item.estimatedTimeToPlayerMs >= 120
+            && item.estimatedTimeToPlayerMs <= 1900)
+        .map(item => {
+            const eta = Math.max(120, item.estimatedTimeToPlayerMs);
+            const distance = Math.abs(item.centerX - state.player.x);
+            const urgency = 1 / (eta + 220);
+            const reward = Math.max(1, Number(item.points) || 1);
+            const travelPenalty = 1 + distance / Math.max(120, state.player.canvasWidth * 0.42);
+            return { item, utility: (reward * urgency) / travelPenalty };
+        })
+        .sort((a, b) => b.utility - a.utility);
+    if (safeItems.length) return safeItems[0].item;
+
+    // If no safe target is reachable, move away from the nearest imminent hazard.
+    const hazard = state.visibleItems
+        .filter(item => item.type === 'danger'
+            && Number.isFinite(item.estimatedTimeToPlayerMs)
+            && item.estimatedTimeToPlayerMs >= 100
+            && item.estimatedTimeToPlayerMs <= 950)
+        .sort((a, b) => a.estimatedTimeToPlayerMs - b.estimatedTimeToPlayerMs)[0];
+    if (hazard) {
+        const margin = 70;
+        const leftSpace = Math.max(30, hazard.centerX - margin);
+        const rightSpace = Math.min(state.player.canvasWidth - 30, hazard.centerX + margin);
+        return { centerX: Math.abs(state.player.x - leftSpace) > Math.abs(state.player.x - rightSpace) ? leftSpace : rightSpace, id: 'hazard-evasion', type: 'evasion' };
+    }
+    return null;
+}
+
+function runAiPilotStep() {
+    if (!aiPilotActive || !isPlaying) return;
+    const state = getAgentGameState();
+    if (state.status !== 'playing') return;
+    const target = chooseAiPilotTarget(state);
+    if (!target) {
+        releaseAgentControls();
+        aiPilotLastTarget = null;
+        return;
+    }
+    const targetX = target.centerX;
+    if (Number.isFinite(targetX)) {
+        aiPilotLastTarget = target.id || 'evasion';
+        agentMoveTo(targetX, 260);
+    }
+}
+
+function startAiPilot() {
+    if (!isPlaying) return false;
+    if (aiPilotTimer !== null) clearInterval(aiPilotTimer);
+    aiPilotActive = true;
+    aiPilotLastTarget = null;
+    setAiPilotUi(true, 'AI pilot is playing. It targets safe domains and avoids hazards. You can stop it or take control any time.');
+    window.trackDomaEvent?.('ai_pilot_started');
+    runAiPilotStep();
+    aiPilotTimer = setInterval(runAiPilotStep, 140);
+    return true;
+}
+
+if (aiPlayBtn) {
+    aiPlayBtn.addEventListener('click', () => {
+        selectedSpeedMultiplier = 1;
+        for (const button of difficultyButtons) {
+            const selected = Number(button.getAttribute('data-mult')) === 1;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        }
+        startGame();
+        startAiPilot();
+    });
+}
+if (aiPilotHudBtn) {
+    aiPilotHudBtn.addEventListener('click', () => {
+        if (aiPilotActive) stopAiPilot('Stopped by player');
+        else startAiPilot();
+    });
+}
+
 function agentSelectSpeed(speed) {
     if (isPlaying || isPaused || !Number.isInteger(speed) || speed < 1 || speed > 5) return false;
     const button = document.querySelector(`.diff-btn[data-mult="${speed}"]`);
@@ -684,6 +806,9 @@ Object.defineProperty(window, 'DOMACatcherAgent', {
         resume: () => { trackAgentApiUsage('resume'); return resumeGame(); },
         move: (direction, durationMs) => { trackAgentApiUsage('move'); return agentMove(direction, durationMs); },
         moveTo: (x, durationMs) => { trackAgentApiUsage('moveTo'); return agentMoveTo(x, durationMs); },
+        startAiPilot: () => { trackAgentApiUsage('startAiPilot'); return startAiPilot(); },
+        stopAiPilot: () => { trackAgentApiUsage('stopAiPilot'); return stopAiPilot('Stopped by agent'); },
+        getAiPilotStatus: () => ({ active: aiPilotActive, target: aiPilotLastTarget }),
         release: () => { trackAgentApiUsage('release'); return releaseAgentControls(); }
     })
 });
