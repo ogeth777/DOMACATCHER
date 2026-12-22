@@ -796,8 +796,8 @@ Object.defineProperty(window, 'DOMACatcherAgent', {
             schemaVersion: 1,
             observationEvent: 'domacatcher:statechange',
             observationFrequencyHz: 10,
-            controls: ['setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            safety: ['Read-only observations', 'Movement only through normal player controls', 'No score or lives modification']
+            controls: ['setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'startAiPilot', 'stopAiPilot', 'getAiPilotStatus', 'release'],
+            safety: ['Read-only observations', 'AI pilot uses a local heuristic and normal player movement', 'Human input immediately takes control', 'No score or lives modification']
         }),
         start: () => { trackAgentApiUsage('start'); if (isPlaying || isPaused) return false; startGame(); return true; },
         restart: () => { trackAgentApiUsage('restart'); startGame(); return true; },
