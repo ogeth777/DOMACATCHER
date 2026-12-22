@@ -51,7 +51,10 @@
       "resume": "Resume a paused round.",
       "move": "Move left or right for 50 to 1200 milliseconds.",
       "moveTo": "Move toward a canvas x-coordinate for 50 to 1200 milliseconds.",
-      "release": "Release movement controls."
+      "release": "Release movement controls.",
+      "startAiPilot": "Start the built-in local AI pilot; it automatically targets safe domains and avoids hazards.",
+      "stopAiPilot": "Stop the AI pilot and return control to the human.",
+      "getAiPilotStatus": "Read whether the built-in AI pilot is active and its current target."
     },
     "observations": [
       "status: menu, playing, paused, or game_over",
@@ -62,9 +65,16 @@
       "player coordinates and visibleItems with stable IDs",
       "estimatedTimeToPlayerMs for falling items when available"
     ],
+    "aiPilot": {
+      "type": "built-in local heuristic controller; no external LLM, account, API key or payment is used",
+      "behavior": "Targets reachable non-dangerous domains, prioritizes virtual points and moves away from imminent hazards when no safe target is available.",
+      "humanOverride": "Keyboard or pointer movement immediately stops the AI pilot.",
+      "methods": ["startAiPilot()", "stopAiPilot()", "getAiPilotStatus()"]
+    },
     "limits": [
       "The interface exists only on the live game page after game.js loads.",
       "It controls ordinary movement only and cannot set score or lives.",
+      "The built-in AI pilot is a heuristic game controller, not a remote ChatGPT or other hosted LLM.",
       "MCP requests do not control a browser session."
     ]
   },
