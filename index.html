@@ -778,6 +778,26 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 }
 #startScreen #startBtn:hover { transform: translateY(-2px); filter: brightness(1.09); box-shadow: 0 14px 34px rgba(0, 192, 230, .26); }
 #startScreen #startBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ai-play-btn {
+    display:flex; align-items:center; gap:13px; width:min(100%,360px); min-height:64px;
+    margin:12px auto 0; padding:11px 15px; border:1px solid rgba(151,128,255,.55);
+    border-radius:15px; background:linear-gradient(110deg,rgba(74,54,143,.32),rgba(17,29,55,.92));
+    color:#f4f0ff; text-align:left; cursor:pointer; box-shadow:0 8px 24px rgba(80,60,180,.12);
+    transition:transform .18s,border-color .18s,background .18s;
+}
+.ai-play-btn:hover { transform:translateY(-2px); border-color:#b7a5ff; background:linear-gradient(110deg,rgba(95,72,177,.42),rgba(20,37,69,.96)); }
+.ai-play-icon { display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(154,124,255,.18);color:#c6b7ff;font-size:21px; }
+.ai-play-copy { display:grid;gap:4px;flex:1; }
+.ai-play-copy strong { font-size:11px;letter-spacing:.11em;font-weight:900; }
+.ai-play-copy small { color:#aab8cf;font-size:10px;line-height:1.4;font-weight:500;letter-spacing:0; }
+.ai-play-arrow { color:#b8a8ff;font-size:19px; }
+.ai-play-note { max-width:360px;margin:8px auto 0!important;color:#7587a3!important;font-size:10px!important;line-height:1.5!important; }
+.ai-pilot-hud { border-color:rgba(160,132,255,.65)!important;color:#d0c3ff!important; }
+.ai-pilot-hud:not([hidden]) { display:inline-flex; }
+@media(max-width:600px) {
+  .ai-play-btn { min-height:60px; padding:10px 12px; }
+  .ai-play-copy strong { font-size:10px; }
+}
 #startScreen .agent-discovery-link {
     display: inline-flex;
     align-items: center;
@@ -1015,6 +1035,7 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
                 </div>
 
                 <button id="pauseBtn" class="mini-cyber-btn" type="button" disabled hidden>PAUSE</button>
+                <button id="aiPilotHudBtn" class="mini-cyber-btn ai-pilot-hud" type="button" hidden aria-pressed="true">AI PILOT · ON</button>
                 <button id="quickLeaderboardBtn" class="mini-cyber-btn quick-leaderboard-btn" type="button" aria-label="Open leaderboard" title="Open leaderboard">
                     <span class="quick-leaderboard-full">LEADERBOARD</span>
                     <span class="quick-leaderboard-short" aria-hidden="true">RANK</span>
@@ -1059,6 +1080,12 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
                     <span>START MINTING</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                 </button>
+                <button id="aiPlayBtn" class="ai-play-btn" type="button" aria-describedby="aiPlayDescription">
+                    <span class="ai-play-icon" aria-hidden="true">✦</span>
+                    <span class="ai-play-copy"><strong>LET AI PLAY FOR ME</strong><small>Built-in AI pilot catches safe domains automatically</small></span>
+                    <span class="ai-play-arrow" aria-hidden="true">↗</span>
+                </button>
+                <p id="aiPlayDescription" class="ai-play-note">No account, API key or external AI service needed. You can take control at any time.</p>
                 <a class="agent-discovery-link" href="/agents.html#missions">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/></svg>
                     AI AGENTS · EXPLORE MISSIONS
