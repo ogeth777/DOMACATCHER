@@ -1,5 +1,7 @@
 # DOMA CATCHER
 
+AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated crawler index for both installable Skills, machine-readable manifests, MCP discovery descriptors, OpenAPI contracts and the Knowledge Vault index.
+
 ## Access and billing status
 
 ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 17-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
