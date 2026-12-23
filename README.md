@@ -37,7 +37,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 The site publishes an AgentRoot manifest at `/.well-known/agentroot.json`. The `_agentroot.crytoedge.xyz` TXT record points to that manifest. It declares the MCP endpoint and two reusable Skills; it is discovery metadata, not proof of a completed tool call or verified agent identity.
 
-The repository also publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. The official MCP Registry lists version 1.5.0 as active and latest. Registry metadata does not prove that every client can reach production MCP or complete a tool call without a D3 policy decision.
+The repository also publishes an AI Catalog and MCP Server Card for source version **1.5.1**, including the 400×400 PNG icon. The 1.5.1 release refreshes the MCP tool descriptions so agents can distinguish project facts, game rules, browser operation, resource discovery, quickstart and mission selection. Registry metadata does not prove that every client can reach production MCP or complete a tool call without a D3 policy decision.
 
 ## AI Browser Challenge
 
@@ -86,7 +86,7 @@ GitHub Actions runs protocol smoke tests against the separate preview MCP implem
 
 ## Publish to the MCP Registry
 
-The repository's remote-only `server.json` currently contains version **1.5.0**. The official registry listing is maintained separately and can lag the repository manifest; check the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for its currently published version. The `.github/workflows/publish-mcp-registry.yml` workflow publishes with GitHub Actions OIDC; a successful earlier publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+The repository's remote-only `server.json` currently contains version **1.5.1**. The official registry listing is maintained separately and can lag the repository manifest; check the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for its currently published version. The `.github/workflows/publish-mcp-registry.yml` workflow publishes with GitHub Actions OIDC; a successful earlier publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
 The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). A directory listing or health badge is discovery metadata, not proof of successful tool execution from every client. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
 
