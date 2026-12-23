@@ -78,8 +78,30 @@ jobs:
             body: JSON.stringify({ domain: 'crytoedge.xyz' })
           });
           const body = await response.json();
-          console.log(JSON.stringify({ httpStatus: response.status, ...body }, null, 2));
-          if (!response.ok || body.success !== true || body.manifest?.status !== 'verified') {
-            throw new Error('AgentRoot did not verify and index the manifest.');
+          const manifest = body.manifest;
+          const recordIds = new Set((manifest?.raw_manifest?.records || []).map(record => record.id));
+          const requiredIds = ['doma-catcher-mcp', 'doma-catcher', 'domain-security-audit'];
+          const missing = requiredIds.filter(id => !recordIds.has(id));
+          const verified = response.ok &&
+            body.domain === 'crytoedge.xyz' &&
+            Array.isArray(body.found) && body.found.includes('_agentroot') &&
+            manifest?.domain === 'crytoedge.xyz' &&
+            manifest?.status === 'active' &&
+            manifest?.source === 'dns' &&
+            manifest?.protocol_version === 'ar1' &&
+            Boolean(manifest?.first_verified) &&
+            missing.length === 0;
+          console.log(JSON.stringify({
+            httpStatus: response.status,
+            domain: body.domain,
+            dnsPointerFound: body.found?.includes('_agentroot') === true,
+            registryStatus: manifest?.status,
+            source: manifest?.source,
+            firstVerified: manifest?.first_verified,
+            recordIds: [...recordIds],
+            success: verified
+          }, null, 2));
+          if (!verified) {
+            throw new Error('AgentRoot did not verify and index the expected three records: ' + JSON.stringify({ missing, status: manifest?.status, source: manifest?.source }));
           }
           NODE
