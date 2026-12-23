@@ -1,137 +1,92 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/about.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/faq.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/market-charts.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/agents.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/domain-explorer.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge.html</loc>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/mcp-architecture.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/reliable-http-apis.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/dns-resolution.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/rdap-registration-data.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/erc-token-standards.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/token-research-framework.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/defi-risk-map.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/ai-agent-security.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/data-provenance-verification.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/domain-intelligence.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url>
+<url>
     <loc>https://www.crytoedge.xyz/domain-security.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent-quickstart.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent-missions.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/agent-challenge.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/llms.txt</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/.well-known/agentroot.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/server.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/openapi.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/market-data.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/knowledge-articles.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/domain-api.json</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc>
-  </url>
-  <url>
-    <loc>https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md</loc>
   </url>
 </urlset>
