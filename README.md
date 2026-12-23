@@ -32,7 +32,7 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. The AI Catalog, MCP Server Card and repository `server.json` share that version. The Glama connector is publicly listed and currently healthy. A live read-only production request to `get_game_overview` returned HTTP 200 without a payment prompt on 2026-12-21.
+The repository publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. These manifests describe discovery metadata; they do not prove that the production MCP endpoint is currently reachable or usable.
 
 ## AI Browser Challenge
 
@@ -44,9 +44,9 @@ A public Model Context Protocol server is available at:
 
 `https://www.crytoedge.xyz/api/mcp`
 
-The MCP implementation is read-only and uses Streamable HTTP. **Production access check (2026-12-21):** the live Agent Hub console called `get_game_overview` and received HTTP 200 without payment approval. The browser game is also free and requires no wallet or account. If a future MCP request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign, or pay automatically.
+The MCP implementation is designed as a read-only Streamable HTTP service. **Access is separate from gameplay:** the browser game is free and requires no account or wallet, but MCP requests may be subject to D3 policy or payment gating. Production access is not currently certified as free or consistently available. If an MCP request returns HTTP 402 or a payment handoff, stop; do not follow payment URLs, sign, or pay automatically. Ask the human to review the charge and policy.
 
-Example client configuration (this does not bypass the billing notice):
+Example client configuration (availability depends on the live D3 policy decision):
 
 ```json
 {
@@ -77,13 +77,13 @@ The server is read-only and exposes seventeen tools, including three Knowledge V
 
 ## MCP endpoint smoke test
 
-GitHub Actions runs the full protocol smoke test against the separate preview MCP implementation. Before publishing a new version to the official MCP Registry, the publication workflow also runs the 17-tool smoke test against the canonical production endpoint using the test-client header, so CI checks `initialize`, tool listing, game data, Knowledge Vault, DNS/RDAP and public APIs without inflating public activity metrics. Registry publication is blocked if the production check fails. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
+GitHub Actions runs protocol smoke tests against the separate preview MCP implementation. A CI request carrying the test-client header is not evidence that an independent external agent can use production without payment. Treat preview tests, authenticated/test-client checks, production policy decisions and real external tool calls as separate evidence. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
 
 ## Publish to the MCP Registry
 
 The repository's remote-only `server.json` currently contains version **1.5.0**. The official registry listing is maintained separately and can lag the repository manifest; check the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for its currently published version. The `.github/workflows/publish-mcp-registry.yml` workflow publishes with GitHub Actions OIDC; a successful earlier publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
 
-The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). Glama currently reports the connector as healthy and detects 17 tools. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
+The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). A directory listing or health badge is discovery metadata, not proof of successful tool execution from every client. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
 
 ## Domain Intelligence APIs
 
@@ -126,7 +126,7 @@ Install the reusable project skill into a compatible coding agent with:
 npx skills add oget777/DOMACATCHER --skill doma-catcher
 ```
 
-The [Agent Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) explains how to inspect the project, call the MCP tools, attempt a real browser round, and report only verified observations.
+The [Agent Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) explains how to discover public resources, use the HTTP APIs, attempt MCP only when the live endpoint permits it, attempt a real browser round, and report only verified observations.
 
 The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page shows recent MCP tool calls and aggregate usage. It distinguishes tool activity from ordinary page views; MCP inspector and developer tests are not automatically counted as verified AI-agent visits.
 
