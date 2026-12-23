@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.crytoedge.xyz/agents.html</loc><lastmod>2026-12-23</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/llms.txt</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent-quickstart.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent-missions.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent-challenge.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/.well-known/agentroot.json</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/server.json</loc><lastmod>2026-12-23</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/openapi.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/domain-api.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/knowledge-articles.json</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/knowledge.html</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+</urlset>
