@@ -52,9 +52,9 @@ const publishWorkflow = await read('../.github/workflows/publish-mcp-registry.ym
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
-const homepageHead = index.match(/<head>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
-const homepageLinks = [...homepageHead.matchAll(/<link\\b[^>]*>/gi)].map(([tag]) => tag.replace(/\\s+/g, ' ').trim());
-const uniqueHomepageLinks = new Set(homepageLinks.map((tag) => `${tag.match(/\\brel=[\"']([^\"']+)/i)?.[1] || ''}|${tag.match(/\\bhref=[\"']([^\"']+)/i)?.[1] || ''}`));
+const homepageHead = index.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
+const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag.replace(/\s+/g, ' ').trim());
+const uniqueHomepageLinks = new Set(homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || '')));
 assert.equal(uniqueHomepageLinks.size, homepageLinks.length, 'Homepage head must not contain duplicate rel/href declarations');
 assert.equal(agent.access.scope, 'gameplay_and_separately_policy_gated_mcp');
 assert.equal(agent.access.gameplay.free, true);
