@@ -607,7 +607,7 @@
   "x-mcp": {
     "name": "io.github.ogeth777/doma-catcher",
     "title": "DOMA CATCHER",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "transport": "Streamable HTTP",
     "protocolVersion": "2025-11-25",
