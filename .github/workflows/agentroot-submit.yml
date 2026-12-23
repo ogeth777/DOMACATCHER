@@ -57,7 +57,14 @@ jobs:
           const response = await fetch('https://www.crytoedge.xyz/.well-known/agentroot.json');
           if (!response.ok) throw new Error('Production AgentRoot manifest HTTP ' + response.status);
           const live = await response.json();
-          if (JSON.stringify(live) !== JSON.stringify(expected)) {
+          const stable = value => Array.isArray(value)
+            ? value.map(stable)
+            : value && typeof value === 'object'
+              ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]))
+              : value;
+          if (JSON.stringify(stable(live)) !== JSON.stringify(stable(expected))) {
+            console.error('Expected:', JSON.stringify(stable(expected)));
+            console.error('Live:', JSON.stringify(stable(live)));
             throw new Error('Production AgentRoot manifest differs from the main branch. Deploy static assets before registry submission.');
           }
           NODE
