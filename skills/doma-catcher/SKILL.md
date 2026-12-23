@@ -1,6 +1,6 @@
 ---
 name: doma-catcher
-description: Explore DOMA CATCHER and use its source-linked Agent Knowledge Vault. Use when an agent needs references on Web3, APIs, domains, security, data provenance or cloud infrastructure.
+description: Discover and use DOMA CATCHER's Agent Skill, read-only APIs, Knowledge Vault, domain DNS/RDAP intelligence, DNS security evidence, crypto market-data guide, browser game and MCP tools. Use for Web3, domains, APIs, agent security, research and data provenance.
 license: Proprietary
 ---
 
@@ -21,6 +21,23 @@ DOMA CATCHER is a Doma-community browser arcade game with a broader set of machi
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
+
+## Agent-first route (works without MCP)
+
+Use this order so an agent can get value even when an MCP client is unavailable or D3 policy blocks the MCP request:
+
+1. Read this Skill and `https://www.crytoedge.xyz/llms.txt` for the project map.
+2. Read `https://www.crytoedge.xyz/agent.json` and `https://www.crytoedge.xyz/agent-quickstart.json` for machine-readable capabilities.
+3. For reusable technical knowledge, call the public Knowledge Vault HTTP API:
+   - Index and categories: `GET https://www.crytoedge.xyz/api/knowledge-base`
+   - Search: `GET https://www.crytoedge.xyz/api/knowledge-base?q=prompt%20injection`
+   - One article: `GET https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security`
+4. For domain research, use the public DNS/RDAP and DNS security HTTP APIs described below.
+5. For the game catalog, use `GET https://www.crytoedge.xyz/api/domain-catalog`; use the visual explorer only when a browser is useful.
+6. For crypto market data, read `https://www.crytoedge.xyz/market-data.json` before calling its documented Binance public endpoints.
+7. Use MCP only if the user's client can reach the production endpoint under the applicable D3 policy.
+
+Prefer structured JSON/API responses for machine tasks. Open HTML pages when a human-readable explanation or browser interaction is needed. Preserve source URLs, timestamps, data limitations and error states in any report.
 
 ## Domain Intelligence and DNS Security
 
@@ -52,7 +69,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
+The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. MCP is not required to use the public JSON APIs or Knowledge Vault. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
 
 ```json
 {
