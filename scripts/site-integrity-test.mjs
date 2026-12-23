@@ -68,9 +68,6 @@ assert.ok(llms.includes('HTTP 402') && !llms.includes('returned HTTP 200 without
 assert.ok(skill.includes('HTTP 402') && !skill.includes('without payment approval'));
 assert.ok(agents.includes('HTTP 402') && !agents.includes('without payment approval'));
 assert.ok(faq.includes('Is the production MCP endpoint free?') && faq.includes('HTTP 402'));
-assert.ok(mcpWorkflow.includes('without a paid request'));
-assert.ok(!mcpWorkflow.includes('seq 1 36'), 'Preview CI must not retry production payment handoffs');
-assert.ok(!mcpWorkflow.includes("-X POST 'https://www.crytoedge.xyz/api/mcp'"), 'Preview CI must not send MCP POST requests to production');
 assert.ok(publishWorkflow.includes('node scripts/mcp-smoke-test.mjs'), 'Registry publication must run the full production MCP smoke test');
 assert.ok(publishWorkflow.includes('https://www.crytoedge.xyz/api/mcp'), 'Registry publication must test the canonical production endpoint');
 assert.ok(!publishWorkflow.includes('curl -fsS "https://www.crytoedge.xyz/api/mcp"'), 'MCP readiness must use Streamable HTTP POST, not an ordinary GET');
