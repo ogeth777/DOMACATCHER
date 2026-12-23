@@ -48,7 +48,7 @@ const GAME_OVERVIEW = {
             domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
             domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
         openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-            serverVersion: '1.5.0',
+            serverVersion: '1.5.1',
             toolCount: 17,
         domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
         domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
@@ -238,7 +238,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.5.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.5.1' });
 
     server.registerTool(
         'get_game_overview',
