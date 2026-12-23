@@ -53,9 +53,9 @@ if (agent.access?.scope !== 'gameplay_and_separately_policy_gated_mcp') {
 if (!agent.access?.mcp?.access_policy?.includes('D3 policy')) {
   throw new Error('agent.json is missing the D3 MCP access boundary');
 }
-if (agent.mcp?.access?.payment_required !== 'conditional' ||
-    agent.mcp?.access?.no_payment_tool_call_verified !== false ||
-    agent.mcp?.access?.automatic_payment_allowed !== false) {
+if (agent.mcp_server?.access?.payment_required !== 'conditional' ||
+    agent.mcp_server?.access?.no_payment_tool_call_verified !== false ||
+    agent.mcp_server?.access?.automatic_payment_allowed !== false) {
   throw new Error('agent.json has inconsistent MCP payment-safety metadata');
 }
 
