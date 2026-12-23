@@ -218,15 +218,13 @@ for (const recordId of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-aud
 
 const homepage = responses.get('/').body;
 const homepageResponse = responses.get('/').response;
-console.log('Production homepage diagnostic:', JSON.stringify({url:homepageResponse.url,contentType:homepageResponse.headers.get('content-type'),dedupeHeader:homepageResponse.headers.get('x-doma-discovery-dedupe')}));
+if (homepageResponse.headers.get('x-doma-discovery-dedupe') !== 'active') throw new Error('Production homepage edge deduplication is not active');
 const homepageHead = homepage.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
 const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag.replace(/\s+/g, ' ').trim());
 const homepageLinkKeys = homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || ''));
 const uniqueHomepageLinks = new Set(homepageLinkKeys);
 if (uniqueHomepageLinks.size !== homepageLinks.length) {
   const duplicates = homepageLinkKeys.filter((key, index) => homepageLinkKeys.indexOf(key) !== index);
-  console.error('Duplicate production homepage links:', JSON.stringify(duplicates));
-  console.error('Duplicate production homepage tags:', JSON.stringify(homepageLinks.filter((tag, index) => homepageLinkKeys.indexOf(homepageLinkKeys[index]) !== index || homepageLinkKeys.lastIndexOf(homepageLinkKeys[index]) !== index)));
   throw new Error('Production homepage still contains duplicate discovery link declarations');
 }
 for (const href of [
