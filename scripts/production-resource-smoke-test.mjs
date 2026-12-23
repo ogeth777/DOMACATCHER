@@ -219,8 +219,11 @@ for (const recordId of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-aud
 const homepage = responses.get('/').body;
 const homepageHead = homepage.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
 const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag.replace(/\s+/g, ' ').trim());
-const uniqueHomepageLinks = new Set(homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || '')));
+const homepageLinkKeys = homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || ''));
+const uniqueHomepageLinks = new Set(homepageLinkKeys);
 if (uniqueHomepageLinks.size !== homepageLinks.length) {
+  const duplicates = homepageLinkKeys.filter((key, index) => homepageLinkKeys.indexOf(key) !== index);
+  console.error('Duplicate production homepage links:', JSON.stringify(duplicates));
   throw new Error('Production homepage still contains duplicate discovery link declarations');
 }
 for (const href of [
