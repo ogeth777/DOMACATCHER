@@ -1,0 +1,40 @@
+name: Publish AgentRoot manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".well-known/agentroot.json"
+      - ".github/workflows/publish-agentroot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the public AgentRoot manifest
+        shell: bash
+        run: |
+          curl --fail --silent --show-error https://www.crytoedge.xyz/.well-known/agentroot.json -o /tmp/agentroot.json
+          node -e '
+            const m = require("/tmp/agentroot.json");
+            if (m.domain !== "crytoedge.xyz" || !Array.isArray(m.records) ||
+                !m.records.some(r => r.type === "mcp" && r.endpoint === "https://www.crytoedge.xyz/api/mcp")) {
+              console.error("AgentRoot manifest is missing the current public MCP record.");
+              process.exit(1);
+            }
+            console.log("Manifest verified:", m.records.length, "records");
+          '
+      - name: Submit domain for DNS verification and indexing
+        shell: bash
+        run: |
+          RESPONSE="$(curl --fail-with-body --silent --show-error \
+            -X POST https://agentroot.io/api/submit \
+            -H 'Content-Type: application/json' \
+            -d '{"domain":"crytoedge.xyz"}')"
+          echo "$RESPONSE" | jq .
+          echo "$RESPONSE" | jq -e '.success == true and .manifest.status == "verified"' >/dev/null
+          echo "AgentRoot verified and indexed crytoedge.xyz."
