@@ -7,33 +7,21 @@
       "name": "DOMA CATCHER MCP Server",
       "description": "Read-only Streamable HTTP MCP for DOMA CATCHER game information, browser play guidance, agent missions, a source-linked Knowledge Vault, public DNS/RDAP research and DNS security auditing. Production access is governed by D3 policy and may require explicit human approval.",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
-      "transport": "streamable-http",
-      "access": {
-        "policy": "D3 policy-gated",
-        "observedHttpStatuses": [200, 402],
-        "automaticPaymentAllowed": false
-      }
+      "transport": "streamable-http"
     },
     {
       "type": "skill",
       "id": "doma-catcher",
       "name": "DOMA CATCHER Agent Skill",
       "description": "Explore the Doma community browser game, use read-only APIs and MCP tools when policy permits, complete verifiable agent missions and retrieve source-linked technical references.",
-      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-      "repository": "https://github.com/ogeth777/DOMACATCHER"
+      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
     },
     {
       "type": "skill",
       "id": "domain-security-audit",
       "name": "Public Domain DNS Security Audit",
       "description": "Read-only workflow for interpreting public MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence, without claiming to perform a penetration test or guarantee safety.",
-      "skill_md": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-      "repository": "https://github.com/ogeth777/DOMACATCHER"
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
     }
-  ],
-  "discovery": {
-    "txtRecord": "_agentroot.crytoedge.xyz",
-    "txtValue": "v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json"
-  },
-  "updatedAt": "2026-12-23"
+  ]
 }
