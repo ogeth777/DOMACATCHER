@@ -9,12 +9,18 @@
   "community": "Doma",
   "description": "A free Doma-community browser game plus a source-linked AI Agent Knowledge Vault covering Web3, domains, APIs, security, data and cloud infrastructure.",
   "access": {
-    "free": true,
-    "account_required": false,
-    "wallet_required": false,
-    "payment_required": false,
-    "javascript_required_to_play": true,
-    "scope": "gameplay_only"
+    "gameplay": {
+      "free": true,
+      "account_required": false,
+      "wallet_required": false,
+      "payment_required": false,
+      "scope": "browser_gameplay_only"
+    },
+    "mcp": {
+      "transport": "Streamable HTTP",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "access_policy": "D3 policy applies. Requests may be allowed or may return HTTP 402/payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval."
+    }
   },
   "platforms": [
     "desktop_browser",
@@ -206,5 +212,19 @@
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection."
-  }
+  },
+  "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
+  "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
+  "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
+  "mcp_tool_count": 17,
+  "agent_interfaces": [
+    "Agent Skill",
+    "public JSON APIs",
+    "Knowledge Vault",
+    "DNS/RDAP domain intelligence",
+    "DNS security evidence API",
+    "Market Data guide",
+    "browser game interface",
+    "MCP (D3 policy-gated)"
+  ]
 }
