@@ -19,7 +19,7 @@ Do not confuse this repository with other projects or domains.
 - Free access claims apply to gameplay only: the browser game does not require an account, wallet, signature or payment.
 - MCP access is a separate service protected by D3 policy. Production access may return HTTP 402 or a payment handoff; do not claim it is free or universally available. Verify the live response before documenting access status.
 - If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
-- The 17-tool MCP implementation has passed CI smoke tests on preview. Preview and test-client checks are not proof of independent production access. Do not claim production is free or externally usable until an independent production `initialize` and tool call succeed without a payment gate.
+- The 17-tool MCP implementation has passed production CI smoke tests with a designated test-client header. Those tests are not proof of independent production access without that header, and do not prove that a normal external agent can use MCP without a payment gate.
 
 ## Agent interfaces
 
@@ -28,11 +28,12 @@ Do not confuse this repository with other projects or domains.
 - Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, domain-api.json, the game catalog and Knowledge Vault APIs, the domain DNS/RDAP snapshot and DNS security APIs, and the .well-known discovery documents.
 - MCP adds search_domain_catalog and get_domain_catalog_stats alongside the original read-only game tools. Keep the JSON API, MCP tools, visual explorer, manifest, quickstart, missions, llms.txt, README, and Agent Skill synchronized.
 - Domain research pages: /domain-intelligence.html and /domain-security.html. Keep the DNS/RDAP helper, HTTP handlers, MCP tools, API contract, pages and machine-readable manifests consistent.
-- Agent Skill: skills/doma-catcher/SKILL.md.
+- AgentRoot manifest: .well-known/agentroot.json; DNS discovery TXT pointer is _agentroot.crytoedge.xyz.
+- Agent Skills: skills/doma-catcher/SKILL.md and skills/domain-security-audit/SKILL.md.
 
 ## Development rules
 
-- Keep machine-readable metadata, MCP tool definitions, README, llms.txt, and the Agent Hub consistent.
+- Keep machine-readable metadata, AgentRoot manifest, both Agent Skills, AI Catalog, MCP tool definitions, README, llms.txt, and the Agent Hub consistent.
 - Prefer read-only MCP access. Browser controls may use ordinary in-game actions only.
 - Analytics must be privacy-conscious and record only allowlisted event metadata. Never collect wallet data, secrets, prompts, message contents, or unnecessary personal information.
 - Never manufacture visits, tool calls, gameplay results, scores, mission completions, or claims of Doma Scouts verification.
