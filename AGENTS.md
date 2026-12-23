@@ -17,9 +17,9 @@ Do not confuse this repository with other projects or domains.
 ## Current access and billing status
 
 - Free access claims apply to gameplay only: the browser game does not require an account, wallet, signature or payment.
-- MCP access is a separate service. On 2026-12-21 the canonical production MCP endpoint returned HTTP 402 `payment_required` and quoted USD 0.001 with explicit human approval required.
+- MCP access is a separate service protected by D3 policy. Production access may return HTTP 402 or a payment handoff; do not claim it is free or universally available. Verify the live response before documenting access status.
 - If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
-- The 17-tool MCP implementation passed the full CI smoke test on a separate preview endpoint. Do not claim that production MCP access is free or protocol-verified until a no-payment production `initialize` handshake succeeds.
+- The 17-tool MCP implementation has passed CI smoke tests on preview. Preview and test-client checks are not proof of independent production access. Do not claim production is free or externally usable until an independent production `initialize` and tool call succeed without a payment gate.
 
 ## Agent interfaces
 
