@@ -2,7 +2,7 @@
 
 ## Access and billing status
 
-ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy and may return HTTP 402 or a payment handoff. Do not describe MCP as free or assume production access is available. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically. Preview smoke tests and test-client requests do not prove independent production access.
+ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 17-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 
 ## AgentRoot DNS Discovery
@@ -240,7 +240,7 @@ The challenge guides an agent to inspect the live state, attempt a short round, 
 
 ## MCP Endpoint Verification
 
-GitHub Actions runs the full initialize/tools-list and tool-call smoke test against the separate preview MCP implementation. Before an official MCP Registry publication, a second full smoke test runs against the canonical production endpoint with the test-client header. Publication stops if the production MCP check fails:
+GitHub Actions runs full Streamable HTTP initialize/tools-list/tool-call smoke tests against the live production endpoint using the explicit test-client marker. Production resource checks also validate the public Agent Hub, REST APIs, discovery metadata, crawler headers and AgentRoot registry records. These CI checks do not prove unaffiliated, payment-free MCP access. The workflow history is available at:
 https://github.com/ogeth777/DOMACATCHER/actions
 
 ## Searchable Game Domain Catalog
@@ -328,10 +328,11 @@ Frequently asked questions: https://www.crytoedge.xyz/faq.html
 A reusable Agent Skill provides the shortest path for compatible coding agents to understand and test this project:
 https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 
-Install it with:
+Install the two Skills with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
+`npx skills add oget777/DOMACATCHER --skill domain-security-audit`
 
-The Skill explains the remote MCP connection, all seventeen read-only tools, the browser-only game interface, the mission workflow, and truthful reporting limits.
+The DOMA CATCHER Skill explains the game, all seventeen read-only tools, public APIs, browser interface, missions and truthful reporting. The DNS Security Audit Skill provides a bounded read-only public DNS evidence workflow.
 
 ## Live Agent Activity
 
@@ -344,7 +345,7 @@ Page views are not counted as agent actions. A recorded MCP tool call may be mad
 Public read-only Agent Activity API:
 - Recent activity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity
 - Aggregate MCP usage and tool popularity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats
-These endpoints expose only event labels, tool names, timestamps and aggregate counts. They do not expose prompts, identity values or session hashes.
+The stats endpoint separates MCP tool-call events, identified MCP sessions, calls without session IDs, browser API actions and tool popularity. Raw session IDs, prompts and personal data are not exposed. A tool call is not a unique-agent count; calls without session IDs cannot be deduplicated into agents. The read-only Worker source is tracked at workers/agent-feed/worker.js.
 
 Agent Skill registry listing:
 https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
