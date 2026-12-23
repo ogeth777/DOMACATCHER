@@ -7,6 +7,7 @@ on:
       - ".github/workflows/indexnow-submit.yml"
       - "robots.txt"
       - "sitemap.xml"
+      - "agent-sitemap.xml"
       - "*.html"
       - "knowledge/**"
       - "agent*.json"
@@ -56,20 +57,21 @@ jobs:
           import { readFileSync } from "node:fs";
 
           const host = "www.crytoedge.xyz";
-          const sitemap = readFileSync("sitemap.xml", "utf8");
-          const urls = sitemap
-            .split("<loc>")
-            .slice(1)
-            .map((part) => part.split("</loc>")[0].trim())
-            .filter(Boolean)
-            .filter((url) => {
-              try {
-                const parsed = new URL(url);
-                return parsed.protocol === "https:" && parsed.hostname === host;
-              } catch {
-                return false;
-              }
-            });
+          const sitemaps = ["sitemap.xml", "agent-sitemap.xml"]
+            .map((path) => readFileSync(path, "utf8"));
+          const urls = sitemaps.flatMap((sitemap) =>
+            sitemap
+              .split("<loc>")
+              .slice(1)
+              .map((part) => part.split("</loc>")[0].trim())
+          ).filter((url) => {
+            try {
+              const parsed = new URL(url);
+              return parsed.protocol === "https:" && parsed.hostname === host;
+            } catch {
+              return false;
+            }
+          });
 
           const uniqueUrls = [...new Set(urls)];
           if (uniqueUrls.length === 0) {
