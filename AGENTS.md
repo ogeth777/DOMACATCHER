@@ -9,6 +9,7 @@ DOMA CATCHER is a free browser-based Web3 domain arcade game for the Doma commun
 - Website: https://www.crytoedge.xyz/
 - Repository: https://github.com/ogeth777/DOMACATCHER
 - Agent Hub: https://www.crytoedge.xyz/agents.html
+- Dedicated crawler sitemap: https://www.crytoedge.xyz/agent-sitemap.xml
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - MCP transport: Streamable HTTP
 
