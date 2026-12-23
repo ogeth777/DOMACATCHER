@@ -217,6 +217,8 @@ for (const recordId of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-aud
 }
 
 const homepage = responses.get('/').body;
+const homepageResponse = responses.get('/').response;
+console.log('Production homepage diagnostic:', JSON.stringify({url:homepageResponse.url,contentType:homepageResponse.headers.get('content-type'),dedupeHeader:homepageResponse.headers.get('x-doma-discovery-dedupe')}));
 const homepageHead = homepage.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
 const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag.replace(/\s+/g, ' ').trim());
 const homepageLinkKeys = homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || ''));
