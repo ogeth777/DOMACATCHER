@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.5.0",
-      "description": "17 read-only tools for the browser game, public DNS/RDAP research and Agent Knowledge Vault.",
+      "version": "1.5.1",
+      "description": "17 read-only tools for game guidance, agent missions, source-linked knowledge and public DNS/RDAP research. Production MCP is D3-policy-gated.",
       "tags": [
         "MCP",
         "Doma",
