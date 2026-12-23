@@ -139,10 +139,10 @@ if (!marketPage.body.toLowerCase().includes('market charts')) {
 }
 const clineEntry = responses.get('/llms-install.md');
 const clineGuide = clineEntry.body;
-const clineLower = clineGuide.toLowerCase();
-const hasMainSkillInstall = /npx\\s+skills\\s+add\\s+ogeth777\\/domacatcher\\s+--skill\\s+doma-catcher/i.test(clineGuide);
-const hasAuditSkillInstall = /npx\\s+skills\\s+add\\s+ogeth777\\/domacatcher\\s+--skill\\s+domain-security-audit/i.test(clineGuide);
-const hasMcpAccessBoundary = clineLower.includes('http 402') || clineLower.includes('d3 policy');
+const clineNormalized = clineGuide.replace(/\\s+/g, ' ').toLowerCase();
+const hasMainSkillInstall = clineNormalized.includes('npx skills add ogeth777/domacatcher --skill doma-catcher');
+const hasAuditSkillInstall = clineNormalized.includes('npx skills add ogeth777/domacatcher --skill domain-security-audit');
+const hasMcpAccessBoundary = clineNormalized.includes('http 402') || clineNormalized.includes('d3 policy');
 if (!hasMainSkillInstall || !hasAuditSkillInstall || !hasMcpAccessBoundary) {
   console.error(JSON.stringify({
     finalUrl: clineEntry.response.url,
