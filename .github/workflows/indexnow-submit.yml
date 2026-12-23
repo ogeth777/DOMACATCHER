@@ -43,8 +43,8 @@ jobs:
             echo "Waiting for production deployment (attempt $attempt/36; HTTP $status)."
             sleep 10
           done
-          echo "IndexNow key did not become available on production." >&2
-          exit 1
+          echo "::warning::IndexNow key is not deployed on production yet; skipping submission. Publish the site assets, then rerun this workflow."
+          exit 0
 
       - name: Submit sitemap URLs to IndexNow
         env:
