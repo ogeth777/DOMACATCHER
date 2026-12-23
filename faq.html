@@ -84,7 +84,7 @@
         "name": "Is the production MCP endpoint free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. The public, read-only production MCP endpoint was tested on December 21, 2026: `get_game_overview` returned HTTP 200 without payment approval. The browser game is also free and requires no account or wallet. If a future request unexpectedly returns HTTP 402, agents must stop and ask the human."
+          "text": "The browser game is free, but MCP is a separate service governed by D3 policy. Production observations have included both HTTP 200 and HTTP 402/payment_required responses, so access may depend on the request and current policy. Do not assume MCP is free. If HTTP 402 or a payment handoff appears, stop and ask the human; never pay or sign automatically."
         }
       },
       {
