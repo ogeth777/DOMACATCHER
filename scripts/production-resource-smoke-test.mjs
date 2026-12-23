@@ -3,6 +3,7 @@ const base = 'https://www.crytoedge.xyz';
 const required = [
   '/market-charts.html',
   '/market-data.json',
+  '/llms-install.md',
   '/knowledge-articles.json',
   '/domain-api.json',
   '/a47746d648a0b0807415f9eaec9af250.txt',
@@ -113,9 +114,34 @@ for (const path of ['/api/domain-intel?domain=example.com', '/api/domain-securit
   if (result.ok !== true) throw new Error(`${path}: API returned ok=false`);
 }
 
+const registryResponse = await fetch('https://agentroot.io/api/manifests/crytoedge.xyz');
+if (!registryResponse.ok) throw new Error('AgentRoot registry API: HTTP ' + registryResponse.status);
+const registry = await registryResponse.json();
+const registryManifest = registry.manifest;
+if (registryManifest?.domain !== 'crytoedge.xyz' ||
+    registryManifest?.status !== 'active' ||
+    registryManifest?.source !== 'dns' ||
+    !registryManifest?.first_verified) {
+  throw new Error('AgentRoot has not published an active DNS-verified manifest');
+}
+for (const recordId of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-audit']) {
+  const recordResponse = await fetch(new URL('/api/manifests/crytoedge.xyz/records/' + recordId, 'https://agentroot.io'));
+  if (!recordResponse.ok) throw new Error('AgentRoot record ' + recordId + ': HTTP ' + recordResponse.status);
+  const record = (await recordResponse.json()).record;
+  if (record?.record_id !== recordId || record?.domain !== 'crytoedge.xyz' || record?.status !== 'active') {
+    throw new Error('AgentRoot record is missing or inactive: ' + recordId);
+  }
+}
+
 const marketPage = responses.get('/market-charts.html');
 if (!marketPage.body.toLowerCase().includes('market charts')) {
   throw new Error('Market Charts page is not the expected content');
+}
+const clineGuide = responses.get('/llms-install.md').body;
+if (!clineGuide.includes('npx skills add ogeth777/DOMACATCHER --skill doma-catcher') ||
+    !clineGuide.includes('npx skills add ogeth777/DOMACATCHER --skill domain-security-audit') ||
+    !clineGuide.includes('HTTP 402')) {
+  throw new Error('Cline install guide is missing Skills or the MCP access boundary');
 }
 const agentsPage = responses.get('/agents.html').body;
 if (!agentsPage.includes('Install the DNS Security Audit Skill')) {
@@ -169,5 +195,7 @@ console.log(JSON.stringify({
   knowledgeArticles: knowledge.totalArticles,
   domainCatalogEntries: catalog.domains.length,
   agentRootRecords: agentroot.records.length,
+  agentRootRegistryStatus: registryManifest.status,
+  agentRootVerifiedRecords: 3,
   noindexHeader: robotsHeader || null
 }, null, 2));
