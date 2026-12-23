@@ -17,6 +17,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Structured manifest:** https://www.crytoedge.xyz/agent.json  
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **AgentRoot discovery manifest:** https://www.crytoedge.xyz/.well-known/agentroot.json  
+**AgentRoot verified registry:** https://agentroot.io/manifest/crytoedge.xyz (active; three records published via DNS)  
 **Agent Skill — DOMA CATCHER:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 **Agent Skill — DNS Security Audit:** https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher  
@@ -134,17 +135,9 @@ Install the public DNS security evidence workflow:
 npx skills add oget777/DOMACATCHER --skill domain-security-audit
 ```
 
-Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog manifests. The MCP connection is optional; the public REST APIs remain available when D3 policy blocks MCP.
+Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog manifests. The MCP connection is optional; the public REST APIs remain available when D3 policy blocks MCP. Read the [DOMA CATCHER Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) or [DNS Security Audit Skill](https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md) before using the workflows.
 
-## Installable Agent Skill
-
-Install the reusable project skill into a compatible coding agent with:
-
-```bash
-npx skills add oget777/DOMACATCHER --skill doma-catcher
-```
-
-The [Agent Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) explains how to discover public resources, use the HTTP APIs, attempt MCP only when the live endpoint permits it, attempt a real browser round, and report only verified observations.
+## Live Agent Activity
 
 The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page shows recent MCP tool calls and aggregate usage. It distinguishes tool activity from ordinary page views; MCP inspector and developer tests are not automatically counted as verified AI-agent visits.
 
