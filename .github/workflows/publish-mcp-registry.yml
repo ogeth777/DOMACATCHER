@@ -35,9 +35,29 @@ jobs:
       - name: Validate Agent Hub and machine-readable resources
         run: node scripts/site-integrity-test.mjs
 
+      - name: Wait until production MCP matches server.json
+        shell: bash
+        run: |
+          EXPECTED_VERSION="$(node -p "require('./server.json').version")"
+          for attempt in $(seq 1 36); do
+            STATUS="$(curl -sS -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+            ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
+            if [ "$STATUS" = "200" ] && [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ]; then
+              echo "Production MCP descriptor is serving $EXPECTED_VERSION."
+              echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Waiting for production MCP version $EXPECTED_VERSION (attempt $attempt/36; HTTP $STATUS; current ${ACTUAL_VERSION:-unknown})."
+            sleep 10
+          done
+          echo "Production MCP did not reach expected version $EXPECTED_VERSION."
+          cat /tmp/doma-mcp-version.json || true
+          exit 1
+
       - name: Smoke-test the canonical production MCP endpoint
         env:
           MCP_URL: https://www.crytoedge.xyz/api/mcp
+          MCP_EXPECTED_VERSION: ${{ env.MCP_EXPECTED_VERSION }}
         run: node scripts/mcp-smoke-test.mjs
 
       - name: Install official MCP Registry publisher
