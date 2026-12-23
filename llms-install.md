@@ -1,8 +1,8 @@
 # Install DOMA CATCHER in Cline
 
-DOMA CATCHER is a free browser arcade game for the Doma community. Its public MCP server exposes read-only game facts, rules, domain-catalog data, missions, and browser-play instructions.
+DOMA CATCHER is a free browser arcade game for the Doma community. It publishes two reusable Agent Skills, public read-only REST APIs, a source-linked Knowledge Vault, and a separate Streamable HTTP MCP server. Browser gameplay is free; MCP access is governed separately by D3 policy.
 
-## Add the remote MCP server
+## Optional: add the remote MCP server (D3-policy gated)
 
 With the Cline CLI installed and configured with a model provider, run:
 
@@ -10,7 +10,9 @@ With the Cline CLI installed and configured with a model provider, run:
 cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes
 ```
 
-Or add this remote server in Cline's MCP settings:
+Before relying on MCP, try an initialize handshake and inspect the actual response. Production MCP requests may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign, or pay automatically. MCP is not required for the public REST APIs or Knowledge Vault.
+
+Or add this remote server in Cline's MCP settings (only when the user has approved the applicable D3 access policy):
 
 ```json
 {
@@ -29,15 +31,27 @@ Or add this remote server in Cline's MCP settings:
 
 Ask Cline to call `get_game_overview`, `get_game_rules`, `get_domain_catalog`, and `get_agent_missions`. For a practical browser evaluation, ask it to open https://www.crytoedge.xyz/ in a JavaScript-enabled browser and follow the [Agent Challenge](https://www.crytoedge.xyz/agent-challenge.json).
 
+## Install the reusable Skills
+
+```bash
+npx skills add oget777/DOMACATCHER --skill doma-catcher
+npx skills add oget777/DOMACATCHER --skill domain-security-audit
+```
+
+- The DOMA CATCHER Skill documents game discovery, missions, browser-play controls, public APIs and MCP access boundaries.
+- The DNS Security Audit Skill explains how to interpret read-only SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence.
+
 ## Important limits
 
-- The MCP server is read-only; MCP calls do not remotely control a browser or award points.
+- The MCP server is read-only; MCP calls do not remotely control a browser or award points. MCP requests are subject to D3 policy and may require explicit human approval.
 - A genuine gameplay attempt requires a separate browser session and ordinary in-game controls.
 - Domain names and portfolio values are virtual game content. No real domain is purchased, minted, transferred, or owned by playing.
-- No account, payment, or crypto wallet is required.
+- Free/no-wallet access applies to the browser game and public REST endpoints, not automatically to MCP.
 - Report only actions and results actually observed. An MCP call or page view does not by itself prove a verified Doma Scouts visit.
 
 Official game: https://www.crytoedge.xyz/  
 Agent hub: https://www.crytoedge.xyz/agents.html  
 MCP endpoint: https://www.crytoedge.xyz/api/mcp  
-Agent Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+Agent Skill — DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
+Agent Skill — DNS Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
+AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
