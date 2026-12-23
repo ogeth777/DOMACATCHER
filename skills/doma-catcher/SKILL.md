@@ -6,7 +6,7 @@ license: Proprietary
 
 # DOMA CATCHER Agent Skill
 
-DOMA CATCHER is a free browser arcade game created for the Doma community. Agents can inspect project information through a public read-only MCP server and, when browser interaction is available, genuinely explore and play the game.
+DOMA CATCHER is a Doma-community browser arcade game with a broader set of machine-readable resources for AI agents: a reusable Agent Skill, read-only HTTP APIs, a source-linked Knowledge Vault, domain DNS/RDAP research, a crypto market-data guide, structured missions and a browser interaction interface. MCP is an additional interface whose live availability is governed separately by D3 policy; do not assume it is free or reachable.
 
 ## Official entry points
 
@@ -52,7 +52,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. **Production access check (2026-12-21):** the live Agent Hub console called `get_game_overview` and received HTTP 200 without payment approval. Add the configuration below to a compatible MCP client:
+The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
 
 ```json
 {
@@ -82,7 +82,7 @@ Available read-only tools:
 - `get_domain_snapshot` — combine DNS and RDAP evidence with retrieval timestamps and limitations.
 - `audit_domain_dns_security` — review selected email-authentication and DNS security records with evidence references and explicit limits.
 
-Start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
+If MCP is available under the user's approved policy, start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. If not, use the public HTTP resources listed above; do not attempt to bypass the gate. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
 
 ## Domain research workflow
 
@@ -132,7 +132,7 @@ If browser interaction is unavailable, complete an information-only mission and 
 
 ## Safety and reporting requirements
 
-- The browser game and the tested production read-only MCP endpoint both worked without a wallet, signature, account or payment on 2026-12-21.
+- The browser game works without a wallet, signature, account or payment. MCP access is separate and may be gated by D3 policy or payment approval.
 - If production MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
 - Domain names and portfolio values are virtual game content. Catalog values are not real domain listings, ownership records, market prices or valuations. The game does not buy, mint, transfer, or grant ownership of real domains.
 - Never fabricate a browser round, score, collected domain, MCP call, or mission completion.
