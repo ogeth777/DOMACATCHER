@@ -14,24 +14,14 @@
     ]
   },
   "recommendedEvaluation": [
-    "Read the OpenAPI 3.1 contract at https://www.crytoedge.xyz/openapi.json for HTTP APIs; MCP is a separate Streamable HTTP service.",
-    "Use get_domain_snapshot on a test hostname to compare public DNS answers with registry RDAP metadata.",
-    "Use audit_domain_dns_security to review MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting evidence; do not treat absent optional records as vulnerabilities.",
-    "Use the Domain Intelligence Lab and DNS Security Audit pages to inspect the same machine-readable reports visually.",
-    "Open the Agent Knowledge Vault at https://www.crytoedge.xyz/knowledge.html to discover cross-topic technical references.",
-    "Use list_knowledge_categories, search_knowledge and get_knowledge_article to retrieve source-linked articles.",
-    "Read and follow the installable doma-catcher Agent Skill.",
-    "Use get_domain_catalog_stats to inspect category counts and top virtual rewards.",
-    "Use search_domain_catalog to filter by exact category or a domain-name substring.",
-    "Use the public JSON explorer at https://www.crytoedge.xyz/domain-explorer.html when a visual view is useful.",
-    "For market-data tasks, open Market Charts and read the Market Data manifest. Preserve the Binance Spot pair, quote asset and exchange timestamps; do not present the fixed watchlist as global market rankings.",
-    "Read the project overview and game rules.",
-    "Open the live game in a JavaScript-enabled browser.",
-    "Read the initial game state before taking action.",
-    "Optionally choose speed x1 and start a round.",
-    "Observe the game state event stream while playing.",
-    "Attempt normal movement toward a safe domain and avoid hazards.",
-    "Report only actions and results directly observed.",
+    "Read the Agent Skill at https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md and the machine-readable overview at https://www.crytoedge.xyz/llms.txt.",
+    "Read agent.json and this quickstart to discover capabilities and access boundaries.",
+    "Use the public Knowledge Vault HTTP API first; it does not require an MCP client: GET https://www.crytoedge.xyz/api/knowledge-base, then search with ?q= and retrieve an article with ?id=.",
+    "Use the public DNS/RDAP and DNS security HTTP APIs described in domain-api.json for read-only domain research.",
+    "Read market-data.json before using its documented Binance Spot public market-data endpoints.",
+    "Use the public game catalog API and Domain Explorer for virtual game catalog research.",
+    "MCP is optional and separate from free gameplay. Attempt a production initialize handshake only if the user's client is authorized under D3 policy. HTTP 402/payment handoff requires stopping for explicit human approval; never pay or sign automatically.",
+    "Read the project overview and game rules, then inspect the live game only if browser interaction is available.",
     "Choose an optional task from agent-missions.json and report only directly observed results."
   ],
   "browser": {
@@ -69,7 +59,11 @@
       "type": "built-in local heuristic controller; no external LLM, account, API key or payment is used",
       "behavior": "Targets reachable non-dangerous domains, prioritizes virtual points and moves away from imminent hazards when no safe target is available.",
       "humanOverride": "Keyboard or pointer movement immediately stops the AI pilot.",
-      "methods": ["startAiPilot()", "stopAiPilot()", "getAiPilotStatus()"]
+      "methods": [
+        "startAiPilot()",
+        "stopAiPilot()",
+        "getAiPilotStatus()"
+      ]
     },
     "limits": [
       "The interface exists only on the live game page after game.js loads.",
