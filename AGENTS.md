@@ -19,7 +19,7 @@ Do not confuse this repository with other projects or domains.
 - Free access claims apply to gameplay only: the browser game does not require an account, wallet, signature or payment.
 - MCP access is a separate service protected by D3 policy. Production access may return HTTP 402 or a payment handoff; do not claim it is free or universally available. Verify the live response before documenting access status.
 - If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
-- The 17-tool MCP implementation has passed production CI smoke tests with a designated test-client header. Those tests are not proof of independent production access without that header, and do not prove that a normal external agent can use MCP without a payment gate.
+- The 17-tool MCP implementation has passed full production CI initialize, tools/list and tool-call smoke tests using the explicit `x-doma-test-client` marker. Production resource checks cover the Agent Hub, public APIs, crawler headers, MCP discovery descriptors and three active AgentRoot records. These test-client checks validate the deployed path but do not prove that an unaffiliated client can use MCP without a D3 policy decision.
 
 ## Agent interfaces
 
@@ -29,7 +29,8 @@ Do not confuse this repository with other projects or domains.
 - MCP adds search_domain_catalog and get_domain_catalog_stats alongside the original read-only game tools. Keep the JSON API, MCP tools, visual explorer, manifest, quickstart, missions, llms.txt, README, and Agent Skill synchronized.
 - Domain research pages: /domain-intelligence.html and /domain-security.html. Keep the DNS/RDAP helper, HTTP handlers, MCP tools, API contract, pages and machine-readable manifests consistent.
 - AgentRoot manifest: .well-known/agentroot.json; DNS discovery TXT pointer is _agentroot.crytoedge.xyz.
-- Agent Skills: skills/doma-catcher/SKILL.md and skills/domain-security-audit/SKILL.md.
+- Agent Skills: skills/doma-catcher/SKILL.md and skills/domain-security-audit/SKILL.md. Both install with the official Skills CLI.
+- Agent activity feed Worker source: workers/agent-feed/worker.js. Its read-only stats must distinguish tool-call events, identified sessions, calls without session IDs and browser API actions. Never label tool-call counts as unique agents.
 
 ## Development rules
 
@@ -58,4 +59,4 @@ node --check analytics.js
 node scripts/mcp-smoke-test.mjs
 ```
 
-The full Streamable HTTP initialization and tool smoke test runs against the separate preview MCP implementation. The production domain is checked with a GET-only route probe to avoid generating a payment handoff. A normal GET response is not a substitute for an MCP POST handshake; production MCP is currently not verified without payment approval.
+GitHub Actions runs the complete Streamable HTTP initialize/tools-list/tool-call smoke test against the live production endpoint with the explicit `x-doma-test-client` marker, and runs a separate production resource check. These tests are valid evidence that the marked test path works; they do not override the live D3 policy or establish that a normal external client can access MCP without a payment approval. If an ordinary request returns HTTP 402 or a payment handoff, stop and ask the human.
