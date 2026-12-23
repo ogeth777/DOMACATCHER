@@ -20,12 +20,16 @@ jobs:
           node-version: 24
       - name: Validate metadata and shared domain catalog
         run: node scripts/site-integrity-test.mjs
-      - name: Verify installable Agent Skills are discoverable by the Skills CLI
+      - name: Verify both Agent Skills install with the official Skills CLI
         shell: bash
         run: |
-          npx --yes skills add ogeth777/DOMACATCHER --list | tee /tmp/doma-agent-skills.txt
-          grep -Fq "doma-catcher" /tmp/doma-agent-skills.txt
-          grep -Fq "domain-security-audit" /tmp/doma-agent-skills.txt
+          skill_test_dir="$(mktemp -d)"
+          cd "$skill_test_dir"
+          npx --yes skills add ogeth777/DOMACATCHER --skill doma-catcher --skill domain-security-audit --project --copy --yes --no-lockfile --no-gitignore
+          test -s .agents/skills/doma-catcher/SKILL.md
+          test -s .agents/skills/domain-security-audit/SKILL.md
+          grep -Fq "name: doma-catcher" .agents/skills/doma-catcher/SKILL.md
+          grep -Fq "name: domain-security-audit" .agents/skills/domain-security-audit/SKILL.md
       - name: Check JavaScript syntax
         run: |
           node --check game.js
