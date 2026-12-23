@@ -197,7 +197,7 @@
       "audit_domain_dns_security"
     ],
     "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
-    "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session."
+    "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
     "version": "1.5.0",
     "access": {
       "access_mode": "d3_policy_gated",
