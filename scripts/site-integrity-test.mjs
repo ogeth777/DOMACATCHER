@@ -147,7 +147,9 @@ assert.ok(game.includes("quickLeaderboardBtn.dataset.leaderboardDirect = 'true'"
 assert.ok(index.includes('/analytics.js'));
 assert.ok(agents.includes('Live Agent Activity'));
 assert.ok(agents.includes('/skills/doma-catcher/SKILL.md'));
-assert.ok(agents.includes('MCP contexts'));
+assert.ok(agents.includes('Identified MCP sessions'));
+assert.ok(agents.includes('Calls without session ID'));
+assert.ok(agents.includes('not a unique-agent count'));
 assert.ok(index.includes('id="pauseScreen"'));
 assert.ok(index.includes('id="pauseBtn"'));
 assert.ok(game.includes("import { DOMAIN_TYPES } from './domain-catalog.js';"));
