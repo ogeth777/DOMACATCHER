@@ -63,6 +63,10 @@ if (agent.mcp_server?.access?.payment_required !== 'conditional' ||
   throw new Error('agent.json has inconsistent MCP payment-safety metadata');
 }
 
+if (agent.mcp_server?.version !== expectedServerVersion) {
+  throw new Error('agent.json MCP version is stale relative to server.json');
+}
+
 const quickstart = json('/agent-quickstart.json');
 if (quickstart.mcp?.accessStatus?.accessMode !== 'D3 policy-gated' ||
     quickstart.mcp?.accessStatus?.paymentRequired !== 'conditional' ||
@@ -72,6 +76,10 @@ if (quickstart.mcp?.accessStatus?.accessMode !== 'D3 policy-gated' ||
 if (quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-known/agentroot.json' ||
     quickstart.machineReadableResources?.domainSecurityAuditSkill !== base + '/skills/domain-security-audit/SKILL.md') {
   throw new Error('agent quickstart does not link the AgentRoot manifest and DNS audit Skill');
+}
+
+if (quickstart.mcp?.serverVersion !== expectedServerVersion) {
+  throw new Error('agent-quickstart.json MCP version is stale relative to server.json');
 }
 
 const agentroot = json('/.well-known/agentroot.json');
@@ -98,6 +106,18 @@ if (server.version !== expectedServerVersion || server.remotes?.[0]?.url !== bas
 const serverCard = json('/.well-known/mcp/server-card.json');
 if (serverCard.version !== expectedServerVersion || serverCard.remotes?.[0]?.url !== base + '/api/mcp') {
   throw new Error('MCP server card is inconsistent with production');
+}
+
+const domainApiContract = json('/domain-api.json');
+if (domainApiContract.mcp?.version !== expectedServerVersion ||
+    domainApiContract.mcp?.endpoint !== base + '/api/mcp') {
+  throw new Error('domain-api.json MCP metadata is stale or points to another endpoint');
+}
+const openApiContract = json('/openapi.json');
+if (openApiContract['x-mcp']?.version !== expectedServerVersion ||
+    openApiContract['x-mcp']?.endpoint !== base + '/api/mcp' ||
+    openApiContract['x-mcp']?.toolCount !== 17) {
+  throw new Error('openapi.json MCP metadata is stale or inconsistent');
 }
 
 const articles = json('/knowledge-articles.json');
