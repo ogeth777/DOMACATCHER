@@ -79,14 +79,18 @@ The server is read-only and exposes seventeen tools, including three Knowledge V
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
+- `lookup_domain_dns` — retrieve selected public DNS record sets.
+- `lookup_domain_rdap` — retrieve public RDAP registration metadata without registrant contact details.
+- `get_domain_snapshot` — combine DNS and RDAP evidence for one hostname.
+- `audit_domain_dns_security` — review bounded DNS security evidence such as SPF, DMARC, CAA and mail-policy discovery records.
 
 ## MCP endpoint smoke test
 
-GitHub Actions runs protocol smoke tests against the separate preview MCP implementation. A CI request carrying the test-client header is not evidence that an independent external agent can use production without payment. Treat preview tests, authenticated/test-client checks, production policy decisions and real external tool calls as separate evidence. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
+GitHub Actions runs full Streamable HTTP initialize, tools/list and tool-call smoke tests against the production endpoint, using an explicit `x-doma-test-client` marker to keep CI calls out of public activity counts. Production resource checks also validate the Agent Hub, the public read-only APIs, discovery manifests, crawler headers and AgentRoot records. These checks confirm the deployed test path; they do not prove that an unaffiliated client can use MCP without a D3 policy decision. If a normal MCP request returns HTTP 402 or a payment handoff, stop and ask the human. See the [Actions tab](https://github.com/ogeth777/DOMACATCHER/actions).
 
 ## Publish to the MCP Registry
 
-The repository's remote-only `server.json` currently contains version **1.5.1**. The official registry listing is maintained separately and can lag the repository manifest; check the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for its currently published version. The `.github/workflows/publish-mcp-registry.yml` workflow publishes with GitHub Actions OIDC; a successful earlier publication run is [here](https://github.com/ogeth777/DOMACATCHER/actions/runs/50698551452).
+The repository's remote-only `server.json` and the official MCP Registry both publish version **1.5.1**. GitHub Actions successfully validated the production endpoint and published `io.github.ogeth777/doma-catcher@1.5.1` with GitHub Actions OIDC in [workflow run 51268014126](https://github.com/ogeth777/DOMACATCHER/actions/runs/51268014126). Verify the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for the current version and official status.
 
 The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). A directory listing or health badge is discovery metadata, not proof of successful tool execution from every client. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
 
@@ -108,7 +112,7 @@ The read-only activity feed and aggregate usage are available at:
 - `https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity`
 - `https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats`
 
-These endpoints contain only recent tool names, event types, timestamps and aggregate counts. They do not expose session identifiers, prompts or personal data.
+The feed exposes recent tool names, event types and timestamps. The statistics report MCP tool-call events, identified MCP sessions when clients supply a session ID, calls without a session ID, browser API actions and tool popularity. Raw session IDs, prompts and personal data are not exposed. A tool call is not a unique-agent count; calls without a session ID cannot be deduplicated into agents. The Worker source is tracked at `workers/agent-feed/worker.js`.
 
 ## Browser interaction interface
 
@@ -139,7 +143,7 @@ Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog ma
 
 ## Live Agent Activity
 
-The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page shows recent MCP tool calls and aggregate usage. It distinguishes tool activity from ordinary page views; MCP inspector and developer tests are not automatically counted as verified AI-agent visits.
+The [Live Agent Activity](https://www.crytoedge.xyz/agents.html#activity) page shows recent MCP tool calls and aggregate usage. It distinguishes tool activity from ordinary page views, identified sessions from calls without session IDs, and browser API actions. MCP inspector and developer tests are not automatically counted as verified AI-agent visits; telemetry does not establish a unique count of autonomous agents.
 
 ## Project pages
 
