@@ -1,6 +1,7 @@
 const base = 'https://www.crytoedge.xyz';
 
 const required = [
+  '/',
   '/market-charts.html',
   '/market-data.json',
   '/llms-install.md',
@@ -133,6 +134,17 @@ for (const recordId of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-aud
   }
 }
 
+const homepage = responses.get('/').body;
+for (const href of [
+  '/.well-known/agentroot.json',
+  '/skills/doma-catcher/SKILL.md',
+  '/skills/domain-security-audit/SKILL.md'
+]) {
+  if (!homepage.includes(href)) throw new Error('Homepage head is missing an agent discovery link: ' + href);
+}
+if (!homepage.includes('AI Agent Hub')) {
+  throw new Error('Homepage structured metadata is missing the AI Agent Hub reference');
+}
 const marketPage = responses.get('/market-charts.html');
 if (!marketPage.body.toLowerCase().includes('market charts')) {
   throw new Error('Market Charts page is not the expected content');
