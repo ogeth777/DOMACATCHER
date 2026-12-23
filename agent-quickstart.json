@@ -148,7 +148,9 @@
     "domainSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
     "domainSecurityApi": "https://www.crytoedge.xyz/api/domain-security",
     "domainApiContract": "https://www.crytoedge.xyz/domain-api.json",
-    "openApiSpec": "https://www.crytoedge.xyz/openapi.json"
+    "openApiSpec": "https://www.crytoedge.xyz/openapi.json",
+    "agentRootManifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
+    "domainSecurityAuditSkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
   },
   "safety": {
     "free": true,
