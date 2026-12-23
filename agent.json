@@ -20,7 +20,8 @@
       "transport": "Streamable HTTP",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "access_policy": "D3 policy applies. Requests may be allowed or may return HTTP 402/payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval."
-    }
+    },
+    "scope": "gameplay_only"
   },
   "platforms": [
     "desktop_browser",
@@ -199,12 +200,16 @@
     "note": "The public production MCP endpoint was tested on 2026-12-21: get_game_overview returned HTTP 200 without payment approval. MCP tools are read-only; playing the browser game requires a separate browser session.",
     "version": "1.5.0",
     "access": {
-      "last_checked_at": "2026-12-21",
-      "last_observed_http_status": 200,
-      "last_observed_tool": "get_game_overview",
-      "payment_required": false,
-      "no_payment_tool_call_verified": true,
-      "automatic_payment_allowed": false
+      "access_mode": "d3_policy_gated",
+      "last_checked_at": "2026-12-23",
+      "observed_http_statuses": [
+        200,
+        402
+      ],
+      "payment_required": "conditional",
+      "no_payment_tool_call_verified": false,
+      "automatic_payment_allowed": false,
+      "note": "Cloudflare telemetry has observed successful HTTP 200 MCP requests, while a production access check has also returned HTTP 402/payment_required. Access depends on the D3 policy decision. A request-level HTTP 200 is not proof that a complete MCP tool call succeeded without payment."
     }
   },
   "discovery": {
