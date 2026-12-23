@@ -1,21 +1,34 @@
-# Explicitly allow verified search crawlers to discover public pages.
-User-agent: KeenableBot
+User-agent: *
 Allow: /
-
-User-agent: Bingbot
-Allow: /
+Disallow: /api/analytics
 
 User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/analytics
+
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /api/analytics
+
+User-agent: Claude-User
+Allow: /
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/analytics
 
-# Keep all other public content crawlable too.
-User-agent: *
+User-agent: Perplexity-User
 Allow: /
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/analytics
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/analytics
 
 Sitemap: https://www.crytoedge.xyz/sitemap.xml
