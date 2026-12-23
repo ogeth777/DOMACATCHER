@@ -244,7 +244,7 @@ function buildServer() {
         'get_game_overview',
         {
             title: 'Get DOMA CATCHER overview',
-            description: 'Get factual information about DOMA CATCHER, a free Doma community browser arcade game.',
+            description: 'Return a concise project fact sheet: what DOMA CATCHER is, its scope, public features and canonical links. Use for basic project identity; use get_game_rules for gameplay mechanics.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_game_overview'); return textResult(GAME_OVERVIEW); }
@@ -254,7 +254,7 @@ function buildServer() {
         'get_game_rules',
         {
             title: 'Get game rules and controls',
-            description: 'Get the objective, lives, speed settings, controls, scoring categories, and safety details.',
+            description: 'Return gameplay mechanics only: objective, lives, speed, controls, scoring, hazards and safety rules. Use when explaining how to play, not for discovery links or agent task definitions.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_game_rules'); return textResult(GAME_RULES); }
@@ -264,7 +264,7 @@ function buildServer() {
         'get_agent_playbook',
         {
             title: 'Get browser-agent playbook',
-            description: 'Get step-by-step instructions for discovering and trying the live DOMA CATCHER browser game.',
+            description: 'Return the complete procedural browser workflow for a browser-capable agent: open the homepage, inspect controls and state, start a round, act, then report observations. Use when the agent needs step-by-step operating instructions.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
@@ -274,7 +274,7 @@ function buildServer() {
         'get_agent_resources',
         {
             title: 'Get DOMA CATCHER agent resources',
-            description: 'List the official machine-readable pages and live game URL for DOMA CATCHER.',
+            description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the Knowledge Vault, browser game and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
@@ -285,7 +285,7 @@ function buildServer() {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Get a structured, safe task for an AI browser agent to inspect and genuinely try DOMA CATCHER.',
+            description: 'Return one self-contained browser evaluation task with explicit steps, safety constraints, observable acceptance criteria and reporting requirements. Use when asked to attempt a real round; this is one challenge, not the mission catalog.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
@@ -295,7 +295,7 @@ function buildServer() {
         'get_agent_quickstart',
         {
             title: 'Get DOMA CATCHER agent quickstart',
-            description: 'Get the machine-oriented quickstart, connection details, browser state schema, controls and safety limits.',
+            description: 'Return a compact machine-oriented integration reference: MCP endpoint, browser JavaScript API methods, state-event schema and version, control limits and safety boundaries. Use for client setup, not mission selection.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_quickstart'); return textResult({
@@ -370,7 +370,7 @@ function buildServer() {
         'get_agent_missions',
         {
             title: 'Get DOMA CATCHER agent missions',
-            description: 'Return safe, structured missions for agents to explore, analyze and genuinely try DOMA CATCHER.',
+            description: 'Return the catalog of distinct mission IDs, objectives and expected evidence. Use to choose among multiple exploration or research tasks; do not use for basic game controls or client setup.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_missions'); return textResult(AGENT_MISSIONS); }
