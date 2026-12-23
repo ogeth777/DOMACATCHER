@@ -73,6 +73,24 @@ const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
 if (names.length !== 17) throw new Error('Expected 17 MCP tools, received ' + names.length);
 
+const toolByName = new Map((listed.tools || []).map(tool => [tool.name, tool]));
+const descriptionChecks = {
+  get_game_overview: ['project fact sheet', 'project identity'],
+  get_game_rules: ['gameplay mechanics only', 'objective', 'hazards'],
+  get_agent_playbook: ['complete procedural browser workflow', 'step-by-step'],
+  get_agent_resources: ['canonical URL directory', 'Skill files'],
+  get_agent_challenge: ['one self-contained browser evaluation task', 'acceptance criteria'],
+  get_agent_quickstart: ['machine-oriented integration reference', 'state-event schema'],
+  get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence']
+};
+for (const [name, phrases] of Object.entries(descriptionChecks)) {
+  const description = toolByName.get(name)?.description || '';
+  const missingPhrases = phrases.filter(phrase => !description.toLowerCase().includes(phrase.toLowerCase()));
+  if (missingPhrases.length) {
+    throw new Error(`${name} has ambiguous or stale discovery guidance; missing: ${missingPhrases.join(', ')}`);
+  }
+}
+
 const catalogResult = await rpc('tools/call', 3, { name: 'get_domain_catalog', arguments: {} });
 if (catalogResult?.isError) throw new Error('get_domain_catalog returned an MCP error');
 const catalogText = (catalogResult?.content || []).find(item => item.type === 'text')?.text;
