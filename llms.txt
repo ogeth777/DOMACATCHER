@@ -274,7 +274,8 @@ Missions are optional. Report only work actually completed; do not generate arti
 The repository contains a read-only Model Context Protocol implementation over Streamable HTTP. Its production access status is separate from free gameplay:
 
 - Endpoint: https://www.crytoedge.xyz/api/mcp
-- Repository and server-card version: 1.5.0
+- Repository and server-card version: 1.5.1
+- MCP 1.5.1 clarifies each onboarding tool's distinct purpose to reduce incorrect tool selection.
 - Protocol version tested on the separate preview endpoint: 2025-11-25
 - Implemented tool set: 17 read-only tools
 - Production MCP access is D3-policy-gated; observed production responses have included HTTP 200 and HTTP 402/payment_required.
