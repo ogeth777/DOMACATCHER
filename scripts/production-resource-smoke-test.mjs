@@ -224,7 +224,6 @@ const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) 
 const homepageLinkKeys = homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || ''));
 const uniqueHomepageLinks = new Set(homepageLinkKeys);
 if (uniqueHomepageLinks.size !== homepageLinks.length) {
-  const duplicates = homepageLinkKeys.filter((key, index) => homepageLinkKeys.indexOf(key) !== index);
   throw new Error('Production homepage still contains duplicate discovery link declarations');
 }
 for (const href of [
