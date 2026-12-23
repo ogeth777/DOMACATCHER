@@ -1,0 +1,78 @@
+name: Publish AgentRoot manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".well-known/agentroot.json"
+      - ".github/workflows/agentroot-submit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Verify the DNS pointer and manifest shape
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { resolveTxt } from 'node:dns/promises';
+
+          const expected = 'v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json';
+          const records = await resolveTxt('_agentroot.crytoedge.xyz');
+          const values = records.map(parts => parts.join(''));
+          if (!values.includes(expected)) {
+            throw new Error('Public AgentRoot TXT record does not point to the canonical production manifest: ' + JSON.stringify(values));
+          }
+
+          const local = JSON.parse(readFileSync('.well-known/agentroot.json', 'utf8'));
+          if (local.domain !== 'crytoedge.xyz' || !Array.isArray(local.records) || local.records.length !== 3) {
+            throw new Error('AgentRoot manifest must declare crytoedge.xyz and three records');
+          }
+          for (const record of local.records) {
+            for (const field of ['type', 'id', 'name', 'description']) {
+              if (typeof record[field] !== 'string' || !record[field]) {
+                throw new Error('AgentRoot record is missing ' + field + ': ' + JSON.stringify(record));
+              }
+            }
+          }
+          const ids = new Set(local.records.map(record => record.id));
+          for (const id of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-audit']) {
+            if (!ids.has(id)) throw new Error('Missing AgentRoot record ' + id);
+          }
+          console.log('DNS pointer and local AgentRoot manifest validated.');
+          NODE
+
+      - name: Confirm the public manifest matches the repository
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const expected = JSON.parse(readFileSync('.well-known/agentroot.json', 'utf8'));
+          const response = await fetch('https://www.crytoedge.xyz/.well-known/agentroot.json');
+          if (!response.ok) throw new Error('Production AgentRoot manifest HTTP ' + response.status);
+          const live = await response.json();
+          if (JSON.stringify(live) !== JSON.stringify(expected)) {
+            throw new Error('Production AgentRoot manifest differs from the main branch. Deploy static assets before registry submission.');
+          }
+          NODE
+
+      - name: Submit crytoedge.xyz to the AgentRoot registry
+        run: |
+          node --input-type=module <<'NODE'
+          const response = await fetch('https://agentroot.io/api/submit', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ domain: 'crytoedge.xyz' })
+          });
+          const body = await response.json();
+          console.log(JSON.stringify({ httpStatus: response.status, ...body }, null, 2));
+          if (!response.ok || body.success !== true || body.manifest?.status !== 'verified') {
+            throw new Error('AgentRoot did not verify and index the manifest.');
+          }
+          NODE
