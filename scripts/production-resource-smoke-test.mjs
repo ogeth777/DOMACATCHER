@@ -50,6 +50,14 @@ function json(path) {
   }
 }
 
+const llmsText = responses.get('/llms.txt');
+if (!llmsText.body.includes('live production endpoint') ||
+    !llmsText.body.includes('calls without session IDs') ||
+    !llmsText.body.includes('not a unique-agent count') ||
+    !llmsText.response.headers.get('content-type')?.includes('text/plain')) {
+  throw new Error('Production llms.txt is stale or has incorrect content type');
+}
+
 const agent = json('/agent.json');
 if (agent.access?.scope !== 'gameplay_and_separately_policy_gated_mcp') {
   throw new Error('agent.json does not distinguish free gameplay from policy-gated MCP');
