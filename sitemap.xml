@@ -89,4 +89,49 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/agent.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/agent-quickstart.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/agent-missions.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/agent-challenge.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/llms.txt</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/.well-known/agentroot.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/server.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/openapi.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/market-data.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/knowledge-articles.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/domain-api.json</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc>
+  </url>
+  <url>
+    <loc>https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md</loc>
+  </url>
 </urlset>
