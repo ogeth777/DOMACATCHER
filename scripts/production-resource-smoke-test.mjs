@@ -22,6 +22,7 @@ const required = [
   '/skills/domain-security-audit/SKILL.md',
   '/robots.txt',
   '/sitemap.xml',
+  '/agent-sitemap.xml',
   '/openapi.json',
   '/api/knowledge-base',
   '/api/domain-catalog',
@@ -50,6 +51,16 @@ function json(path) {
   }
 }
 
+const agentSitemapResponse = responses.get('/agent-sitemap.xml');
+if (!agentSitemapResponse.body.includes('/skills/doma-catcher/SKILL.md') ||
+    !agentSitemapResponse.body.includes('/skills/domain-security-audit/SKILL.md') ||
+    !agentSitemapResponse.body.includes('/.well-known/agentroot.json') ||
+    !agentSitemapResponse.response.headers.get('content-type')?.includes('xml')) {
+  throw new Error('Production AI agent sitemap is missing key resources or has incorrect MIME type');
+}
+if (!responses.get('/robots.txt').body.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml')) {
+  throw new Error('Production robots.txt does not advertise the AI agent sitemap');
+}
 const llmsText = responses.get('/llms.txt');
 if (!llmsText.body.includes('live production endpoint') ||
     !llmsText.body.includes('calls without session IDs') ||
