@@ -31,10 +31,28 @@ jobs:
       - name: Submit domain for DNS verification and indexing
         shell: bash
         run: |
-          RESPONSE="$(curl --fail-with-body --silent --show-error \
+          STATUS="$(curl --silent --show-error -D /tmp/agentroot-headers.txt -o /tmp/agentroot-response.txt -w '%{http_code}' \
             -X POST https://agentroot.io/api/submit \
             -H 'Content-Type: application/json' \
-            -d '{"domain":"crytoedge.xyz"}')"
-          echo "$RESPONSE" | jq .
-          echo "$RESPONSE" | jq -e '.success == true and .manifest.status == "verified"' >/dev/null
-          echo "AgentRoot verified and indexed crytoedge.xyz."
+            -d '{"domain":"crytoedge.xyz"}' || true)"
+          echo "AgentRoot HTTP status: $STATUS"
+          echo "AgentRoot response headers:"
+          sed -n '1,20p' /tmp/agentroot-headers.txt || true
+          echo "AgentRoot response body:"
+          cat /tmp/agentroot-response.txt || true
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "AgentRoot submission failed with HTTP $STATUS."
+            exit 1
+          fi
+          node -e '
+            const fs = require("fs");
+            const raw = fs.readFileSync("/tmp/agentroot-response.txt", "utf8");
+            let body;
+            try { body = JSON.parse(raw); }
+            catch { console.error("AgentRoot returned a non-JSON response."); process.exit(1); }
+            if (body.success !== true || body.manifest?.status !== "verified") {
+              console.error("AgentRoot did not verify the manifest:", body);
+              process.exit(1);
+            }
+            console.log("AgentRoot verified and indexed crytoedge.xyz:", JSON.stringify(body.manifest));
+          '
