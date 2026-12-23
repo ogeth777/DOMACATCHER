@@ -52,6 +52,10 @@ const publishWorkflow = await read('../.github/workflows/publish-mcp-registry.ym
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
+const homepageHead = index.match(/<head>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
+const homepageLinks = [...homepageHead.matchAll(/<link\\b[^>]*>/gi)].map(([tag]) => tag.replace(/\\s+/g, ' ').trim());
+const uniqueHomepageLinks = new Set(homepageLinks.map((tag) => `${tag.match(/\\brel=[\"']([^\"']+)/i)?.[1] || ''}|${tag.match(/\\bhref=[\"']([^\"']+)/i)?.[1] || ''}`));
+assert.equal(uniqueHomepageLinks.size, homepageLinks.length, 'Homepage head must not contain duplicate rel/href declarations');
 assert.equal(agent.access.scope, 'gameplay_and_separately_policy_gated_mcp');
 assert.equal(agent.access.gameplay.free, true);
 assert.equal(agent.access.mcp.access_policy.includes('D3 policy'), true);
@@ -104,7 +108,7 @@ assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
 assert.equal(missions.missions.length, 15);
-assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Game Domain Catalog');
+assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Inspect Game Domain Catalog');
 assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.startUrl, 'https://www.crytoedge.xyz/domain-explorer.html');
 assert.ok(llms.includes('fifteen safe tasks') || llms.includes('fifteen safe, structured exploration'));
 assert.ok(agent.machine_readable_resources.agent_missions.endsWith('/agent-missions.json'));
