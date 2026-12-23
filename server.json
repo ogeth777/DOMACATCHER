@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "Read-only MCP for DOMA CATCHER game data, public DNS/RDAP research and agent knowledge.",
+  "description": "Read-only Streamable HTTP MCP for game guidance, source-linked knowledge and public DNS/RDAP research. Production access is D3-policy-gated and may require human approval; public REST APIs remain available separately.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
   },
-  "version": "1.5.0",
+  "version": "1.5.1",
   "remotes": [
     {
       "type": "streamable-http",
