@@ -16,9 +16,11 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Square PNG logo:** https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png (400×400)  
 **Structured manifest:** https://www.crytoedge.xyz/agent.json  
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
-**Agent Skill:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
-**Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public listing; currently healthy)  
+**AgentRoot discovery manifest:** https://www.crytoedge.xyz/.well-known/agentroot.json  
+**Agent Skill — DOMA CATCHER:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
+**Agent Skill — DNS Security Audit:** https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
+**Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher  
+**Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public discovery listing; not proof of independent production access)  
 [![DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
 **Cline Marketplace submission:** https://github.com/cline/mcp-marketplace/issues/5137 (pending review)  
 
@@ -32,7 +34,9 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 
 ## Automatic discovery
 
-The repository publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. These manifests describe discovery metadata; they do not prove that the production MCP endpoint is currently reachable or usable.
+The site publishes an AgentRoot manifest at `/.well-known/agentroot.json`. The `_agentroot.crytoedge.xyz` TXT record points to that manifest. It declares the MCP endpoint and two reusable Skills; it is discovery metadata, not proof of a completed tool call or verified agent identity.
+
+The repository also publishes an AI Catalog and MCP Server Card for source version **1.5.0**, including the 400×400 PNG icon. The official MCP Registry lists version 1.5.0 as active and latest. Registry metadata does not prove that every client can reach production MCP or complete a tool call without a D3 policy decision.
 
 ## AI Browser Challenge
 
@@ -117,6 +121,20 @@ On the live homepage, after the game script loads, browser automation agents tha
 - `release()` — release movement controls.
 
 This browser-side interface cannot change score or lives. It publishes live state events at about 10 Hz and includes stable falling-item IDs, session counters, elapsed time, and estimated time-to-player. Pause and resume controls are also available. MCP calls and page requests do not by themselves prove a verified Doma Scouts visit.
+
+## Installable Agent Skills
+
+Install the game/project workflow:
+```bash
+npx skills add oget777/DOMACATCHER --skill doma-catcher
+```
+
+Install the public DNS security evidence workflow:
+```bash
+npx skills add oget777/DOMACATCHER --skill domain-security-audit
+```
+
+Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog manifests. The MCP connection is optional; the public REST APIs remain available when D3 policy blocks MCP.
 
 ## Installable Agent Skill
 
