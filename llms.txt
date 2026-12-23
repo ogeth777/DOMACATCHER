@@ -5,6 +5,22 @@
 ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy and may return HTTP 402 or a payment handoff. Do not describe MCP as free or assume production access is available. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically. Preview smoke tests and test-client requests do not prove independent production access.
 
 
+## AgentRoot DNS Discovery
+
+This domain publishes a machine-readable AgentRoot manifest for the MCP server and installable Skills:
+- Manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
+- DNS TXT record: _agentroot.crytoedge.xyz
+- TXT value: `v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json`
+
+The TXT record was confirmed in the Cloudflare zone on 2026-12-23. The manifest declares capabilities; it is not proof that a client has completed an MCP call or that an agent identity has been verified.
+
+## Installable Agent Skills
+
+- DOMA CATCHER game and agent workflow: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+  `npx skills add oget777/DOMACATCHER --skill doma-catcher`
+- Public DNS Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+  `npx skills add oget777/DOMACATCHER --skill domain-security-audit`
+
 ## Market Charts
 
 A read-only market dashboard for selected Binance Spot USDT pairs, with interactive price history and rolling 24-hour pair statistics.
