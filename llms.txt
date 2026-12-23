@@ -2,7 +2,7 @@
 
 ## Access and billing status
 
-ACCESS — checked 2026-12-21: Playing DOMA CATCHER is free and does not require an account, wallet, signature or payment. The live production MCP console called get_game_overview and returned HTTP 200 without a payment prompt. MCP tools are read-only. If a future request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign or pay automatically.
+ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy and may return HTTP 402 or a payment handoff. Do not describe MCP as free or assume production access is available. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically. Preview smoke tests and test-client requests do not prove independent production access.
 
 
 ## Market Charts
