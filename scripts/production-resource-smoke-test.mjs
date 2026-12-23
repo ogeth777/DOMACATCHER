@@ -1,0 +1,173 @@
+const base = 'https://www.crytoedge.xyz';
+
+const required = [
+  '/market-charts.html',
+  '/market-data.json',
+  '/knowledge-articles.json',
+  '/domain-api.json',
+  '/a47746d648a0b0807415f9eaec9af250.txt',
+  '/agent.json',
+  '/agent-quickstart.json',
+  '/agents.html',
+  '/llms.txt',
+  '/.well-known/agentroot.json',
+  '/.well-known/ai-catalog.json',
+  '/.well-known/mcp/server-card.json',
+  '/server.json',
+  '/skills/doma-catcher/SKILL.md',
+  '/skills/domain-security-audit/SKILL.md',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/openapi.json',
+  '/api/knowledge-base',
+  '/api/domain-catalog',
+  '/api/domain-intel?domain=example.com',
+  '/api/domain-security?domain=example.com'
+];
+
+const responses = new Map();
+for (const path of required) {
+  const response = await fetch(new URL(path, base), {
+    redirect: 'follow',
+    headers: { accept: path.endsWith('.json') || path.startsWith('/api/') ? 'application/json' : '*/*' }
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`${path}: HTTP ${response.status} after redirect to ${response.url}: ${body.slice(0, 300)}`);
+  }
+  responses.set(path, { response, body });
+}
+
+function json(path) {
+  try {
+    return JSON.parse(responses.get(path).body);
+  } catch (error) {
+    throw new Error(`${path}: invalid JSON: ${error.message}`);
+  }
+}
+
+const agent = json('/agent.json');
+if (agent.access?.scope !== 'gameplay_and_separately_policy_gated_mcp') {
+  throw new Error('agent.json does not distinguish free gameplay from policy-gated MCP');
+}
+if (!agent.access?.mcp?.access_policy?.includes('D3 policy')) {
+  throw new Error('agent.json is missing the D3 MCP access boundary');
+}
+if (agent.mcp?.access?.payment_required !== 'conditional' ||
+    agent.mcp?.access?.no_payment_tool_call_verified !== false ||
+    agent.mcp?.access?.automatic_payment_allowed !== false) {
+  throw new Error('agent.json has inconsistent MCP payment-safety metadata');
+}
+
+const quickstart = json('/agent-quickstart.json');
+if (quickstart.mcp?.accessStatus?.accessMode !== 'D3 policy-gated' ||
+    quickstart.mcp?.accessStatus?.paymentRequired !== 'conditional' ||
+    quickstart.mcp?.accessStatus?.automaticPaymentAllowed !== false) {
+  throw new Error('agent-quickstart.json has inconsistent MCP access metadata');
+}
+if (quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-known/agentroot.json' ||
+    quickstart.machineReadableResources?.domainSecurityAuditSkill !== base + '/skills/domain-security-audit/SKILL.md') {
+  throw new Error('agent quickstart does not link the AgentRoot manifest and DNS audit Skill');
+}
+
+const agentroot = json('/.well-known/agentroot.json');
+for (const id of ['doma-catcher-mcp', 'doma-catcher', 'domain-security-audit']) {
+  if (!agentroot.records?.some(record => record.id === id)) {
+    throw new Error(`AgentRoot manifest is missing record: ${id}`);
+  }
+}
+const aiCatalog = json('/.well-known/ai-catalog.json');
+for (const id of [
+  'urn:air:crytoedge.xyz:skill:doma-catcher',
+  'urn:air:crytoedge.xyz:skill:domain-security-audit',
+  'urn:air:crytoedge.xyz:agentroot:manifest'
+]) {
+  if (!aiCatalog.entries?.some(entry => entry.identifier === id)) {
+    throw new Error(`AI catalog is missing entry: ${id}`);
+  }
+}
+
+const server = json('/server.json');
+if (server.version !== '1.5.0' || server.remotes?.[0]?.url !== base + '/api/mcp') {
+  throw new Error('MCP Registry manifest is inconsistent with the production endpoint');
+}
+const serverCard = json('/.well-known/mcp/server-card.json');
+if (serverCard.version !== '1.5.0' || serverCard.remotes?.[0]?.url !== base + '/api/mcp') {
+  throw new Error('MCP server card is inconsistent with production');
+}
+
+const articles = json('/knowledge-articles.json');
+if (!Array.isArray(articles.articles) || articles.articles.length !== 14) {
+  throw new Error('Knowledge Vault article index must contain fourteen articles');
+}
+const catalog = json('/api/domain-catalog');
+if (!Array.isArray(catalog.domains) || catalog.domains.length < 10) {
+  throw new Error('Domain catalog API returned incomplete data');
+}
+const knowledge = json('/api/knowledge-base');
+if (knowledge.ok !== true || knowledge.totalArticles !== 14) {
+  throw new Error('Knowledge Vault API returned incomplete data');
+}
+for (const path of ['/api/domain-intel?domain=example.com', '/api/domain-security?domain=example.com']) {
+  const result = json(path);
+  if (result.ok !== true) throw new Error(`${path}: API returned ok=false`);
+}
+
+const marketPage = responses.get('/market-charts.html');
+if (!marketPage.body.toLowerCase().includes('market charts')) {
+  throw new Error('Market Charts page is not the expected content');
+}
+const agentsPage = responses.get('/agents.html').body;
+if (!agentsPage.includes('Install the DNS Security Audit Skill')) {
+  throw new Error('Agent Hub is missing the DNS Security Audit Skill entry');
+}
+const mainSkill = responses.get('/skills/doma-catcher/SKILL.md').body;
+if (!mainSkill.includes('D3 policy') ||
+    !mainSkill.includes('/.well-known/agentroot.json')) {
+  throw new Error('Main Agent Skill does not document AgentRoot and D3 access boundaries');
+}
+const auditSkill = responses.get('/skills/domain-security-audit/SKILL.md').body;
+if (!auditSkill.includes('HTTP 402') || !auditSkill.includes('public REST API')) {
+  throw new Error('DNS audit Skill is missing policy boundaries or the REST fallback');
+}
+const llms = responses.get('/llms.txt').body;
+if (!llms.includes('_agentroot.crytoedge.xyz') ||
+    !llms.includes('npx skills add oget777/DOMACATCHER --skill domain-security-audit') ||
+    !llms.includes('D3 policy')) {
+  throw new Error('llms.txt is missing agent discovery, Skills or access-policy guidance');
+}
+
+const robots = responses.get('/robots.txt').body;
+for (const crawler of ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Googlebot', 'Bingbot']) {
+  if (!robots.includes(`User-agent: ${crawler}`)) {
+    throw new Error(`robots.txt is missing the explicit ${crawler} rule`);
+  }
+}
+if (!robots.includes('Disallow: /api/analytics')) {
+  throw new Error('robots.txt should exclude the analytics endpoint from crawlers');
+}
+const sitemap = responses.get('/sitemap.xml').body;
+if (!sitemap.includes('/market-charts.html') || sitemap.includes('.json')) {
+  throw new Error('Sitemap must include public HTML pages and exclude machine-readable JSON endpoints');
+}
+
+const key = responses.get('/a47746d648a0b0807415f9eaec9af250.txt').body.trim();
+if (key !== 'a47746d648a0b0807415f9eaec9af250') {
+  throw new Error('IndexNow public key file content is incorrect');
+}
+
+const rootHeaders = responses.get('/agents.html').response.headers;
+const robotsHeader = rootHeaders.get('x-robots-tag') || '';
+if (/noindex/i.test(robotsHeader)) {
+  throw new Error(`Public Agent Hub still has a blocking X-Robots-Tag: ${robotsHeader}`);
+}
+
+console.log(JSON.stringify({
+  checkedResources: required.length,
+  status: 'passed',
+  mcpServerVersion: server.version,
+  knowledgeArticles: knowledge.totalArticles,
+  domainCatalogEntries: catalog.domains.length,
+  agentRootRecords: agentroot.records.length,
+  noindexHeader: robotsHeader || null
+}, null, 2));
