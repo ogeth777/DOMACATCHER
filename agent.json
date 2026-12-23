@@ -147,7 +147,9 @@
     "domain_security_audit": "https://www.crytoedge.xyz/domain-security.html",
     "domain_security_api": "https://www.crytoedge.xyz/api/domain-security",
     "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
-    "openapi_spec": "https://www.crytoedge.xyz/openapi.json"
+    "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
+    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
+    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -216,7 +218,9 @@
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
-    "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection."
+    "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
+    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
+    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
