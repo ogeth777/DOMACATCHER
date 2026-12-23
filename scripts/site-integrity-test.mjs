@@ -153,15 +153,15 @@ assert.ok(agents.includes('/skills/doma-catcher/SKILL.md'));
 assert.ok(agents.includes('Identified MCP sessions'));
 assert.ok(agents.includes('Calls without session ID'));
 assert.ok(agents.includes('not a unique-agent count'));
-const inlineAgentScripts = [...agents.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter((match) => !/\\bsrc\\s*=/.test(match[1]) && !/application\\/ld\\+json/i.test(match[1]));
+const inlineAgentScripts = [...agents.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1]) && !/application\/ld\+json/i.test(match[1]));
 assert.equal(inlineAgentScripts.length, 2, 'Agent Hub should have exactly two inline scripts');
 for (const [index, match] of inlineAgentScripts.entries()) {
   assert.doesNotThrow(() => new Function(match[2]), 'Agent Hub inline script ' + (index + 1) + ' must parse');
 }
 assert.ok(agents.includes("payment.priceUsd.toFixed(3)"), 'MCP HTTP 402 message must format the quoted price safely');
 assert.ok(!agents.includes("+ payment.priceUsd : 'an unspecified amount'"), 'Agent Hub must not contain the old broken payment expression');
-assert.equal((agents.match(/const endpoint = "https:\\/\\/domacatcher-agent-feed/g) || []).length, 1, 'Agent activity feed should be included once');
+assert.equal((agents.match(/const endpoint = "https:\/\/domacatcher-agent-feed/g) || []).length, 1, 'Agent activity feed should be included once');
 assert.ok(agentFeedWorker.includes('mcpCallsWithoutSessionId'));
 assert.ok(agentFeedWorker.includes("COUNT(DISTINCT session_hash)"));
 assert.ok(agentFeedWorker.includes("source = 'mcp' AND event_name = 'mcp_tool_called'"));
