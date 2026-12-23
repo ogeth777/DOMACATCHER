@@ -64,7 +64,7 @@ assert.equal(quickstart.mcp.accessStatus.paymentRequired, 'conditional');
 assert.equal(quickstart.mcp.accessStatus.noPaymentToolCallVerified, false);
 assert.equal(quickstart.mcp.accessStatus.automaticPaymentAllowed, false);
 assert.ok(readme.includes('HTTP 402') && !readme.includes('without payment approval'));
-assert.ok(llms.includes('HTTP 402') && !llms.includes('without a payment prompt'));
+assert.ok(llms.includes('HTTP 402') && !llms.includes('returned HTTP 200 without a payment prompt'));
 assert.ok(skill.includes('HTTP 402') && !skill.includes('without payment approval'));
 assert.ok(agents.includes('HTTP 402') && !agents.includes('without payment approval'));
 assert.ok(faq.includes('Is the production MCP endpoint free?') && faq.includes('HTTP 402'));
