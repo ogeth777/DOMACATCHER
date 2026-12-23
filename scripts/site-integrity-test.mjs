@@ -108,7 +108,7 @@ assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
 assert.equal(missions.missions.length, 15);
-assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Inspect Game Domain Catalog');
+assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Game Domain Catalog');
 assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.startUrl, 'https://www.crytoedge.xyz/domain-explorer.html');
 assert.ok(llms.includes('fifteen safe tasks') || llms.includes('fifteen safe, structured exploration'));
 assert.ok(agent.machine_readable_resources.agent_missions.endsWith('/agent-missions.json'));
