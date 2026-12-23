@@ -6,6 +6,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Market Charts:** https://www.crytoedge.xyz/market-charts.html  
 **Market data guide:** https://www.crytoedge.xyz/market-data.json  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
+**AI resource sitemap:** https://www.crytoedge.xyz/agent-sitemap.xml  
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
 **MCP Architecture article:** https://www.crytoedge.xyz/knowledge/mcp-architecture.html  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
