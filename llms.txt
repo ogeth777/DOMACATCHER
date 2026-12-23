@@ -261,9 +261,10 @@ The repository contains a read-only Model Context Protocol implementation over S
 - Repository and server-card version: 1.5.0
 - Protocol version tested on the separate preview endpoint: 2025-11-25
 - Implemented tool set: 17 read-only tools
-- Production status checked 2026-12-21: the live read-only `get_game_overview` request returned HTTP 200 without a payment prompt.
-- The MCP server exposes 17 read-only tools over Streamable HTTP.
-- If a future request unexpectedly returns HTTP 402, stop and ask the human; never follow payment handoff URLs, sign or pay automatically.
+- Production MCP access is D3-policy-gated; observed production responses have included HTTP 200 and HTTP 402/payment_required.
+- A request-level HTTP 200 does not prove that a complete MCP tool call succeeded without payment.
+- The MCP server defines 17 read-only tools over Streamable HTTP. Use public JSON APIs and the Knowledge Vault when MCP is unavailable.
+- If HTTP 402 or a payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 Available tools:
 
