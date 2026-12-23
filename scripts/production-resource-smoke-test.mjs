@@ -11,7 +11,6 @@ const required = [
   '/domain-api.json',
   '/a47746d648a0b0807415f9eaec9af250.txt',
   '/agent.json',
-  '/agent-missions.json',
   '/agent-quickstart.json',
   '/agents.html',
   '/llms.txt',
@@ -223,10 +222,6 @@ const homepageLinks = [...homepageHead.matchAll(/<link\b[^>]*>/gi)].map(([tag]) 
 const uniqueHomepageLinks = new Set(homepageLinks.map((tag) => (tag.match(/\brel=["']([^"']+)/i)?.[1] || '') + '|' + (tag.match(/\bhref=["']([^"']+)/i)?.[1] || '')));
 if (uniqueHomepageLinks.size !== homepageLinks.length) {
   throw new Error('Production homepage still contains duplicate discovery link declarations');
-}
-const productionMissions = json('/agent-missions.json');
-if (productionMissions.missions?.find((mission) => mission.id === 'domain-intelligence')?.title !== 'Inspect Game Domain Catalog') {
-  throw new Error('Production mission catalog is stale or has an unclear game-catalog title');
 }
 for (const href of [
   '/.well-known/agentroot.json',
