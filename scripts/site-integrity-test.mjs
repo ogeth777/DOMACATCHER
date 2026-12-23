@@ -49,7 +49,7 @@ const publishWorkflow = await read('../.github/workflows/publish-mcp-registry.ym
 
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.website, 'https://www.crytoedge.xyz/');
-assert.equal(agent.access.scope, 'gameplay_only');
+assert.equal(agent.access.scope, 'gameplay_and_separately_policy_gated_mcp');
 assert.equal(agent.access.gameplay.free, true);
 assert.equal(agent.access.mcp.access_policy.includes('D3 policy'), true);
 assert.equal(agent.mcp_server.access.access_mode, 'd3_policy_gated');
