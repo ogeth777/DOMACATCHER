@@ -226,6 +226,7 @@ const uniqueHomepageLinks = new Set(homepageLinkKeys);
 if (uniqueHomepageLinks.size !== homepageLinks.length) {
   const duplicates = homepageLinkKeys.filter((key, index) => homepageLinkKeys.indexOf(key) !== index);
   console.error('Duplicate production homepage links:', JSON.stringify(duplicates));
+  console.error('Duplicate production homepage tags:', JSON.stringify(homepageLinks.filter((tag, index) => homepageLinkKeys.indexOf(homepageLinkKeys[index]) !== index || homepageLinkKeys.lastIndexOf(homepageLinkKeys[index]) !== index)));
   throw new Error('Production homepage still contains duplicate discovery link declarations');
 }
 for (const href of [
