@@ -99,6 +99,42 @@ for (const id of [
   }
 }
 
+
+const agentHub = responses.get('/agents.html').body;
+for (const phrase of ['Identified MCP sessions', 'Calls without session ID', 'not a unique-agent count']) {
+  if (!agentHub.includes(phrase)) throw new Error('Agent Hub activity page is missing honest telemetry wording: ' + phrase);
+}
+
+const agentFeedBase = 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev';
+async function fetchFeed(path) {
+  const response = await fetch(new URL(path, agentFeedBase), { headers: { accept: 'application/json' }, cache: 'no-store' });
+  if (!response.ok) throw new Error('Agent activity feed ' + path + ': HTTP ' + response.status);
+  return response.json();
+}
+const [feedHealth, feedActivity, feedStats] = await Promise.all([
+  fetchFeed('/health'),
+  fetchFeed('/activity'),
+  fetchFeed('/stats')
+]);
+if (feedHealth.ok !== true || feedHealth.service !== 'domacatcher-agent-feed' || feedHealth.database !== true) {
+  throw new Error('Agent activity feed health check failed');
+}
+if (feedActivity.ok !== true || !Array.isArray(feedActivity.activity) || feedActivity.activity.length > 20) {
+  throw new Error('Agent activity feed returned invalid recent activity');
+}
+if (feedStats.ok !== true ||
+    !Number.isFinite(feedStats.mcpToolCalls) ||
+    !Number.isFinite(feedStats.mcpContexts) ||
+    !Number.isFinite(feedStats.mcpCallsWithoutSessionId) ||
+    !Number.isFinite(feedStats.browserApiActions) ||
+    !Array.isArray(feedStats.tools) ||
+    !String(feedStats.measurement || '').includes('not a count of verified autonomous agents')) {
+  throw new Error('Agent activity statistics are missing or overstate identity');
+}
+if (feedStats.mcpContexts + feedStats.mcpCallsWithoutSessionId > feedStats.mcpToolCalls) {
+  throw new Error('Agent activity session counts are inconsistent with recorded MCP calls');
+}
+
 const server = json('/server.json');
 if (server.version !== expectedServerVersion || server.remotes?.[0]?.url !== base + '/api/mcp') {
   throw new Error('MCP Registry manifest is inconsistent with the production endpoint');
