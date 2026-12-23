@@ -71,7 +71,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The repository's MCP implementation is version 1.5.0 and defines 17 read-only tools over Streamable HTTP. MCP is not required to use the public JSON APIs or Knowledge Vault. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
+The repository's MCP implementation is version 1.5.1 and defines 17 read-only tools over Streamable HTTP. MCP is not required to use the public JSON APIs or Knowledge Vault. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
 
 ```json
 {
