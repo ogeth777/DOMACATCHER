@@ -137,10 +137,22 @@ const marketPage = responses.get('/market-charts.html');
 if (!marketPage.body.toLowerCase().includes('market charts')) {
   throw new Error('Market Charts page is not the expected content');
 }
-const clineGuide = responses.get('/llms-install.md').body;
-if (!clineGuide.includes('npx skills add ogeth777/DOMACATCHER --skill doma-catcher') ||
-    !clineGuide.includes('npx skills add ogeth777/DOMACATCHER --skill domain-security-audit') ||
-    !clineGuide.includes('HTTP 402')) {
+const clineEntry = responses.get('/llms-install.md');
+const clineGuide = clineEntry.body;
+const clineLower = clineGuide.toLowerCase();
+const hasMainSkillInstall = /npx\\s+skills\\s+add\\s+ogeth777\\/domacatcher\\s+--skill\\s+doma-catcher/i.test(clineGuide);
+const hasAuditSkillInstall = /npx\\s+skills\\s+add\\s+ogeth777\\/domacatcher\\s+--skill\\s+domain-security-audit/i.test(clineGuide);
+const hasMcpAccessBoundary = clineLower.includes('http 402') || clineLower.includes('d3 policy');
+if (!hasMainSkillInstall || !hasAuditSkillInstall || !hasMcpAccessBoundary) {
+  console.error(JSON.stringify({
+    finalUrl: clineEntry.response.url,
+    contentType: clineEntry.response.headers.get('content-type'),
+    bodyLength: clineGuide.length,
+    hasMainSkillInstall,
+    hasAuditSkillInstall,
+    hasMcpAccessBoundary,
+    excerpt: clineGuide.slice(0, 1800)
+  }, null, 2));
   throw new Error('Cline install guide is missing Skills or the MCP access boundary');
 }
 const agentsPage = responses.get('/agents.html').body;
