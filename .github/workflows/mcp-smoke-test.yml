@@ -16,6 +16,14 @@ on:
       - "server.json"
       - "package.json"
       - "scripts/mcp-smoke-test.mjs"
+      - "scripts/production-resource-smoke-test.mjs"
+      - "market-charts.html"
+      - "market-data.json"
+      - "knowledge-articles.json"
+      - "domain-api.json"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "skills/domain-security-audit/**"
       - "README.md"
       - "agents.html"
       - "agent-quickstart.json"
@@ -45,6 +53,8 @@ jobs:
         run: node scripts/mcp-smoke-test.mjs
         env:
           MCP_URL: https://www.crytoedge.xyz/api/mcp
+      - name: Verify production agent resources and crawler headers
+        run: node scripts/production-resource-smoke-test.mjs
       - name: Verify public MCP discovery descriptor
         shell: bash
         run: |
