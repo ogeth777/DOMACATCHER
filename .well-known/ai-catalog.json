@@ -108,6 +108,53 @@
         "AI-Agents",
         "JSON"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:doma-catcher",
+      "displayName": "DOMA CATCHER Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable workflow for agents to discover the project, access read-only APIs, inspect missions and perform a real browser attempt with truthful evidence.",
+      "tags": [
+        "Agent-Skill",
+        "AI-Agents",
+        "MCP",
+        "Browser-Game",
+        "Doma"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-security-audit",
+      "displayName": "Public Domain DNS Security Audit Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+      "version": "1.0.0",
+      "description": "Read-only workflow for interpreting public DNS mail-authentication and certificate-issuance evidence with explicit limitations.",
+      "tags": [
+        "Agent-Skill",
+        "DNS",
+        "DNSSEC",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "Security",
+        "AI-Agents"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:agentroot:manifest",
+      "displayName": "AgentRoot Discovery Manifest",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/.well-known/agentroot.json",
+      "version": "1.0",
+      "description": "Machine-readable declaration of the public MCP endpoint and installable Agent Skills.",
+      "tags": [
+        "AgentRoot",
+        "AI-Agents",
+        "MCP",
+        "Agent-Skill"
+      ]
     }
   ]
 }
