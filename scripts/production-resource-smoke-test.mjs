@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 const base = 'https://www.crytoedge.xyz';
+const expectedServerVersion = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8')).version;
 
 const required = [
   '/',
@@ -90,11 +92,11 @@ for (const id of [
 }
 
 const server = json('/server.json');
-if (server.version !== '1.5.0' || server.remotes?.[0]?.url !== base + '/api/mcp') {
+if (server.version !== expectedServerVersion || server.remotes?.[0]?.url !== base + '/api/mcp') {
   throw new Error('MCP Registry manifest is inconsistent with the production endpoint');
 }
 const serverCard = json('/.well-known/mcp/server-card.json');
-if (serverCard.version !== '1.5.0' || serverCard.remotes?.[0]?.url !== base + '/api/mcp') {
+if (serverCard.version !== expectedServerVersion || serverCard.remotes?.[0]?.url !== base + '/api/mcp') {
   throw new Error('MCP server card is inconsistent with production');
 }
 
