@@ -20,6 +20,8 @@ on:
 permissions:
   contents: read
 
+# Re-check the live public key before submitting the current HTML sitemap.
+
 jobs:
   submit:
     runs-on: ubuntu-latest
