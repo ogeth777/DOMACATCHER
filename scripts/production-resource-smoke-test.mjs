@@ -120,6 +120,11 @@ for (const id of [
 
 
 const agentHub = responses.get('/agents.html').body;
+if (!agentHub.includes("payment.priceUsd.toFixed(3)") ||
+    agentHub.includes("+ payment.priceUsd : 'an unspecified amount'") ||
+    (agentHub.match(/const endpoint = "https:\\/\\/domacatcher-agent-feed/g) || []).length !== 1) {
+  throw new Error('Production Agent Hub contains a broken MCP payment handler or duplicate activity feed');
+}
 for (const phrase of ['Identified MCP sessions', 'Calls without session ID', 'not a unique-agent count']) {
   if (!agentHub.includes(phrase)) throw new Error('Agent Hub activity page is missing honest telemetry wording: ' + phrase);
 }
