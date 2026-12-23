@@ -50,7 +50,7 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 
     
-    .activity-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    .activity-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
     .activity-stats>div{padding:13px;border:1px solid #293e55;border-radius:11px;background:#0a1322;display:grid;gap:4px}
     .activity-stats strong{color:#6deaff;font-size:22px;line-height:1.1}
     .activity-stats span{color:#91a4bc;font-size:11px}
@@ -138,8 +138,8 @@
       </article>
       <article class="card wide" id="activity">
         <h2>Live Agent Activity</h2>
-        <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. An MCP call can come from an AI agent, an MCP inspector or a developer testing the connection.</p>
-        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpContexts">—</strong><span>MCP contexts</span></div><div><strong id="browserApiActions">—</strong><span>Browser API actions</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
+        <p>Recent calls made to the published MCP tools and browser-control API. Ordinary page views are not counted as agent actions. A tool call is an event, not a unique-agent count; a session is identifiable only when an MCP client sends a session ID. Calls without one cannot be deduplicated into unique agents.</p>
+        <div class="activity-stats" aria-label="MCP usage statistics"><div><strong id="mcpToolCalls">—</strong><span>MCP tool calls</span></div><div><strong id="mcpContexts">—</strong><span>Identified MCP sessions</span></div><div><strong id="mcpCallsWithoutSessionId">—</strong><span>Calls without session ID</span></div><div><strong id="browserApiActions">—</strong><span>Browser API actions</span></div><div><strong id="topMcpTool">—</strong><span>Most used tool</span></div></div>
         <div class="activity-toolbar"><span id="agentActivityStatus" role="status" aria-live="polite">Loading recent activity…</span><button class="copy" id="refreshAgentActivity" type="button">Refresh</button></div>
         <ol class="activity-list" id="agentActivityList" aria-live="polite"></ol>
       </article>
@@ -425,7 +425,14 @@ game.release();</pre>
         get_domain_catalog:"Read domain catalog",
         search_domain_catalog:"Searched game domain catalog",
         get_domain_catalog_stats:"Read catalog statistics",
-        get_agent_missions:"Requested Agent Missions"
+        get_agent_missions:"Requested Agent Missions",
+        list_knowledge_categories:"Listed knowledge topics",
+        search_knowledge:"Searched the Knowledge Vault",
+        get_knowledge_article:"Retrieved a knowledge article",
+        lookup_domain_dns:"Looked up DNS records",
+        lookup_domain_rdap:"Looked up RDAP registration data",
+        get_domain_snapshot:"Retrieved a domain snapshot",
+        audit_domain_dns_security:"Ran a DNS security evidence review"
       };
       async function loadActivity() {
         status.textContent = "Refreshing activity…";
@@ -440,6 +447,7 @@ game.release();</pre>
           const rows = Array.isArray(data.activity)?data.activity:[];
           document.getElementById("mcpToolCalls").textContent=Number(stats.mcpToolCalls||0).toLocaleString();
           document.getElementById("mcpContexts").textContent=Number(stats.mcpContexts||0).toLocaleString();
+          document.getElementById("mcpCallsWithoutSessionId").textContent=Number(stats.mcpCallsWithoutSessionId||0).toLocaleString();
           document.getElementById("browserApiActions").textContent=Number(stats.browserApiActions||0).toLocaleString();
           document.getElementById("topMcpTool").textContent=stats.tools?.[0]?.tool_name||"—";
           list.replaceChildren();
