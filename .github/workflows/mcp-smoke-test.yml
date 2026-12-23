@@ -24,6 +24,7 @@ on:
       - "domain-api.json"
       - "robots.txt"
       - "sitemap.xml"
+      - "agent-sitemap.xml"
       - "skills/domain-security-audit/**"
       - "README.md"
       - "agents.html"
