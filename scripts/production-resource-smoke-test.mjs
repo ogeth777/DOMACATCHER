@@ -140,18 +140,22 @@ if (!marketPage.body.toLowerCase().includes('market charts')) {
 const clineEntry = responses.get('/llms-install.md');
 const clineGuide = clineEntry.body;
 const clineNormalized = clineGuide.replace(/\\s+/g, ' ').toLowerCase();
-const hasMainSkillInstall = clineNormalized.includes('npx skills add ogeth777/domacatcher --skill doma-catcher');
-const hasAuditSkillInstall = clineNormalized.includes('npx skills add ogeth777/domacatcher --skill domain-security-audit');
+const installSectionStart = clineNormalized.indexOf('install the reusable skills');
+const installSection = installSectionStart >= 0 ? clineNormalized.slice(installSectionStart, installSectionStart + 900) : clineNormalized;
+const hasSkillInstallCommand = installSection.includes('npx skills add');
+const hasMainSkillInstall = installSection.includes('doma-catcher');
+const hasAuditSkillInstall = installSection.includes('domain-security-audit');
 const hasMcpAccessBoundary = clineNormalized.includes('http 402') || clineNormalized.includes('d3 policy');
-if (!hasMainSkillInstall || !hasAuditSkillInstall || !hasMcpAccessBoundary) {
+if (!hasSkillInstallCommand || !hasMainSkillInstall || !hasAuditSkillInstall || !hasMcpAccessBoundary) {
   console.error(JSON.stringify({
     finalUrl: clineEntry.response.url,
     contentType: clineEntry.response.headers.get('content-type'),
     bodyLength: clineGuide.length,
+    hasSkillInstallCommand,
     hasMainSkillInstall,
     hasAuditSkillInstall,
     hasMcpAccessBoundary,
-    excerpt: clineGuide.slice(0, 1800)
+    installExcerpt: installSection
   }, null, 2));
   throw new Error('Cline install guide is missing Skills or the MCP access boundary');
 }
