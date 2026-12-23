@@ -32,3 +32,4 @@ Allow: /
 Disallow: /api/analytics
 
 Sitemap: https://www.crytoedge.xyz/sitemap.xml
+Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml
