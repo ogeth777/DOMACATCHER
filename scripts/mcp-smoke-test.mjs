@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 const endpoint = process.env.MCP_URL || 'https://www.crytoedge.xyz/api/mcp';
+const expectedServerVersion = process.env.MCP_EXPECTED_VERSION || JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8')).version;
 const protocolVersion = '2025-11-25';
 // CI smoke calls are not agent activity and must not enter production usage metrics.
 
@@ -44,8 +46,8 @@ const initialized = await rpc('initialize', 1, {
 if (!initialized?.serverInfo?.name) {
   throw new Error('initialize response is missing serverInfo');
 }
-if (initialized.serverInfo.version !== '1.5.0') {
-  throw new Error('Expected MCP server version 1.5.0, received ' + (initialized.serverInfo.version || 'unknown'));
+if (initialized.serverInfo.version !== expectedServerVersion) {
+  throw new Error('Expected MCP server version ' + expectedServerVersion + ', received ' + (initialized.serverInfo.version || 'unknown'));
 }
 
 const listed = await rpc('tools/list', 2, {});
