@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://domacatcher-preview.aleksandrovich-nft.workers.dev",
-      "description": "Cloudflare migration preview — temporary noindex environment"
+      "url": "https://domacatcher-staging.aleksandrovich-nft.workers.dev",
+      "description": "Isolated Cloudflare staging environment — noindex; separate D1 database"
     },
     {
       "url": "https://www.crytoedge.xyz",
