@@ -1,15 +1,6 @@
 name: Cloudflare isolated preview validation
 
 on:
-  push:
-    branches:
-      - cloudflare-production-reconcile-*
-    paths:
-      - "cloudflare/**"
-      - "wrangler.jsonc"
-      - "package.json"
-      - "migrations/**"
-      - ".github/workflows/cloudflare-preview-validation.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      PREVIEW_NAME: domacatcher-reconcile-preview-20261225
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PREVIEW_NAME: domacatcher-staging
       PREVIEW_DB: domacatcher-preview-activity
+    if: github.ref == 'refs/heads/cloudflare-production-reconcile-20261225'
     steps:
       - name: Check out branch
         uses: actions/checkout@v4
@@ -43,13 +36,16 @@ jobs:
           session_hash TEXT,
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
           )"
-      - name: Apply attribution migration to preview D1 only
-        run: npx wrangler d1 execute "$PREVIEW_DB" --remote --file migrations/0002_mcp_client_attribution.sql
+      - name: Verify User-Agent migration on preview D1 only
+        run: |
+          set -euo pipefail
+          npx wrangler d1 execute "$PREVIEW_DB" --remote --command "PRAGMA table_info(agent_activity)" --json > preview-schema.json
+          node -e "const fs=require('fs'); const s=fs.readFileSync('preview-schema.json','utf8'); if(!s.includes('user_agent')) throw new Error('user_agent column missing from preview D1'); console.log('Preview D1 schema contains user_agent.');"
       - name: Deploy isolated preview Worker
         shell: bash
         run: |
           set -o pipefail
-          npx wrangler deploy --name "$PREVIEW_NAME" --outdir .wrangler-preview 2>&1 | tee preview-deploy.log
+          npx wrangler deploy --name "$PREVIEW_NAME" --workers-dev --outdir .wrangler-preview 2>&1 | tee preview-deploy.log
           PREVIEW_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' preview-deploy.log | head -n 1)"
           if [ -z "$PREVIEW_URL" ]; then
             echo "Could not determine isolated preview workers.dev URL from Wrangler output."
