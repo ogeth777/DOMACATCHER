@@ -8,6 +8,7 @@ Disallow: /api/analytics
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/analytics
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -15,6 +16,7 @@ Disallow: /api/analytics
 
 User-agent: Claude-User
 Allow: /
+Disallow: /api/analytics
 
 User-agent: PerplexityBot
 Allow: /
