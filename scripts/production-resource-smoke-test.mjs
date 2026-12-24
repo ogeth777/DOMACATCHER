@@ -102,7 +102,7 @@ for (const path of corePages) {
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
   if (!head.includes('og:updated_time') || !head.includes('2026-12-24T00:00:00Z')) throw new Error(path + ' is missing page update metadata');
-  const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
   seenTitles.add(title);
   seenDescriptions.add(description);
