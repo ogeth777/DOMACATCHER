@@ -11,14 +11,14 @@
   <style>
     :root{color-scheme:dark;--bg:#080c16;--panel:#111a2b;--line:#293a55;--text:#eef4ff;--muted:#a9b8ce;--cyan:#75e8ff;--violet:#b8a2ff;--green:#83e8ba}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1740 0,transparent 36%),radial-gradient(ellipse at 100% 10%,#082d3a 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-    a{color:var(--cyan);text-underline-offset:3px}a:hover{color:white}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    a{color:var(--cyan);text-underline-offset:3px}a:hover{color:white}a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
     header{padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}header a{font-weight:750;text-decoration:none}
     .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
     h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}
     h2{font-size:24px;letter-spacing:-.025em;margin:0 0 8px}h3{font-size:17px;margin:20px 0 6px}
     p{color:var(--muted);margin:8px 0 14px}.hero{padding:44px 0 28px}.hero p{font-size:19px;max-width:760px}
     .endpoint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid #3c5973;border-radius:14px;background:#0d1b2b;margin:22px 0}
-    .endpoint code{font-size:15px;overflow-wrap:anywhere;color:#d9f7ff}.btn{border:1px solid #506486;border-radius:9px;background:#1a2942;color:white;padding:9px 13px;font-weight:700;cursor:pointer}
+    .endpoint code{font-size:15px;overflow-wrap:anywhere;color:#d9f7ff}.copy-row{display:flex;justify-content:flex-end;margin-top:8px}.btn{border:1px solid #506486;border-radius:9px;background:#1a2942;color:white;padding:9px 13px;font-weight:700;cursor:pointer}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0 42px}.card{background:linear-gradient(145deg,#141e31,#0e1625);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}.wide{grid-column:1/-1}
     .tag{display:inline-block;padding:3px 9px;border:1px solid #36566a;border-radius:999px;color:#b9eaff;font-size:12px;margin-bottom:10px}
     pre{white-space:pre;overflow:auto;background:#070d17;border:1px solid #2a3a53;border-radius:11px;padding:14px;color:#dce8ff;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -50,7 +50,7 @@
       </ol>
       <h3>Claude Code — remote HTTP server</h3>
       <p>Run this in a terminal:</p>
-      <pre>claude mcp add --transport http doma-catcher https://www.crytoedge.xyz/api/mcp</pre>
+      <pre id="claude-command">claude mcp add --transport http doma-catcher https://www.crytoedge.xyz/api/mcp</pre><div class="copy-row"><button class="btn" data-copy="claude-command">Copy Claude Code command</button></div>
       <p class="muted">Check the connection with <code>claude mcp list</code>. Claude Code's MCP support and Claude Desktop's connector UI are separate client experiences.</p>
       <p><a href="https://docs.anthropic.com/en/docs/claude-code/mcp" target="_blank" rel="noopener">Claude Code MCP documentation ↗</a></p>
     </article>
@@ -62,13 +62,13 @@
         <li>Add the remote server configuration below.</li>
         <li>Save, then confirm DOMA CATCHER appears in the MCP server list and is enabled.</li>
       </ol>
-      <pre>{
+      <pre id="cursor-config">{
   "mcpServers": {
     "doma-catcher": {
       "url": "https://www.crytoedge.xyz/api/mcp"
     }
   }
-}</pre>
+}</pre><div class="copy-row"><button class="btn" data-copy="cursor-config">Copy Cursor config</button></div>
       <p class="muted">For a user-wide setup, Cursor also supports a global MCP configuration file. Restart or reload MCP servers if the new connection does not appear.</p>
       <p><a href="https://cursor.com/docs/mcp" target="_blank" rel="noopener">Cursor MCP documentation ↗</a></p>
     </article>
@@ -88,13 +88,19 @@
 
     <article class="card wide">
       <span class="tag">04 · Try it</span><h2>Three useful requests</h2>
-      <div class="prompt"><p><strong>DNS security audit</strong><br>Audit the DNS security of example.com. Check MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Explain each finding and cite the observed evidence.</p></div>
+      <div class="prompt"><p><strong>DNS security audit</strong><br>Audit the DNS security of example.com. Check MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Explain each finding and cite the observed evidence.</p><div class="copy-row"><button class="btn" data-copy-text="Audit the DNS security of example.com. Check MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Explain each finding and cite the observed evidence.">Copy test prompt</button></div></div>
       <div class="prompt"><p><strong>Domain research</strong><br>Research example.com. Retrieve its public DNS records and RDAP registration data, then summarize nameservers, important records, registrar information and any limitations. Do not infer legal ownership.</p></div>
       <div class="prompt"><p><strong>Knowledge library</strong><br>Search the DOMA CATCHER knowledge library for practical guidance on MCP server security and prompt injection. Summarize the most relevant article and include its source links.</p></div>
     </article>
 
     <article class="card wide">
-      <span class="tag">05 · What is available</span><h2>What the server can do</h2>
+      <span class="tag">05 · What a result contains</span><h2>Structured, evidence-based output</h2><p>A domain snapshot combines the normalized domain, check time, DNS observations, RDAP registration metadata and a clear disclaimer. DNS records include resolver status, DNSSEC validation indication and returned records. The server does not claim legal ownership or guarantee that a site is safe.</p><pre>{
+  "domain": "example.com",
+  "queriedAt": "UTC timestamp",
+  "dns": { "recordSets": ["type", "status", "records"] },
+  "rdap": { "found": true, "source": "registry URL", "events": [] },
+  "disclaimer": "Technical reference data; not proof of ownership or safety."
+}</pre><p class="muted">Illustrative response shape, not live domain data. Actual values depend on the domain and current public DNS/RDAP responses.</p><span class="tag">06 · What is available</span><h2>What the server can do</h2>
       <ul>
         <li>Look up public DNS records and RDAP registration data.</li>
         <li>Combine DNS and RDAP into a domain snapshot.</li>
@@ -108,12 +114,17 @@
 </main>
 <footer class="wrap footer">DOMA CATCHER · Public domain research tools for AI agents · <a href="/agents.html">Agent Hub</a></footer>
 <script>
-document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
-  const target = document.getElementById(button.dataset.copy);
-  try { await navigator.clipboard.writeText(target.textContent.trim()); button.textContent = 'Copied'; }
-  catch { button.textContent = 'Select URL to copy'; }
-  setTimeout(() => { button.textContent = 'Copy URL'; }, 1800);
-}));
+document.querySelectorAll('[data-copy], [data-copy-text]').forEach(button => {
+  const originalLabel = button.textContent.trim();
+  button.addEventListener('click', async () => {
+    const target = button.dataset.copy ? document.getElementById(button.dataset.copy) : null;
+    const value = button.dataset.copyText || target?.textContent?.trim() || '';
+    if (!value) return;
+    try { await navigator.clipboard.writeText(value); button.textContent = 'Copied'; }
+    catch { button.textContent = 'Copy unavailable'; }
+    window.setTimeout(() => { button.textContent = originalLabel; }, 1800);
+  });
+});
 </script>
 </body>
 </html>
