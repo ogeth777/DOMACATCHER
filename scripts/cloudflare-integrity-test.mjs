@@ -17,7 +17,7 @@ const pkg = JSON.parse(packageText);
 const config = JSON.parse(wranglerText);
 const openapi = JSON.parse(openapiText);
 
-assert.equal(config.name, "domacatcher-preview");
+assert.equal(config.name, "domacatcher-staging");
 assert.equal(config.main, "cloudflare/worker.js");
 assert.equal(config.vars.PREVIEW_MODE, "true");
 assert.equal(config.d1_databases?.[0]?.database_name, "domacatcher-preview-activity");
@@ -52,7 +52,7 @@ assert.ok(robots.includes("User-agent: PerplexityBot"));
 assert.ok(robots.includes("Sitemap: https://www.crytoedge.xyz/sitemap.xml"));
 assert.ok(!robots.split(/\\r?\\n/).some(line => line.trim() === "Disallow: /"));
 assert.equal(openapi.openapi, "3.1.0");
-assert.ok(openapi.servers.some(server => server.url.includes("domacatcher-preview")));
+assert.ok(openapi.servers.some(server => server.url.includes("domacatcher-staging")));
 assert.ok(openapi.paths["/api/mcp"]);
 assert.ok(openapi.paths["/api/domain-catalog"]);
 assert.ok(openapi.paths["/api/knowledge-base"]);
