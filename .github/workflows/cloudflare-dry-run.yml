@@ -1,0 +1,33 @@
+name: Cloudflare Worker dry run
+
+on:
+  push:
+    branches:
+      - cloudflare-production-reconcile-*
+    paths:
+      - "cloudflare/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - ".assetsignore"
+      - ".github/workflows/cloudflare-dry-run.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run --outdir .wrangler-dry-run
+      - name: Confirm no deployment was performed
+        run: echo "Dry run only. No Worker deployment, D1 migration, DNS change, or secret update was performed."
