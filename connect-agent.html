@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Connect Your Agent | DOMA CATCHER</title>
+  <meta name="description" content="Connect Claude, Cursor or ChatGPT to the DOMA CATCHER MCP server for DNS, RDAP and domain security research.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://www.crytoedge.xyz/connect-agent.html">
+  <style>
+    :root{color-scheme:dark;--bg:#080c16;--panel:#111a2b;--line:#293a55;--text:#eef4ff;--muted:#a9b8ce;--cyan:#75e8ff;--violet:#b8a2ff;--green:#83e8ba}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b1740 0,transparent 36%),radial-gradient(ellipse at 100% 10%,#082d3a 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}a:hover{color:white}.wrap{width:min(920px,calc(100% - 32px));margin:auto}
+    header{padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}header a{font-weight:750;text-decoration:none}
+    .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}
+    h2{font-size:24px;letter-spacing:-.025em;margin:0 0 8px}h3{font-size:17px;margin:20px 0 6px}
+    p{color:var(--muted);margin:8px 0 14px}.hero{padding:44px 0 28px}.hero p{font-size:19px;max-width:760px}
+    .endpoint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid #3c5973;border-radius:14px;background:#0d1b2b;margin:22px 0}
+    .endpoint code{font-size:15px;overflow-wrap:anywhere;color:#d9f7ff}.btn{border:1px solid #506486;border-radius:9px;background:#1a2942;color:white;padding:9px 13px;font-weight:700;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0 42px}.card{background:linear-gradient(145deg,#141e31,#0e1625);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}.wide{grid-column:1/-1}
+    .tag{display:inline-block;padding:3px 9px;border:1px solid #36566a;border-radius:999px;color:#b9eaff;font-size:12px;margin-bottom:10px}
+    pre{white-space:pre;overflow:auto;background:#070d17;border:1px solid #2a3a53;border-radius:11px;padding:14px;color:#dce8ff;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+    ol,ul{color:var(--muted);padding-left:22px}li{margin:7px 0}.prompt{margin:12px 0;padding:14px;border:1px solid #30415b;border-radius:12px;background:#0b1422}.prompt p{margin:0;color:#e1eaff}
+    .note{border-left:3px solid var(--green);padding:4px 0 4px 13px}.muted{font-size:13px;color:#8f9eb5}.footer{border-top:1px solid var(--line);padding:22px 0 40px;color:#8291a8;font-size:13px}
+    @media(max-width:680px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{padding-top:25px}}
+  </style>
+</head>
+<body>
+<header class="wrap"><a href="/">← DOMA CATCHER</a><a href="/agents.html">Agent Hub</a></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Public · Read-only · Streamable HTTP</div>
+    <h1>Connect your agent.</h1>
+    <p>Give your AI agent direct access to public domain research: DNS records, RDAP registration data and evidence-based DNS security checks. The MCP server also includes a source-linked technical knowledge library and the DOMA CATCHER arcade experience.</p>
+    <div class="endpoint"><div><div class="muted">MCP server URL</div><code id="endpoint">https://www.crytoedge.xyz/api/mcp</code></div><button class="btn" data-copy="endpoint">Copy URL</button></div>
+    <p class="note">No API key is required for public discovery. Production requests may still be subject to D3 policy decisions. Tools are read-only; DNS/RDAP results are evidence, not proof of ownership or a security guarantee.</p>
+  </section>
+
+  <section class="grid">
+    <article class="card wide">
+      <span class="tag">01 · Claude</span><h2>Connect Claude</h2>
+      <h3>Claude Desktop — custom connector</h3>
+      <ol>
+        <li>Open Claude settings and find <strong>Connectors</strong>.</li>
+        <li>Choose <strong>Add custom connector</strong> (if this option is available for your account or workspace).</li>
+        <li>Enter <code>DOMA CATCHER</code> as the name and paste the MCP server URL above.</li>
+        <li>Save the connector, then open a chat and ask Claude to audit a domain.</li>
+      </ol>
+      <h3>Claude Code — remote HTTP server</h3>
+      <p>Run this in a terminal:</p>
+      <pre>claude mcp add --transport http doma-catcher https://www.crytoedge.xyz/api/mcp</pre>
+      <p class="muted">Check the connection with <code>claude mcp list</code>. Claude Code's MCP support and Claude Desktop's connector UI are separate client experiences.</p>
+      <p><a href="https://docs.anthropic.com/en/docs/claude-code/mcp" target="_blank" rel="noopener">Claude Code MCP documentation ↗</a></p>
+    </article>
+
+    <article class="card">
+      <span class="tag">02 · Cursor</span><h2>Connect Cursor</h2>
+      <ol>
+        <li>Open Cursor Settings → MCP, then add a server; or create <code>.cursor/mcp.json</code> in your project.</li>
+        <li>Add the remote server configuration below.</li>
+        <li>Save, then confirm DOMA CATCHER appears in the MCP server list and is enabled.</li>
+      </ol>
+      <pre>{
+  "mcpServers": {
+    "doma-catcher": {
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  }
+}</pre>
+      <p class="muted">For a user-wide setup, Cursor also supports a global MCP configuration file. Restart or reload MCP servers if the new connection does not appear.</p>
+      <p><a href="https://cursor.com/docs/mcp" target="_blank" rel="noopener">Cursor MCP documentation ↗</a></p>
+    </article>
+
+    <article class="card">
+      <span class="tag">03 · ChatGPT</span><h2>Connect ChatGPT</h2>
+      <ol>
+        <li>Open ChatGPT on the web and go to <strong>Settings → Apps</strong> (or the workspace's Plugins/Apps area).</li>
+        <li>If custom MCP apps are enabled for your account, choose the option to add a custom MCP server.</li>
+        <li>Name it <code>DOMA CATCHER</code> and paste the MCP server URL.</li>
+        <li>Review the tool list and permissions, then create/connect the app.</li>
+        <li>In a chat, select the connected app and ask it to audit a domain.</li>
+      </ol>
+      <p class="muted">Custom MCP availability and exact controls depend on your ChatGPT plan and workspace policy. The documented setup is web-based; mobile is not currently supported for custom MCP connections.</p>
+      <p><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener">ChatGPT custom MCP setup ↗</a></p>
+    </article>
+
+    <article class="card wide">
+      <span class="tag">04 · Try it</span><h2>Three useful requests</h2>
+      <div class="prompt"><p><strong>DNS security audit</strong><br>Audit the DNS security of example.com. Check MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Explain each finding and cite the observed evidence.</p></div>
+      <div class="prompt"><p><strong>Domain research</strong><br>Research example.com. Retrieve its public DNS records and RDAP registration data, then summarize nameservers, important records, registrar information and any limitations. Do not infer legal ownership.</p></div>
+      <div class="prompt"><p><strong>Knowledge library</strong><br>Search the DOMA CATCHER knowledge library for practical guidance on MCP server security and prompt injection. Summarize the most relevant article and include its source links.</p></div>
+    </article>
+
+    <article class="card wide">
+      <span class="tag">05 · What is available</span><h2>What the server can do</h2>
+      <ul>
+        <li>Look up public DNS records and RDAP registration data.</li>
+        <li>Combine DNS and RDAP into a domain snapshot.</li>
+        <li>Review SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence.</li>
+        <li>Search and retrieve source-linked articles from the Agent Knowledge Vault.</li>
+        <li>Explore DOMA CATCHER game guidance, missions and browser-agent resources.</li>
+      </ul>
+      <p><a href="/server.json">MCP Registry manifest</a> · <a href="/openapi.json">OpenAPI specification</a> · <a href="/knowledge.html">Knowledge Vault</a> · <a href="/domain-security.html">DNS Security Lab</a></p>
+    </article>
+  </section>
+</main>
+<footer class="wrap footer">DOMA CATCHER · Public domain research tools for AI agents · <a href="/agents.html">Agent Hub</a></footer>
+<script>
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+  const target = document.getElementById(button.dataset.copy);
+  try { await navigator.clipboard.writeText(target.textContent.trim()); button.textContent = 'Copied'; }
+  catch { button.textContent = 'Select URL to copy'; }
+  setTimeout(() => { button.textContent = 'Copy URL'; }, 1800);
+}));
+</script>
+</body>
+</html>
