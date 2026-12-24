@@ -4,7 +4,13 @@ const expectedServerVersion = JSON.parse(readFileSync(new URL('../server.json', 
 
 const required = [
   '/',
+  '/about.html',
+  '/faq.html',
   '/market-charts.html',
+  '/domain-explorer.html',
+  '/knowledge.html',
+  '/domain-intelligence.html',
+  '/domain-security.html',
   '/market-data.json',
   '/llms-install.md',
   '/knowledge-articles.json',
@@ -58,9 +64,50 @@ if (!agentSitemapResponse.body.includes('/skills/doma-catcher/SKILL.md') ||
     !agentSitemapResponse.response.headers.get('content-type')?.includes('xml')) {
   throw new Error('Production AI agent sitemap is missing key resources or has incorrect MIME type');
 }
-if (!responses.get('/robots.txt').body.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml')) {
+const robotsText = responses.get('/robots.txt').body;
+if (!robotsText.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml')) {
   throw new Error('Production robots.txt does not advertise the AI agent sitemap');
 }
+for (const crawler of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']) {
+  const block = robotsText.split('User-agent: ' + crawler)[1]?.split('User-agent: ')[0] || '';
+  if (!block.includes('Allow: /')) throw new Error('robots.txt does not explicitly allow ' + crawler);
+  if (!block.includes('Disallow: /api/analytics')) throw new Error('robots.txt does not exclude analytics for ' + crawler);
+}
+const sitemapText = responses.get('/sitemap.xml').body;
+if ((sitemapText.match(/<loc>/g) || []).length !== 23) throw new Error('Main sitemap URL count changed; review page coverage');
+for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html']) {
+  const url = base + path;
+  const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
+  if (!entry?.includes('<lastmod>2026-12-24</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
+}
+const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'].map(async userAgent => {
+  const response = await fetch(base + '/', { headers: { 'user-agent': userAgent, accept: 'text/html' }, redirect: 'follow' });
+  const body = await response.text();
+  if (response.status !== 200 || /captcha|verify you are human|access denied/i.test(body.slice(0, 5000))) {
+    throw new Error(userAgent + ' did not receive an unobstructed homepage: HTTP ' + response.status);
+  }
+  return userAgent;
+}));
+const corePages = ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html'];
+const seenTitles = new Set();
+const seenDescriptions = new Set();
+for (const path of corePages) {
+  const response = responses.get(path);
+  const html = response.body;
+  const head = html.match(/<head[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
+  const title = head.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/\\s+/g, ' ').trim() || '';
+  const description = head.match(/<meta\\s+name=["']description["']\\s+content=["']([^"']*)/i)?.[1] || '';
+  const canonical = head.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']*)/i)?.[1] || '';
+  if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
+  if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
+  if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
+  if (!head.includes('og:updated_time') || !head.includes('2026-12-24T00:00:00Z')) throw new Error(path + ' is missing page update metadata');
+  const staticText = html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+  if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
+  seenTitles.add(title);
+  seenDescriptions.add(description);
+}
+
 const llmsText = responses.get('/llms.txt');
 if (!llmsText.body.includes('live production endpoint') ||
     !llmsText.body.includes('calls without session IDs') ||
@@ -309,6 +356,7 @@ if (/noindex/i.test(robotsHeader)) {
 
 console.log(JSON.stringify({
   checkedResources: required.length,
+  crawlerUserAgentsPassed: crawlerChecks,
   status: 'passed',
   mcpServerVersion: server.version,
   knowledgeArticles: knowledge.totalArticles,
