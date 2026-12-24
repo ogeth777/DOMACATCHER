@@ -94,15 +94,15 @@ const seenDescriptions = new Set();
 for (const path of corePages) {
   const response = responses.get(path);
   const html = response.body;
-  const head = html.match(/<head[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || '';
-  const title = head.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/\\s+/g, ' ').trim() || '';
-  const description = head.match(/<meta\\s+name=["']description["']\\s+content=["']([^"']*)/i)?.[1] || '';
-  const canonical = head.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']*)/i)?.[1] || '';
+  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';
+  const title = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim() || '';
+  const description = head.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)/i)?.[1] || '';
+  const canonical = head.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']*)/i)?.[1] || '';
   if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
   if (!head.includes('og:updated_time') || !head.includes('2026-12-24T00:00:00Z')) throw new Error(path + ' is missing page update metadata');
-  const staticText = html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+  const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
   seenTitles.add(title);
   seenDescriptions.add(description);
@@ -289,7 +289,7 @@ if (!marketPage.body.toLowerCase().includes('market charts')) {
 }
 const clineEntry = responses.get('/llms-install.md');
 const clineGuide = clineEntry.body;
-const clineNormalized = clineGuide.replace(/\\s+/g, ' ').toLowerCase();
+const clineNormalized = clineGuide.replace(/\s+/g, ' ').toLowerCase();
 const installSectionStart = clineNormalized.indexOf('install the reusable skills');
 const installSection = installSectionStart >= 0 ? clineNormalized.slice(installSectionStart, installSectionStart + 900) : clineNormalized;
 const hasSkillInstallCommand = installSection.includes('npx skills add');
