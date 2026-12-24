@@ -2,24 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url>
     <loc>https://www.crytoedge.xyz/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/about.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/faq.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/market-charts.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/agents.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/domain-explorer.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/knowledge.html</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/knowledge/mcp-architecture.html</loc>
@@ -79,12 +86,14 @@
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/domain-intelligence.html</loc>
+    <lastmod>2026-12-24</lastmod>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 <url>
     <loc>https://www.crytoedge.xyz/domain-security.html</loc>
+    <lastmod>2026-12-24</lastmod>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
