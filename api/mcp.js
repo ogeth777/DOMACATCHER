@@ -42,19 +42,14 @@ const GAME_OVERVIEW = {
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
         knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
         knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
-            domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
-            domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
-            domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
-            domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
-            domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
-        openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-            serverVersion: '1.5.1',
-            toolCount: 17,
         domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
         domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
         domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
         domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
-        domainApiContract: 'https://www.crytoedge.xyz/domain-api.json'
+        domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
+        openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
+        serverVersion: '1.5.1',
+        toolCount: 17
     }
 };
 
