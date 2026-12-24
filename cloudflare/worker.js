@@ -47,7 +47,7 @@ const TOOLS = [
   { name: "lookup_domain_dns", title: "Look up public DNS records", description: "Query public DNS-over-HTTPS for a domain. Read-only and limited to five record types per call. This does not establish ownership or safety.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 }, recordTypes: { type: "array", items: { type: "string", enum: DNS_RECORD_TYPES }, minItems: 1, maxItems: 5 } }, required: ["domain"], additionalProperties: false } },
   { name: "lookup_domain_rdap", title: "Look up domain RDAP registration data", description: "Use the IANA RDAP bootstrap to query the relevant registry for public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 } }, required: ["domain"], additionalProperties: false } },
   { name: "get_domain_snapshot", title: "Get a domain DNS and RDAP snapshot", description: "Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 }, recordTypes: { type: "array", items: { type: "string", enum: DNS_RECORD_TYPES }, minItems: 1, maxItems: 5 } }, required: ["domain"], additionalProperties: false } },
-  { name: "audit_domain_dns_security", title: "Audit public DNS security records", description: "Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Not a security guarantee.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253 } }, required: ["domain"], additionalProperties: false } }
+  { name: "audit_domain_dns_security", title: "Audit public DNS security records", description: "Audit public DNS email and certificate controls for a domain. Returns structured findings with stable severity values (pass, warning, info, unknown), raw DNS evidence, resolver source, check time, limitations and recommended interpretation. Read-only; not a security guarantee.", inputSchema: { type: "object", properties: { domain: { type: "string", minLength: 1, maxLength: 253, description: "Hostname only, such as example.com; do not include a URL or path." } }, required: ["domain"], additionalProperties: false }, outputSchema: { type: "object", required: ["domain", "checkedAt", "resolver", "evidence", "findings", "summary", "limitations", "sources"], properties: { domain: { type: "string" }, checkedAt: { type: "string", format: "date-time" }, resolver: { type: "string", format: "uri" }, checks: { type: "array", items: { type: "string" } }, evidence: { type: "object", additionalProperties: { type: "object" } }, findings: { type: "array", items: { type: "object", required: ["id", "severity", "title", "detail", "evidence"], properties: { id: { type: "string" }, severity: { type: "string", enum: ["pass", "warning", "info", "unknown"] }, title: { type: "string" }, detail: { type: "string" }, evidence: { type: "array", items: { type: "string" } } }, additionalProperties: false } }, summary: { type: "object", required: ["pass", "warning", "info", "unknown"], properties: { pass: { type: "integer", minimum: 0 }, warning: { type: "integer", minimum: 0 }, info: { type: "integer", minimum: 0 }, unknown: { type: "integer", minimum: 0 } }, additionalProperties: false }, limitations: { type: "array", items: { type: "string" } }, sources: { type: "array", items: { type: "string", format: "uri" } } }, additionalProperties: false } }
 ];
 
 const GAME_RULES = {
@@ -304,9 +304,18 @@ async function handleRpc(message, env, origin, request, ctx) {
       ctx.waitUntil(recordMcpCall(env, request, toolName));
       const isError = Boolean(value && value._mcpIsError);
       if (isError) delete value._mcpIsError;
-      return { jsonrpc: "2.0", id, result: { isError, content: [{ type: "text", text: JSON.stringify(value) }] } };
+      const result = { isError, content: [{ type: "text", text: JSON.stringify(value) }] };
+      if (toolName === "audit_domain_dns_security" && !isError) result.structuredContent = value;
+      return { jsonrpc: "2.0", id, result };
     } catch (error) {
-      return { jsonrpc: "2.0", id, result: { isError: true, content: [{ type: "text", text: JSON.stringify({ error: "Tool failed", message: String(error).slice(0, 240) }) }] } };
+      const auditError = toolName === "audit_domain_dns_security";
+      const errorCode = error instanceof DomainInputError ? "DOMAIN_INPUT_INVALID" : "DOMAIN_LOOKUP_FAILED";
+      const errorPayload = auditError
+        ? { errorCode, message: error instanceof DomainInputError ? error.message : "DNS security audit failed. Retry later.", retryable: !(error instanceof DomainInputError) }
+        : { error: "Tool failed", message: String(error).slice(0, 240) };
+      const result = { isError: true, content: [{ type: "text", text: JSON.stringify(errorPayload) }] };
+      if (auditError) result.structuredContent = errorPayload;
+      return { jsonrpc: "2.0", id, result };
     }
   }
   if (id === undefined) return null;
