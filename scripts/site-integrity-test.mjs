@@ -24,6 +24,19 @@ const faq = await read('../faq.html');
 const agents = await read('../agents.html');
 const game = await read('../game.js');
 const api = await read('../api/mcp.js');
+const apiSource = await read('../api/mcp.js');
+const agentResourcesBlock = apiSource.match(/agentResources:\s*\{([\s\S]*?)\n\s*\}\s*\n\};/);
+assert.ok(agentResourcesBlock, 'MCP overview must expose one agentResources object');
+const agentResourceKeys = [...agentResourcesBlock[1].matchAll(/^\s*([A-Za-z_$][\w$]*):/gm)].map((match) => match[1]);
+assert.equal(new Set(agentResourceKeys).size, agentResourceKeys.length, 'MCP agentResources must not contain duplicate keys');
+assert.deepEqual(agentResourceKeys, [
+  'guide', 'manifest', 'llms', 'liveGame', 'quickstart', 'challenge', 'missions',
+  'agentSkill', 'agentSkillRegistry', 'mcpRegistryManifest', 'mcpRegistryListing',
+  'activity', 'activityFeed', 'activityStats', 'mcpEndpoint', 'domainExplorer',
+  'domainCatalogApi', 'knowledgeVault', 'knowledgeBaseApi', 'domainIntelligenceLab',
+  'domainIntelligenceApi', 'domainSecurityAudit', 'domainSecurityApi', 'domainApiContract',
+  'openApiSpec', 'serverVersion', 'toolCount'
+], 'MCP agentResources keys must remain complete and ordered');
 const middleware = await read('../middleware.ts');
 const packageManifest = await parseJson('../package.json');
 const sitemap = await read('../sitemap.xml');
