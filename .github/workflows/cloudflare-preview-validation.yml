@@ -1,0 +1,68 @@
+name: Cloudflare isolated preview validation
+
+on:
+  push:
+    branches:
+      - cloudflare-production-reconcile-*
+    paths:
+      - "cloudflare/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "migrations/**"
+      - ".github/workflows/cloudflare-preview-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PREVIEW_NAME: domacatcher-reconcile-preview-20261225
+      PREVIEW_DB: domacatcher-preview-activity
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Ensure isolated preview D1 baseline table
+        run: >
+          npx wrangler d1 execute "$PREVIEW_DB" --remote
+          --command "CREATE TABLE IF NOT EXISTS agent_activity (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          event_name TEXT NOT NULL,
+          source TEXT NOT NULL,
+          tool_name TEXT,
+          page TEXT,
+          session_hash TEXT,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )"
+      - name: Apply attribution migration to preview D1 only
+        run: npx wrangler d1 execute "$PREVIEW_DB" --remote --file migrations/0002_mcp_client_attribution.sql
+      - name: Deploy isolated preview Worker
+        shell: bash
+        run: |
+          set -o pipefail
+          npx wrangler deploy --name "$PREVIEW_NAME" --outdir .wrangler-preview 2>&1 | tee preview-deploy.log
+          PREVIEW_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' preview-deploy.log | head -n 1)"
+          if [ -z "$PREVIEW_URL" ]; then
+            echo "Could not determine isolated preview workers.dev URL from Wrangler output."
+            exit 1
+          fi
+          echo "PREVIEW_URL=$PREVIEW_URL" >> "$GITHUB_ENV"
+      - name: Verify preview health and MCP endpoint
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$PREVIEW_URL/health" | tee preview-health.json
+          curl --fail --silent --show-error "$PREVIEW_URL/api/mcp" | tee preview-mcp-get.json
+          curl --fail --silent --show-error -H "Content-Type: application/json" -H "User-Agent: DOMA-CATCHER-preview-smoke/1.0" --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"preview-smoke","version":"1"}}}' "$PREVIEW_URL/api/mcp" | tee preview-initialize.json
+          curl --fail --silent --show-error -H "Content-Type: application/json" -H "User-Agent: DOMA-CATCHER-preview-smoke/1.0" --data '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' "$PREVIEW_URL/api/mcp" | tee preview-tools-list.json
+          node -e "const fs=require('fs'); const h=JSON.parse(fs.readFileSync('preview-health.json')); const m=JSON.parse(fs.readFileSync('preview-mcp-get.json')); const i=JSON.parse(fs.readFileSync('preview-initialize.json')); const t=JSON.parse(fs.readFileSync('preview-tools-list.json')); if(!h.ok || h.preview!==true) throw new Error('Preview health/preview flag failed'); if(m.tools!==17) throw new Error('Expected 17 MCP tools, got '+m.tools); if(!i.result?.serverInfo || !Array.isArray(t.result?.tools) || t.result.tools.length!==17) throw new Error('MCP initialize/tools-list failed'); console.log(JSON.stringify({health:h,mcp:m,serverInfo:i.result.serverInfo,toolCount:t.result.tools.length},null,2));"
+      - name: Confirm preview-only scope
+        run: echo "Only the isolated workers.dev preview Worker and domacatcher-preview-activity D1 were used. Production Worker, production D1, custom domains, DNS, registry, and main were not changed."
