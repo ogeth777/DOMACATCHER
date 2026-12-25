@@ -149,7 +149,8 @@
     "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
     "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
