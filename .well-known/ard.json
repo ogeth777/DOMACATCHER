@@ -184,7 +184,10 @@
         "MCP",
         "Agent-Skill"
       ],
-      "representativeQueries": []
+      "representativeQueries": [
+        "Find the AgentRoot manifest for the DOMA CATCHER MCP server and its two installable agent skills.",
+        "Discover the public MCP server and Agent Skills declared for the crytoedge.xyz domain."
+      ]
     }
   ]
 }
