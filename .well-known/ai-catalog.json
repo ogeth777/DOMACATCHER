@@ -39,6 +39,11 @@
         "DMARC",
         "CAA",
         "IANA-RDAP"
+      ],
+      "representativeQueries": [
+        "Find a read-only MCP server for researching DNS records, RDAP domain registration data, and DNS security evidence.",
+        "Find a Doma Web3 browser arcade game with AI agent missions and a browser gameplay challenge.",
+        "Search a source-linked knowledge base about MCP, AI agent security, Web3, DNS, and APIs."
       ]
     },
     {
@@ -56,6 +61,10 @@
         "Public-API",
         "Price-History",
         "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Retrieve current Binance Spot prices and 24-hour statistics for a fixed list of USDT trading pairs.",
+        "Get historical Binance Spot candlestick data for a cryptocurrency pair."
       ]
     },
     {
@@ -72,6 +81,10 @@
         "Web3",
         "Security",
         "APIs"
+      ],
+      "representativeQueries": [
+        "Find source-cited technical explanations of MCP, AI agents, DNS, Web3, and application security.",
+        "Search a machine-readable knowledge base and retrieve a full article with primary-source links."
       ]
     },
     {
@@ -91,6 +104,10 @@
         "CAA",
         "AI-Agents",
         "Public-API"
+      ],
+      "representativeQueries": [
+        "Look up public DNS records and RDAP registration metadata for a domain.",
+        "Build a timestamped DNS and domain-registration evidence snapshot for a hostname."
       ]
     },
     {
@@ -107,6 +124,10 @@
         "RDAP",
         "AI-Agents",
         "JSON"
+      ],
+      "representativeQueries": [
+        "Find a public read-only HTTP API for DNS, RDAP, domain security, and knowledge-base queries.",
+        "Get an OpenAPI 3.1 contract for machine-readable domain research endpoints."
       ]
     },
     {
@@ -122,6 +143,10 @@
         "MCP",
         "Browser-Game",
         "Doma"
+      ],
+      "representativeQueries": [
+        "Install an agent skill for exploring and playing the DOMA CATCHER browser arcade game.",
+        "Find a reusable agent workflow for Doma Web3 game missions and read-only APIs."
       ]
     },
     {
@@ -140,6 +165,10 @@
         "CAA",
         "Security",
         "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Audit a domain's public DNS security records including SPF, DMARC, CAA, and DNSSEC indicators.",
+        "Find an agent skill for evidence-based read-only DNS security reviews."
       ]
     },
     {
@@ -154,7 +183,8 @@
         "AI-Agents",
         "MCP",
         "Agent-Skill"
-      ]
+      ],
+      "representativeQueries": []
     }
   ]
 }
