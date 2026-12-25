@@ -222,6 +222,7 @@ assert.equal(ard.host.displayName, 'DOMA CATCHER', 'Agent Discovery Record must 
 assert.ok(Array.isArray(ard.entries) && ard.entries.length > 0, 'Agent Discovery Record must contain discoverable entries');
 assert.ok(ard.entries.some((entry) => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-catcher' && entry.url === 'https://www.crytoedge.xyz/.well-known/mcp/server-card.json'), 'ARD must expose the DOMA CATCHER MCP server card');
 assert.ok(ard.entries.find((entry) => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-catcher')?.representativeQueries?.length > 0, 'ARD MCP entry must provide representative queries');
+assert.ok(ard.entries.every((entry) => Array.isArray(entry.representativeQueries) && entry.representativeQueries.length >= 2), 'Every ARD entry must provide at least two representative queries for discovery');
 assert.ok(robots.includes('Agentmap: https://www.crytoedge.xyz/.well-known/ard.json'), 'robots.txt must advertise the Agent Discovery Record');
 assert.ok(agentSitemap.includes('/.well-known/mcp/server-card.json'));
 assert.ok(agentSitemap.includes('/llms.txt'));
