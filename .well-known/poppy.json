@@ -1,0 +1,21 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "DOMA CATCHER",
+    "domain": "www.crytoedge.xyz",
+    "logo_uri": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png"
+  },
+  "web": {},
+  "apis": [
+    {
+      "type": "mcp",
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "description": "Streamable HTTP MCP server with 17 read-only tools for game guidance, agent missions, the Knowledge Vault, domain catalog search, DNS/RDAP research and DNS security audits. Signed-out requests only: Poppy-Session is accepted but not verified or used for user identity or cross-channel session continuity. MCP calls remain subject to D3 policy and may return HTTP 402 or a payment handoff; do not pay or sign automatically."
+    },
+    {
+      "type": "openapi",
+      "url": "https://www.crytoedge.xyz/openapi.json",
+      "description": "OpenAPI 3.1 contract for four public read-only REST APIs: domain catalog, DNS/RDAP intelligence, DNS security evidence and Knowledge Vault retrieval."
+    }
+  ]
+}
