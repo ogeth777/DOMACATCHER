@@ -2,6 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /api/analytics
 
+User-agent: Muse-PersonalAgent
+Allow: /
+Disallow: /api/analytics
+
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/analytics
