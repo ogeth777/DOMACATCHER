@@ -149,7 +149,8 @@
     "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
     "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+    "ard_manifest": "https://www.crytoedge.xyz/.well-known/ard.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -220,7 +221,9 @@
     "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+    "ard_manifest": "https://www.crytoedge.xyz/.well-known/ard.json",
+    "representative_queries": "See the ARD manifest for natural-language discovery queries for each resource."
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
