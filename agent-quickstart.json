@@ -14,6 +14,7 @@
     ]
   },
   "recommendedEvaluation": [
+    "For search-based discovery, read https://www.crytoedge.xyz/.well-known/ard.json. Each resource includes representative natural-language queries describing when an agent should select it.",
     "Read the Agent Skill at https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md and the machine-readable overview at https://www.crytoedge.xyz/llms.txt.",
     "Read agent.json and this quickstart to discover capabilities and access boundaries.",
     "Use the public Knowledge Vault HTTP API first; it does not require an MCP client: GET https://www.crytoedge.xyz/api/knowledge-base, then search with ?q= and retrieve an article with ?id=.",
@@ -150,7 +151,8 @@
     "domainApiContract": "https://www.crytoedge.xyz/domain-api.json",
     "openApiSpec": "https://www.crytoedge.xyz/openapi.json",
     "agentRootManifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domainSecurityAuditSkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "domainSecurityAuditSkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+    "ardManifest": "https://www.crytoedge.xyz/.well-known/ard.json"
   },
   "safety": {
     "free": true,
