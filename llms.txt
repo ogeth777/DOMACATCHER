@@ -7,6 +7,13 @@ AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated
 ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 17-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 
+## Personal Agent Protocol (Poppy)
+
+- Poppy 1.0 discovery document: https://www.crytoedge.xyz/.well-known/poppy.json
+- Website: ordinary signed-out browser access; no Poppy browser-session join or OAuth sign-in is implemented.
+- MCP: https://www.crytoedge.xyz/api/mcp — 17 read-only tools. The endpoint accepts but does not verify or use Poppy-Session for identity or session continuity. Calls remain subject to D3 policy and may return HTTP 402/payment handoff; never pay or sign automatically.
+- OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json — four public read-only REST APIs.
+
 ## AgentRoot DNS Discovery
 
 This domain publishes a machine-readable AgentRoot manifest for the MCP server and installable Skills:
