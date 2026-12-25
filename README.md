@@ -7,6 +7,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Market data guide:** https://www.crytoedge.xyz/market-data.json  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
 **AI resource sitemap:** https://www.crytoedge.xyz/agent-sitemap.xml  
+**Personal Agent Protocol (Poppy 1.0):** https://www.crytoedge.xyz/.well-known/poppy.json  
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
 **MCP Architecture article:** https://www.crytoedge.xyz/knowledge/mcp-architecture.html  
 **Knowledge Vault API:** https://www.crytoedge.xyz/api/knowledge-base  
@@ -35,6 +36,9 @@ All domain names and portfolio values are game content. Playing does not buy, mi
 **OpenAPI 3.1 contract:** https://www.crytoedge.xyz/openapi.json  
 
 ## Automatic discovery
+
+The site also publishes a Poppy 1.0 discovery document at `/.well-known/poppy.json` for personal agents such as Meta Muse. It advertises signed-out website browsing plus the public OpenAPI and MCP endpoints. There is no Poppy OAuth sign-in or browser-session join; MCP calls remain subject to D3 policy and may return HTTP 402/payment handoff. The MCP endpoint accepts but does not verify or use `Poppy-Session` for identity or cross-channel session continuity.
+
 
 The site publishes an AgentRoot manifest at `/.well-known/agentroot.json`. The `_agentroot.crytoedge.xyz` TXT record points to that manifest. It declares the MCP endpoint and two reusable Skills; it is discovery metadata, not proof of a completed tool call or verified agent identity.
 
