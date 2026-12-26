@@ -22,6 +22,15 @@ Do not confuse this repository with other projects or domains.
 - If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
 - The 18-tool MCP implementation has passed full production CI initialize, tools/list and tool-call smoke tests using the explicit `x-doma-test-client` marker. Production resource checks cover the Agent Hub, public APIs, crawler headers, MCP discovery descriptors and three active AgentRoot records. These test-client checks validate the deployed path but do not prove that an unaffiliated client can use MCP without a D3 policy decision.
 
+## Production hosting and deployment
+
+- The `crytoedge.xyz` and `www.crytoedge.xyz` hostnames are attached to the Cloudflare Worker service `domacatcher-preview` in its `production` environment. The Worker name is historical: do not treat this as a preview deployment or change `PREVIEW_MODE=false`.
+- The production Worker uses an `ASSETS` binding plus existing D1, secret-text and plain-text bindings. Never replace it with a static-only Worker, remove its bindings, or change its asset-routing configuration during a content-only update.
+- Static asset updates use `scripts/deploy-cloudflare-assets.mjs`: create a complete manifest, upload missing assets, reuse the existing Worker module and bindings, create a version, and roll it out at 100%.
+- The deployment script refuses to run when Worker runtime files changed after the currently deployed Worker commit. Runtime changes require a separate Worker bundle update; do not silently ship stale API code.
+- GitHub Actions deploys only after Site Integrity succeeds on `main`. It requires repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; if either is missing, the workflow reports that production sync was skipped.
+- Keep the separate `doma-arcade` Pages project distinct from CrytoEdge production hosting.
+
 ## Agent interfaces
 
 - Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot, audit_domain_dns_security and monitor_domain_changes (18 total).
