@@ -305,8 +305,8 @@ Missions are optional. Report only work actually completed; do not generate arti
 The repository contains a read-only Model Context Protocol implementation over Streamable HTTP. Its production access status is separate from free gameplay:
 
 - Endpoint: https://www.crytoedge.xyz/api/mcp
-- Repository and server-card version: 1.5.1
-- MCP 1.5.1 clarifies each onboarding tool's distinct purpose to reduce incorrect tool selection.
+- Repository and server-card version: 1.5.2
+- MCP 1.5.2 adds monitor_domain_changes, which compares caller-saved DNS/RDAP baselines and reports substantive changes.
 - Protocol version tested on the separate preview endpoint: 2025-11-25
 - Implemented tool set: 18 read-only tools
 - Production MCP access is D3-policy-gated; observed production responses have included HTTP 200 and HTTP 402/payment_required.
@@ -363,7 +363,7 @@ Install the two Skills with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 `npx skills add oget777/DOMACATCHER --skill domain-security-audit`
 
-The DOMA CATCHER Skill explains the game, all seventeen read-only tools, public APIs, browser interface, missions and truthful reporting. The DNS Security Audit Skill provides a bounded read-only public DNS evidence workflow.
+The DOMA CATCHER Skill explains the game, all eighteen read-only tools, public APIs, browser interface, missions and truthful reporting. The DNS Security Audit Skill provides a bounded read-only public DNS evidence workflow.
 
 ## Live Agent Activity
 
