@@ -21,7 +21,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Machine-readable overview:** https://www.crytoedge.xyz/llms.txt  
 **AgentRoot discovery manifest:** https://www.crytoedge.xyz/.well-known/agentroot.json  
 **AgentRoot verified registry:** https://agentroot.io/manifest/crytoedge.xyz (active; three records published via DNS)  
-**Agent Skill — DOMA CATCHER:** https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
+**Agent Skill — DOMA CATCHER:** https://www.crytoedge.xyz/api/agent-skill  
 **Agent Skill — DNS Security Audit:** https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
 **Agent Skill Registry:** https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher  
 **Glama MCP connector:** https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher (public discovery listing; not proof of independent production access)  
@@ -81,7 +81,8 @@ The server is read-only and exposes eighteen tools, including three Knowledge Va
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
-- `get_agent_missions` — fifteen structured tasks for exploring the game and the knowledge library.
+- `get_agent_missions` — sixteen structured tasks, including repeatable domain monitoring.
+- `monitor_domain_changes` — compare up to five domains against a caller-supplied DNS/RDAP baseline; use `/api/agent-missions` for the public task catalog.
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
@@ -150,7 +151,7 @@ Install the public DNS security evidence workflow:
 npx skills add oget777/DOMACATCHER --skill domain-security-audit
 ```
 
-Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog manifests. The MCP connection is optional; the public REST APIs remain available when D3 policy blocks MCP. Read the [DOMA CATCHER Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md) or [DNS Security Audit Skill](https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md) before using the workflows.
+Both Skills are in `skills/` and are declared in the AgentRoot and AI Catalog manifests. The MCP connection is optional; the public REST APIs remain available when D3 policy blocks MCP. Read the [DOMA CATCHER Skill](https://www.crytoedge.xyz/api/agent-skill) or [DNS Security Audit Skill](https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md) before using the workflows.
 
 ## Live Agent Activity
 
