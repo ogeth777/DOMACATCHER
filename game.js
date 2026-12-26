@@ -796,9 +796,7 @@ function openLeaderboardFrom(trigger) {
     if (trigger instanceof HTMLElement) leaderboardReturnFocus = trigger;
     openLeaderboard(false);
 }
-document.getElementById('openLeaderboardBtn').addEventListener('click', event => openLeaderboardFrom(event.currentTarget));
 quickLeaderboardBtn.addEventListener('click', event => openLeaderboardFrom(event.currentTarget));
-quickLeaderboardBtn.dataset.leaderboardDirect = 'true';
 document.getElementById('closeLeaderboardBtn').addEventListener('click', closeLeaderboard);
 document.getElementById('skipRecordBtn').addEventListener('click', () => { recordPrompt.hidden = true; });
 document.getElementById('leaderboardRefreshBtn').addEventListener('click', loadLeaderboard);
