@@ -237,6 +237,37 @@ function textResult(data) {
 function buildServer() {
     const server = new McpServer({ name: 'doma-catcher', version: '1.5.2' });
 
+    const domainWatchBaselineSchema = z.object({
+        version: z.literal(1),
+        domain: z.string().min(1).max(253),
+        checkedAt: z.string(),
+        dns: z.object({
+            resolver: z.string().nullable(),
+            recordSets: z.array(z.object({
+                type: z.string(),
+                status: z.string(),
+                dnssecValidated: z.boolean(),
+                records: z.array(z.object({
+                    name: z.string(),
+                    data: z.string()
+                }))
+            }))
+        }),
+        rdap: z.object({
+            found: z.boolean(),
+            registeredName: z.string().nullable(),
+            statuses: z.array(z.string()),
+            nameservers: z.array(z.string()),
+            dnssec: z.boolean().nullable(),
+            events: z.array(z.object({
+                action: z.string(),
+                date: z.string().nullable()
+            })),
+            source: z.string().nullable(),
+            rdapServer: z.string().nullable()
+        })
+    });
+
     server.registerTool(
         'get_game_overview',
         {
@@ -491,7 +522,7 @@ function buildServer() {
         description: 'Check one to three hostnames and compare the latest public DNS/RDAP snapshot with a baseline saved by the calling agent. Returns changed fields and baselineForNextRun. Pass that baseline into the next call to detect later changes. DNS TTLs and lookup timestamps are ignored to prevent false positives. The service does not store private watchlists or run background polling.',
         inputSchema: z.object({
             domains: z.array(z.string().trim().min(1).max(253)).min(1).max(3),
-            baseline: z.array(z.unknown()).max(3).optional()
+            baseline: z.array(domainWatchBaselineSchema).max(3).optional()
         })
     }, async (args) => {
         await trackMcpTool('monitor_domain_changes');
