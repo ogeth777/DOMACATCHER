@@ -136,7 +136,7 @@ for (const page of [
   const pageHtml = await read(page);
   assert.ok(pageHtml.includes('href="/theme.css"') && pageHtml.includes('src="/theme.js"'), page + ' must use the shared design system and navigation');
 }
-for (const label of ['Research','Monitor','AI Agents','Company','Play DOMA CATCHER']) {
+for (const label of ['Research','Monitor','Agents','More','Play DOMA CATCHER']) {
   assert.ok(globalThemeScript.includes(label), 'Shared navigation must contain ' + label);
 }
 
