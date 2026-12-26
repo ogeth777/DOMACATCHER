@@ -1,0 +1,20 @@
+{
+  "domain": "crytoedge.xyz",
+  "records": [
+    {
+      "type": "mcp",
+      "id": "doma-catcher-mcp",
+      "name": "DOMA CATCHER MCP Server",
+      "description": "MCP tools for the DOMA CATCHER browser arcade game, gameplay rules, browser agent controls and game catalog. Production access is governed by D3 policy.",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "transport": "streamable-http"
+    },
+    {
+      "type": "skill",
+      "id": "doma-catcher",
+      "name": "DOMA CATCHER Agent Skill",
+      "description": "Play DOMA CATCHER, inspect live game state, use documented browser controls and query the virtual game catalog.",
+      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
+    }
+  ]
+}
