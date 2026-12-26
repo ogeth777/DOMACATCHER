@@ -75,7 +75,12 @@
   window.manageDomaAnalyticsConsent = () => {
     localStorage.removeItem(CONSENT_KEY);
     document.querySelector(".doma-consent")?.remove();
-    if (navigator.doNotTrack !== "1") showConsentBanner();
+    if (navigator.doNotTrack === "1") {
+      const status = document.getElementById("analyticsChoiceStatus");
+      if (status) status.textContent = "Do Not Track is enabled; browser analytics remain disabled.";
+      return;
+    }
+    showConsentBanner();
   };
   document.addEventListener("click",event=>{
     const link=event.target.closest && event.target.closest("a[href]");
