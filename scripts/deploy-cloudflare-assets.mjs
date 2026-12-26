@@ -133,6 +133,37 @@ async function cloudflareRaw(path) {
   return response;
 }
 
+async function verifyPublicPages() {
+  const checks = [
+    ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/agents.html", "MCP unavailable or policy-gated? Use the public"],
+    ["https://www.crytoedge.xyz/domain-watchlist.html", "No MCP? An agent can call the public"],
+    ["https://www.crytoedge.xyz/llms.txt", "Public REST fallback for repeat visits (no MCP required)"],
+    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "Public REST fallback when MCP is unavailable"]
+  ];
+  for (const [url, marker] of checks) {
+    let verified = false;
+    let lastError = null;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      try {
+        const response = await fetch(url + (url.includes("?") ? "&" : "?") + "_deploy_check=" + Date.now() + "_" + attempt, {
+          headers: { "Cache-Control": "no-cache" }
+        });
+        const body = await response.text();
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        if (!body.includes(marker)) throw new Error("Expected content marker is not visible yet");
+        verified = true;
+        break;
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+    if (!verified) throw new Error("Production content verification failed for " + url + ": " + (lastError?.message || "unknown error"));
+    console.log("Verified production page: " + url);
+  }
+}
+
 async function deploy() {
   if (!ACCOUNT_ID || !API_TOKEN) throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN before deploying.");
   const { assets, manifest, byHash } = await buildAssets();
@@ -242,6 +273,7 @@ async function deploy() {
   if (!liveVersion || liveVersion.percentage !== 100) {
     throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100%.");
   }
+  await verifyPublicPages();
   console.log("Production Worker updated: " + WORKER_NAME);
   console.log("Version: " + version.id);
   console.log("Deployment: " + deployment.id);
