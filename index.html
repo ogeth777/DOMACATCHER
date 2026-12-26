@@ -1019,36 +1019,20 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 }
 </style>
 <style id="crytoedge-domain-intelligence">
-body{overflow-x:hidden!important;overflow-y:auto!important;background:#070b14}
-.ce-home{position:relative;z-index:20;color:#eaf3ff;background:radial-gradient(ellipse at 12% 0%,rgba(28,105,143,.22),transparent 42%),radial-gradient(ellipse at 92% 18%,rgba(91,67,174,.18),transparent 36%),#070b14;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{display:flex!important;flex-direction:column!important;min-height:100dvh!important;height:100dvh!important;overflow:hidden!important;background:#050713}
+.ce-home{position:relative;z-index:20;flex:0 0 auto;color:#eaf3ff;background:linear-gradient(110deg,rgba(8,28,43,.98),rgba(12,13,31,.98));font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;border-bottom:1px solid rgba(92,173,214,.22);box-shadow:0 8px 28px rgba(0,0,0,.2)}
 .ce-home *{box-sizing:border-box}
-.ce-home-wrap{width:min(1120px,calc(100% - 36px));margin:0 auto}
-.ce-home-nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0}
-.ce-home-brand{display:flex;align-items:center;gap:10px;color:#f1f7ff;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.12em}
-.ce-home-brand img{width:36px;height:36px;border-radius:11px;object-fit:cover;border:1px solid #34516a}
-.ce-home-links{display:flex;gap:18px;flex-wrap:wrap}
-.ce-home-links a{color:#a8bed2;text-decoration:none;font-size:13px;font-weight:650}
-.ce-home-links a:hover{color:#fff}
-.ce-home-hero{padding:76px 0 48px;max-width:850px}
-.ce-home-kicker{display:inline-flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid #285c58;border-radius:999px;background:#10251f;color:#83e7c1;font-size:11px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
-.ce-home-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#66e2b3;box-shadow:0 0 12px #66e2b3}
-.ce-home-hero h2{margin:18px 0 16px;color:#f3f8ff;font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:850;text-transform:none;text-shadow:none}
-.ce-home-hero p{max-width:740px;color:#a6b6cb;font-size:clamp(16px,2.2vw,20px);line-height:1.7}
-.ce-home-actions{display:flex;gap:11px;flex-wrap:wrap;margin:27px 0 0}
-.ce-home-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 17px;border:1px solid #31445d;border-radius:11px;background:#101b2c;color:#e9f4ff;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:0}
-.ce-home-btn.primary{border-color:#3ba8c7;background:linear-gradient(110deg,#127f9e,#365fbb);color:#fff}
-.ce-home-btn:hover{filter:brightness(1.13);color:#fff}
-.ce-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 0 46px}
-.ce-home-card{padding:20px;border:1px solid #233b53;border-radius:16px;background:linear-gradient(145deg,rgba(18,34,54,.96),rgba(9,17,31,.96))}
-.ce-home-card span{display:block;margin-bottom:8px;color:#70e1f3;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
-.ce-home-card h3{margin:0 0 7px;color:#edf6ff;font-size:18px}
-.ce-home-card p{margin:0;color:#9eb0c7;font-size:13px;line-height:1.65}
-.ce-game-intro{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 24px;margin:0 auto 24px;border:1px solid #3b376b;border-radius:16px;background:linear-gradient(110deg,rgba(44,55,108,.4),rgba(12,22,42,.95))}
-.ce-game-intro h3{margin:0 0 5px;color:#f0edff;font-size:18px}
-.ce-game-intro p{margin:0;color:#aab8cf;font-size:13px}
-#game-container{width:100%;height:100vh;min-height:620px}
-@media(max-width:720px){.ce-home-nav{align-items:flex-start;flex-direction:column}.ce-home-links{gap:12px}.ce-home-hero{padding:48px 0 32px}.ce-home-grid{grid-template-columns:1fr}.ce-game-intro{align-items:flex-start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){.ce-home *{scroll-behavior:auto!important;transition:none!important}}
+.ce-home-wrap{width:min(1440px,calc(100% - 40px));margin:0 auto}
+.ce-home-nav{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:72px;padding:10px 0}
+.ce-home-brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:#f1f7ff;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.12em}
+.ce-home-brand img{width:38px;height:38px;border-radius:12px;object-fit:cover;border:1px solid #34516a}
+.ce-home-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.45vw,22px);flex-wrap:wrap}
+.ce-home-links a{color:#a8bed2;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;transition:color .15s}
+.ce-home-links a:hover,.ce-home-links a:focus-visible{color:#fff}
+#game-container{position:relative;flex:1 1 auto;width:100%;height:auto!important;min-height:0!important;overflow:hidden}
+@media(max-width:900px){.ce-home-wrap{width:calc(100% - 28px)}.ce-home-nav{min-height:unset;align-items:flex-start;flex-direction:column;gap:9px;padding:10px 0}.ce-home-links{justify-content:flex-start;gap:8px 16px}.ce-home-links a{font-size:11px}}
+@media(max-width:480px){.ce-home-links{gap:7px 13px}.ce-home-links a{font-size:10px}.ce-home-brand img{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.ce-home *{transition:none!important}}
 </style>
 </head>
 
@@ -1060,38 +1044,25 @@ body{overflow-x:hidden!important;overflow-y:auto!important;background:#070b14}
             <p><a href="/about.html">About the Game</a> · <a href="/faq.html">Frequently Asked Questions</a> · <a href="/agents.html">Agent Hub</a> · <a href="/domain-intelligence.html">Domain Intelligence</a> · <a href="/domain-watchlist.html">Domain Watchlist</a> · <a href="/llms.txt">Game and agent information</a></p>
         </main>
     </noscript>
-<section class="ce-home" aria-label="CrytoEdge Domain Intelligence">
+<header class="ce-home" aria-label="CrytoEdge navigation">
   <div class="ce-home-wrap">
-    <header class="ce-home-nav">
-      <a class="ce-home-brand" href="/" aria-label="CrytoEdge homepage"><img src="/logo.jpg" alt=""> <span>CRYPTOEDGE</span></a>
-      <nav class="ce-home-links" aria-label="Primary navigation">
-        <a href="/domain-intelligence.html">Research</a><a href="/domain-security.html">Security</a><a href="/domain-watchlist.html">Watchlist</a><a href="/agents.html">Agent Hub</a><a href="#play-doma-catcher">DOMA CATCHER</a>
+    <div class="ce-home-nav">
+      <a class="ce-home-brand" href="/" aria-label="CrytoEdge — DOMA CATCHER home"><img src="/logo.jpg" alt=""><span>CRYPTOEDGE</span></a>
+      <nav class="ce-home-links" aria-label="CrytoEdge information and tools">
+        <a href="/about.html">About</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/agents.html">AI Agent Hub</a>
+        <a href="/domain-intelligence.html">Domain Intelligence</a>
+        <a href="/domain-watchlist.html">Domain Watchlist</a>
+        <a href="/domain-security.html">DNS Security Audit</a>
+        <a href="/domain-explorer.html">Domain Explorer</a>
+        <a href="/market-charts.html">Market Charts</a>
+        <a href="/knowledge.html">Knowledge Vault</a>
+        <a href="/agent-challenge.json">Agent Challenge</a>
       </nav>
-    </header>
-    <main>
-      <section class="ce-home-hero">
-        <span class="ce-home-kicker">Domain Intelligence · Agent ready</span>
-        <h2>Domain Intelligence for AI Agents</h2>
-        <p>Research public DNS and RDAP evidence, audit domain security, and return later to detect what genuinely changed. CrytoEdge gives agents a repeatable domain workflow through simple web tools, APIs and MCP.</p>
-        <div class="ce-home-actions">
-          <a class="ce-home-btn primary" href="/domain-intelligence.html">Analyze a domain ↗</a>
-          <a class="ce-home-btn" href="/domain-security.html">Run security audit</a>
-          <a class="ce-home-btn" href="/domain-watchlist.html">Open Domain Watchlist</a>
-          <a class="ce-home-btn" href="/agents.html#mcp">Connect an AI agent</a>
-        </div>
-      </section>
-      <section class="ce-home-grid" aria-label="Core domain intelligence tools">
-        <article class="ce-home-card"><span>01 · Research</span><h3>DNS + RDAP snapshots</h3><p>Inspect public DNS records, nameservers, registry metadata and observation timestamps with clear evidence boundaries.</p></article>
-        <article class="ce-home-card"><span>02 · Security</span><h3>DNS security audit</h3><p>Review SPF, DMARC, CAA, DNSSEC delegation signals, MTA-STS and SMTP TLS reporting records.</p></article>
-        <article class="ce-home-card"><span>03 · Monitor</span><h3>Return and compare</h3><p>Save a baseline, revisit later and compare new DNS/RDAP evidence. Agents can carry the baseline in their own memory.</p></article>
-      </section>
-      <section class="ce-game-intro" id="play-doma-catcher">
-        <div><h3>DOMA CATCHER is staying.</h3><p>The free Doma community arcade game remains a core part of CrytoEdge — now alongside its domain research tools.</p></div>
-        <a class="ce-home-btn" href="#game-container">Play DOMA CATCHER ↓</a>
-      </section>
-    </main>
+    </div>
   </div>
-</section>
+</header>
     <div id="game-container">
 
         <!-- UI Overlay -->
@@ -1286,33 +1257,6 @@ body{overflow-x:hidden!important;overflow-y:auto!important;background:#070b14}
         <canvas id="gameCanvas" aria-label="DOMA CATCHER gameplay area. Catch falling Web3 domains, avoid dangerous domains, and use the left and right arrow keys, A and D, mouse, or touch to move." aria-describedby="gameInstructions"></canvas>
         <output id="agentGameStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true">Game status: menu. Virtual score: 0. Lives: 3 of 3. Speed: x1.</output>
     </div>
-
-    <nav aria-label="DOMA CATCHER information" style="padding: 18px 12px; text-align: center; font-size: 14px; background: #090b12;">
-        <a href="/about.html" style="color: #a78bfa; margin: 0 12px;">About the Game</a>
-        <a href="/faq.html" style="color: #a78bfa; margin: 0 12px;">FAQ</a>
-        <a href="/agents.html" style="color: #a78bfa; margin: 0 12px;">AI Agent Hub</a>
-        <a href="/domain-intelligence.html" style="color: #a78bfa; margin: 0 12px;">Domain Intelligence</a>
-        <a href="/domain-watchlist.html" style="color: #a78bfa; margin: 0 12px;">Domain Watchlist</a>
-        <a href="/domain-security.html" style="color: #a78bfa; margin: 0 12px;">DNS Security Audit</a>
-        <a href="/domain-explorer.html" style="color: #a78bfa; margin: 0 12px;">Domain Explorer</a>
-        <a href="/market-charts.html" style="color: #a78bfa; margin: 0 12px;">Market Charts</a>
-        <a href="/knowledge.html" style="color: #a78bfa; margin: 0 12px;">Agent Knowledge Vault</a>
-        <a href="/agent-challenge.json" style="color: #a78bfa; margin: 0 12px;">Agent Challenge</a>
-    </nav>
-
-    <main aria-label="About DOMA CATCHER" style="max-width: 850px; margin: 0 auto; padding: 28px 20px; color: #c5cadd; background: #090b12; font: 16px/1.7 Arial, sans-serif;">
-        <h2 style="color: #a78bfa;">A free Web3 domain arcade game for the Doma community</h2>
-        <p>DOMA CATCHER is an interactive browser game. Catch falling domain names, avoid dangerous domains, and earn virtual points. It is free to play on desktop and mobile browsers; no download, account, payment, or crypto wallet is required.</p>
-        <h3 style="color: #a78bfa;">How the game works</h3>
-        <ul>
-            <li>Choose a speed from x1 to x5 and start a round.</li>
-            <li>Catch non-dangerous falling domains to increase your virtual score.</li>
-            <li>Avoid dangerous domains. Players start with three lives.</li>
-            <li>Use Arrow keys or A/D, mouse movement, or touch and drag.</li>
-        </ul>
-        <p>Domain names and portfolio values are game content only. Playing does not buy, mint, transfer, or grant ownership of real domains.</p>
-        <p><a href="/domain-explorer.html" style="color: #6deaff;">Explore the game domain catalog</a> · <a href="/agents.html" style="color: #c4b5fd;">Read the AI agent guide</a> · <a href="/agent-challenge.json" style="color: #c4b5fd;">AI Agent Challenge</a> · <a href="/agent.json" style="color: #c4b5fd;">Agent manifest</a> · <a href="/agents.html#mcp" style="color: #c4b5fd;">MCP connection guide</a> · <a href="/llms.txt" style="color: #c4b5fd;">Machine-readable overview</a> · <a href="/about.html" style="color: #c4b5fd;">About</a> · <a href="/faq.html" style="color: #c4b5fd;">FAQ</a></p>
-    </main>
 
     <script defer src="/analytics.js"></script>
     <script type="module" src="game.js"></script>
