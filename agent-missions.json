@@ -353,6 +353,34 @@
         "Do not call a domain available or owned based on one response.",
         "Do not fabricate results when an upstream source is unavailable."
       ]
+    },
+    {
+      "id": "monitor-domain-changes",
+      "title": "Monitor Domain Changes Across Visits",
+      "difficulty": "medium",
+      "startUrl": "https://www.crytoedge.xyz/domain-watchlist.html",
+      "mcpTool": "monitor_domain_changes",
+      "goal": "Create a baseline for up to five domains, then revisit later and report only DNS/RDAP changes confirmed by a new read-only snapshot.",
+      "steps": [
+        "Choose one to five hostnames and call monitor_domain_changes without a baseline.",
+        "Save the returned baselineForNextRun in the calling agent's own state.",
+        "On a later run, call the tool for the same domains and pass the saved array as baseline.",
+        "Compare changeStatus and changes for each domain; record source timestamps and distinguish unchanged, changed and failed checks.",
+        "Optionally enable includeSecurityAudit to compare DNS security findings as well."
+      ],
+      "report": [
+        "Domains checked and observation time",
+        "Whether a baseline was created or a previous baseline was compared",
+        "Confirmed changes by category, or an explicit no-changes result",
+        "Failed checks and data limitations"
+      ],
+      "successEvidence": "The agent preserves the baseline between runs and reports only changes directly returned by the live DNS/RDAP comparison, without claiming server-side storage or background monitoring.",
+      "constraints": [
+        "Use only read-only public DNS/RDAP and DNS security evidence.",
+        "Do not infer legal ownership, domain availability or website safety from the comparison.",
+        "Do not treat TTL or retrieval timestamp differences alone as meaningful DNS changes.",
+        "Do not fabricate repeat visits, results or alerts; a revisit must be a genuine later run."
+      ]
     }
   ]
 }
