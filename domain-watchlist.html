@@ -249,7 +249,7 @@
       ['Nameservers', 'nameservers'],
       ['DNSSEC', 'dnssec']
     ]) compare(area, previous?.rdap?.[key], current.rdap[key]);
-    if (current.securityAudit) compare('DNS security findings', previous?.securityAudit, current.securityAudit);
+    if (current.securityAudit && previous?.securityAudit) compare('DNS security findings', previous.securityAudit, current.securityAudit);
     return changes;
   }
 
@@ -339,7 +339,7 @@
   }
 
   async function runChecks() {
-    const domains = [...new Set(domainsInput.value.split(/[\\s,;]+/).map(normalizedHostname).filter(Boolean))];
+    const domains = [...new Set(domainsInput.value.split(/[\s,;]+/).map(normalizedHostname).filter(Boolean))];
     if (!domains.length) {
       statusNode.textContent = 'Enter at least one hostname.';
       return;
