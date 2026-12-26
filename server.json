@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "Read-only MCP for DOMA CATCHER game guidance, agent knowledge, DNS/RDAP research, DNS security and repeat domain-change monitoring; D3 policy-gated.",
+  "description": "Read-only MCP for DOMA CATCHER and domain intelligence; D3-policy-gated.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
