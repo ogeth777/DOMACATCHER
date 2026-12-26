@@ -104,6 +104,7 @@
       <section class="panel">
         <h2>For AI agents</h2>
         <p class="muted">MCP clients can use <code>monitor_domain_changes</code>. On the first call, send domains without a baseline. Store the returned <code>baselineForNextRun</code> in your own memory and pass it as <code>baseline</code> on the next visit.</p>
+        <p class="muted">No MCP? An agent can call the public <code>/api/domain-intel</code> endpoint on each visit, keep each successful JSON snapshot in its own state, and compare DNS record values and RDAP fields on the next run. Ignore lookup timestamps and TTL-only changes; keep the old baseline if a lookup fails. The exact repeat-visit steps are documented in <a href="/llms.txt#repeatable-domain-watchlist">llms.txt</a>.</p>
         <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#080e19;border:1px solid #293d55;border-radius:10px;padding:14px;color:#cfe5f4;font-size:12px">{
   "domains": ["example.com", "example.org"],
   "includeSecurityAudit": false
