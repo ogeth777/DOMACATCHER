@@ -33,8 +33,12 @@ for (const btn of difficultyButtons) {
 
 // Resize
 function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    // Match the drawing buffer to the actual game viewport below the CrytoEdge navigation.
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(bounds.width || window.innerWidth));
+    const height = Math.max(1, Math.round(bounds.height || window.innerHeight));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
 }
 window.addEventListener('resize', resize);
 resize();
@@ -127,7 +131,8 @@ window.addEventListener('blur', () => {
 function handlePointer(e) {
     if (!isPlaying) return;
     if (aiPilotActive) stopAiPilot('Human took control');
-    player.targetX = e.clientX;
+    const bounds = canvas.getBoundingClientRect();
+    player.targetX = e.clientX - bounds.left;
     player.isFollowingTarget = true;
 }
 canvas.addEventListener('pointerdown', handlePointer);
