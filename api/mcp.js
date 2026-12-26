@@ -219,7 +219,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.6.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.7.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -255,7 +255,7 @@ function buildServer() {
         'get_agent_resources',
         {
             title: 'Get DOMA CATCHER agent resources',
-            description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the Knowledge Vault, browser game and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
+            description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the browser game, game catalog and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
@@ -287,7 +287,7 @@ function buildServer() {
             observationFrequencyHz: 10,
             mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
             methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
+            
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
             reporting: 'Report only actions and values directly observed.'
         }); }
