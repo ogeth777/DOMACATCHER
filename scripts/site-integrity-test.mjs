@@ -271,8 +271,8 @@ for (const [index, match] of inlineAgentScripts.entries()) {
   assert.doesNotThrow(() => new Function(match[2]), 'Agent Hub inline script ' + (index + 1) + ' must parse');
 }
 
-const inlineWatchlistScripts = [...domainWatchlistPage.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter((match) => !/\\bsrc\\s*=/.test(match[1]) && !/application\\/ld\\+json/i.test(match[1]));
+const inlineWatchlistScripts = [...domainWatchlistPage.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1]) && !/application\/ld\+json/i.test(match[1]));
 assert.equal(inlineWatchlistScripts.length, 1, 'Domain Watchlist should have one inline application script');
 assert.doesNotThrow(() => new Function(inlineWatchlistScripts[0][2]), 'Domain Watchlist inline script must parse');
 assert.ok(agents.includes("payment.priceUsd.toFixed(3)"), 'MCP HTTP 402 message must format the quoted price safely');
