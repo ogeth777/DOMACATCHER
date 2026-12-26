@@ -138,6 +138,14 @@ if (/aiPilot|startAiPilot|stopAiPilot|getAiPilotStatus|AI PILOT|LET AI PLAY/i.te
 if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id="startScreen"')) {
   throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
 }
+const menuStart = homepageHtml.indexOf('<nav class="game-menu-links"');
+const menuEnd = homepageHtml.indexOf('</nav>', menuStart);
+const inGameMenu = homepageHtml.slice(menuStart, menuEnd);
+if (inGameMenu.split('class="game-menu-link').length - 1 !== 4 ||
+    !['Research a Domain','Audit DNS Security','Domain Watchlist · Return Here','Agent Hub'].every(x => inGameMenu.includes(x)) ||
+    ['How to Play','Game Domain Explorer','Market Charts','Agent Missions','id="openLeaderboardBtn"'].some(x => inGameMenu.includes(x))) {
+  throw new Error('Production in-game menu must contain only the four agent return workflow destinations');
+}
 const hubHtml = responses.get('/agents.html').body;
 for (const phrase of ['Research a domain', 'Audit domain security', 'Monitor Domain Changes', 'Play DOMA CATCHER', 'monitor_domain_changes', 'baselineForNextRun']) {
   if (!hubHtml.includes(phrase)) throw new Error('Agent Hub is missing a core repeat-visit workflow: ' + phrase);
