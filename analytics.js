@@ -56,7 +56,7 @@
     banner.setAttribute("role","dialog");
     banner.setAttribute("aria-label","Anonymous analytics preference");
     const text=document.createElement("p");
-    text.textContent="Help improve DOMA CATCHER with anonymous usage analytics. No wallet, name, or message content is collected.";
+    text.textContent="Optional pseudonymous usage analytics: a random browser ID, page path, referrer origin and feature events. No wallet, passwords or message text."
     const actions=document.createElement("div");
     actions.className="doma-consent-actions";
     const reject=document.createElement("button");
@@ -67,8 +67,10 @@
     accept.addEventListener("click",()=>{localStorage.setItem(CONSENT_KEY,"accepted");banner.remove();startTracking();});
     actions.append(reject,accept);banner.append(text,actions);document.body.appendChild(banner);
   }
-  if (localStorage.getItem(CONSENT_KEY) === "accepted") startTracking();
-  else if (navigator.doNotTrack !== "1") showConsentBanner();
+  if (navigator.doNotTrack !== "1") {
+    if (localStorage.getItem(CONSENT_KEY) === "accepted") startTracking();
+    else showConsentBanner();
+  }
   document.addEventListener("click",event=>{
     const link=event.target.closest && event.target.closest("a[href]");
     if(!link)return;
