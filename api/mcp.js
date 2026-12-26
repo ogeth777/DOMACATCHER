@@ -50,7 +50,7 @@ const GAME_OVERVIEW = {
         domainWatchlist: 'https://www.crytoedge.xyz/domain-watchlist.html',
         domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
         openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-        serverVersion: '1.5.1',
+        serverVersion: '1.6.0',
         toolCount: 18
     }
 };
