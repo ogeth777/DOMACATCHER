@@ -160,6 +160,8 @@ assert.equal(quickstart.machineReadableResources.agentSkillRegistry, 'https://sk
 assert.ok(skill.includes('name: doma-catcher'));
 assert.ok(skill.includes('Agent Knowledge Vault'));
 assert.ok(skill.includes('get_agent_missions'));
+assert.ok(skill.includes('monitor_domain_changes'));
+assert.ok(skill.includes('baselineForNextRun'));
 assert.ok(skill.includes('sixteen structured Agent Missions'));
 assert.ok(readme.includes('eighteen tools'));
 assert.ok(readme.includes('monitor_domain_changes'));
@@ -317,11 +319,16 @@ assert.equal(quickstart.machineReadableResources.domainSecurityApi, agent.machin
 assert.equal(quickstart.machineReadableResources.domainApiContract, agent.machine_readable_resources.domain_api_contract);
 assert.equal(quickstart.mcp.toolCount, 18);
 assert.equal(quickstart.mcp.serverVersion, '1.6.0');
-assert.equal(quickstart.missionsCount, 15);
+assert.equal(quickstart.missionsCount, 16);
 assert.ok(agents.includes('Domain Intelligence Lab'));
+assert.ok(agents.includes('Domain Watchlist'));
+assert.ok(agents.includes('Play DOMA CATCHER'));
+assert.ok(agents.includes('Monitor Domain Changes'));
 assert.ok(agents.includes('lookup_domain_dns'));
 assert.ok(agents.includes('audit_domain_dns_security'));
 assert.ok(index.includes('href="/domain-intelligence.html"'));
+assert.ok(index.includes('href="/domain-watchlist.html"'));
+assert.ok(index.includes('<strong>Domain Watchlist</strong>'));
 assert.ok(index.includes('href="/domain-security.html"'));
 assert.ok(sitemap.includes('/domain-intelligence.html'));
 assert.ok(sitemap.includes('/domain-security.html'));
