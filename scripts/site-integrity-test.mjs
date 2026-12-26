@@ -320,6 +320,7 @@ assert.ok(agents.includes('monitor_domain_changes'));
 assert.ok(agents.includes('baselineForNextRun'));
 assert.ok(index.includes('href="/domain-intelligence.html"'));
 assert.ok(index.includes('href="/domain-security.html"'));
+assert.ok(sitemap.includes('<loc>https://www.crytoedge.xyz/agents.html</loc>\n    <lastmod>2026-12-26</lastmod>'), 'Agent Hub sitemap date should reflect the current update');
 assert.ok(sitemap.includes('/domain-intelligence.html'));
 assert.ok(sitemap.includes('/domain-security.html'));
 assert.ok(domainIntelPage.includes('rel="canonical" href="https://www.crytoedge.xyz/domain-intelligence.html"'));
