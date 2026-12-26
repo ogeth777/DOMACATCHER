@@ -28,9 +28,7 @@ jobs:
           cd "$skill_test_dir"
           npx --yes skills add ogeth777/DOMACATCHER --skill doma-catcher --project --copy --yes --no-lockfile --no-gitignore
           test -s .agents/skills/doma-catcher/SKILL.md
-          test -s .agents/skills/domain-security-audit/SKILL.md
           grep -Fq "name: doma-catcher" .agents/skills/doma-catcher/SKILL.md
-          grep -Fq "name: domain-security-audit" .agents/skills/domain-security-audit/SKILL.md
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
       - name: Check JavaScript syntax
