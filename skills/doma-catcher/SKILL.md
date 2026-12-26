@@ -146,11 +146,10 @@ The page exposes `window.DOMACatcherAgent`:
 
 The game publishes `domacatcher:statechange` observations at approximately 10 Hz while a round is active. The interface cannot set score or lives. The game and its normal browser controls remain unchanged by the domain-research tools.
 
-## Let the built-in AI pilot play
+## Explicit browser control only
 
-The game also includes a local heuristic AI pilot. On the start screen, choose **LET AI PLAY FOR ME**. It starts at speed x1, observes falling items, prioritizes reachable safe domains by virtual reward, and moves away from imminent hazards when no safe target is available. The HUD button **AI PILOT · ON** stops the pilot; keyboard or pointer input immediately hands control back to the human. This is a deterministic browser-side controller, not a remote LLM, and it needs no API key, account, payment or wallet.
+The built-in AI Pilot mode has been removed. Browser automation can use read-only observations and explicit, time-bounded `move()` / `moveTo()` controls. The game never takes over movement automatically.
 
-Browser automation clients can use `window.DOMACatcherAgent.startAiPilot()`, `stopAiPilot()` and `getAiPilotStatus()`. It uses ordinary movement controls and cannot modify score or lives.
 
 ## Recommended agent workflow
 
