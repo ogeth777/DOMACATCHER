@@ -6,7 +6,6 @@ AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated
 
 ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 18-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
-
 ## Personal Agent Protocol (Poppy)
 
 - Poppy 1.0 discovery document: https://www.crytoedge.xyz/.well-known/poppy.json
@@ -43,13 +42,10 @@ A read-only market dashboard for selected Binance Spot USDT pairs, with interact
 
 The page tracks a fixed set of twelve USDT spot pairs. Watchlist averages, total quote volume and best or weakest movers are calculated only from those tracked pairs; they are not global market rankings or total-market statistics. The feed does not supply global market capitalization or BTC dominance. Agents should preserve the exchange pair and source timestamps when reporting values. Market data is informational, not investment advice.
 
-
-
 ## Repeatable Domain Watchlist
 
 - Human interface: https://www.crytoedge.xyz/domain-watchlist.html
-- MCP tool: `monitor_domain_changes` — compare up to five domains against a caller-supplied baseline.
-- `monitor_domain_changes` — MCP repeat-use tool; save `baselineForNextRun` and pass it as `baseline` on the next visit.
+- MCP tool: `monitor_domain_changes` — compare up to five domains against a caller-supplied baseline; save `baselineForNextRun` and pass it as `baseline` on the next visit.
 - First call: send `domains` and omit `baseline`; save the returned `baselineForNextRun` in the calling agent's own state.
 - Later calls: pass the saved array as `baseline` to detect DNS record, nameserver, DNSSEC and RDAP registration-event changes.
 - Optional: set `includeSecurityAudit: true` to compare SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting findings.
@@ -73,13 +69,11 @@ Topics include MCP and agent architecture, HTTP/API design, DNS, RDAP, ENS and d
 
 Every article includes structured sections, keywords, primary-source links and freshness or scope notes. The library is educational reference material, not financial, legal or security advice. For changing policies, software versions, market data or deployed contract details, check the linked primary source at the time of use.
 
-
 Official website: https://www.crytoedge.xyz/
 
 DOMA CATCHER is a free browser-based Web3 arcade game created for the Doma community.
 
 It is an interactive arcade game inspired by Web3, blockchain domains, and the DomainFi ecosystem.
-
 
 ### Standalone, indexable article pages
 
@@ -362,7 +356,6 @@ https://www.crytoedge.xyz/agents.html#activity
 
 Page views are not counted as agent actions. A recorded MCP tool call may be made by an AI agent, an MCP inspector, or a developer testing the server; it is not proof of a verified Doma Scouts visit.
 
-
 Public read-only Agent Activity API:
 - Recent activity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity
 - Aggregate MCP usage and tool popularity: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats
@@ -370,7 +363,6 @@ The stats endpoint separates MCP tool-call events, identified MCP sessions, call
 
 Agent Skill registry listing:
 https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
-
 
 Official MCP Registry
 - Remote server manifest: https://www.crytoedge.xyz/server.json
