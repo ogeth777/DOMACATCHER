@@ -160,6 +160,7 @@ const llmsText = responses.get('/llms.txt');
 if (!llmsText.body.includes('live production endpoint') ||
     !llmsText.body.includes('calls without session IDs') ||
     !llmsText.body.includes('not a unique-agent count') ||
+    !llmsText.body.includes('Public REST fallback for repeat visits (no MCP required)') ||
     !llmsText.response.headers.get('content-type')?.includes('text/plain')) {
   throw new Error('Production llms.txt is stale or has incorrect content type');
 }
