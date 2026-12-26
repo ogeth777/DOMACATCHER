@@ -511,17 +511,9 @@ function buildServer() {
     return server;
 }
 
-// Vercel must leave the raw request stream untouched so the MCP adapter can
-// read and enforce its own request-body limit.
-export const config = {
-    api: {
-        bodyParser: false
-    }
-};
-
 const mcpHandler = createMcpHandler(buildServer);
-// Vercel's generic D3 middleware excludes /api/mcp; keep the public MCP protocol
-// endpoint free so agent discovery and read-only tool calls match the published manifest.
+// Keep MCP protocol requests on this protocol-aware handler; page-level edge rules
+// must not rewrite initialize, tools/list, or JSON-RPC responses.
 const nodeHandler = toNodeHandler(mcpHandler);
 
 export default async function handler(req, res) {
