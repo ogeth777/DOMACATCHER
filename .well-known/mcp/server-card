@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
-  "version": "1.1.1",
+  "version": "1.5.2",
   "title": "DOMA CATCHER",
-  "description": "Read game information and instructions for DOMA CATCHER, a Doma community browser arcade game.",
+  "description": "Read game information and instructions for DOMA CATCHER, plus read-only DNS/RDAP domain research, DNS security and repeat domain-change monitoring.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
