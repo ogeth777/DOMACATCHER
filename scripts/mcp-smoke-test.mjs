@@ -69,11 +69,12 @@ const required = [
   'lookup_domain_dns',
   'lookup_domain_rdap',
   'get_domain_snapshot',
-  'audit_domain_dns_security'
+  'audit_domain_dns_security',
+  'monitor_domain_changes'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
-if (names.length !== 17) throw new Error('Expected 17 MCP tools, received ' + names.length);
+if (names.length !== 18) throw new Error('Expected 18 MCP tools, received ' + names.length);
 
 const toolByName = new Map((listed.tools || []).map(tool => [tool.name, tool]));
 const descriptionChecks = {
@@ -83,7 +84,8 @@ const descriptionChecks = {
   get_agent_resources: ['canonical URL directory', 'Skill files'],
   get_agent_challenge: ['one self-contained browser evaluation task', 'acceptance criteria'],
   get_agent_quickstart: ['machine-oriented integration reference', 'state-event schema'],
-  get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence']
+  get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence'],
+  monitor_domain_changes: ['one to three hostnames', 'baselineForNextRun', 'does not store watchlists']
 };
 for (const [name, phrases] of Object.entries(descriptionChecks)) {
   const description = toolByName.get(name)?.description || '';
