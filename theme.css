@@ -105,3 +105,7 @@ body:has(#game-container) #startScreen #startBtn{min-height:54px;font-size:13px;
  body:has(#game-container) .stats-panel .mini-cyber-btn{min-width:42px;padding:0 7px;font-size:8px}
  body:has(#game-container) .stats-panel .quick-leaderboard-btn{min-width:42px}
 }
+
+.ce-nav-group.is-active>summary{border-color:rgba(34,211,238,.18);background:rgba(34,211,238,.065);color:#eafaff}
+.ce-nav-play.is-active{background:linear-gradient(110deg,rgba(34,211,238,.22),rgba(139,92,246,.23));box-shadow:0 0 20px rgba(34,211,238,.12)}
+@media(max-width:480px){.ce-global-links{gap:2px!important}.ce-nav-group>summary{font-size:9px!important;padding:6px 4px!important;gap:5px!important}.ce-nav-group>summary::after{width:5px;height:5px}.ce-nav-play{font-size:8.5px!important;padding:0 7px!important}}
