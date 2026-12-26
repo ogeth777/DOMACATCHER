@@ -137,10 +137,12 @@ assert.ok(quickstart.machineReadableResources.missions.endsWith('/agent-missions
 assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article','lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot','audit_domain_dns_security','monitor_domain_changes']);
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
-assert.equal(missions.missions.length, 15);
+assert.equal(missions.missions.length, 16);
+assert.equal(missions.missions.find((mission) => mission.id === 'monitor-domain-changes')?.mcpTool, 'monitor_domain_changes');
+assert.equal(missions.missions.find((mission) => mission.id === 'monitor-domain-changes')?.startUrl, 'https://www.crytoedge.xyz/domain-watchlist.html');
 assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Game Domain Catalog');
 assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.startUrl, 'https://www.crytoedge.xyz/domain-explorer.html');
-assert.ok(llms.includes('fifteen safe tasks') || llms.includes('fifteen safe, structured exploration'));
+assert.ok(llms.includes('sixteen safe tasks') || llms.includes('sixteen safe, structured exploration'));
 assert.ok(agent.machine_readable_resources.agent_missions.endsWith('/agent-missions.json'));
 assert.equal(agent.machine_readable_resources.knowledge_vault, 'https://www.crytoedge.xyz/knowledge.html');
 assert.equal(agent.machine_readable_resources.knowledge_base_api, 'https://www.crytoedge.xyz/api/knowledge-base');
@@ -158,7 +160,7 @@ assert.equal(quickstart.machineReadableResources.agentSkillRegistry, 'https://sk
 assert.ok(skill.includes('name: doma-catcher'));
 assert.ok(skill.includes('Agent Knowledge Vault'));
 assert.ok(skill.includes('get_agent_missions'));
-assert.ok(skill.includes('fifteen structured Agent Missions'));
+assert.ok(skill.includes('sixteen structured Agent Missions'));
 assert.ok(readme.includes('eighteen tools'));
 assert.ok(readme.includes('monitor_domain_changes'));
 assert.ok(llms.includes('Implemented tool set: 18 read-only tools'));
