@@ -3,14 +3,16 @@
   "project": {
     "name": "DOMA CATCHER",
     "url": "https://www.crytoedge.xyz/",
-    "description": "A Doma-community browser arcade game plus read-only DNS/RDAP domain intelligence, a DNS security evidence review and a source-linked Knowledge Vault for AI agents.",
+    "description": "CrytoEdge is an agent-ready domain intelligence platform for read-only DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. DOMA CATCHER is a separate Doma-community browser arcade game; the Knowledge Vault is additional reference material.",
     "category": [
+      "domain-intelligence",
+      "DNS",
+      "RDAP",
+      "DNS-security",
+      "domain-monitoring",
+      "AI-agents",
       "browser-game",
-      "arcade",
-      "Web3",
-      "Doma",
-      "agent-knowledge-library",
-      "developer-reference"
+      "Doma"
     ]
   },
   "recommendedEvaluation": [
