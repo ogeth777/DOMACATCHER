@@ -82,7 +82,6 @@ The server is read-only and exposes eighteen tools, including three Knowledge Va
 - `search_domain_catalog` — filter catalog entries by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — summarize category counts, top virtual rewards and hazards.
 - `get_agent_missions` — sixteen structured tasks, including repeatable domain monitoring.
-- `monitor_domain_changes` — compare up to five domains against a caller-supplied DNS/RDAP baseline; use `/api/agent-missions` for the public task catalog.
 - `list_knowledge_categories` — list Agent Knowledge Vault topics and counts.
 - `search_knowledge` — search source-linked articles by keyword and topic.
 - `get_knowledge_article` — retrieve a complete article with sections and primary sources.
