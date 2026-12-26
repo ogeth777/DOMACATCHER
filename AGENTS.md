@@ -24,11 +24,11 @@ Do not confuse this repository with other projects or domains.
 
 ## Agent interfaces
 
-- Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot and audit_domain_dns_security (17 total).
+- Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot, audit_domain_dns_security and monitor_domain_changes (18 total).
 - Browser interface: window.DOMACatcherAgent on the live game page after game.js loads.
 - Machine-readable resources: agent.json, agent-quickstart.json, agent-challenge.json, agent-missions.json, llms.txt, server.json, domain-api.json, the game catalog and Knowledge Vault APIs, the domain DNS/RDAP snapshot and DNS security APIs, and the .well-known discovery documents.
 - MCP adds search_domain_catalog and get_domain_catalog_stats alongside the original read-only game tools. Keep the JSON API, MCP tools, visual explorer, manifest, quickstart, missions, llms.txt, README, and Agent Skill synchronized.
-- Domain research pages: /domain-intelligence.html and /domain-security.html. Keep the DNS/RDAP helper, HTTP handlers, MCP tools, API contract, pages and machine-readable manifests consistent.
+- Domain research pages: /domain-intelligence.html, /domain-security.html and /domain-watchlist.html. The stateless monitor_domain_changes tool compares DNS/RDAP snapshots with a caller-supplied baseline; callers retain baselineForNextRun. The browser Watchlist stores baselines only in local storage. Keep the DNS/RDAP helper, MCP tool, API contract, pages and machine-readable manifests consistent.
 - Personal Agent Protocol discovery: `.well-known/poppy.json` (Poppy 1.0), which advertises ordinary signed-out website browsing, the public OpenAPI contract and the D3 policy-gated Streamable HTTP MCP endpoint. Do not claim OAuth sign-in, a Poppy browser-session join, task endpoint, or verified Poppy Session identity: none is implemented. The MCP endpoint accepts but ignores `Poppy-Session`; it does not link that identity to users or state.
 - AgentRoot manifest: .well-known/agentroot.json; DNS discovery TXT pointer is _agentroot.crytoedge.xyz.
 - Agent Skills: skills/doma-catcher/SKILL.md and skills/domain-security-audit/SKILL.md. Both install with the official Skills CLI.
