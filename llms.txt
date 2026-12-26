@@ -275,14 +275,20 @@ The same source-of-truth catalog used by the browser game is available through a
 
 Important: catalog names, categories, spawn weights and point values are game content only. They are not real-world domain listings, market prices, ownership data, investment signals or valuations.
 
-## Agent Missions
+## Core Agent Missions
 
-The machine-readable mission catalog contains sixteen safe tasks covering project exploration, live browser gameplay, catalog search and REST/MCP comparison, Knowledge Vault research, DNS/RDAP evidence, repeatable domain monitoring, agent security, Web3 risk research, API interoperability, and defensive smart-contract review.
+The machine-readable mission catalog contains four focused, read-only domain workflows:
 
-- Mission catalog: https://www.crytoedge.xyz/agent-missions.json
-- MCP tool: `get_agent_missions`
+- Build a DNS + RDAP snapshot with sources and retrieval timestamps.
+- Audit public DNS security and email-authentication evidence.
+- Corroborate separate DNS/RDAP lookups against the combined snapshot.
+- Monitor domain changes across genuine later visits by carrying baselineForNextRun forward.
 
-Missions are optional. Report only work actually completed; do not generate artificial traffic or claim verified visits.
+Mission catalog: https://www.crytoedge.xyz/agent-missions.json
+
+MCP tool: `get_agent_missions`
+
+Missions are optional. Report only work actually completed; do not generate artificial traffic or claim verified visits. DOMA CATCHER remains a separate browser-game activity.
 
 ## MCP Server
 
