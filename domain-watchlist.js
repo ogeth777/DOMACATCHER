@@ -68,7 +68,7 @@ function categoryChange(area, previous, current) {
   return { area, previous: previous ?? null, current: current ?? null };
 }
 
-function compareSnapshots(previous, current) {
+export function compareDomainSnapshots(previous, current) {
   const changes = [];
   const dnsChange = categoryChange('dns_records', previous?.dns, current.dns);
   if (dnsChange) changes.push(dnsChange);
@@ -133,7 +133,7 @@ export async function monitorDomainChanges({
       }
 
       const comparable = comparableSnapshot(currentSnapshot);
-      const changes = previous ? compareSnapshots(previous, comparable) : [];
+      const changes = previous ? compareDomainSnapshots(previous, comparable) : [];
       const changeStatus = !previous
         ? 'baseline_created'
         : changes.length
