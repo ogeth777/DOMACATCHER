@@ -33,6 +33,14 @@
     .pill.good{color:var(--green);border-color:#27634e}.pill.changed{color:var(--yellow);border-color:#796139}.pill.error{color:var(--red);border-color:#72454c}
     .changes{padding-left:19px;color:#c5d3e6;margin:10px 0 0;font-size:13px}.changes li{margin:4px 0}.empty{color:var(--muted);border:1px dashed #33445b;border-radius:12px;padding:18px;text-align:center}
     .note{border-left:3px solid #3aa5b7;padding:8px 0 8px 14px;color:var(--muted);font-size:13px}
+    .saved-watchlist{margin:16px 0;padding:14px;border:1px solid rgba(34,211,238,.28);border-radius:14px;background:linear-gradient(120deg,rgba(17,67,86,.28),rgba(17,24,39,.72))}
+    .saved-watchlist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .saved-watchlist-head strong{font-size:14px;color:#dffaff}
+    .saved-watchlist ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+    .saved-watchlist li{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 11px;border:1px solid #2c435a;border-radius:10px;background:#0b1524}
+    .saved-watchlist li strong{overflow-wrap:anywhere;color:var(--text);font-size:13px}
+    .saved-watchlist li span{color:var(--muted);font-size:11px}
+    .saved-watchlist [hidden]{display:none!important}
     footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 0 40px;color:#8998af;font-size:13px}
     @media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
   </style>
@@ -62,6 +70,14 @@
         <label for="domains">Enter up to five hostnames, one per line</label>
         <textarea id="domains" spellcheck="false" aria-describedby="domain-hint" placeholder="example.com&#10;example.org&#10;myproject.xyz"></textarea>
         <p class="hint" id="domain-hint">Use hostnames only — no https://, paths or ports. Example domains are for demonstration. No account or wallet is needed.</p>
+        <div class="saved-watchlist" id="savedWatchlist" hidden aria-live="polite">
+          <div class="saved-watchlist-head">
+            <strong id="savedCount">Saved baselines</strong>
+            <button class="secondary" id="loadSavedDomains" type="button">Load saved domains</button>
+          </div>
+          <ul id="savedDomains"></ul>
+          <p class="hint" id="savedWatchlistHint">Saved baselines are loaded from this browser when you return.</p>
+        </div>
         <label class="check"><input id="securityAudit" type="checkbox"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
         <div class="toolbar">
           <button class="primary" id="checkNow" type="button">Check domains</button>
@@ -104,6 +120,7 @@
 <script>
 (() => {
   const STORAGE_KEY = 'crytoedge.domainWatchlist.v1';
+  const MAX_DOMAINS = 5;
   const domainsInput = document.getElementById('domains');
   const securityInput = document.getElementById('securityAudit');
   const checkButton = document.getElementById('checkNow');
@@ -113,11 +130,63 @@
   const baselineTransfer = document.getElementById('baselineTransfer');
   const exportBaselineButton = document.getElementById('exportBaseline');
   const importBaselineButton = document.getElementById('importBaseline');
+  const savedWatchlistNode = document.getElementById('savedWatchlist');
+  const savedCountNode = document.getElementById('savedCount');
+  const savedDomainsNode = document.getElementById('savedDomains');
+  const savedWatchlistHint = document.getElementById('savedWatchlistHint');
+  const loadSavedDomainsButton = document.getElementById('loadSavedDomains');
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isComparableSnapshot(snapshot) {
+    if (!isPlainObject(snapshot) || !isPlainObject(snapshot.dns) ||
+        !Array.isArray(snapshot.dns.recordSets) || !isPlainObject(snapshot.rdap)) return false;
+    if (!snapshot.dns.recordSets.every((set) =>
+      isPlainObject(set) && typeof set.type === 'string' && typeof set.status === 'string' &&
+      (set.statusCode === null || Number.isInteger(set.statusCode)) &&
+      (set.dnssecValidated === null || typeof set.dnssecValidated === 'boolean') &&
+      Array.isArray(set.records) && set.records.every((record) => typeof record === 'string'))) return false;
+    const rdap = snapshot.rdap;
+    if (!(rdap.found === null || typeof rdap.found === 'boolean') ||
+        !(rdap.registeredName === null || typeof rdap.registeredName === 'string') ||
+        !Array.isArray(rdap.statuses) || !rdap.statuses.every((value) => typeof value === 'string') ||
+        !Array.isArray(rdap.events) || !rdap.events.every((event) =>
+          isPlainObject(event) && typeof event.action === 'string' && typeof event.date === 'string') ||
+        !Array.isArray(rdap.nameservers) || !rdap.nameservers.every((value) => typeof value === 'string') ||
+        !(rdap.dnssec === null || typeof rdap.dnssec === 'boolean')) return false;
+    if (snapshot.securityAudit !== undefined) {
+      const audit = snapshot.securityAudit;
+      if (!isPlainObject(audit) || !Array.isArray(audit.findings) ||
+          !audit.findings.every((finding) => isPlainObject(finding) &&
+            ['id', 'severity', 'title', 'detail'].every((key) => typeof finding[key] === 'string'))) return false;
+      if (audit.summary !== null && audit.summary !== undefined &&
+          (!isPlainObject(audit.summary) ||
+            !['pass', 'warning', 'info', 'unknown'].every((key) => Number.isFinite(audit.summary[key])))) return false;
+    }
+    return true;
+  }
+
+  function normalizedHostname(value) {
+    return value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/\.$/, '');
+  }
 
   function loadSaved() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      if (!isPlainObject(parsed)) return {};
+      const safe = {};
+      for (const [domain, entry] of Object.entries(parsed).slice(0, 100)) {
+        const host = normalizedHostname(domain);
+        if (!host || host.length > 253 || host.includes('/') || host.includes(':') ||
+            !isPlainObject(entry) || !isComparableSnapshot(entry.snapshot)) continue;
+        safe[host] = {
+          snapshot: entry.snapshot,
+          checkedAt: typeof entry.checkedAt === 'string' ? entry.checkedAt : null
+        };
+      }
+      return safe;
     } catch {
       return {};
     }
@@ -184,8 +253,29 @@
     return changes;
   }
 
-  function normalizedHostname(value) {
-    return value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  function renderSavedWatchlist(saved = loadSaved(), { hydrateInput = false } = {}) {
+    const entries = Object.entries(saved).sort(([a], [b]) => a.localeCompare(b));
+    savedDomainsNode.replaceChildren();
+    savedWatchlistNode.hidden = entries.length === 0;
+    savedCountNode.textContent = entries.length + ' saved baseline(s)';
+    for (const [domain, entry] of entries) {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = domain;
+      const checked = document.createElement('span');
+      checked.textContent = entry.checkedAt
+        ? 'Last checked ' + new Date(entry.checkedAt).toLocaleString()
+        : 'Baseline saved in this browser';
+      item.append(name, checked);
+      savedDomainsNode.append(item);
+    }
+    if (hydrateInput) {
+      domainsInput.value = entries.slice(0, MAX_DOMAINS).map(([domain]) => domain).join('\n');
+    }
+    savedWatchlistHint.textContent = entries.length > MAX_DOMAINS
+      ? 'Showing the first five saved domains in the input. All ' + entries.length + ' baselines remain saved; edit the list to check another group.'
+      : 'Your saved domains are loaded automatically when you return. Select Check domains to compare them with current DNS/RDAP evidence.';
+    loadSavedDomainsButton.hidden = entries.length <= MAX_DOMAINS;
   }
 
   function renderResults(items) {
@@ -193,7 +283,7 @@
     if (!items.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = 'No successful checks to display yet.';
+      empty.textContent = 'Add one or more domains and run the first check to create a baseline.';
       resultsNode.append(empty);
       return;
     }
@@ -249,12 +339,12 @@
   }
 
   async function runChecks() {
-    const domains = [...new Set(domainsInput.value.split(/[\s,;]+/).map(normalizedHostname).filter(Boolean))];
+    const domains = [...new Set(domainsInput.value.split(/[\\s,;]+/).map(normalizedHostname).filter(Boolean))];
     if (!domains.length) {
       statusNode.textContent = 'Enter at least one hostname.';
       return;
     }
-    if (domains.length > 5) {
+    if (domains.length > MAX_DOMAINS) {
       statusNode.textContent = 'Please check no more than five domains at a time.';
       return;
     }
@@ -298,18 +388,24 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSaved));
       renderResults(results);
+      renderSavedWatchlist(nextSaved);
       const checked = results.filter((item) => item.status === 'checked').length;
       const changed = results.filter((item) => item.changeStatus === 'changed').length;
       statusNode.textContent = checked + ' domain(s) checked · ' + changed + ' with changes · baselines saved only in this browser.';
     } catch (error) {
       renderResults(results);
       statusNode.textContent = 'Checks completed, but local storage could not be updated: ' + String(error?.message || error);
+    } finally {
+      checkButton.disabled = false;
     }
-    checkButton.disabled = false;
   }
 
   exportBaselineButton.addEventListener('click', () => {
     const saved = loadSaved();
+    if (!Object.keys(saved).length) {
+      statusNode.textContent = 'There are no saved baselines to export yet.';
+      return;
+    }
     const payload = { version: 1, exportedAt: new Date().toISOString(), baselines: saved };
     baselineTransfer.value = JSON.stringify(payload, null, 2);
     baselineTransfer.focus();
@@ -319,34 +415,50 @@
 
   importBaselineButton.addEventListener('click', () => {
     try {
+      if (baselineTransfer.value.length > 250000) throw new Error('The import must be smaller than 250 KB.');
       const payload = JSON.parse(baselineTransfer.value);
-      if (!payload || payload.version !== 1 || !payload.baselines || typeof payload.baselines !== 'object' || Array.isArray(payload.baselines)) {
+      if (!payload || payload.version !== 1 || !isPlainObject(payload.baselines)) {
         throw new Error('Expected a version 1 baseline export.');
       }
       const entries = Object.entries(payload.baselines);
-      if (entries.length > 100) throw new Error('The import contains too many domains.');
+      if (entries.length > 100) throw new Error('The import contains too many domains (maximum 100).');
       const safe = {};
       for (const [domain, entry] of entries) {
         const host = normalizedHostname(domain);
-        if (!host || host.length > 253 || host.includes('/') || host.includes(':') || !entry || !entry.snapshot || typeof entry.snapshot !== 'object' || !entry.snapshot.dns || !entry.snapshot.rdap) {
+        if (!host || host.length > 253 || host.includes('/') || host.includes(':') ||
+            !isPlainObject(entry) || !isComparableSnapshot(entry.snapshot)) {
           throw new Error('Invalid baseline entry for ' + (domain || '(empty domain)') + '.');
         }
         safe[host] = { snapshot: entry.snapshot, checkedAt: typeof entry.checkedAt === 'string' ? entry.checkedAt : null };
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
-      statusNode.textContent = Object.keys(safe).length + ' baseline(s) imported into this browser.';
+      renderSavedWatchlist(safe, { hydrateInput: true });
+      statusNode.textContent = Object.keys(safe).length + ' baseline(s) imported. The first five are ready for comparison.';
     } catch (error) {
       statusNode.textContent = 'Import failed: ' + String(error?.message || error);
     }
   });
 
+  loadSavedDomainsButton.addEventListener('click', () => {
+    domainsInput.value = Object.keys(loadSaved()).sort().slice(0, MAX_DOMAINS).join('\n');
+    statusNode.textContent = 'Loaded the first five saved domains into the comparison form.';
+    domainsInput.focus();
+  });
+
   checkButton.addEventListener('click', runChecks);
   forgetButton.addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
+    renderSavedWatchlist({});
     renderResults([]);
-    statusNode.textContent = 'Saved baselines cleared from this browser.';
+    statusNode.textContent = 'Saved baselines cleared from this browser. The domain names remain in the form so you can create fresh baselines.';
   });
+
+  renderSavedWatchlist(loadSaved(), { hydrateInput: true });
+  const savedCount = Object.keys(loadSaved()).length;
+  if (savedCount) {
+    statusNode.textContent = 'Loaded ' + savedCount + ' saved baseline(s) from this browser. Check domains to compare current DNS/RDAP evidence.';
+  }
 })();
-</script>
+</script>>
 </body>
 </html>
