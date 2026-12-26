@@ -129,8 +129,8 @@ if (agent.mcp_server?.access?.payment_required !== 'conditional' ||
   throw new Error('agent.json has inconsistent MCP payment-safety metadata');
 }
 
-if (agent.mcp_server?.version !== expectedServerVersion) {
-  throw new Error('agent.json MCP version is stale relative to server.json');
+if (agent.mcp_server?.version !== expectedServerVersion || !Array.isArray(agent.mcp_server?.tools) || agent.mcp_server.tools.length !== 18 || agent.mcp_server.tools.at(-1) !== 'monitor_domain_changes') {
+  throw new Error('agent.json MCP version or read-only tool inventory is stale relative to server.json');
 }
 
 const quickstart = json('/agent-quickstart.json');
@@ -144,8 +144,8 @@ if (quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-kn
   throw new Error('agent quickstart does not link the AgentRoot manifest and DNS audit Skill');
 }
 
-if (quickstart.mcp?.serverVersion !== expectedServerVersion) {
-  throw new Error('agent-quickstart.json MCP version is stale relative to server.json');
+if (quickstart.mcp?.serverVersion !== expectedServerVersion || quickstart.mcp?.toolCount !== 18 || !quickstart.mcp?.tools?.includes('monitor_domain_changes')) {
+  throw new Error('agent-quickstart.json MCP version or tool inventory is stale relative to server.json');
 }
 
 const agentroot = json('/.well-known/agentroot.json');
@@ -223,8 +223,25 @@ if (domainApiContract.mcp?.version !== expectedServerVersion ||
 const openApiContract = json('/openapi.json');
 if (openApiContract['x-mcp']?.version !== expectedServerVersion ||
     openApiContract['x-mcp']?.endpoint !== base + '/api/mcp' ||
-    openApiContract['x-mcp']?.toolCount !== 17) {
+    openApiContract['x-mcp']?.toolCount !== agent.mcp_server.tools.length ||
+    !openApiContract['x-mcp']?.tools?.some(tool => tool.name === 'monitor_domain_changes') ||
+    !openApiContract.paths?.['/api/domain-watchlist']?.post) {
   throw new Error('openapi.json MCP metadata is stale or inconsistent');
+}
+
+const watchlistResponse = await fetch(base + '/api/domain-watchlist', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', accept: 'application/json' },
+  body: JSON.stringify({ domains: ['example.com'], baseline: [] })
+});
+if (!watchlistResponse.ok) {
+  throw new Error('Production Domain Watchlist API: HTTP ' + watchlistResponse.status + ' — ' + (await watchlistResponse.text()).slice(0, 400));
+}
+const watchlist = await watchlistResponse.json();
+if (watchlist.ok !== true || watchlist.domainCount !== 1 ||
+    watchlist.results?.[0]?.status !== 'baseline_missing' ||
+    watchlist.baselineForNextRun?.[0]?.domain !== 'example.com') {
+  throw new Error('Production Domain Watchlist API returned an incomplete first-run baseline');
 }
 
 const articles = json('/knowledge-articles.json');
