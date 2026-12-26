@@ -302,13 +302,13 @@ function buildServer() {
             stateSchemaVersion: 1,
             observationFrequencyHz: 10,
             mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
-            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'startAiPilot', 'stopAiPilot', 'getAiPilotStatus', 'release'],
+            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
             missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
             knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
             knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
             openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
             knowledgeTools: ['list_knowledge_categories', 'search_knowledge', 'get_knowledge_article'],
-            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Built-in AI pilot is a local heuristic, not a remote LLM; human input overrides it'],
+            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
             reporting: 'Report only actions and values directly observed.'
         }); }
     );
