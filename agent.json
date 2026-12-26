@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "A free Doma-community browser game plus a source-linked AI Agent Knowledge Vault covering Web3, domains, APIs, security, data and cloud infrastructure.",
+  "description": "A free Doma-community browser arcade game with read-only DNS/RDAP research, DNS security evidence and repeatable domain change monitoring for AI agents.",
   "access": {
     "gameplay": {
       "free": true,
@@ -114,6 +114,12 @@
       "goal": "Compare individual DNS and RDAP tool outputs with the combined domain snapshot and identify where the sources differ.",
       "start_url": "https://www.crytoedge.xyz/domain-intelligence.html",
       "success_evidence": "Records exact query inputs, timestamps, sources and observed differences without inferring registration ownership."
+    },
+    {
+      "id": "monitor_domain_changes",
+      "goal": "Monitor one to three domains over time using public DNS/RDAP evidence and compare the latest result with the previous baseline.",
+      "start_url": "https://www.crytoedge.xyz/agents.html#domain-intelligence",
+      "success_evidence": "The agent saves baselineForNextRun, passes it on a later check, reports only observed DNS/RDAP field changes and distinguishes changes from volatile TTL or observation timestamps."
     }
   ],
   "machine_readable_resources": {
@@ -150,7 +156,8 @@
     "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
     "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json"
+    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
+    "domain_watchlist_api": "https://www.crytoedge.xyz/api/domain-watchlist"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -197,11 +204,12 @@
       "lookup_domain_dns",
       "lookup_domain_rdap",
       "get_domain_snapshot",
-      "audit_domain_dns_security"
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ],
-    "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
+    "purpose": "Expose the DOMA CATCHER game and reusable read-only domain research, security and change-monitoring tools to MCP-compatible AI clients.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "access": {
       "access_mode": "d3_policy_gated",
       "last_checked_at": "2026-12-23",
@@ -226,7 +234,7 @@
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 17,
+  "mcp_tool_count": 18,
   "agent_interfaces": [
     "Agent Skill",
     "public JSON APIs",
@@ -235,6 +243,7 @@
     "DNS security evidence API",
     "Market Data guide",
     "browser game interface",
-    "MCP (D3 policy-gated)"
+    "MCP (D3 policy-gated)",
+    "Domain Watchlist"
   ]
 }
