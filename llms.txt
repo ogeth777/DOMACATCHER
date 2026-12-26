@@ -45,7 +45,7 @@ The page tracks a fixed set of twelve USDT spot pairs. Watchlist averages, total
 ## Repeatable Domain Watchlist
 
 - Human interface: https://www.crytoedge.xyz/domain-watchlist.html
-- MCP tool: `monitor_domain_changes` — compare up to five domains against a caller-supplied baseline; save `baselineForNextRun` and pass it as `baseline` on the next visit.
+- `monitor_domain_changes` — compare up to five domains against a caller-supplied baseline; save `baselineForNextRun` and pass it as `baseline` on the next visit.
 - First call: send `domains` and omit `baseline`; save the returned `baselineForNextRun` in the calling agent's own state.
 - Later calls: pass the saved array as `baseline` to detect DNS record, nameserver, DNSSEC and RDAP registration-event changes.
 - Optional: set `includeSecurityAudit: true` to compare SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting findings.
