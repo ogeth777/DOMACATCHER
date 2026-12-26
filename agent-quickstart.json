@@ -183,7 +183,7 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "missionsCount": 15,
+  "missionsCount": 16,
   "domainIntelligence": {
     "page": "https://www.crytoedge.xyz/domain-intelligence.html",
     "httpEndpoint": "https://www.crytoedge.xyz/api/domain-intel",
