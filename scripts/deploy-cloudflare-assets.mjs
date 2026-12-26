@@ -8,7 +8,7 @@ const WORKER_NAME = "domacatcher-preview";
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts/" + (ACCOUNT_ID || "missing");
 const DRY_RUN = process.argv.includes("--dry-run");
 
-const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "package.json"]);
+const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "DEPLOY-CLOUDFLARE.md", "package.json"]);
 
 function isPublicAsset(path) {
   const lower = path.toLowerCase();
@@ -60,6 +60,7 @@ async function buildAssets() {
     "index.html",
     "agents.html",
     "domain-watchlist.html",
+    "security.html",
     "llms.txt",
     "agent-quickstart.json",
     "skills/doma-catcher/SKILL.md",
@@ -116,6 +117,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/agents.html", "MCP unavailable or policy-gated? Use the public"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "No MCP? An agent can call the public"],
+    ["https://www.crytoedge.xyz/security.html", "Security & Privacy Overview"],
     ["https://www.crytoedge.xyz/llms.txt", "Public REST fallback for repeat visits (no MCP required)"],
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "Public REST fallback when MCP is unavailable"]
   ];
