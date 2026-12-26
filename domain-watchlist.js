@@ -93,7 +93,7 @@ export function compareDomainSnapshots(previous, current) {
 }
 
 function baselineDomainKey(value) {
-  return String(value || '').trim().toLowerCase().replace(/\\.$/, '');
+  return String(value || '').trim().toLowerCase().replace(/\.$/, '');
 }
 
 /**
