@@ -149,39 +149,43 @@ export async function monitorDomainChanges(payload) {
   );
 
   const checkedAt = new Date().toISOString();
-  const results = await Promise.all(normalizedDomains.map(async (domain) => {
+  const observations = await Promise.all(normalizedDomains.map(async (domain) => {
     try {
       const rawSnapshot = await getDomainSnapshot(domain, DOMAIN_WATCHLIST_RECORD_TYPES);
       const current = buildDomainWatchSnapshot(rawSnapshot);
       const previous = previousByDomain.get(domain);
       const changes = previous ? compareDomainWatchSnapshots(previous, current) : [];
       return {
-        domain: current.domain,
-        status: !previous ? 'baseline_missing' : changes.length ? 'changed' : 'unchanged',
-        previousCheckedAt: typeof previous?.checkedAt === 'string' ? previous.checkedAt : null,
-        checkedAt: current.checkedAt,
-        changeCount: changes.length,
-        changes,
-        sources: {
-          dnsResolver: current.dns.resolver,
-          rdap: current.rdap.source
+        current,
+        result: {
+          domain: current.domain,
+          status: !previous ? 'baseline_missing' : changes.length ? 'changed' : 'unchanged',
+          previousCheckedAt: typeof previous?.checkedAt === 'string' ? previous.checkedAt : null,
+          checkedAt: current.checkedAt,
+          changeCount: changes.length,
+          changes,
+          sources: {
+            dnsResolver: current.dns.resolver,
+            rdap: current.rdap.source
+          }
         }
       };
     } catch (error) {
       return {
-        domain,
-        status: 'error',
-        error: String(error?.message || 'Domain monitoring failed. Retry later.')
+        current: null,
+        result: {
+          domain,
+          status: 'error',
+          error: String(error?.message || 'Domain monitoring failed. Retry later.')
+        }
       };
     }
   }));
 
-  const baselineForNextRun = [];
-  for (const result of results) {
-    if (result.status === 'error') continue;
-    const rawSnapshot = await getDomainSnapshot(result.domain, DOMAIN_WATCHLIST_RECORD_TYPES).catch(() => null);
-    if (rawSnapshot) baselineForNextRun.push(buildDomainWatchSnapshot(rawSnapshot));
-  }
+  const results = observations.map((item) => item.result);
+  const baselineForNextRun = observations
+    .map((item) => item.current)
+    .filter(Boolean);
 
   return {
     checkedAt,
