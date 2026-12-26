@@ -123,6 +123,7 @@ assert.ok(securityPage.includes("Manage analytics choice"), "Security page must 
 assert.ok(index.includes('href="/security.html"') && agents.includes('href="/security.html"') && llms.includes('https://www.crytoedge.xyz/security.html'), 'Security overview must be discoverable from human and agent entry points');
 assert.ok(sitemap.includes('https://www.crytoedge.xyz/security.html') && agentSitemap.includes('https://www.crytoedge.xyz/security.html'), 'Security overview must be discoverable in both sitemaps');
 assert.equal(quickstart.domainIntelligence.repeatUsage?.serverStoresBaseline, false);
+assert.equal(quickstart.machineReadableResources?.securityOverview, 'https://www.crytoedge.xyz/security.html');
 assert.equal(quickstart.domainIntelligence.repeatUsage?.backgroundPolling, false);
 assert.ok(quickstart.domainIntelligence.repeatUsage?.failurePolicy.includes('Keep the previous baseline'));
 for (const tool of agent.mcp_server.tools) assert.ok(llms.includes('- `' + tool + '`'), 'llms.txt must document ' + tool);
