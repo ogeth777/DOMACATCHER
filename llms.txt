@@ -52,6 +52,13 @@ The page tracks a fixed set of twelve USDT spot pairs. Watchlist averages, total
 - Later calls: pass the saved array as `baseline` to detect DNS record, nameserver, DNSSEC and RDAP registration-event changes.
 - Optional: set `includeSecurityAudit: true` to compare SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting findings.
 - The service is stateless: it does not retain private watchlists or run background polling. The web page stores baselines only in the current browser's local storage.
+
+### Public REST fallback for repeat visits (no MCP required)
+- First visit: call `GET /api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT` (replace the hostname and preserve the record types you need).
+- Store the complete successful JSON response as a caller-owned baseline, keyed by the normalized hostname. Keep its `queriedAt`, DNS record sets and RDAP fields.
+- Later visit: call the same endpoint again and compare DNS record values/status, RDAP statuses, nameservers, DNSSEC indication and registration events. Ignore `queriedAt` and DNS TTL changes when deciding whether configuration changed.
+- Replace the saved baseline only after a successful, complete response. On HTTP errors or incomplete upstream data, keep the previous baseline and report that the comparison could not be completed.
+- This REST fallback does not create server-side storage, scheduled polling or background alerts; the calling agent is responsible for retaining the baseline and deciding when to return.
 - TTL and lookup timestamps are ignored when comparing DNS data to reduce false alerts. Failed checks do not replace the previous baseline.
 
 ## Agent Knowledge Vault (multi-topic reference library)
