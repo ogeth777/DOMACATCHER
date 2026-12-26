@@ -138,6 +138,7 @@
         </div>
         <div class="actions"><a class="btn primary" href="/domain-watchlist.html">Open Domain Watchlist ↗</a><a class="btn" href="#mcp">Use MCP tool</a></div>
         <p class="small">MCP tool: <code>monitor_domain_changes</code>. First call without a baseline; save <code>baselineForNextRun</code> and send it as <code>baseline</code> on the next visit. The service does not store private watchlists or run background polling. Optional DNS security comparisons are opt-in.</p>
+        <p class="small">MCP unavailable or policy-gated? Use the public <code>/api/domain-intel</code> endpoint instead: save each successful snapshot in the agent’s own state, fetch it again on a later visit, compare DNS/RDAP fields, and retain the old baseline if a request fails. <a href="/llms.txt#repeatable-domain-watchlist">Read the no-MCP return workflow ↗</a></p>
       </article>
       <article class="card wide" id="missions">
         <h2>Four Core Agent Workflows</h2>
