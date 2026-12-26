@@ -20,6 +20,8 @@ const smokeTest = await read('../scripts/mcp-smoke-test.mjs');
 const agentFeedWorker = await read('../workers/agent-feed/worker.js');
 const catalog = getPublicDomainCatalog();
 const index = await read('../index.html');
+const globalTheme = await read('../theme.css');
+const globalThemeScript = await read('../theme.js');
 const faq = await read('../faq.html');
 
 const agents = await read('../agents.html');
@@ -119,6 +121,25 @@ const homepageDescription = index.match(/<meta name="description" content="([^"]
 assert.ok(homepageDescription.length > 0 && homepageDescription.length <= 160, 'Homepage meta description should be concise');
 assert.ok(!index.includes('href="/api/mcp"'), 'Homepage must not link to POST-only MCP endpoint as a normal page');
 assert.ok(index.includes('href="/agents.html#mcp"'), 'Homepage should link to MCP connection instructions');
+assert.ok(globalTheme.includes('--ce-cyan:#22D3EE') && globalTheme.includes('--ce-violet:#8B5CF6'), 'Shared design tokens must preserve the approved Web3 accent colors');
+assert.ok(globalTheme.includes("font-family:'Inter'") && globalTheme.includes("font-family:'Space Grotesk'"), 'Shared theme must define Inter body text and Space Grotesk display typography');
+assert.ok(globalTheme.includes('.ce-global-nav') && globalTheme.includes('backdrop-filter:blur'), 'Shared theme must include the glass navigation and card treatment');
+for (const page of [
+  '../index.html','../about.html','../agents.html','../domain-explorer.html','../domain-intelligence.html',
+  '../domain-security.html','../domain-watchlist.html','../faq.html','../knowledge.html','../market-charts.html',
+  '../knowledge/ai-agent-security.html','../knowledge/cloudflare-edge-computing.html','../knowledge/data-provenance-verification.html',
+  '../knowledge/defi-risk-map.html','../knowledge/dns-resolution.html','../knowledge/ens-and-decentralized-names.html',
+  '../knowledge/erc-token-standards.html','../knowledge/mcp-architecture.html','../knowledge/openapi-jsonld-interoperability.html',
+  '../knowledge/rdap-registration-data.html','../knowledge/reliable-http-apis.html','../knowledge/smart-contract-risk-map.html',
+  '../knowledge/token-research-framework.html','../knowledge/wallet-signing-safety.html'
+]) {
+  const pageHtml = await read(page);
+  assert.ok(pageHtml.includes('href="/theme.css"') && pageHtml.includes('src="/theme.js"'), page + ' must use the shared design system and navigation');
+}
+for (const label of ['Research','Monitor','Agents','More','Play DOMA CATCHER']) {
+  assert.ok(globalThemeScript.includes(label), 'Shared navigation must contain ' + label);
+}
+
 assert.ok(index.includes('id="crytoedge-game-layout-fix"'), 'Homepage must use the final game-first layout rules');
 assert.ok(index.includes('#startScreen.overlay-screen.active'), 'Start screen must reserve space below the game status bar');
 assert.ok(index.includes('#game-container{position:relative'), 'Game container must own the available viewport space');
