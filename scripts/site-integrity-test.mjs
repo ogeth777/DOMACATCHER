@@ -166,12 +166,23 @@ assert.ok(quickstart.machineReadableResources.missions.endsWith('/agent-missions
 assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article','lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot','audit_domain_dns_security','monitor_domain_changes']);
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
-assert.equal(missions.missions.length, 16);
+assert.equal(missions.missions.length, 4);
+assert.deepEqual(missions.missions.map((mission) => mission.id), [
+  'domain-dns-rdap-snapshot',
+  'dns-email-security-evidence',
+  'corroborate-domain-evidence',
+  'monitor-domain-changes'
+]);
+assert.equal(agent.agent_mission_count, 4);
+assert.deepEqual(agent.agent_tasks.map((task) => task.id), [
+  'research_domain_dns_rdap',
+  'review_domain_dns_security',
+  'corroborate_domain_evidence',
+  'monitor_domain_changes'
+]);
 assert.equal(missions.missions.find((mission) => mission.id === 'monitor-domain-changes')?.mcpTool, 'monitor_domain_changes');
 assert.equal(missions.missions.find((mission) => mission.id === 'monitor-domain-changes')?.startUrl, 'https://www.crytoedge.xyz/domain-watchlist.html');
-assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.title, 'Game Domain Catalog');
-assert.equal(missions.missions.find((mission) => mission.id === 'domain-intelligence')?.startUrl, 'https://www.crytoedge.xyz/domain-explorer.html');
-assert.ok(llms.includes('sixteen safe tasks') || llms.includes('sixteen safe, structured exploration'));
+assert.ok(llms.includes('four focused, read-only domain workflows'));
 assert.ok(agent.machine_readable_resources.agent_missions.endsWith('/agent-missions.json'));
 assert.equal(agent.machine_readable_resources.knowledge_vault, 'https://www.crytoedge.xyz/knowledge.html');
 assert.equal(agent.machine_readable_resources.knowledge_base_api, 'https://www.crytoedge.xyz/api/knowledge-base');
@@ -191,7 +202,7 @@ assert.ok(skill.includes('Agent Knowledge Vault'));
 assert.ok(skill.includes('get_agent_missions'));
 assert.ok(skill.includes('monitor_domain_changes'));
 assert.ok(skill.includes('baselineForNextRun'));
-assert.ok(skill.includes('sixteen structured Agent Missions'));
+assert.ok(skill.includes('four core domain missions'));
 assert.ok(readme.includes('eighteen tools'));
 const readmeToolsSection = readme.slice(readme.indexOf('The server is read-only and exposes'), readme.indexOf('## MCP endpoint smoke test'));
 assert.equal((readmeToolsSection.match(/^- /gm) || []).length, 18, 'README must list each of the 18 MCP tools exactly once');
@@ -372,7 +383,7 @@ assert.equal(quickstart.machineReadableResources.domainSecurityApi, agent.machin
 assert.equal(quickstart.machineReadableResources.domainApiContract, agent.machine_readable_resources.domain_api_contract);
 assert.equal(quickstart.mcp.toolCount, 18);
 assert.equal(quickstart.mcp.serverVersion, '1.6.0');
-assert.equal(quickstart.missionsCount, 16);
+assert.equal(quickstart.missionsCount, 4);
 assert.ok(agents.includes('Domain Intelligence Lab'));
 assert.ok(agents.includes('Domain Watchlist'));
 assert.ok(agents.includes('Play DOMA CATCHER'));
