@@ -110,21 +110,12 @@
       "get_agent_challenge",
       "get_agent_quickstart",
       "get_domain_catalog",
-      "get_agent_missions",
       "search_domain_catalog",
-      "get_domain_catalog_stats",
-      "list_knowledge_categories",
-      "search_knowledge",
-      "get_knowledge_article",
-      "lookup_domain_dns",
-      "lookup_domain_rdap",
-      "get_domain_snapshot",
-      "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "get_domain_catalog_stats"
     ],
-    "purpose": "Expose DOMA CATCHER gameplay resources, source-linked reference material and repeatable read-only DNS/RDAP change monitoring to MCP-compatible AI clients.",
+    "purpose": "Expose DOMA CATCHER gameplay instructions, the shared game domain catalog, and browser-agent resources.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "access": {
       "access_mode": "d3_policy_gated",
       "last_checked_at": "2026-12-23",
@@ -142,22 +133,16 @@
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
-    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json"
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-  "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 18,
+  "mcp_tool_count": 9,
   "agent_interfaces": [
     "Agent Skill",
-    "public JSON APIs",
-    "Knowledge Vault",
-    "DNS/RDAP domain intelligence",
-    "DNS security evidence API",
-    "Market Data guide",
+    "game catalog API",
     "browser game interface",
     "MCP (D3 policy-gated)"
   ],
-  "agent_mission_count": 4
+  "agent_mission_count": 1
 }
