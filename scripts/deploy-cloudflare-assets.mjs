@@ -8,37 +8,15 @@ const WORKER_NAME = "domacatcher-preview";
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts/" + (ACCOUNT_ID || "missing");
 const DRY_RUN = process.argv.includes("--dry-run");
 
-const ROOT_JSON = new Set([
-  "agent.json",
-  "agent-quickstart.json",
-  "agent-challenge.json",
-  "agent-missions.json",
-  "server.json",
-  "openapi.json",
-  "domain-api.json",
-  "market-data.json",
-  "knowledge-articles.json"
-]);
-const ROOT_TEXT = new Set([
-  "robots.txt",
-  "llms.txt",
-  "llms-install.md",
-  "a47746d648a0b0807415f9eaec9af250.txt"
-]);
-const ROOT_JS = new Set(["game.js", "domain-catalog.js", "theme.js", "analytics.js"]);
-const ROOT_CSS = new Set(["style.css", "theme.css"]);
-const ROOT_IMAGES = new Set(["logo.jpg", "logo.png"]);
+const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "package.json"]);
 
 function isPublicAsset(path) {
-  if (path.startsWith(".well-known/")) return /\.(json|txt|xml)$/i.test(path);
-  if (path.startsWith("knowledge/")) return /\.html$/i.test(path);
-  if (path.startsWith("skills/")) return /\.md$/i.test(path);
-  if (path.includes("/")) return false;
-  if (/\.html$/i.test(path)) return true;
-  if (ROOT_JSON.has(path) || ROOT_TEXT.has(path) || ROOT_JS.has(path) || ROOT_CSS.has(path) || ROOT_IMAGES.has(path)) return true;
-  if (path === "sitemap.xml" || path === "agent-sitemap.xml") return true;
-  if (/\.svg$/i.test(path)) return true;
-  return false;
+  if (path.startsWith(".well-known/")) return /\\.(json|txt|xml)$/i.test(path);
+  if (path.startsWith("knowledge/")) return /\\.html$/i.test(path);
+  if (path.startsWith("skills/")) return /\\.md$/i.test(path);
+  if (path.includes("/") || ROOT_EXCLUDED.has(path)) return false;
+  if (path === "llms-install.md") return true;
+  return /\\.(html|css|js|json|xml|txt|svg|jpg|jpeg|png)$/i.test(path);
 }
 
 function mimeType(path) {
