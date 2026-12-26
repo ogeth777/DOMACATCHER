@@ -192,8 +192,13 @@ async function deploy() {
   const mainModule = existingMetadata.main_module || "worker.js";
   const moduleParts = [];
   for (const [name, value] of scriptForm.entries()) {
-    if (name === "metadata" || !value || typeof value.arrayBuffer !== "function") continue;
-    moduleParts.push({ name, blob: value });
+    if (name === "metadata" || !value) continue;
+    if (typeof value === "string") {
+      const type = name.endsWith(".map") ? "application/json" : "application/javascript+module";
+      moduleParts.push({ name, blob: new Blob([value], { type }) });
+    } else if (typeof value.arrayBuffer === "function") {
+      moduleParts.push({ name, blob: value });
+    }
   }
   if (!moduleParts.some((part) => part.name === mainModule)) {
     throw new Error("Could not recover the current Worker main module (" + mainModule + "); refusing to replace the production runtime.");
