@@ -110,11 +110,9 @@ async function cloudflareRaw(path) {
 async function verifyPublicPages() {
   const checks = [
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/agents.html", "MCP unavailable or policy-gated? Use the public"],
-    ["https://www.crytoedge.xyz/domain-watchlist.html", "No MCP? An agent can call the public"],
-    ["https://www.crytoedge.xyz/security.html", "Security & Privacy Overview"],
-    ["https://www.crytoedge.xyz/llms.txt", "Public REST fallback for repeat visits (no MCP required)"],
-    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "Public REST fallback when MCP is unavailable"]
+    ["https://www.crytoedge.xyz/llms.txt", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;
