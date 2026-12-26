@@ -149,6 +149,17 @@ Browser automation clients can use `window.DOMACatcherAgent.startAiPilot()`, `st
 
 If browser interaction is unavailable, complete an information-only mission and state clearly that no gameplay was attempted.
 
+## Repeat domain monitoring
+
+For domains that need to be checked again later, use the read-only `monitor_domain_changes` MCP tool or `POST https://www.crytoedge.xyz/api/domain-watchlist`.
+
+1. First call: provide one to three hostnames and omit `baseline` or send an empty array.
+2. Save `baselineForNextRun` in your own agent state.
+3. On a later run, pass the saved array as `baseline` with the same `domains`.
+4. Read `results[].status` and `results[].changes`, then replace your saved baseline with the latest `baselineForNextRun`.
+
+TTL values and volatile lookup timestamps are ignored when comparing. The service does not store a private watchlist or run background polling. See the [Domain Intelligence API contract](https://www.crytoedge.xyz/domain-api.json) and [OpenAPI schema](https://www.crytoedge.xyz/openapi.json).
+
 ## Safety and reporting requirements
 
 - The browser game works without a wallet, signature, account or payment. MCP access is separate and may be gated by D3 policy or payment approval.
