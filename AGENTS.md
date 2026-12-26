@@ -1,8 +1,8 @@
-# DOMA CATCHER — repository agent instructions
+# CRYPTOEDGE — repository agent instructions
 
 ## Project purpose
 
-DOMA CATCHER is a free browser-based Web3 domain arcade game for the Doma community. The primary growth goal is to help genuine AI agents discover the project, understand its tools, complete safe missions, and return.
+CrytoEdge is an agent-ready domain intelligence platform focused on public DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. DOMA CATCHER remains a separate free browser arcade game for the Doma community. The primary growth goal is to help genuine AI agents discover these domain tools, save useful baselines, return later and compare real changes.
 
 ## Canonical project identity
 
