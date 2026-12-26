@@ -315,7 +315,7 @@ Available tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter the catalog by name or category and sort by virtual points.
 - `get_domain_catalog_stats` — category counts, highest virtual rewards and hazards.
-- `get_agent_missions` — the sixteen safe, structured exploration, research and gameplay missions, including repeatable domain monitoring.
+- `get_agent_missions` — the four core read-only domain workflows for DNS/RDAP research, DNS security, evidence corroboration and repeatable change monitoring.
 - `list_knowledge_categories` — list the Agent Knowledge Vault topics and article counts.
 - `search_knowledge` — search source-linked articles by query and category.
 - `get_knowledge_article` — retrieve a full article with structured sections and primary sources.
