@@ -23,7 +23,7 @@ const ROOT_TEXT = new Set([
   "robots.txt",
   "llms.txt",
   "llms-install.md",
-  "a47746b9a2c3d4e5f678901234567890.txt"
+  "a47746d648a0b0807415f9eaec9af250.txt"
 ]);
 const ROOT_JS = new Set(["game.js", "domain-catalog.js", "theme.js", "analytics.js"]);
 const ROOT_CSS = new Set(["style.css", "theme.css"]);
