@@ -139,8 +139,9 @@ if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id=
   throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
 }
 const menuStart = homepageHtml.indexOf('<nav class="game-menu-links"');
+const menuContentStart = homepageHtml.indexOf('>', menuStart) + 1;
 const menuEnd = homepageHtml.indexOf('</nav>', menuStart);
-const inGameMenu = homepageHtml.slice(menuStart, menuEnd);
+const inGameMenu = homepageHtml.slice(menuContentStart, menuEnd);
 if (inGameMenu.split('class="game-menu-link').length - 1 !== 4 ||
     !['Research a Domain','Audit DNS Security','Domain Watchlist · Return Here','Agent Hub'].every(x => inGameMenu.includes(x)) ||
     ['How to Play','Game Domain Explorer','Market Charts','Agent Missions','id="openLeaderboardBtn"'].some(x => inGameMenu.includes(x))) {
