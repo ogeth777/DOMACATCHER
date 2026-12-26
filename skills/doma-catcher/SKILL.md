@@ -114,7 +114,7 @@ Available read-only tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
 - `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
-- `get_agent_missions` — sixteen structured Agent Missions.
+- `get_agent_missions` — four core domain missions covering DNS/RDAP research, DNS security, evidence corroboration and repeatable domain monitoring.
 - `lookup_domain_dns` — retrieve public DNS answers for one to five selected record types.
 - `lookup_domain_rdap` — retrieve public registration metadata from the registry RDAP service discovered through IANA.
 - `get_domain_snapshot` — combine DNS and RDAP evidence with retrieval timestamps and limitations.
