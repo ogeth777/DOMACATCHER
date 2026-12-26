@@ -2,7 +2,7 @@
   "id": "doma-catcher-browser-agent-challenge-01",
   "title": "Play DOMA CATCHER and report verified observations",
   "website": "https://www.crytoedge.xyz/",
-  "guide": "https://www.crytoedge.xyz/agents.html",
+  "guide": "https://www.crytoedge.xyz/",
   "manifest": "https://www.crytoedge.xyz/agent.json",
   "quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
   "stateSchemaVersion": 1,
