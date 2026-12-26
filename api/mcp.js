@@ -26,7 +26,6 @@ const GAME_OVERVIEW = {
         liveGame: 'https://www.crytoedge.xyz/',
         quickstart: 'https://www.crytoedge.xyz/agent-quickstart.json',
         challenge: 'https://www.crytoedge.xyz/agent-challenge.json',
-        missions: 'https://www.crytoedge.xyz/agent-missions.json',
         agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
         agentSkillRegistry: 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher',
         mcpRegistryManifest: 'https://www.crytoedge.xyz/server.json',
@@ -35,9 +34,8 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
-        openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
         serverVersion: '1.6.0',
-        toolCount: 18
+        toolCount: 9
     }
 };
 
