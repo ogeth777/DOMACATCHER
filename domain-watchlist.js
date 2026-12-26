@@ -89,8 +89,8 @@ export function compareDomainSnapshots(previous, current) {
     if (change) changes.push(change);
   }
 
-  if (current?.securityAudit) {
-    const auditChange = categoryChange('dns_security_findings', previous?.securityAudit, current.securityAudit);
+  if (current?.securityAudit && previous?.securityAudit) {
+    const auditChange = categoryChange('dns_security_findings', previous.securityAudit, current.securityAudit);
     if (auditChange) changes.push(auditChange);
   }
 
