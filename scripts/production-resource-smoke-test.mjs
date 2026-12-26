@@ -59,7 +59,8 @@ function json(path) {
 }
 
 const agentSitemapResponse = responses.get('/agent-sitemap.xml');
-if (!agentSitemapResponse.body.includes('/skills/doma-catcher/SKILL.md') ||
+if (!agentSitemapResponse.body.includes('/domain-watchlist.html') ||
+    !agentSitemapResponse.body.includes('/skills/doma-catcher/SKILL.md') ||
     !agentSitemapResponse.body.includes('/skills/domain-security-audit/SKILL.md') ||
     !agentSitemapResponse.body.includes('/.well-known/agentroot.json') ||
     !agentSitemapResponse.response.headers.get('content-type')?.includes('xml')) {
@@ -76,10 +77,11 @@ for (const crawler of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Cla
 }
 const sitemapText = responses.get('/sitemap.xml').body;
 if ((sitemapText.match(/<loc>/g) || []).length !== 24) throw new Error('Main sitemap URL count changed; review page coverage');
-for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html']) {
+for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html']) {
   const url = base + path;
   const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
-  if (!entry?.includes('<lastmod>2026-12-24</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
+  const expectedLastmod = path === '/domain-watchlist.html' ? '2026-12-26' : '2026-12-24';
+  if (!entry?.includes('<lastmod>' + expectedLastmod + '</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
 }
 const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'].map(async userAgent => {
   const response = await fetch(base + '/', { headers: { 'user-agent': userAgent, accept: 'text/html' }, redirect: 'follow' });
@@ -173,6 +175,21 @@ for (const id of [
   }
 }
 
+
+const watchlistPage = responses.get('/domain-watchlist.html').body;
+if (!watchlistPage.includes('localStorage') ||
+    !watchlistPage.includes('DNS/RDAP') ||
+    !watchlistPage.includes('baseline') ||
+    !watchlistPage.includes('/agents.html#mcp')) {
+  throw new Error('Production Domain Watchlist is missing local baseline behavior or agent instructions');
+}
+const watchlistCatalogEntry = aiCatalog.entries?.find(entry => entry.identifier === 'urn:air:crytoedge.xyz:data:domain-watchlist');
+if (watchlistCatalogEntry?.url !== base + '/domain-watchlist.html') {
+  throw new Error('AI Catalog does not publish the Domain Watchlist page');
+}
+if (!agent.mcp_server.tools.includes('monitor_domain_changes')) {
+  throw new Error('Agent manifest is missing monitor_domain_changes');
+}
 
 const agentHub = responses.get('/agents.html').body;
 if (!agentHub.includes('domain-watchlist.html') || !agentHub.includes('monitor_domain_changes') ||
