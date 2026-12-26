@@ -34,6 +34,7 @@ jobs:
         run: |
           node --check game.js
           node --check domain-catalog.js
+          node --check domain-watchlist.js
           node --check knowledge-base.js
           node --check api/knowledge-base.js
           node --check api/mcp.js
@@ -41,3 +42,5 @@ jobs:
           node --check api/analytics.js
           node --check analytics.js
           node --check workers/agent-feed/worker.js
+          node --check scripts/mcp-smoke-test.mjs
+          node --check scripts/production-resource-smoke-test.mjs

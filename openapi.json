@@ -607,12 +607,12 @@
   "x-mcp": {
     "name": "io.github.ogeth777/doma-catcher",
     "title": "DOMA CATCHER",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "transport": "Streamable HTTP",
     "protocolVersion": "2025-11-25",
     "readOnly": true,
-    "toolCount": 17,
+    "toolCount": 18,
     "note": "MCP is JSON-RPC, not a REST path. Use an MCP client and confirm capabilities through initialize and tools/list.",
     "tools": [
       {
@@ -665,6 +665,9 @@
       },
       {
         "name": "audit_domain_dns_security"
+      },
+      {
+        "name": "monitor_domain_changes"
       }
     ]
   }

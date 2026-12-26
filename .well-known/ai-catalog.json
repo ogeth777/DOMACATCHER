@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.5.1",
-      "description": "17 read-only tools for game guidance, agent missions, source-linked knowledge and public DNS/RDAP research. Production MCP is D3-policy-gated.",
+      "version": "1.6.0",
+      "description": "18 read-only tools for DOMA CATCHER gameplay, agent missions, source-linked knowledge, public DNS/RDAP research and repeatable domain change monitoring. Production MCP is D3-policy-gated.",
       "tags": [
         "MCP",
         "Doma",
@@ -38,12 +38,15 @@
         "SPF",
         "DMARC",
         "CAA",
-        "IANA-RDAP"
+        "IANA-RDAP",
+        "Domain-Watchlist",
+        "Change-Monitoring"
       ],
       "representativeQueries": [
         "Find a read-only MCP server for researching DNS records, RDAP domain registration data, and DNS security evidence.",
         "Find a Doma Web3 browser arcade game with AI agent missions and a browser gameplay challenge.",
-        "Search a source-linked knowledge base about MCP, AI agent security, Web3, DNS, and APIs."
+        "Search a source-linked knowledge base about MCP, AI agent security, Web3, DNS, and APIs.",
+        "Monitor DNS and RDAP changes for a saved list of domains between visits using a previous baseline."
       ]
     },
     {
@@ -185,6 +188,27 @@
         "Agent-Skill"
       ],
       "representativeQueries": []
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:domain-watchlist",
+      "displayName": "CrytoEdge Domain Watchlist",
+      "type": "text/html",
+      "url": "https://www.crytoedge.xyz/domain-watchlist.html",
+      "version": "1.0.0",
+      "description": "Read-only domain monitoring interface that saves a DNS/RDAP baseline locally and compares successful future checks for changes.",
+      "tags": [
+        "Domain-Watchlist",
+        "DNS",
+        "RDAP",
+        "DNSSEC",
+        "AI-Agents",
+        "Change-Monitoring",
+        "Public-API"
+      ],
+      "representativeQueries": [
+        "Compare a domain's current DNS and RDAP records with a previous snapshot.",
+        "Monitor nameserver, DNSSEC, registration status and domain event changes over time."
+      ]
     }
   ]
 }

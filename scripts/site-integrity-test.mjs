@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { DOMAIN_TYPES, getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 import { auditDomainDnsSecurity, DNS_RECORD_TYPES, isDomainInputError, lookupDomainDns } from '../domain-intelligence.js';
+import { compareDomainSnapshots } from '../domain-watchlist.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const parseJson = async (path) => JSON.parse(await read(path));
@@ -34,7 +35,7 @@ assert.deepEqual(agentResourceKeys, [
   'agentSkill', 'agentSkillRegistry', 'mcpRegistryManifest', 'mcpRegistryListing',
   'activity', 'activityFeed', 'activityStats', 'mcpEndpoint', 'domainExplorer',
   'domainCatalogApi', 'knowledgeVault', 'knowledgeBaseApi', 'domainIntelligenceLab',
-  'domainIntelligenceApi', 'domainSecurityAudit', 'domainSecurityApi', 'domainApiContract',
+  'domainIntelligenceApi', 'domainSecurityAudit', 'domainSecurityApi', 'domainWatchlist', 'domainApiContract',
   'openApiSpec', 'serverVersion', 'toolCount'
 ], 'MCP agentResources keys must remain complete and ordered');
 const middleware = await read('../middleware.ts');
@@ -49,6 +50,8 @@ const domainSecurityApi = await read('../api/domain-security.js');
 const domainHelper = await read('../domain-intelligence.js');
 const domainIntelPage = await read('../domain-intelligence.html');
 const domainSecurityPage = await read('../domain-security.html');
+const domainWatchlistPage = await read('../domain-watchlist.html');
+const domainWatchlistSource = await read('../domain-watchlist.js');
 const domainApiContract = await parseJson('../domain-api.json');
 const openApiSpec = await parseJson('../openapi.json');
 const serverManifest = await parseJson('../server.json');
@@ -99,11 +102,14 @@ assert.ok(llms.includes('HTTP 402') && !llms.includes('returned HTTP 200 without
 assert.ok(skill.includes('HTTP 402') && !skill.includes('without payment approval'));
 assert.ok(agents.includes('HTTP 402') && !agents.includes('without payment approval'));
 assert.ok(faq.includes('Is the production MCP endpoint free?') && faq.includes('HTTP 402'));
-assert.equal(serverManifest.version, '1.5.1');
+assert.equal(serverManifest.version, '1.6.0');
 assert.equal(agent.mcp_server.version, serverManifest.version);
 assert.equal(serverCard.version, serverManifest.version);
 assert.equal(aiCatalog.entries.find((entry) => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-catcher')?.version, serverManifest.version);
-assert.equal(agent.mcp_server.tools.length, 17);
+assert.equal(agent.mcp_server.tools.length, 18);
+assert.equal(agent.mcp_tool_count, 18);
+assert.ok(agent.mcp_server.tools.includes('monitor_domain_changes'));
+assert.equal(agent.machine_readable_resources.domain_watchlist, 'https://www.crytoedge.xyz/domain-watchlist.html');
 assert.equal(quickstart.mcp.tools.length, agent.mcp_server.tools.length);
 assert.equal(quickstart.mcp.serverVersion, serverManifest.version);
 assert.equal(quickstart.mcp.toolCount, agent.mcp_server.tools.length);
@@ -128,7 +134,7 @@ assert.ok(quickstart.mcp.tools.includes('get_agent_missions'));
 assert.ok(quickstart.mcp.tools.includes('search_domain_catalog'));
 assert.ok(quickstart.mcp.tools.includes('get_domain_catalog_stats'));
 assert.ok(quickstart.machineReadableResources.missions.endsWith('/agent-missions.json'));
-assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article','lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot','audit_domain_dns_security']);
+assert.deepEqual(agent.mcp_server.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','get_agent_missions','search_domain_catalog','get_domain_catalog_stats','list_knowledge_categories','search_knowledge','get_knowledge_article','lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot','audit_domain_dns_security','monitor_domain_changes']);
 assert.equal(challenge.stateSchemaVersion, 1);
 assert.equal(missions.schemaVersion, 1);
 assert.equal(missions.missions.length, 15);
@@ -153,8 +159,10 @@ assert.ok(skill.includes('name: doma-catcher'));
 assert.ok(skill.includes('Agent Knowledge Vault'));
 assert.ok(skill.includes('get_agent_missions'));
 assert.ok(skill.includes('fifteen structured Agent Missions'));
-assert.ok(readme.includes('seventeen tools'));
-assert.ok(llms.includes('Implemented tool set: 17 read-only tools'));
+assert.ok(readme.includes('eighteen tools'));
+assert.ok(readme.includes('monitor_domain_changes'));
+assert.ok(llms.includes('Implemented tool set: 18 read-only tools'));
+assert.ok(llms.includes('monitor_domain_changes'));
 assert.ok(quickstart.machineReadableResources.marketCharts === agent.machine_readable_resources.market_charts);
 assert.ok(quickstart.machineReadableResources.marketDataManifest === agent.machine_readable_resources.market_data_manifest);
 assert.ok(skill.includes('window.DOMACatcherAgent'));
@@ -244,7 +252,7 @@ assert.ok(index.includes('/api/knowledge-base'));
 assert.ok(api.includes("registerTool(\n        'list_knowledge_categories'"));
 assert.ok(api.includes("registerTool(\n        'search_knowledge'"));
 assert.ok(api.includes("registerTool(\n        'get_knowledge_article'"));
-assert.ok(api.includes("version: '1.5.1'"));
+assert.ok(api.includes("version: '1.6.0'"));
 assert.equal(KNOWLEDGE_BASE.articles.length, 14);
 assert.equal(knowledgeIndex.totalArticles, KNOWLEDGE_BASE.articles.length);
 assert.equal(knowledgeIndex.articles.length, KNOWLEDGE_BASE.articles.length);
@@ -289,7 +297,7 @@ assert.ok(!sitemap.includes('/api/'));
 assert.ok(sitemap.includes('/domain-explorer.html'));
 assert.ok(sitemap.includes('/market-charts.html'));
 assert.ok(llms.includes('Market Charts'));
-assert.ok(serverCard.description.includes('17 read-only tools'));
+assert.ok(serverCard.description.includes('18 read-only tools'));
 assert.ok(domainExplorer.includes('/api/domain-catalog'));
 assert.ok(domainExplorer.includes('virtual_game_points'));
 assert.ok(domainExplorer.includes('/analytics.js'));
@@ -305,8 +313,8 @@ assert.equal(quickstart.machineReadableResources.domainIntelligenceApi, agent.ma
 assert.equal(quickstart.machineReadableResources.domainSecurityAudit, agent.machine_readable_resources.domain_security_audit);
 assert.equal(quickstart.machineReadableResources.domainSecurityApi, agent.machine_readable_resources.domain_security_api);
 assert.equal(quickstart.machineReadableResources.domainApiContract, agent.machine_readable_resources.domain_api_contract);
-assert.equal(quickstart.mcp.toolCount, 17);
-assert.equal(quickstart.mcp.serverVersion, '1.5.1');
+assert.equal(quickstart.mcp.toolCount, 18);
+assert.equal(quickstart.mcp.serverVersion, '1.6.0');
 assert.equal(quickstart.missionsCount, 15);
 assert.ok(agents.includes('Domain Intelligence Lab'));
 assert.ok(agents.includes('lookup_domain_dns'));
@@ -330,9 +338,17 @@ assert.ok(api.includes("registerTool('lookup_domain_dns'"));
 assert.ok(api.includes("registerTool('lookup_domain_rdap'"));
 assert.ok(api.includes("registerTool('get_domain_snapshot'"));
 assert.ok(api.includes("registerTool('audit_domain_dns_security'"));
-assert.ok(api.includes("version: '1.5.1'"));
-assert.equal(domainApiContract.mcp.version, '1.5.1');
-assert.equal(domainApiContract.mcp.tools.length, 4);
+assert.ok(api.includes("registerTool('monitor_domain_changes'"));
+assert.ok(domainWatchlistPage.includes('localStorage'));
+assert.ok(domainWatchlistPage.includes('baselineForNextRun'));
+assert.ok(domainWatchlistSource.includes('export function compareDomainSnapshots'));
+assert.ok(agentSitemap.includes('/domain-watchlist.html'));
+assert.ok(sitemap.includes('/domain-watchlist.html'));
+assert.ok(api.includes("version: '1.6.0'"));
+assert.equal(domainApiContract.mcp.version, '1.6.0');
+assert.equal(domainApiContract.mcp.tools.length, 5);
+assert.ok(domainApiContract.mcp.tools.some((tool) => tool.name === 'monitor_domain_changes'));
+assert.equal(quickstart.machineReadableResources.domainWatchlist, agent.machine_readable_resources.domain_watchlist);
 assert.equal(openApiSpec.openapi, '3.1.0');
 assert.equal(openApiSpec.info.title, 'DOMA CATCHER Public APIs');
 assert.deepEqual(Object.keys(openApiSpec.paths).sort(), ['/api/domain-catalog','/api/domain-intel','/api/domain-security','/api/knowledge-base'].sort());
@@ -379,6 +395,24 @@ try {
 }
 assert.ok(smokeTest.includes('lookup_domain_dns'));
 assert.ok(smokeTest.includes('audit_domain_dns_security'));
+const inlineWatchlistScripts = [...domainWatchlistPage.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1]) && !/application\/ld\+json/i.test(match[1]));
+assert.equal(inlineWatchlistScripts.length, 1, 'Domain Watchlist should have one executable inline script');
+for (const [index, match] of inlineWatchlistScripts.entries()) {
+  assert.doesNotThrow(() => new Function(match[2]), 'Domain Watchlist inline script ' + (index + 1) + ' must parse');
+}
+
+const stableDomainSnapshot = {
+  dns: { recordSets: [{ type: 'A', status: 'NOERROR', statusCode: 0, dnssecValidated: true, records: ['192.0.2.1'] }] },
+  rdap: { found: true, registeredName: 'EXAMPLE.COM', statuses: ['active'], events: [{ action: 'registration', date: '1995-08-14T04:00:00Z' }], nameservers: ['NS1.EXAMPLE.COM'], dnssec: true }
+};
+assert.equal(compareDomainSnapshots(stableDomainSnapshot, stableDomainSnapshot).length, 0, 'Identical domain snapshots should not produce changes');
+const changedDomainSnapshot = {
+  ...stableDomainSnapshot,
+  dns: { recordSets: [{ type: 'A', status: 'NOERROR', statusCode: 0, dnssecValidated: true, records: ['192.0.2.2'] }] }
+};
+assert.ok(compareDomainSnapshots(stableDomainSnapshot, changedDomainSnapshot).some((change) => change.area === 'dns_records'), 'Changed DNS records should be detected');
+
 const names = catalog.map((item) => item.name);
 assert.equal(new Set(names).size, names.length, 'Domain names must be unique');
 assert.ok(catalog.length >= 10, 'Domain catalog should contain the game domain list');

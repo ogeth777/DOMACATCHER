@@ -150,7 +150,8 @@
     "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
     "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json"
+    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
+    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -197,11 +198,12 @@
       "lookup_domain_dns",
       "lookup_domain_rdap",
       "get_domain_snapshot",
-      "audit_domain_dns_security"
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ],
-    "purpose": "Expose game information and a searchable, source-linked multi-topic reference library to MCP-compatible AI clients.",
+    "purpose": "Expose DOMA CATCHER gameplay resources, source-linked reference material and repeatable read-only DNS/RDAP change monitoring to MCP-compatible AI clients.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "access": {
       "access_mode": "d3_policy_gated",
       "last_checked_at": "2026-12-23",
@@ -226,7 +228,7 @@
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "knowledge_vault": "https://www.crytoedge.xyz/api/knowledge-base",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 17,
+  "mcp_tool_count": 18,
   "agent_interfaces": [
     "Agent Skill",
     "public JSON APIs",

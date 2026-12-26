@@ -6,6 +6,7 @@ import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 import { auditDomainDnsSecurity, getDomainSnapshot, lookupDomainDns, lookupDomainRdap, DNS_RECORD_TYPES } from '../domain-intelligence.js';
+import { monitorDomainChanges } from '../domain-watchlist.js';
 import AGENT_MISSIONS from '../agent-missions.json' with { type: 'json' };
 
 const GAME_OVERVIEW = {
@@ -46,10 +47,11 @@ const GAME_OVERVIEW = {
         domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
         domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
         domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
+        domainWatchlist: 'https://www.crytoedge.xyz/domain-watchlist.html',
         domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
         openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-        serverVersion: '1.5.1',
-        toolCount: 17
+        serverVersion: '1.6.0',
+        toolCount: 18
     }
 };
 
@@ -233,7 +235,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.5.1' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.6.0' });
 
     server.registerTool(
         'get_game_overview',
@@ -482,6 +484,28 @@ function buildServer() {
         await trackMcpTool('audit_domain_dns_security');
         try { return textResult(await auditDomainDnsSecurity(args.domain)); }
         catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS security audit failed') }) }] }; }
+    });
+
+
+    server.registerTool('monitor_domain_changes', {
+        title: 'Monitor selected domains for changes',
+        description: 'Compare current public DNS and RDAP evidence with a caller-supplied previous baseline. First call with domains only and save baselineForNextRun; revisit later with the same baseline to detect changed DNS records, nameservers, DNSSEC, RDAP statuses and registration events. The caller stores the baseline; this server does not retain private watchlists or run background polling. Supports up to five domains. Set includeSecurityAudit to true to compare SPF, DMARC, CAA and related DNS security findings as well.',
+        inputSchema: z.object({
+            domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5),
+            baseline: z.array(z.object({
+                domain: z.string().trim().min(1).max(253),
+                snapshot: z.any()
+            })).max(5).optional(),
+            recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional(),
+            includeSecurityAudit: z.boolean().optional()
+        })
+    }, async (args) => {
+        await trackMcpTool('monitor_domain_changes');
+        try {
+            return textResult(await monitorDomainChanges(args));
+        } catch (error) {
+            return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'Domain monitoring failed') }) }] };
+        }
     });
 
     return server;
