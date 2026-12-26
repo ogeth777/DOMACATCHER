@@ -69,11 +69,12 @@ const required = [
   'lookup_domain_dns',
   'lookup_domain_rdap',
   'get_domain_snapshot',
-  'audit_domain_dns_security'
+  'audit_domain_dns_security',
+  'monitor_domain_changes'
 ];
 const missing = required.filter(name => !names.includes(name));
 if (missing.length) throw new Error(`Missing MCP tools: ${missing.join(', ')}`);
-if (names.length !== 17) throw new Error('Expected 17 MCP tools, received ' + names.length);
+if (names.length !== 18) throw new Error('Expected 18 MCP tools, received ' + names.length);
 
 const toolByName = new Map((listed.tools || []).map(tool => [tool.name, tool]));
 const descriptionChecks = {
@@ -83,7 +84,8 @@ const descriptionChecks = {
   get_agent_resources: ['canonical URL directory', 'Skill files'],
   get_agent_challenge: ['one self-contained browser evaluation task', 'acceptance criteria'],
   get_agent_quickstart: ['machine-oriented integration reference', 'state-event schema'],
-  get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence']
+  get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence'],
+  monitor_domain_changes: ['compare current public DNS and RDAP evidence', 'baselineForNextRun', 'background polling']
 };
 for (const [name, phrases] of Object.entries(descriptionChecks)) {
   const description = toolByName.get(name)?.description || '';
@@ -140,6 +142,18 @@ if (rdapLookup.domain !== 'example.com' || typeof rdapLookup.found !== 'boolean'
 const domainSnapshot = await callToolJson('get_domain_snapshot', { domain: 'example.com', recordTypes: ['A', 'AAAA', 'MX', 'NS', 'TXT'] }, 22);
 if (domainSnapshot.domain !== 'example.com' || !domainSnapshot.dns?.recordSets || typeof domainSnapshot.rdap?.found !== 'boolean') throw new Error('get_domain_snapshot returned incomplete DNS/RDAP evidence');
 const dnsAudit = await callToolJson('audit_domain_dns_security', { domain: 'example.com' }, 23);
+
+const firstWatch = await callToolJson('monitor_domain_changes', { domains: ['example.com'] }, 24);
+if (firstWatch.domainsChecked !== 1 || firstWatch.baselineForNextRun?.length !== 1 || firstWatch.results?.[0]?.changeStatus !== 'baseline_created') {
+  throw new Error('monitor_domain_changes did not create an initial baseline');
+}
+const nextWatch = await callToolJson('monitor_domain_changes', {
+  domains: ['example.com'],
+  baseline: firstWatch.baselineForNextRun
+}, 25);
+if (nextWatch.domainsChecked !== 1 || nextWatch.results?.[0]?.status !== 'checked' || !Array.isArray(nextWatch.results?.[0]?.changes)) {
+  throw new Error('monitor_domain_changes did not accept a previous baseline');
+}
 if (dnsAudit.domain !== 'example.com' || !Array.isArray(dnsAudit.findings) || !dnsAudit.summary || !dnsAudit.evidence?.dmarc) throw new Error('audit_domain_dns_security returned incomplete evidence');
 
 const domainApiUrl = new URL('/api/domain-intel?domain=example.com&type=A&type=MX', endpoint);
@@ -227,6 +241,7 @@ console.log(JSON.stringify({
   domainRdapFound: rdapLookup.found,
   domainSnapshotRecordSets: domainSnapshot.dns.recordSets.length,
   domainSecurityFindings: dnsAudit.findings.length,
+  domainWatchlistStatus: nextWatch.results[0].changeStatus,
   domainApiStatus: domainApi.ok,
   domainSecurityApiStatus: domainSecurity.ok,
   knowledgeApiStatus: knowledgeApi.ok,
