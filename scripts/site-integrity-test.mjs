@@ -40,7 +40,6 @@ assert.deepEqual(agentResourceKeys, [
   'domainIntelligenceApi', 'domainSecurityAudit', 'domainSecurityApi', 'domainWatchlist', 'domainApiContract',
   'openApiSpec', 'serverVersion', 'toolCount'
 ], 'MCP agentResources keys must remain complete and ordered');
-const middleware = await read('../middleware.ts');
 const packageManifest = await parseJson('../package.json');
 const sitemap = await read('../sitemap.xml');
 const agentSitemap = await read('../agent-sitemap.xml');
@@ -157,10 +156,9 @@ assert.equal(quickstart.project.url, agent.website);
 assert.equal(challenge.website, agent.website);
 assert.equal(quickstart.browser.global, 'window.DOMACatcherAgent');
 assert.equal(quickstart.mcp.endpoint, 'https://www.crytoedge.xyz/api/mcp');
-assert.ok(middleware.includes("matcher: ['/((?!_next/static|_next/image|favicon.ico|api/mcp).*)']"), 'D3 page middleware must exclude the MCP route');
+assert.ok(!packageManifest.dependencies['@d3-inc/d3-dna-vercel-middleware'], 'Unused Vercel-only D3 middleware must not remain in the Cloudflare project');
 assert.ok(api.includes("import AGENT_MISSIONS from '../agent-missions.json' with { type: 'json' };"), 'MCP route must use the shared agent mission manifest');
 assert.ok(api.includes('createMcpHandler'), 'MCP route must expose the Streamable HTTP protocol handler');
-assert.equal(packageManifest.dependencies['@d3-inc/d3-dna-vercel-middleware'], '^0.13.0');
 assert.ok(quickstart.mcp.tools.includes('get_agent_missions'));
 assert.ok(quickstart.mcp.tools.includes('search_domain_catalog'));
 assert.ok(quickstart.mcp.tools.includes('get_domain_catalog_stats'));
@@ -195,6 +193,16 @@ assert.ok(skill.includes('monitor_domain_changes'));
 assert.ok(skill.includes('baselineForNextRun'));
 assert.ok(skill.includes('sixteen structured Agent Missions'));
 assert.ok(readme.includes('eighteen tools'));
+const readmeToolsSection = readme.slice(readme.indexOf('The server is read-only and exposes'), readme.indexOf('## MCP endpoint smoke test'));
+assert.equal(readmeToolsSection.split('\\n').filter(line => line.startsWith('- ')).length, 18, 'README must list each of the 18 MCP tools exactly once');
+assert.equal((readmeToolsSection.match(/monitor_domain_changes/g) || []).length, 1, 'README must not duplicate the Watchlist MCP tool');
+assert.equal((llms.match(/monitor_domain_changes/g) || []).length, 1, 'llms.txt must describe the Watchlist MCP tool once');
+const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(match => match[1]);
+assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'Sitemap must not contain duplicate URLs');
+assert.equal((sitemap.match(/<lastmod>/g) || []).length, sitemapUrls.length, 'Every sitemap URL must have exactly one lastmod');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/'), 'Agent sitemap must include the live game homepage');
+assert.ok(agentSitemap.includes('/domain-intelligence.html'), 'Agent sitemap must include domain research');
+assert.ok(agentSitemap.includes('/domain-security.html'), 'Agent sitemap must include DNS security audit');
 assert.ok(readme.includes('monitor_domain_changes'));
 assert.ok(llms.includes('Implemented tool set: 18 read-only tools'));
 assert.ok(llms.includes('monitor_domain_changes'));
