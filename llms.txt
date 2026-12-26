@@ -333,6 +333,7 @@ Available tools:
 - `lookup_domain_rdap` — query public registry registration data using the IANA RDAP bootstrap.
 - `get_domain_snapshot` — combine DNS and RDAP observations with source URLs and retrieval timestamps.
 - `audit_domain_dns_security` — review selected MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting records.
+- `monitor_domain_changes` — compare DNS/RDAP snapshots with a baseline saved by the calling agent; returns substantive changes and `baselineForNextRun`.
 
 All tools are read-only. Catalog point values are game content, not real-world domain listings, ownership data, prices or valuations. MCP calls retrieve information; playing requires a separate JavaScript-enabled browser session. MCP calls and page views do not prove a verified Doma Scouts visit.
 
