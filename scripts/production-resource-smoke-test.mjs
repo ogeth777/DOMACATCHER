@@ -34,7 +34,9 @@ const required = [
   '/api/knowledge-base',
   '/api/domain-catalog',
   '/api/domain-intel?domain=example.com',
-  '/api/domain-security?domain=example.com'
+  '/api/domain-security?domain=example.com',
+  '/api/agent-missions',
+  '/api/agent-skill'
 ];
 
 const responses = new Map();
@@ -138,6 +140,18 @@ if (agent.mcp_server?.version !== expectedServerVersion ||
     !agent.mcp_server.tools.includes('monitor_domain_changes') ||
     agent.machine_readable_resources?.domain_watchlist !== base + '/domain-watchlist.html') {
   throw new Error('agent.json MCP version is stale relative to server.json');
+}
+
+const missions = json('/api/agent-missions');
+if (missions.missions?.length !== 16 || !missions.missions.some((mission) => mission.id === 'monitor-domain-changes' && mission.mcpTool === 'monitor_domain_changes')) {
+  throw new Error('Production Agent Missions API is missing the 16th repeatable domain-monitoring mission');
+}
+const agentSkill = responses.get('/api/agent-skill');
+if (!agentSkill.body.includes('monitor_domain_changes') ||
+    !agentSkill.body.includes('baselineForNextRun') ||
+    agentSkill.body.includes('https://www.crytoedge.xyz/agent-missions.json') ||
+    !agentSkill.response.headers.get('content-type')?.includes('text/markdown')) {
+  throw new Error('Production Agent Skill is stale or has incorrect MIME type');
 }
 
 const quickstart = json('/agent-quickstart.json');
