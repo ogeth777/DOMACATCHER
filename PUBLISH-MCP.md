@@ -11,7 +11,7 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 
 The workflow `.github/workflows/publish-mcp-registry.yml` publishes this manifest using the official `mcp-publisher` CLI and GitHub Actions OIDC. It needs no PAT, personal token, private key or added repository secret.
 
-The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.5.0`; its MCP server exposes 17 read-only tools, including DNS/RDAP lookup and DNS security evidence review. Before publishing, it:
+The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.5.2`; its MCP server exposes 18 read-only tools, including DNS/RDAP lookup, DNS security evidence review and repeatable domain-change monitoring. Before publishing, it:
 
 1. Runs the site-integrity checks.
 1. Waits for the Cloudflare Worker and custom-domain route to answer with the expected version.
