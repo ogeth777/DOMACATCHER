@@ -74,6 +74,17 @@
         <div class="results" id="results"><div class="empty">Add one or more domains and run the first check to create a baseline.</div></div>
         <p class="note">The first successful check creates a baseline. Later checks compare DNS records, nameservers, DNSSEC and RDAP registration events. TTL and query timestamps are ignored to reduce false alerts. Security findings are compared only when that option is enabled. Results are observations, not proof of legal ownership, domain availability or website safety.</p>
       </section>
+      <section class="panel" aria-labelledby="baseline-transfer-title">
+        <h2 id="baseline-transfer-title">Baseline portability</h2>
+        <p class="muted">Move your watchlist between browsers or AI agents. Export creates a JSON copy of the saved snapshots; import replaces the current local baseline set.</p>
+        <div class="toolbar">
+          <button class="secondary" id="exportBaseline" type="button">Export baseline JSON</button>
+          <button class="secondary" id="importBaseline" type="button">Import baseline JSON</button>
+        </div>
+        <label for="baselineTransfer" style="margin-top:14px">Baseline JSON</label>
+        <textarea id="baselineTransfer" style="min-height:110px" spellcheck="false" placeholder="Export a baseline here, or paste a previously exported JSON file to import it."></textarea>
+        <p class="hint">The JSON stays in this browser unless you copy or move it yourself. Never import a baseline you do not trust.</p>
+      </section>
       <section class="panel">
         <h2>For AI agents</h2>
         <p class="muted">MCP clients can use <code>monitor_domain_changes</code>. On the first call, send domains without a baseline. Store the returned <code>baselineForNextRun</code> in your own memory and pass it as <code>baseline</code> on the next visit.</p>
@@ -99,6 +110,9 @@
   const forgetButton = document.getElementById('forget');
   const statusNode = document.getElementById('status');
   const resultsNode = document.getElementById('results');
+  const baselineTransfer = document.getElementById('baselineTransfer');
+  const exportBaselineButton = document.getElementById('exportBaseline');
+  const importBaselineButton = document.getElementById('importBaseline');
 
   function loadSaved() {
     try {
@@ -160,6 +174,7 @@
     compare('DNS records', previous?.dns, current.dns);
     for (const [area, key] of [
       ['RDAP registration', 'found'],
+      ['RDAP registered name', 'registeredName'],
       ['RDAP statuses', 'statuses'],
       ['Registration events', 'events'],
       ['Nameservers', 'nameservers'],
@@ -209,6 +224,16 @@
         time.className = 'hint';
         time.textContent = 'Checked at ' + new Date(item.checkedAt).toLocaleString();
         card.append(time);
+      }
+      if (item.status === 'checked' && item.changes?.length) {
+        const list = document.createElement('ul');
+        list.className = 'changes';
+        for (const change of item.changes) {
+          const entry = document.createElement('li');
+          entry.textContent = change;
+          list.append(entry);
+        }
+        card.append(list);
       }
       resultsNode.append(card);
     }
@@ -282,6 +307,38 @@
     }
     checkButton.disabled = false;
   }
+
+  exportBaselineButton.addEventListener('click', () => {
+    const saved = loadSaved();
+    const payload = { version: 1, exportedAt: new Date().toISOString(), baselines: saved };
+    baselineTransfer.value = JSON.stringify(payload, null, 2);
+    baselineTransfer.focus();
+    baselineTransfer.select();
+    statusNode.textContent = 'Baseline JSON prepared. Copy it or save it outside this browser to keep a portable backup.';
+  });
+
+  importBaselineButton.addEventListener('click', () => {
+    try {
+      const payload = JSON.parse(baselineTransfer.value);
+      if (!payload || payload.version !== 1 || !payload.baselines || typeof payload.baselines !== 'object' || Array.isArray(payload.baselines)) {
+        throw new Error('Expected a version 1 baseline export.');
+      }
+      const entries = Object.entries(payload.baselines);
+      if (entries.length > 100) throw new Error('The import contains too many domains.');
+      const safe = {};
+      for (const [domain, entry] of entries) {
+        const host = normalizedHostname(domain);
+        if (!host || host.length > 253 || host.includes('/') || host.includes(':') || !entry || !entry.snapshot || typeof entry.snapshot !== 'object' || !entry.snapshot.dns || !entry.snapshot.rdap) {
+          throw new Error('Invalid baseline entry for ' + (domain || '(empty domain)') + '.');
+        }
+        safe[host] = { snapshot: entry.snapshot, checkedAt: typeof entry.checkedAt === 'string' ? entry.checkedAt : null };
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
+      statusNode.textContent = Object.keys(safe).length + ' baseline(s) imported into this browser.';
+    } catch (error) {
+      statusNode.textContent = 'Import failed: ' + String(error?.message || error);
+    }
+  });
 
   checkButton.addEventListener('click', runChecks);
   forgetButton.addEventListener('click', () => {
