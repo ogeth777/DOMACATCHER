@@ -243,10 +243,8 @@
     const nextSaved = { ...saved };
     const results = await Promise.all(domains.map(async (domain) => {
       try {
-        const params = new URLSearchParams({ domain, type: 'A', type2: 'AAAA' });
-        params.delete('type2');
-        params.append('type', 'AAAA');
-        for (const type of ['MX', 'NS', 'TXT']) params.append('type', type);
+        const params = new URLSearchParams({ domain });
+        for (const type of ['A', 'AAAA', 'MX', 'NS', 'TXT']) params.append('type', type);
         const snapshot = await fetchJson('/api/domain-intel?' + params.toString());
         if (!snapshot.dns || !snapshot.rdap) throw new Error('The API returned an incomplete domain snapshot.');
         if (securityInput.checked) {
