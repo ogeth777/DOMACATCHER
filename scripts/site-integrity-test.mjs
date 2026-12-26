@@ -389,7 +389,7 @@ assert.equal(quickstart.mcp.serverVersion, '1.6.0');
 assert.equal(quickstart.missionsCount, 4);
 assert.ok(agents.includes('Domain Intelligence Lab'));
 assert.ok(agents.includes('Domain Watchlist'));
-assert.ok(agents.includes('Play DOMA CATCHER'));
+assert.ok(agents.includes('DOMA CATCHER · Separate game workflow'));
 assert.ok(agents.includes('Monitor Domain Changes'));
 const agentHubNavStart = agents.indexOf('<nav aria-label="Main navigation">');
 const agentHubNavEnd = agents.indexOf('</nav>', agentHubNavStart);
