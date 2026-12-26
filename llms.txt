@@ -4,14 +4,14 @@ AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated
 
 ## Access and billing status
 
-ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 17-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
+ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 18-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 
 ## Personal Agent Protocol (Poppy)
 
 - Poppy 1.0 discovery document: https://www.crytoedge.xyz/.well-known/poppy.json
 - Website: ordinary signed-out browser access; no Poppy browser-session join or OAuth sign-in is implemented.
-- MCP: https://www.crytoedge.xyz/api/mcp — 17 read-only tools. The endpoint accepts but does not verify or use Poppy-Session for identity or session continuity. Calls remain subject to D3 policy and may return HTTP 402/payment handoff; never pay or sign automatically.
+- MCP: https://www.crytoedge.xyz/api/mcp — 18 read-only tools. The endpoint accepts but does not verify or use Poppy-Session for identity or session continuity. Calls remain subject to D3 policy and may return HTTP 402/payment handoff; never pay or sign automatically.
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json — four public read-only REST APIs.
 
 ## AgentRoot DNS Discovery
@@ -43,6 +43,17 @@ A read-only market dashboard for selected Binance Spot USDT pairs, with interact
 
 The page tracks a fixed set of twelve USDT spot pairs. Watchlist averages, total quote volume and best or weakest movers are calculated only from those tracked pairs; they are not global market rankings or total-market statistics. The feed does not supply global market capitalization or BTC dominance. Agents should preserve the exchange pair and source timestamps when reporting values. Market data is informational, not investment advice.
 
+
+
+## Repeatable Domain Watchlist
+
+- Human interface: https://www.crytoedge.xyz/domain-watchlist.html
+- MCP tool: `monitor_domain_changes` — compare up to five domains against a caller-supplied baseline.
+- First call: send `domains` and omit `baseline`; save the returned `baselineForNextRun` in the calling agent's own state.
+- Later calls: pass the saved array as `baseline` to detect DNS record, nameserver, DNSSEC and RDAP registration-event changes.
+- Optional: set `includeSecurityAudit: true` to compare SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting findings.
+- The service is stateless: it does not retain private watchlists or run background polling. The web page stores baselines only in the current browser's local storage.
+- TTL and lookup timestamps are ignored when comparing DNS data to reduce false alerts. Failed checks do not replace the previous baseline.
 
 ## Agent Knowledge Vault (multi-topic reference library)
 
@@ -286,10 +297,10 @@ The repository contains a read-only Model Context Protocol implementation over S
 - Repository and server-card version: 1.5.1
 - MCP 1.5.1 clarifies each onboarding tool's distinct purpose to reduce incorrect tool selection.
 - Protocol version tested on the separate preview endpoint: 2025-11-25
-- Implemented tool set: 17 read-only tools
+- Implemented tool set: 18 read-only tools
 - Production MCP access is D3-policy-gated; observed production responses have included HTTP 200 and HTTP 402/payment_required.
 - A request-level HTTP 200 does not prove that a complete MCP tool call succeeded without payment.
-- The MCP server defines 17 read-only tools over Streamable HTTP. Use public JSON APIs and the Knowledge Vault when MCP is unavailable.
+- The MCP server defines 18 read-only tools over Streamable HTTP. Use public JSON APIs and the Knowledge Vault when MCP is unavailable.
 - If HTTP 402 or a payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 Available tools:
@@ -341,7 +352,7 @@ Install the two Skills with:
 `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 `npx skills add oget777/DOMACATCHER --skill domain-security-audit`
 
-The DOMA CATCHER Skill explains the game, all seventeen read-only tools, public APIs, browser interface, missions and truthful reporting. The DNS Security Audit Skill provides a bounded read-only public DNS evidence workflow.
+The DOMA CATCHER Skill explains the game, all eighteen read-only tools, public APIs, browser interface, missions and truthful reporting. The DNS Security Audit Skill provides a bounded read-only public DNS evidence workflow.
 
 ## Live Agent Activity
 
@@ -381,12 +392,13 @@ The MCP endpoint is a separate Streamable HTTP JSON-RPC service, not an OpenAPI 
 Practical, read-only domain research is available in addition to the arcade game:
 
 - Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html — save a DNS/RDAP baseline locally or in the calling agent and compare later visits.
 - DNS + RDAP snapshot API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT
 - DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
 - DNS evidence API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
 - Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
 
-The domain snapshot combines public DNS-over-HTTPS answers with registration metadata from the registry RDAP service discovered through IANA bootstrap. The security evidence review checks MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting. The corresponding MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot` and `audit_domain_dns_security`.
+The domain snapshot combines public DNS-over-HTTPS answers with registration metadata from the registry RDAP service discovered through IANA bootstrap. The security evidence review checks MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting. The corresponding MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security` and `monitor_domain_changes`.
 
 Evidence rules:
 - Preserve the exact hostname, record type, resolver or registry source, and retrieval timestamp.
