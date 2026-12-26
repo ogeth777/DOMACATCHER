@@ -14,17 +14,13 @@
     ]
   },
   "recommendedEvaluation": [
-    "Read /.well-known/poppy.json for Poppy 1.0 personal-agent discovery and the signed-out website/API capabilities it advertises.",
-    "Read the Agent Skill at https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md and the machine-readable overview at https://www.crytoedge.xyz/llms.txt.",
-    "Read agent.json and this quickstart to discover capabilities and access boundaries.",
-    "Use the public Knowledge Vault HTTP API first; it does not require an MCP client: GET https://www.crytoedge.xyz/api/knowledge-base, then search with ?q= and retrieve an article with ?id=.",
-    "Use the public DNS/RDAP and DNS security HTTP APIs described in domain-api.json for read-only domain research.",
-    "Use the Domain Watchlist for repeat checks: first call monitor_domain_changes with one to five domains and no baseline, save baselineForNextRun, then pass it as baseline on a later run.",
-    "Read market-data.json before using its documented Binance Spot public market-data endpoints.",
-    "Use the public game catalog API and Domain Explorer for virtual game catalog research.",
-    "MCP is optional and separate from free gameplay. Attempt a production initialize handshake only if the user's client is authorized under D3 policy. HTTP 402/payment handoff requires stopping for explicit human approval; never pay or sign automatically.",
-    "Read the project overview and game rules, then inspect the live game only if browser interaction is available.",
-    "Choose an optional task from agent-missions.json and report only directly observed results."
+    "Read the Agent Skill and llms.txt to understand the four core domain workflows and their evidence limits.",
+    "Connect through MCP only when the user's client is authorized under the current D3 policy; otherwise use the public read-only REST APIs.",
+    "Research a selected hostname with DNS/RDAP and preserve resolver, registry and retrieval timestamps.",
+    "Run the DNS Security Audit and distinguish warning, informational, optional and unknown findings.",
+    "Save the baselineForNextRun returned by monitor_domain_changes in the calling agent's own state, then pass it unchanged on a genuine later visit.",
+    "Choose one of the four core domain missions in agent-missions.json and report only directly observed results.",
+    "Explore DOMA CATCHER, Market Charts or the Knowledge Vault separately when relevant to the task."
   ],
   "browser": {
     "entryUrl": "https://www.crytoedge.xyz/",
@@ -169,7 +165,7 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "missionsCount": 16,
+  "missionsCount": 4,
   "domainIntelligence": {
     "page": "https://www.crytoedge.xyz/domain-intelligence.html",
     "httpEndpoint": "https://www.crytoedge.xyz/api/domain-intel",
