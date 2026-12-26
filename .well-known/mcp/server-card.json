@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "title": "DOMA CATCHER",
-  "description": "17 read-only tools for game guidance, agent missions, source-linked knowledge and public DNS/RDAP research. Production MCP access is D3-policy-gated and may require human approval.",
+  "description": "18 read-only tools for the DOMA CATCHER game, agent missions, source-linked knowledge, public DNS/RDAP research, DNS security and repeat domain-change monitoring. Production MCP access remains subject to D3 policy.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
