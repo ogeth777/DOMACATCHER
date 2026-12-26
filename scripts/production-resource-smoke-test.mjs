@@ -83,7 +83,7 @@ if ((sitemapText.match(/<loc>/g) || []).length !== 24) throw new Error('Main sit
 for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html']) {
   const url = base + path;
   const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
-  const expectedLastmod = ['/', '/about.html', '/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-26' : '2026-12-24';
+  const expectedLastmod = path === '/domain-watchlist.html' ? '2026-12-27' : ['/', '/agents.html'].includes(path) ? '2026-12-27' : path === '/about.html' ? '2026-12-26' : '2026-12-24';
   if (!entry?.includes('<lastmod>' + expectedLastmod + '</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
 }
 const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'].map(async userAgent => {
@@ -107,7 +107,7 @@ for (const path of corePages) {
   if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
-  const expectedUpdatedAt = ['/', '/about.html', '/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-26T00:00:00Z' : '2026-12-24T00:00:00Z';
+  const expectedUpdatedAt = ['/', '/about.html'].includes(path) ? '2026-12-26T00:00:00Z' : ['/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-27T00:00:00Z' : '2026-12-24T00:00:00Z';
   if (!head.includes('og:updated_time') || !head.includes(expectedUpdatedAt)) throw new Error(path + ' is missing page update metadata');
   const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
@@ -185,8 +185,8 @@ if (agent.mcp_server?.version !== expectedServerVersion ||
 }
 
 const missions = json('/api/agent-missions');
-if (missions.missions?.length !== 16 || !missions.missions.some((mission) => mission.id === 'monitor-domain-changes' && mission.mcpTool === 'monitor_domain_changes')) {
-  throw new Error('Production Agent Missions API is missing the 16th repeatable domain-monitoring mission');
+if (missions.missions?.length !== 4 || !missions.missions.some((mission) => mission.id === 'monitor-domain-changes' && mission.mcpTool === 'monitor_domain_changes')) {
+  throw new Error('Production Agent Missions API is missing one of the four core repeatable domain-intelligence missions');
 }
 const agentSkill = responses.get('/api/agent-skill');
 if (!agentSkill.body.includes('monitor_domain_changes') ||
@@ -197,6 +197,11 @@ if (!agentSkill.body.includes('monitor_domain_changes') ||
 }
 
 const quickstart = json('/agent-quickstart.json');
+if (quickstart.domainIntelligence?.repeatUsage?.endpoint !== base + '/api/domain-intel' ||
+    quickstart.domainIntelligence.repeatUsage.serverStoresBaseline !== false ||
+    quickstart.domainIntelligence.repeatUsage.backgroundPolling !== false) {
+  throw new Error('Production quickstart is missing the no-MCP repeat-visit fallback');
+}
 if (quickstart.mcp?.accessStatus?.accessMode !== 'D3 policy-gated' ||
     quickstart.mcp?.accessStatus?.paymentRequired !== 'conditional' ||
     quickstart.mcp?.accessStatus?.automaticPaymentAllowed !== false) {
@@ -236,6 +241,7 @@ const watchlistPage = responses.get('/domain-watchlist.html').body;
 if (!watchlistPage.includes('localStorage') ||
     !watchlistPage.includes('DNS/RDAP') ||
     !watchlistPage.includes('baseline') ||
+    !watchlistPage.includes('No MCP? An agent can call the public') ||
     !watchlistPage.includes('/agents.html#mcp')) {
   throw new Error('Production Domain Watchlist is missing local baseline behavior or agent instructions');
 }
