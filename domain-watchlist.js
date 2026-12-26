@@ -1,7 +1,11 @@
-import { auditDomainDnsSecurity, getDomainSnapshot } from './domain-intelligence.js';
+import { auditDomainDnsSecurity, getDomainSnapshot, DNS_RECORD_TYPES } from './domain-intelligence.js';
 
 const DEFAULT_RECORD_TYPES = ['A', 'AAAA', 'MX', 'NS', 'TXT'];
 const MAX_WATCHLIST_DOMAINS = 5;
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 function sortedStrings(values) {
   return (Array.isArray(values) ? values : []).map((value) => String(value)).sort();
@@ -70,7 +74,7 @@ function categoryChange(area, previous, current) {
 
 export function compareDomainSnapshots(previous, current) {
   const changes = [];
-  const dnsChange = categoryChange('dns_records', previous?.dns, current.dns);
+  const dnsChange = categoryChange('dns_records', previous?.dns, current?.dns);
   if (dnsChange) changes.push(dnsChange);
 
   for (const [area, key] of [
@@ -81,11 +85,11 @@ export function compareDomainSnapshots(previous, current) {
     ['nameservers', 'nameservers'],
     ['dnssec', 'dnssec']
   ]) {
-    const change = categoryChange(area, previous?.rdap?.[key], current.rdap[key]);
+    const change = categoryChange(area, previous?.rdap?.[key], current?.rdap?.[key]);
     if (change) changes.push(change);
   }
 
-  if (current.securityAudit) {
+  if (current?.securityAudit) {
     const auditChange = categoryChange('dns_security_findings', previous?.securityAudit, current.securityAudit);
     if (auditChange) changes.push(auditChange);
   }
@@ -97,6 +101,86 @@ function baselineDomainKey(value) {
   return String(value || '').trim().toLowerCase().replace(/\.$/, '');
 }
 
+function assertComparableSnapshot(snapshot, domain) {
+  if (!isPlainObject(snapshot) || !isPlainObject(snapshot.dns) ||
+      !Array.isArray(snapshot.dns.recordSets) || !isPlainObject(snapshot.rdap)) {
+    throw new TypeError('Invalid baseline snapshot for ' + domain + ': expected DNS record sets and RDAP evidence.');
+  }
+
+  for (const set of snapshot.dns.recordSets) {
+    if (!isPlainObject(set) || !DNS_RECORD_TYPES.includes(set.type) ||
+        typeof set.status !== 'string' ||
+        !(set.statusCode === null || Number.isInteger(set.statusCode)) ||
+        !(set.dnssecValidated === null || typeof set.dnssecValidated === 'boolean') ||
+        !Array.isArray(set.records) || set.records.some((record) => typeof record !== 'string')) {
+      throw new TypeError('Invalid DNS record set in baseline for ' + domain + '.');
+    }
+  }
+
+  const rdap = snapshot.rdap;
+  if (!(rdap.found === null || typeof rdap.found === 'boolean') ||
+      !(rdap.registeredName === null || typeof rdap.registeredName === 'string') ||
+      !Array.isArray(rdap.statuses) || rdap.statuses.some((value) => typeof value !== 'string') ||
+      !Array.isArray(rdap.events) || rdap.events.some((event) =>
+        !isPlainObject(event) || typeof event.action !== 'string' || typeof event.date !== 'string') ||
+      !Array.isArray(rdap.nameservers) || rdap.nameservers.some((value) => typeof value !== 'string') ||
+      !(rdap.dnssec === null || typeof rdap.dnssec === 'boolean')) {
+    throw new TypeError('Invalid RDAP evidence in baseline for ' + domain + '.');
+  }
+
+  if (snapshot.securityAudit !== undefined) {
+    const audit = snapshot.securityAudit;
+    if (!isPlainObject(audit) || !Array.isArray(audit.findings) ||
+        audit.findings.some((finding) =>
+          !isPlainObject(finding) || ['id', 'severity', 'title', 'detail'].some((key) => typeof finding[key] !== 'string'))) {
+      throw new TypeError('Invalid DNS security findings in baseline for ' + domain + '.');
+    }
+    if (audit.summary !== null && audit.summary !== undefined &&
+        (!isPlainObject(audit.summary) || ['pass', 'warning', 'info', 'unknown'].some((key) =>
+          !Number.isFinite(audit.summary[key])))) {
+      throw new TypeError('Invalid DNS security summary in baseline for ' + domain + '.');
+    }
+  }
+}
+
+function normalizeRequestedDomains(domains) {
+  if (!Array.isArray(domains) || domains.length < 1 || domains.length > MAX_WATCHLIST_DOMAINS) {
+    throw new TypeError('Provide between 1 and 5 domain names.');
+  }
+
+  const unique = new Map();
+  for (const value of domains) {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new TypeError('Every domain entry must be a non-empty hostname.');
+    }
+    const displayValue = value.trim();
+    const key = baselineDomainKey(displayValue);
+    if (!key) throw new TypeError('Every domain entry must be a non-empty hostname.');
+    if (!unique.has(key)) unique.set(key, displayValue);
+  }
+  return [...unique.entries()].map(([key, domain]) => ({ key, domain }));
+}
+
+function validateBaseline(baseline) {
+  if (baseline === undefined) return new Map();
+  if (!Array.isArray(baseline) || baseline.length > MAX_WATCHLIST_DOMAINS) {
+    throw new TypeError('Baseline must be an array containing no more than 5 domain snapshots.');
+  }
+
+  const result = new Map();
+  for (const entry of baseline) {
+    if (!isPlainObject(entry) || typeof entry.domain !== 'string' ||
+        !entry.domain.trim() || entry.domain.trim().length > 253) {
+      throw new TypeError('Every baseline entry must include a valid domain name.');
+    }
+    const key = baselineDomainKey(entry.domain);
+    if (result.has(key)) throw new TypeError('Baseline contains duplicate domain entries for ' + key + '.');
+    assertComparableSnapshot(entry.snapshot, key);
+    result.set(key, entry.snapshot);
+  }
+  return result;
+}
+
 /**
  * Stateless domain monitoring for repeat visits.
  * The caller stores baselineForNextRun and supplies it to the next call;
@@ -104,31 +188,27 @@ function baselineDomainKey(value) {
  */
 export async function monitorDomainChanges({
   domains,
-  baseline = [],
+  baseline,
   recordTypes = DEFAULT_RECORD_TYPES,
   includeSecurityAudit = false
 }) {
-  if (!Array.isArray(domains) || domains.length < 1 || domains.length > MAX_WATCHLIST_DOMAINS) {
-    throw new TypeError('Provide between 1 and 5 domain names.');
+  const requestedDomains = normalizeRequestedDomains(domains);
+  const baselineByDomain = validateBaseline(baseline);
+
+  if (!Array.isArray(recordTypes) || recordTypes.length < 1 || recordTypes.length > 5 ||
+      recordTypes.some((type) => !DNS_RECORD_TYPES.includes(type)) ||
+      new Set(recordTypes).size !== recordTypes.length) {
+    throw new TypeError('Choose between one and five unique supported DNS record types.');
+  }
+  if (typeof includeSecurityAudit !== 'boolean') {
+    throw new TypeError('includeSecurityAudit must be a boolean.');
   }
 
-  const uniqueDomains = [...new Set(domains.map((domain) => String(domain).trim()).filter(Boolean))];
-  if (!uniqueDomains.length || uniqueDomains.length > MAX_WATCHLIST_DOMAINS) {
-    throw new TypeError('Provide between 1 and 5 unique domain names.');
-  }
-
-  const baselineByDomain = new Map(
-    (Array.isArray(baseline) ? baseline : [])
-      .filter((entry) => entry && typeof entry === 'object' && entry.snapshot && typeof entry.snapshot === 'object')
-      .map((entry) => [baselineDomainKey(entry.domain), entry.snapshot])
-  );
-
-  const results = await Promise.all(uniqueDomains.map(async (inputDomain) => {
-    const key = baselineDomainKey(inputDomain);
+  const results = await Promise.all(requestedDomains.map(async ({ key, domain }) => {
     const previous = baselineByDomain.get(key) || null;
 
     try {
-      const currentSnapshot = await getDomainSnapshot(inputDomain, recordTypes);
+      const currentSnapshot = await getDomainSnapshot(domain, recordTypes);
       if (includeSecurityAudit) {
         currentSnapshot.securityAudit = await auditDomainDnsSecurity(currentSnapshot.domain);
       }
@@ -153,11 +233,11 @@ export async function monitorDomainChanges({
       };
     } catch (error) {
       return {
-        domain: inputDomain,
+        domain,
         status: 'error',
         changeStatus: 'not_compared',
         error: String(error?.message || 'Domain monitoring failed'),
-        nextBaseline: previous ? { domain: inputDomain, snapshot: previous } : null
+        nextBaseline: previous ? { domain, snapshot: previous } : null
       };
     }
   }));
@@ -169,12 +249,12 @@ export async function monitorDomainChanges({
   return {
     checkedAt: new Date().toISOString(),
     mode: 'stateless_repeat_monitoring',
-    domainsRequested: uniqueDomains.length,
+    domainsRequested: requestedDomains.length,
     domainsChecked: results.filter((result) => result.status === 'checked').length,
     domainsWithChanges: results.filter((result) => result.changeStatus === 'changed').length,
     domainsWithErrors: results.filter((result) => result.status === 'error').length,
-    recordTypes,
-    securityAuditIncluded: Boolean(includeSecurityAudit),
+    recordTypes: [...recordTypes],
+    securityAuditIncluded: includeSecurityAudit,
     results: results.map(({ nextBaseline, ...result }) => result),
     baselineForNextRun,
     baselineInstructions: 'Store baselineForNextRun in the calling agent and pass it as baseline on the next visit. This service does not retain watchlists or run background checks.',
