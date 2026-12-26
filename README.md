@@ -69,7 +69,7 @@ Example client configuration (availability depends on the live D3 policy decisio
 }
 ```
 
-The server is read-only and exposes seventeen tools, including three Knowledge Vault tools:
+The server is read-only and exposes eighteen tools, including three Knowledge Vault tools:
 
 - `get_game_overview` — project facts and official links.
 - `get_game_rules` — objective, controls, lives, speed settings, and scoring categories.
@@ -88,6 +88,7 @@ The server is read-only and exposes seventeen tools, including three Knowledge V
 - `lookup_domain_rdap` — retrieve public RDAP registration metadata without registrant contact details.
 - `get_domain_snapshot` — combine DNS and RDAP evidence for one hostname.
 - `audit_domain_dns_security` — review bounded DNS security evidence such as SPF, DMARC, CAA and mail-policy discovery records.
+- `monitor_domain_changes` — compare up to five domain snapshots with a caller-supplied baseline and return changed DNS/RDAP evidence plus an updated baseline.
 
 ## MCP endpoint smoke test
 
