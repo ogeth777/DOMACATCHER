@@ -1,6 +1,6 @@
-# DOMA CATCHER
+# CrytoEdge — Domain Intelligence for AI Agents
 
-A free browser-based Web3 arcade game created for the Doma community.
+CrytoEdge is an agent-ready domain intelligence platform for public DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. DOMA CATCHER remains a separate free browser arcade game for the Doma community.
 
 **Play:** https://www.crytoedge.xyz/  
 **Market Charts:** https://www.crytoedge.xyz/market-charts.html  
