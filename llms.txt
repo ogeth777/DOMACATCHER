@@ -11,7 +11,7 @@ ACCESS: Browser gameplay is free and does not require an account, wallet, signat
 
 - Poppy 1.0 discovery document: https://www.crytoedge.xyz/.well-known/poppy.json
 - Website: ordinary signed-out browser access; no Poppy browser-session join or OAuth sign-in is implemented.
-- MCP: https://www.crytoedge.xyz/api/mcp — 17 read-only tools. The endpoint accepts but does not verify or use Poppy-Session for identity or session continuity. Calls remain subject to D3 policy and may return HTTP 402/payment handoff; never pay or sign automatically.
+- MCP: https://www.crytoedge.xyz/api/mcp — 18 read-only tools. The endpoint accepts but does not verify or use Poppy-Session for identity or session continuity. Calls remain subject to D3 policy and may return HTTP 402/payment handoff; never pay or sign automatically.
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json — four public read-only REST APIs.
 
 ## AgentRoot DNS Discovery
@@ -29,6 +29,28 @@ The TXT record was confirmed in the Cloudflare zone on 2026-12-23. The manifest 
   `npx skills add oget777/DOMACATCHER --skill doma-catcher`
 - Public DNS Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
   `npx skills add oget777/DOMACATCHER --skill domain-security-audit`
+
+## Domain Watchlist — repeat DNS/RDAP change checks
+
+- Agent guide: https://www.crytoedge.xyz/agents.html#domain-intelligence
+- REST endpoint: POST https://www.crytoedge.xyz/api/domain-watchlist
+- OpenAPI request and response schema: https://www.crytoedge.xyz/openapi.json
+- MCP tool: `monitor_domain_changes`
+
+Send one to three hostnames. On the first call, omit `baseline` or send an empty array. Save the returned `baselineForNextRun` in the calling agent's own state. On a later run, send the same `domains` and pass the saved array as `baseline`. Review `results[].status` and `results[].changes`, then replace the saved baseline with the latest `baselineForNextRun`.
+
+The service performs read-only DNS-over-HTTPS lookups for A, AAAA, MX, NS and TXT records and retrieves public RDAP metadata through IANA bootstrap. It compares DNS records, resolver validation indications, registration status, nameservers, DNSSEC indication and registration lifecycle dates. DNS TTLs and volatile lookup timestamps are ignored. Maximum three domains per check. The service does not store watchlists or run background polling.
+
+Example request:
+
+```json
+{
+  "domains": ["example.com", "project.xyz"],
+  "baseline": []
+}
+```
+
+This reports technical DNS/RDAP observations, not proof of legal ownership, domain availability, website compromise or security.
 
 ## Market Charts
 
@@ -286,10 +308,10 @@ The repository contains a read-only Model Context Protocol implementation over S
 - Repository and server-card version: 1.5.1
 - MCP 1.5.1 clarifies each onboarding tool's distinct purpose to reduce incorrect tool selection.
 - Protocol version tested on the separate preview endpoint: 2025-11-25
-- Implemented tool set: 17 read-only tools
+- Implemented tool set: 18 read-only tools
 - Production MCP access is D3-policy-gated; observed production responses have included HTTP 200 and HTTP 402/payment_required.
 - A request-level HTTP 200 does not prove that a complete MCP tool call succeeded without payment.
-- The MCP server defines 17 read-only tools over Streamable HTTP. Use public JSON APIs and the Knowledge Vault when MCP is unavailable.
+- The MCP server defines 18 read-only tools over Streamable HTTP. Use public JSON APIs and the Knowledge Vault when MCP is unavailable.
 - If HTTP 402 or a payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically.
 
 Available tools:
