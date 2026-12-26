@@ -106,7 +106,7 @@ for (const path of corePages) {
   if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
-  const expectedUpdatedAt = path === '/domain-watchlist.html' ? '2026-12-26T00:00:00Z' : '2026-12-24T00:00:00Z';
+  const expectedUpdatedAt = ['/', '/about.html', '/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-26T00:00:00Z' : '2026-12-24T00:00:00Z';
   if (!head.includes('og:updated_time') || !head.includes(expectedUpdatedAt)) throw new Error(path + ' is missing page update metadata');
   const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
