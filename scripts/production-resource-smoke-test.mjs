@@ -11,6 +11,7 @@ const required = [
   '/knowledge.html',
   '/domain-intelligence.html',
   '/domain-security.html',
+  '/domain-watchlist.html',
   '/market-data.json',
   '/llms-install.md',
   '/knowledge-articles.json',
@@ -74,7 +75,7 @@ for (const crawler of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Cla
   if (!block.includes('Disallow: /api/analytics')) throw new Error('robots.txt does not exclude analytics for ' + crawler);
 }
 const sitemapText = responses.get('/sitemap.xml').body;
-if ((sitemapText.match(/<loc>/g) || []).length !== 23) throw new Error('Main sitemap URL count changed; review page coverage');
+if ((sitemapText.match(/<loc>/g) || []).length !== 24) throw new Error('Main sitemap URL count changed; review page coverage');
 for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html']) {
   const url = base + path;
   const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
@@ -88,7 +89,7 @@ const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claud
   }
   return userAgent;
 }));
-const corePages = ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html'];
+const corePages = ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html'];
 const seenTitles = new Set();
 const seenDescriptions = new Set();
 for (const path of corePages) {
@@ -101,7 +102,8 @@ for (const path of corePages) {
   if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
-  if (!head.includes('og:updated_time') || !head.includes('2026-12-24T00:00:00Z')) throw new Error(path + ' is missing page update metadata');
+  const expectedUpdatedAt = path === '/domain-watchlist.html' ? '2026-12-26T00:00:00Z' : '2026-12-24T00:00:00Z';
+  if (!head.includes('og:updated_time') || !head.includes(expectedUpdatedAt)) throw new Error(path + ' is missing page update metadata');
   const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
   seenTitles.add(title);
@@ -129,7 +131,10 @@ if (agent.mcp_server?.access?.payment_required !== 'conditional' ||
   throw new Error('agent.json has inconsistent MCP payment-safety metadata');
 }
 
-if (agent.mcp_server?.version !== expectedServerVersion) {
+if (agent.mcp_server?.version !== expectedServerVersion ||
+    agent.mcp_server?.tools?.length !== 18 ||
+    !agent.mcp_server.tools.includes('monitor_domain_changes') ||
+    agent.machine_readable_resources?.domain_watchlist !== base + '/domain-watchlist.html') {
   throw new Error('agent.json MCP version is stale relative to server.json');
 }
 
@@ -144,7 +149,10 @@ if (quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-kn
   throw new Error('agent quickstart does not link the AgentRoot manifest and DNS audit Skill');
 }
 
-if (quickstart.mcp?.serverVersion !== expectedServerVersion) {
+if (quickstart.mcp?.serverVersion !== expectedServerVersion ||
+    quickstart.mcp?.toolCount !== 18 ||
+    !quickstart.mcp?.tools?.includes('monitor_domain_changes') ||
+    quickstart.machineReadableResources?.domainWatchlist !== base + '/domain-watchlist.html') {
   throw new Error('agent-quickstart.json MCP version is stale relative to server.json');
 }
 
@@ -167,7 +175,8 @@ for (const id of [
 
 
 const agentHub = responses.get('/agents.html').body;
-if (!agentHub.includes("payment.priceUsd.toFixed(3)") ||
+if (!agentHub.includes('domain-watchlist.html') || !agentHub.includes('monitor_domain_changes') ||
+    !agentHub.includes("payment.priceUsd.toFixed(3)") ||
     agentHub.includes("+ payment.priceUsd : 'an unspecified amount'") ||
     (agentHub.split('const endpoint = "https://domacatcher-agent-feed').length - 1) !== 1) {
   throw new Error('Production Agent Hub contains a broken MCP payment handler or duplicate activity feed');
@@ -223,7 +232,7 @@ if (domainApiContract.mcp?.version !== expectedServerVersion ||
 const openApiContract = json('/openapi.json');
 if (openApiContract['x-mcp']?.version !== expectedServerVersion ||
     openApiContract['x-mcp']?.endpoint !== base + '/api/mcp' ||
-    openApiContract['x-mcp']?.toolCount !== 17) {
+    openApiContract['x-mcp']?.toolCount !== 18) {
   throw new Error('openapi.json MCP metadata is stale or inconsistent');
 }
 
@@ -323,7 +332,8 @@ if (!auditSkill.includes('HTTP 402') || !auditSkill.includes('public REST API'))
   throw new Error('DNS audit Skill is missing policy boundaries or the REST fallback');
 }
 const llms = responses.get('/llms.txt').body;
-if (!llms.includes('_agentroot.crytoedge.xyz') ||
+if (!llms.includes('monitor_domain_changes') || !llms.includes('Domain Watchlist') ||
+    !llms.includes('_agentroot.crytoedge.xyz') ||
     !llms.includes('npx skills add oget777/DOMACATCHER --skill domain-security-audit') ||
     !llms.includes('D3 policy')) {
   throw new Error('llms.txt is missing agent discovery, Skills or access-policy guidance');
@@ -339,7 +349,7 @@ if (!robots.includes('Disallow: /api/analytics')) {
   throw new Error('robots.txt should exclude the analytics endpoint from crawlers');
 }
 const sitemap = responses.get('/sitemap.xml').body;
-if (!sitemap.includes('/market-charts.html') || sitemap.includes('.json')) {
+if (!sitemap.includes('/market-charts.html') || !sitemap.includes('/domain-watchlist.html') || sitemap.includes('.json')) {
   throw new Error('Sitemap must include public HTML pages and exclude machine-readable JSON endpoints');
 }
 
