@@ -391,7 +391,7 @@ assert.ok(agents.includes('Monitor Domain Changes'));
 const agentHubNavStart = agents.indexOf('<nav aria-label="Main navigation">');
 const agentHubNavEnd = agents.indexOf('</nav>', agentHubNavStart);
 const agentHubNav = agents.slice(agentHubNavStart, agentHubNavEnd);
-assert.equal((agentHubNav.match(/<a\\b/g) || []).length, 5, 'Agent Hub main navigation should contain only five priority links');
+assert.equal((agentHubNav.match(/<a href=/g) || []).length, 5, 'Agent Hub main navigation should contain only five priority links');
 assert.ok(agentHubNav.indexOf('Connect MCP') < agentHubNav.indexOf('Research'));
 assert.ok(!agentHubNav.includes('Knowledge Vault') && !agentHubNav.includes('Market Charts') && !agentHubNav.includes('Game Domain Explorer'));
 const agentHubOrder = ['id="mcp"', 'id="domain-intelligence"', 'id="domain-watchlist"', 'id="missions"', 'id="browser"', 'id="knowledge-vault"'].map((marker) => agents.indexOf(marker));
