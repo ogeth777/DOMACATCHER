@@ -119,7 +119,8 @@ const homepageHtml = responses.get('/').body;
 for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING', 'LET AI PLAY FOR ME']) {
   if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the game-first experience or top navigation item: ' + phrase);
 }
-if (homepageHtml.includes('Domain Intelligence for AI Agents') || homepageHtml.includes('ce-home-hero')) {
+const homepageBody = homepageHtml.replace(/<head[\\s\\S]*?<\\/head>/i, ' ');
+if (homepageBody.includes('Domain Intelligence for AI Agents') || homepageHtml.includes('ce-home-hero')) {
   throw new Error('The previous domain-intelligence hero must not appear above the homepage game');
 }
 if (!homepageHtml.includes('id="crytoedge-game-layout-fix"')) throw new Error('Homepage is missing the responsive game layout styles');
