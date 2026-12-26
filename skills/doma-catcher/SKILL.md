@@ -55,6 +55,45 @@ Agents can perform real, read-only public domain research through the Domain Int
 
 The MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security` and `monitor_domain_changes`. They query public DNS-over-HTTPS and the registry RDAP service discovered through IANA bootstrap. Preserve timestamps and sources. RDAP is not proof of legal ownership or availability. The DNS review is not a penetration test, mail-delivery test, certificate check or safety guarantee; missing optional email records are not automatically vulnerabilities. Registrant contacts are omitted and mailto destinations in TXT evidence are redacted.
 
+### Repeat visits with Domain Watchlist
+
+Use `monitor_domain_changes` as a two-stage workflow. The service is stateless: keep the complete returned baseline in the calling agent's own state and pass it back on the next visit.
+
+First call (create the baseline):
+
+```json
+{
+  "domains": ["example.com"],
+  "recordTypes": ["A", "AAAA", "MX", "NS", "TXT"]
+}
+```
+
+Save the complete `baselineForNextRun` array without editing its snapshot fields. On a later run, pass that array back:
+
+```json
+{
+  "domains": ["example.com"],
+  "baseline": [
+    {
+      "domain": "example.com",
+      "snapshot": {
+        "dns": { "recordSets": [] },
+        "rdap": {
+          "found": true,
+          "registeredName": "EXAMPLE.COM",
+          "statuses": [],
+          "events": [],
+          "nameservers": [],
+          "dnssec": null
+        }
+      }
+    }
+  ]
+}
+```
+
+The second JSON block shows the baseline shape only; use the actual `baselineForNextRun` returned by the first call, not the illustrative empty records above. Inspect each result's `changeStatus`, `changes` and `checkedAt`. After a successful comparison, replace the stored baseline with the new `baselineForNextRun`. If a domain check fails, keep its previous baseline; do not turn an unavailable upstream response into a change alert. The tool accepts up to five domains per call. Set `includeSecurityAudit: true` only when you want SPF, DMARC, CAA and related DNS security findings included in the comparison.
+
 ## Agent Knowledge Vault
 
 A separate multi-topic reference library is available at:
