@@ -31,6 +31,8 @@ Do not confuse this repository with other projects or domains.
 - GitHub Actions deploys only after Site Integrity succeeds on `main`. It requires repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; if either is missing, the workflow reports that production sync was skipped.
 - Keep the separate `doma-arcade` Pages project distinct from CrytoEdge production hosting.
 
+See `DEPLOY-CLOUDFLARE.md` for the one-time GitHub Actions secret setup and production asset deployment process.
+
 ## Agent interfaces
 
 - Read-only MCP tools: game and mission tools, catalog search/statistics, Knowledge Vault retrieval, plus lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot, audit_domain_dns_security and monitor_domain_changes (18 total).
