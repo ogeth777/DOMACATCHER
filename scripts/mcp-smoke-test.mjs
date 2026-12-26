@@ -125,7 +125,7 @@ if (missionsResult?.isError) throw new Error('get_agent_missions returned an MCP
 const missionsText = (missionsResult?.content || []).find(item => item.type === 'text')?.text;
 let missions;
 try { missions = JSON.parse(missionsText || 'null'); } catch { throw new Error('get_agent_missions did not return valid JSON text'); }
-if (!Array.isArray(missions?.missions) || missions.missions.length < 15) throw new Error('get_agent_missions returned an incomplete mission list');
+if (!Array.isArray(missions?.missions) || missions.missions.length !== 16 || !missions.missions.some((mission) => mission.id === 'monitor-domain-changes' && mission.mcpTool === 'monitor_domain_changes')) throw new Error('get_agent_missions did not return all 16 missions including the repeatable domain-monitoring task');
 
 
 async function callToolJson(name, args, id) {
