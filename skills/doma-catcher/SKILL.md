@@ -19,7 +19,7 @@ DOMA CATCHER is a Doma-community browser arcade game with a broader set of machi
 - Market Charts: https://www.crytoedge.xyz/market-charts.html
 - Market Data manifest: https://www.crytoedge.xyz/market-data.json
 - Public game catalog API: https://www.crytoedge.xyz/api/domain-catalog
-- Missions: https://www.crytoedge.xyz/agent-missions.json
+- Missions: https://www.crytoedge.xyz/api/agent-missions
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
