@@ -1,46 +1,8 @@
-name: MCP endpoint smoke test
+name: On-demand MCP endpoint smoke test
 
+# This test invokes the production Worker and consumes request quota.
+# Run manually after a deliberate MCP deployment, not on every content push.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "api/mcp.js"
-      - "domain-watchlist.js"
-      - "domain-watchlist.html"
-      - "openapi.json"
-      - "api/knowledge-base.js"
-      - "knowledge-base.js"
-      - "knowledge.html"
-      - "api/domain-catalog.js"
-      - "api/analytics.js"
-      - "analytics.js"
-      - "AGENTS.md"
-      - "skills/**"
-      - "workers/agent-feed/**"
-      - "server.json"
-      - "package.json"
-      - "scripts/mcp-smoke-test.mjs"
-      - "scripts/production-resource-smoke-test.mjs"
-      - "market-charts.html"
-      - "market-data.json"
-      - "knowledge-articles.json"
-      - "domain-api.json"
-      - "robots.txt"
-      - "sitemap.xml"
-      - "agent-sitemap.xml"
-      - "skills/domain-security-audit/**"
-      - "README.md"
-      - "agents.html"
-      - "agent-quickstart.json"
-      - "domain-catalog.js"
-      - "domain-explorer.html"
-      - "agent.json"
-      - "agent-missions.json"
-      - ".well-known/**"
-      - "game.js"
-      - "index.html"
-      - "llms.txt"
-      - ".github/workflows/mcp-smoke-test.yml"
   workflow_dispatch:
 
 permissions:
@@ -52,24 +14,19 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-      - name: Wait until production serves the manifest version
+      - name: Check production MCP descriptor once
         shell: bash
         run: |
           EXPECTED_VERSION="$(node -p "require('./server.json').version")"
-          for attempt in $(seq 1 36); do
-            STATUS="$(curl -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
-            ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
-            if [ "$STATUS" = "200" ] && [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ]; then
-              echo "Production MCP descriptor is serving $EXPECTED_VERSION."
-              echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "Waiting for production MCP version $EXPECTED_VERSION (attempt $attempt/36; HTTP $STATUS; current ${ACTUAL_VERSION:-unknown})."
-            sleep 10
-          done
-          echo "Production MCP did not reach expected version $EXPECTED_VERSION."
-          cat /tmp/doma-mcp-version.json || true
-          exit 1
+          STATUS="$(curl --max-time 12 -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+          ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
+          if [ "$STATUS" != "200" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+            echo "MCP descriptor unavailable or stale (HTTP $STATUS; expected $EXPECTED_VERSION; received ${ACTUAL_VERSION:-unknown})."
+            cat /tmp/doma-mcp-version.json || true
+            exit 1
+          fi
+          echo "Production MCP descriptor is serving $EXPECTED_VERSION."
+          echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
       - name: Test live Cloudflare Worker MCP endpoint
         run: node scripts/mcp-smoke-test.mjs
         env:
