@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Security & Privacy Overview | CrytoEdge</title>
+  <meta name="description" content="How CrytoEdge works, what its read-only APIs access, what data optional analytics collects, and how DOMA CATCHER gameplay and leaderboard submissions work.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/security.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Security & Privacy Overview | CrytoEdge">
+  <meta property="og:description" content="A transparent overview of CrytoEdge's read-only services, browser game, optional analytics and third-party infrastructure.">
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="AI agent overview">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2;--yellow:#f6d36b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#102d40 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(900px,calc(100% - 32px));margin:0 auto}
+    header{padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .brand{color:var(--text);font-weight:850;letter-spacing:.08em;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+    .hero{padding:40px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(36px,7vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}h2{font-size:22px;margin:0 0 10px}h3{font-size:16px;margin:18px 0 6px}
+    p,li{color:var(--muted)}.lead{font-size:18px;max-width:760px}.panel{background:linear-gradient(145deg,#141f32,#0d1422);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+    ul{padding-left:22px}li{margin:7px 0}.note{border-left:3px solid var(--green);padding:8px 0 8px 14px}
+    code{color:#d7caff;background:#080d18;padding:2px 5px;border-radius:5px}
+    footer{border-top:1px solid var(--line);margin-top:38px;padding:22px 0 40px;color:#8998af;font-size:13px}
+    @media(max-width:600px){.hero{padding-top:24px}.panel{padding:17px}.nav{gap:10px}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Security & Privacy Overview","url":"https://www.crytoedge.xyz/security.html","description":"Technical and privacy transparency for CrytoEdge public services and DOMA CATCHER."}
+  </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/theme.css"><script src="/theme.js" defer></script></head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">CRYPTOEDGE</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/agents.html">Agent Hub</a>
+        <a href="/domain-intelligence.html">Domain Intelligence</a>
+        <a href="/domain-watchlist.html">Watchlist</a>
+        <a href="/">DOMA CATCHER</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Transparency · Read-only by design</div>
+        <h1>Security & Privacy Overview</h1>
+        <p class="lead">This page explains what CrytoEdge does, what its public services access, and what information is sent when you choose to use optional features. It is a technical overview, not a security certification or a substitute for a formal privacy notice.</p>
+      </section>
+
+      <section class="panel">
+        <h2>What the site does — and does not do</h2>
+        <ul>
+          <li>DOMA CATCHER is a browser-based arcade game. Playing does not require a wallet, crypto transaction, signature, account or software download.</li>
+          <li>Domain Intelligence and DNS Security endpoints perform read-only public DNS and RDAP lookups. They do not change DNS records, registrar settings, mail settings or domain ownership.</li>
+          <li>The public REST endpoints use GET requests. The MCP interface exposes read-only tools and is separately governed by D3 policy; access can be denied or return HTTP 402.</li>
+          <li>No automated payment, wallet connection or signing flow is part of the domain research workflow. If an MCP client receives a payment handoff, it should stop and ask its operator.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Domain research and repeat visits</h2>
+        <ul>
+          <li>DNS answers are retrieved through Cloudflare's public DNS-over-HTTPS resolver. Registration data is retrieved from the relevant RDAP service discovered through IANA's bootstrap data.</li>
+          <li>Lookups are observations at a point in time. They are not proof of legal ownership, domain availability, website safety, mail delivery or complete DNSSEC validation.</li>
+          <li>The browser Watchlist stores baselines in that browser's local storage. An AI agent can instead retain its own baseline and send it back on a later visit.</li>
+          <li>CrytoEdge does not keep a server-side user watchlist, run scheduled checks for a user, or send background change alerts.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Optional analytics</h2>
+        <p>The website asks before starting browser analytics. If you decline, the browser analytics script does not send its events. If your browser sends Do Not Track, the consent prompt is not shown and browser analytics are not started.</p>
+        <p>If you accept, the site stores a random pseudonymous browser identifier in local storage and a session identifier in session storage. Events can include the page path, referring website's origin, campaign tags (UTM source, medium and campaign), feature interactions and time spent on a page. Full URL query strings are not sent by the browser analytics code.</p>
+        <p>These identifiers are pseudonymous, not the same as fully anonymous data. Browser analytics are sent to the configured PostHog EU capture endpoint. The site code does not intentionally collect wallet keys, passwords or the text of messages typed into an AI agent.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Game leaderboard</h2>
+        <p>The leaderboard is optional and separate from gameplay. When a player chooses to submit a score, the browser sends the nickname they entered and that round's virtual score to the leaderboard service. The game does not submit a score until the player uses the save form. Scores are game records, not financial values or proof of domain ownership.</p>
+      </section>
+
+      <section class="panel">
+        <h2>External infrastructure</h2>
+        <ul>
+          <li><strong>Cloudflare:</strong> website delivery, Worker-hosted APIs and public DNS-over-HTTPS resolution.</li>
+          <li><strong>RDAP registries:</strong> public domain registration information, selected through IANA's RDAP bootstrap.</li>
+          <li><strong>PostHog EU:</strong> optional browser analytics after consent.</li>
+          <li><strong>D3 policy:</strong> a separate access policy for production MCP requests. It does not make browser gameplay paid.</li>
+          <li><strong>Leaderboard service:</strong> receives a nickname and virtual score only when a player explicitly submits a record.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Security limitations and reports</h2>
+        <p>CrytoEdge does not claim that a DNS audit is a penetration test, malware scan, certificate validation, email-delivery test or guarantee that a domain is safe. Third-party threat-intelligence feeds can contain stale or incorrect classifications; compare the source's evidence and timestamps, and request a correction from the provider that published the finding.</p>
+        <p class="note">Do not send passwords, private keys, seed phrases, access tokens or confidential customer data to public endpoints. Use only public hostnames for domain lookups.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Technical resources</h2>
+        <ul>
+          <li><a href="/openapi.json">OpenAPI 3.1 contract</a></li>
+          <li><a href="/domain-api.json">Domain API contract</a></li>
+          <li><a href="/skills/doma-catcher/SKILL.md">DOMA CATCHER Agent Skill</a></li>
+          <li><a href="/skills/domain-security-audit/SKILL.md">Domain Security Audit Skill</a></li>
+          <li><a href="/llms.txt">Machine-readable project guide</a></li>
+          <li><a href="https://github.com/ogeth777/DOMACATCHER">Public source repository</a></li>
+        </ul>
+      </section>
+    </main>
+    <footer><p>CrytoEdge · <a href="/agents.html">Agent Hub</a> · <a href="/domain-watchlist.html">Domain Watchlist</a> · <a href="/">DOMA CATCHER</a></p><p>Last reviewed: 27 December 2026. Technical details can change as services are updated.</p></footer>
+  </div>
+</body>
+</html>
