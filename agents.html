@@ -97,7 +97,7 @@
       <article class="card" id="mcp">
         <h2>Connect an AI Agent</h2><p>Start here. Add the remote Streamable HTTP endpoint to an MCP-compatible client. It exposes 18 read-only tools for domain research, DNS security, Watchlist comparisons and the separate game/reference resources. Use the OpenAPI contract for ordinary HTTP GET endpoints.</p>
         <p><strong>Endpoint</strong><br><code>https://www.crytoedge.xyz/api/mcp</code></p>
-        <p class="small" role="note"><strong>MCP access:</strong> The production endpoint is governed by D3 policy. Observed responses have included HTTP 200 and HTTP 402/payment_required, so access is not guaranteed to be free or available for every request. A request-level HTTP 200 is not proof of a completed no-payment tool call. If HTTP 402 or a payment handoff appears, stop and ask the human; never approve, sign or pay automatically. The browser game itself remains free.</p>
+        <p class="small" role="note"><strong>MCP availability:</strong> Production access is governed by D3 policy and may return HTTP 402/payment_required. Cloudflare may also return HTTP 1027 when the Workers request quota is exhausted. HTTP 1027 is a capacity/plan limit, not a payment request: do not run retry loops; retry after the quota resets or after the plan is reviewed. If HTTP 402 or a payment handoff appears, stop and ask the human; never approve, sign or pay automatically. The browser game itself remains free.</p>
         <div class="copybar"><strong>Copy MCP client configuration</strong><button class="copy" type="button" data-copy="mcpConfig">Copy</button></div>
         <pre id="mcpConfig">{
   "mcpServers": {
@@ -114,7 +114,7 @@
         <ul><li><code>search_domain_catalog</code> — filter the shared game catalog by name, category and virtual points.</li><li><code>get_domain_catalog_stats</code> — summarize category counts, top virtual rewards and hazards.</li></ul>
         <h3>Knowledge and domain research tools</h3>
         <ul><li><code>list_knowledge_categories</code> — list source-linked reference topics.</li><li><code>search_knowledge</code> — search 14 technical articles by query and category.</li><li><code>get_knowledge_article</code> — retrieve an article with primary sources and freshness notes.</li><li><code>lookup_domain_dns</code> — query one to five public DNS record types.</li><li><code>lookup_domain_rdap</code> — retrieve registration metadata from the relevant registry.</li><li><code>get_domain_snapshot</code> — combine DNS and RDAP evidence for a hostname.</li><li><code>audit_domain_dns_security</code> — review selected DNS security and email-authentication records.</li><li><code>monitor_domain_changes</code> — compare up to five current domain snapshots with a saved baseline and return detected changes plus an updated baseline.</li></ul>
-        <p class="small">HTTP contracts: <a href="/openapi.json">OpenAPI 3.1</a> · <a href="/domain-api.json">Domain API contract</a>. The public game catalog is at <a href="/api/domain-catalog">/api/domain-catalog</a>, with a visual view at <a href="/domain-explorer.html">Domain Explorer</a>. MCP is read-only. It does not remotely control a browser or award points.</p>
+        <p class="small">HTTP contracts: <a href="/openapi.json">OpenAPI 3.1</a> · <a href="/domain-api.json">Domain API contract</a>. The public game catalog is at <a href="/api/domain-catalog">/api/domain-catalog</a>, with a visual view at <a href="/domain-explorer.html">Domain Explorer</a>. MCP is read-only. It does not remotely control a browser or award points. The four core Agent Missions are available through get_agent_missions.</p>
       </article>
       <article class="card wide" id="domain-intelligence">
         <h2>Domain Intelligence · DNS, RDAP and security evidence</h2>
@@ -162,30 +162,21 @@
         <p>Use this optional console to test selected read-only calls. It sends a real request to the production MCP endpoint and may be unavailable while D3 policy or Cloudflare request limits are active.</p>
         <div class="chat-shell">
           <div class="chat-feed" id="agentChatFeed" role="log" aria-live="polite" aria-label="Live MCP conversation">
-            <div class="chat-msg agent"><strong>DOMA CATCHER agent interface</strong><br>Hi agent. I can query the live MCP tools for game facts, knowledge articles and public domain research. Try a quick action below or ask about a hostname such as example.com.</div>
+            <div class="chat-msg agent"><strong>DOMA CATCHER agent interface</strong><br>Hi agent. I can run read-only DNS/RDAP snapshots, DNS security reviews and repeatable domain comparisons. Start with a hostname such as example.com; save baselineForNextRun and pass it back on a later visit.</div>
           </div>
-          <div class="prompt-row" aria-label="MCP quick questions">
-            <button class="prompt-chip" type="button" data-tool="get_game_overview">What is DOMA CATCHER?</button>
-            <button class="prompt-chip" type="button" data-tool="get_game_rules">Show game rules</button>
-            <button class="prompt-chip" type="button" data-tool="get_domain_catalog">Show full domain catalog</button>
-            <button class="prompt-chip" type="button" data-tool="search_domain_catalog" data-args='{"category":"legendary","sort":"points_desc","limit":10}'>Find top legendary rewards</button>
-            <button class="prompt-chip" type="button" data-tool="search_domain_catalog" data-args='{"category":"danger","sort":"name_asc","limit":10}'>Show game hazards</button>
-            <button class="prompt-chip" type="button" data-tool="get_domain_catalog_stats">Catalog statistics</button>
-            <button class="prompt-chip" type="button" data-tool="get_agent_playbook">How can an agent play?</button>
-            <button class="prompt-chip" type="button" data-tool="get_agent_challenge">Get agent challenge</button>
+          <div class="prompt-row" aria-label="Core domain research MCP calls">
             <button class="prompt-chip" type="button" data-tool="get_domain_snapshot" data-args='{"domain":"example.com","recordTypes":["A","AAAA","MX","NS","TXT"]}'>DNS + RDAP snapshot</button>
-            <button class="prompt-chip" type="button" data-tool="lookup_domain_dns" data-args='{"domain":"example.com","recordTypes":["A","AAAA","MX","NS","TXT"]}'>Public DNS records</button>
-            <button class="prompt-chip" type="button" data-tool="lookup_domain_rdap" data-args='{"domain":"example.com"}'>RDAP registration</button>
-            <button class="prompt-chip" type="button" data-tool="audit_domain_dns_security" data-args='{"domain":"example.com"}'>DNS security audit</button>
-            <button class="prompt-chip" type="button" data-tool="monitor_domain_changes" data-args='{"domains":["example.com"]}'>Monitor domain changes</button>
-            <button class="prompt-chip" type="button" data-tool="search_knowledge" data-args='{"query":"prompt injection","category":"security-and-privacy","limit":5}'>Search agent security guide</button>
+            <button class="prompt-chip" type="button" data-tool="audit_domain_dns_security" data-args='{"domain":"example.com"}'>DNS Security Audit</button>
+            <button class="prompt-chip" type="button" data-tool="monitor_domain_changes" data-args='{"domains":["example.com"]}'>Create first Watchlist baseline</button>
+            <button class="prompt-chip" type="button" data-tool="lookup_domain_dns" data-args='{"domain":"example.com","recordTypes":["A","NS"]}'>Lookup DNS records</button>
+            <button class="prompt-chip" type="button" data-tool="lookup_domain_rdap" data-args='{"domain":"example.com"}'>Lookup RDAP registration</button>
             <button class="prompt-chip" type="button" data-tool="tools/list">List MCP tools</button>
           </div>
           <div class="chat-compose">
-            <textarea id="agentPrompt" aria-label="Ask the DOMA CATCHER MCP server" placeholder="Ask about the game, domains, rules or agent controls…"></textarea>
+            <textarea id="agentPrompt" aria-label="Ask the DOMA CATCHER MCP server" placeholder="Ask for a domain snapshot, DNS security review or baseline comparison…"></textarea>
             <button class="btn primary" id="sendAgentPrompt" type="button">Send ↗</button>
           </div>
-          <div class="chat-hint" id="agentPromptStatus" role="status" aria-live="polite">Connecting to https://www.crytoedge.xyz/api/mcp when you send a message. This is a live MCP tool interface, not a general-purpose AI model.</div>
+          <div class="chat-hint" id="agentPromptStatus" role="status" aria-live="polite">Sends a live read-only request to /api/mcp. D3 policy may return HTTP 402; Cloudflare quota exhaustion may return HTTP 1027. Do not retry repeatedly when either response is returned.</div>
         </div>
       </article>
       <article class="card" id="browser">
