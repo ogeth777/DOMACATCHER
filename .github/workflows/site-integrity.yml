@@ -36,6 +36,7 @@ jobs:
           node --check domain-catalog.js
           node --check domain-watchlist.js
           node --check api/domain-watchlist.js
+          node --check scripts/production-resource-smoke-test.mjs
           node --check knowledge-base.js
           node --check api/knowledge-base.js
           node --check api/mcp.js
