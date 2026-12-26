@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "A free Doma-community browser arcade game with companion read-only AI-agent tools for DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring, plus a source-linked Knowledge Vault.",
+  "description": "CrytoEdge is an agent-ready domain intelligence platform for read-only public DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. It also hosts DOMA CATCHER, a separate Doma-community browser arcade game.",
   "access": {
     "gameplay": {
       "free": true,
