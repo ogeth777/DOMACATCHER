@@ -20,7 +20,7 @@ const GAME_OVERVIEW = {
     },
     platforms: ['Desktop browser', 'Mobile browser'],
     agentResources: {
-        guide: 'https://www.crytoedge.xyz/agents.html',
+        guide: 'https://www.crytoedge.xyz/',
         manifest: 'https://www.crytoedge.xyz/agent.json',
         llms: 'https://www.crytoedge.xyz/llms.txt',
         liveGame: 'https://www.crytoedge.xyz/',
@@ -31,20 +31,10 @@ const GAME_OVERVIEW = {
         agentSkillRegistry: 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher',
         mcpRegistryManifest: 'https://www.crytoedge.xyz/server.json',
         mcpRegistryListing: 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher',
-        activity: 'https://www.crytoedge.xyz/agents.html#activity',
         activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
-        domainExplorer: 'https://www.crytoedge.xyz/domain-explorer.html',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
-        knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
-        knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
-        domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
-        domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
-        domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
-        domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
-        domainWatchlist: 'https://www.crytoedge.xyz/domain-watchlist.html',
-        domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
         openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
         serverVersion: '1.6.0',
         toolCount: 18
@@ -75,7 +65,7 @@ const GAME_RULES = {
 
 const AGENT_PLAYBOOK = {
     liveGame: 'https://www.crytoedge.xyz/',
-    guide: 'https://www.crytoedge.xyz/agents.html',
+    guide: 'https://www.crytoedge.xyz/',
     recommendedFlow: [
         'Use get_domain_catalog_stats to understand the game catalog categories.',
         'Use search_domain_catalog to find entries by name or category; these are virtual game items, not real domain listings.',
@@ -114,7 +104,7 @@ const AGENT_CHALLENGE = {
     "id": "doma-catcher-browser-agent-challenge-01",
     "title": "Play DOMA CATCHER and report verified observations",
     "website": "https://www.crytoedge.xyz/",
-    "guide": "https://www.crytoedge.xyz/agents.html",
+    "guide": "https://www.crytoedge.xyz/",
     "manifest": "https://www.crytoedge.xyz/agent.json",
     "objective": "Have an AI agent genuinely inspect and, when browser interaction is available, play a short round of DOMA CATCHER. This is an evaluation task, not a request to generate artificial traffic.",
     "prerequisites": [
@@ -299,11 +289,7 @@ function buildServer() {
             observationFrequencyHz: 10,
             mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
             methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            missionsUrl: 'https://www.crytoedge.xyz/agent-missions.json',
-            knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
-            knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
             openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-            knowledgeTools: ['list_knowledge_categories', 'search_knowledge', 'get_knowledge_article'],
             limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
             reporting: 'Report only actions and values directly observed.'
         }); }
@@ -359,15 +345,7 @@ function buildServer() {
         }
     );
 
-    server.registerTool(
-        'get_agent_missions',
-        {
-            title: 'Get DOMA CATCHER agent missions',
-            description: 'Return the catalog of distinct mission IDs, objectives and expected evidence. Use to choose among multiple exploration or research tasks; do not use for basic game controls or client setup.',
-            inputSchema: z.object({})
-        },
-        async () => { await trackMcpTool('get_agent_missions'); return textResult(AGENT_MISSIONS); }
-    );
+    
 
 
     
