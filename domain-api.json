@@ -1,14 +1,15 @@
 {
-  "schemaVersion": "1.0.0",
-  "title": "DOMA CATCHER Domain Intelligence APIs",
-  "description": "Read-only public DNS and RDAP evidence lookups plus a limited DNS security-record review. These services do not modify domain settings.",
-  "updatedAt": "2026-12-21",
+  "schemaVersion": "1.1.0",
+  "title": "DOMA CATCHER Domain Intelligence and Monitoring APIs",
+  "description": "Read-only public DNS and RDAP evidence lookups, repeatable DNS/RDAP change monitoring using caller-held baselines, and a limited DNS security-record review.",
+  "updatedAt": "2026-12-26",
   "pages": {
     "domainIntelligence": "https://www.crytoedge.xyz/domain-intelligence.html",
     "dnsSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
     "agentHub": "https://www.crytoedge.xyz/agents.html",
     "knowledgeDns": "https://www.crytoedge.xyz/knowledge/dns-resolution.html",
-    "knowledgeRdap": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html"
+    "knowledgeRdap": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html",
+    "domainWatchlist": "https://www.crytoedge.xyz/agents.html#domain-intelligence"
   },
   "http": {
     "domainSnapshot": {
@@ -61,12 +62,52 @@
       },
       "example": "https://www.crytoedge.xyz/api/domain-security?domain=example.com",
       "output": "JSON with evidence, findings, summary counts, limitations and RFC source URLs."
+    },
+    "domainWatchlist": {
+      "method": "POST",
+      "path": "/api/domain-watchlist",
+      "request": {
+        "domains": {
+          "type": "array<string>",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "One to three hostnames; do not include URL schemes, paths or ports."
+        },
+        "baseline": {
+          "type": "array<object>",
+          "required": false,
+          "maxItems": 3,
+          "description": "Pass the baselineForNextRun array from the previous response. Omit or send [] on the first run."
+        }
+      },
+      "example": {
+        "domains": [
+          "example.com",
+          "project.xyz"
+        ],
+        "baseline": []
+      },
+      "workflow": [
+        "First call with domains and an empty or omitted baseline.",
+        "Save the response baselineForNextRun in the calling agent's own state.",
+        "On the next run, send the same domains and the saved array as baseline.",
+        "Review results[].status and results[].changes, then replace the saved baseline with the new baselineForNextRun."
+      ],
+      "limitations": [
+        "Maximum three domains per check.",
+        "Checks A, AAAA, MX, NS and TXT records plus public RDAP metadata.",
+        "DNS TTLs and volatile observation timestamps are ignored when comparing.",
+        "The service does not store watchlists or run background polling."
+      ],
+      "output": "JSON with per-domain status, changed fields, source URLs and baselineForNextRun."
     }
   },
   "mcp": {
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "transport": "Streamable HTTP",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "tools": [
       {
         "name": "lookup_domain_dns",
@@ -109,6 +150,17 @@
           "domain": "example.com"
         },
         "purpose": "Review selected DNS security and email-authentication records."
+      },
+      {
+        "name": "monitor_domain_changes",
+        "input": {
+          "domains": [
+            "example.com",
+            "project.xyz"
+          ],
+          "baseline": []
+        },
+        "purpose": "Compare current public DNS/RDAP observations with the previous baseline saved by the calling agent. Returns changes and an updated baseline."
       }
     ],
     "allTools": "See /agent.json and use MCP tools/list for the complete current tool list."
@@ -120,7 +172,8 @@
     "A missing record is not automatically a vulnerability; SPF/DMARC findings depend on whether the domain uses email.",
     "The DNS security review is not a penetration test, certificate validation, mail-delivery test or safety guarantee.",
     "Registrant contact details are omitted; mailto destinations in TXT evidence are redacted.",
-    "Do not infer that a page view or MCP tool call is a verified Doma Scouts visit."
+    "Do not infer that a page view or MCP tool call is a verified Doma Scouts visit.",
+    "For repeat checks, preserve baselineForNextRun and pass it back on the next run; compare substantive DNS/RDAP fields, not DNS TTLs or lookup timestamps."
   ],
   "sources": [
     "https://data.iana.org/rdap/dns.json",
