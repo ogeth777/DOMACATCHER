@@ -224,7 +224,7 @@
   }
 
   async function runChecks() {
-    const domains = [...new Set(domainsInput.value.split(/[\\s,;]+/).map(normalizedHostname).filter(Boolean))];
+    const domains = [...new Set(domainsInput.value.split(/[\s,;]+/).map(normalizedHostname).filter(Boolean))];
     if (!domains.length) {
       statusNode.textContent = 'Enter at least one hostname.';
       return;
