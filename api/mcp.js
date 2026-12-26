@@ -6,14 +6,15 @@ import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 import { auditDomainDnsSecurity, getDomainSnapshot, lookupDomainDns, lookupDomainRdap, DNS_RECORD_TYPES } from '../domain-intelligence.js';
+import { monitorDomainChanges } from '../domain-watchlist.js';
 import AGENT_MISSIONS from '../agent-missions.json' with { type: 'json' };
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
     website: 'https://www.crytoedge.xyz/',
     community: 'Doma',
-    category: 'Free browser-based Web3 domain arcade game',
-    description: 'Catch falling domain names, avoid dangerous domains, and earn virtual game points.',
+    category: 'Free browser-based Web3 domain arcade game with AI-agent domain research tools',
+    description: 'Play DOMA CATCHER, research public DNS/RDAP records, review DNS security evidence, and monitor domain changes over time.',
     access: {
         free: true,
         accountRequired: false,
@@ -44,12 +45,13 @@ const GAME_OVERVIEW = {
         knowledgeBaseApi: 'https://www.crytoedge.xyz/api/knowledge-base',
         domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
         domainIntelligenceApi: 'https://www.crytoedge.xyz/api/domain-intel',
+        domainWatchlistApi: 'https://www.crytoedge.xyz/api/domain-watchlist',
         domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
         domainSecurityApi: 'https://www.crytoedge.xyz/api/domain-security',
         domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
         openApiSpec: 'https://www.crytoedge.xyz/openapi.json',
-        serverVersion: '1.5.1',
-        toolCount: 17
+        serverVersion: '1.5.2',
+        toolCount: 18
     }
 };
 
@@ -233,7 +235,7 @@ function textResult(data) {
 }
 
 function buildServer() {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.5.1' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.5.2' });
 
     server.registerTool(
         'get_game_overview',
@@ -482,6 +484,19 @@ function buildServer() {
         await trackMcpTool('audit_domain_dns_security');
         try { return textResult(await auditDomainDnsSecurity(args.domain)); }
         catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS security audit failed') }) }] }; }
+    });
+
+    server.registerTool('monitor_domain_changes', {
+        title: 'Monitor DNS and RDAP changes for saved domains',
+        description: 'Check one to three hostnames and compare the latest public DNS/RDAP snapshot with a baseline saved by the calling agent. Returns changed fields and baselineForNextRun. Pass that baseline into the next call to detect later changes. DNS TTLs and lookup timestamps are ignored to prevent false positives. The service does not store private watchlists or run background polling.',
+        inputSchema: z.object({
+            domains: z.array(z.string().trim().min(1).max(253)).min(1).max(3),
+            baseline: z.array(z.unknown()).max(3).optional()
+        })
+    }, async (args) => {
+        await trackMcpTool('monitor_domain_changes');
+        try { return textResult(await monitorDomainChanges(args)); }
+        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'Domain monitoring failed') }) }] }; }
     });
 
     return server;
