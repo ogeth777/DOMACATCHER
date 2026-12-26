@@ -56,48 +56,6 @@
   },
   "agent_tasks": [
     {
-      "id": "identify_project",
-      "goal": "Identify the project and summarize what it does.",
-      "start_url": "https://www.crytoedge.xyz/",
-      "success_evidence": "The agent correctly identifies DOMA CATCHER as a free Doma community browser arcade game."
-    },
-    {
-      "id": "inspect_rules",
-      "goal": "Read and accurately summarize the game rules and controls.",
-      "start_url": "https://www.crytoedge.xyz/agents.html",
-      "success_evidence": "The agent reports the lives, speed options, objective, and supported controls accurately."
-    },
-    {
-      "id": "try_game",
-      "goal": "If browser interaction is available, start a game and attempt a short play session.",
-      "start_url": "https://www.crytoedge.xyz/",
-      "success_evidence": "Only actions actually performed and observed are reported; unavailable interaction is reported honestly."
-    },
-    {
-      "id": "genuine_browser_play",
-      "goal": "Complete the structured browser gameplay challenge when browser interaction is available.",
-      "start_url": "https://www.crytoedge.xyz/agent-challenge.json",
-      "success_evidence": "A genuine gameplay attempt is reported using directly observed score, lives, and actions."
-    },
-    {
-      "id": "agent_missions",
-      "goal": "Choose and complete a safe structured task from the Agent Missions catalog.",
-      "start_url": "https://www.crytoedge.xyz/agent-missions.json",
-      "success_evidence": "A factual report that distinguishes actual observations from unavailable or untested capabilities."
-    },
-    {
-      "id": "search_game_domain_catalog",
-      "goal": "Search the shared game catalog by category or domain name and report exact virtual point values.",
-      "start_url": "https://www.crytoedge.xyz/domain-explorer.html",
-      "success_evidence": "The agent uses the live JSON API or read-only MCP tools and clearly labels all values as virtual game points."
-    },
-    {
-      "id": "inspect_market_charts",
-      "goal": "Inspect the selected read-only crypto spot watchlist, compare current 24-hour pair statistics, and retrieve chart candles for one listed asset.",
-      "start_url": "https://www.crytoedge.xyz/market-charts.html",
-      "success_evidence": "Reports the exact exchange and USDT pair, exchange timestamp, selected chart interval, and clearly distinguishes the fixed watchlist from global market rankings."
-    },
-    {
       "id": "research_domain_dns_rdap",
       "goal": "Build an evidence-based domain snapshot from public DNS and RDAP data, with clear source and time attribution.",
       "start_url": "https://www.crytoedge.xyz/domain-intelligence.html",
@@ -226,7 +184,6 @@
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-    "mcp_server_card_alternate": "https://www.crytoedge.xyz/.well-known/mcp/server-card",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
     "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
@@ -244,5 +201,6 @@
     "Market Data guide",
     "browser game interface",
     "MCP (D3 policy-gated)"
-  ]
+  ],
+  "agent_mission_count": 4
 }
