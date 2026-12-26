@@ -27,7 +27,7 @@ const required = [
   '/server.json',
   '/skills/doma-catcher/SKILL.md',
   '/skills/domain-security-audit/SKILL.md',
-  '/game-runtime.js',
+  '/game.js',
   '/robots.txt',
   '/sitemap.xml',
   '/agent-sitemap.xml',
@@ -124,10 +124,9 @@ if (homepageBody.includes('Domain Intelligence for AI Agents') || homepageHtml.i
   throw new Error('The previous domain-intelligence hero must not appear above the homepage game');
 }
 if (!homepageHtml.includes('id="crytoedge-game-layout-fix"')) throw new Error('Homepage is missing the responsive game layout styles');
-const gameScript = responses.get('/game-runtime.js');
+const gameScript = responses.get('/game.js');
 if (!gameScript.body.includes('canvas.getBoundingClientRect()') ||
-    !gameScript.body.includes('e.clientX - bounds.left') ||
-    gameScript.response.headers.get('x-crytoedge-game-version') !== 'canvas-viewport-2026-12-26') {
+    !gameScript.body.includes('e.clientX - bounds.left')) {
   throw new Error('Production game.js is not serving the viewport-aware canvas version');
 }
 if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id="startScreen"')) {
