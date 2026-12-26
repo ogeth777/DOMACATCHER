@@ -49,8 +49,9 @@
   function showConsentBanner() {
     if (localStorage.getItem(CONSENT_KEY)) return;
     const style=document.createElement("style");
+    style.id="doma-consent-style";
     style.textContent=".doma-consent{position:fixed;z-index:2000;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:14px 16px;border:1px solid #31546b;border-radius:13px;background:#080e1c;box-shadow:0 12px 40px #000b;color:#e8f4ff;font:13px/1.45 system-ui,sans-serif;display:flex;align-items:center;gap:14px;justify-content:space-between}.doma-consent p{margin:0;color:#aab8ca}.doma-consent-actions{display:flex;gap:8px;flex:none}.doma-consent button{border:1px solid #31546b;border-radius:8px;background:#101b2c;color:#e8faff;padding:8px 11px;font-weight:700;cursor:pointer}.doma-consent button.primary{background:#00cfe8;color:#06111b;border-color:#00cfe8}@media(max-width:620px){.doma-consent{align-items:stretch;flex-direction:column}.doma-consent-actions{justify-content:flex-end}}";
-    document.head.appendChild(style);
+    if(!document.getElementById(style.id)) document.head.appendChild(style);
     const banner=document.createElement("section");
     banner.className="doma-consent";
     banner.setAttribute("role","dialog");
@@ -71,6 +72,11 @@
     if (localStorage.getItem(CONSENT_KEY) === "accepted") startTracking();
     else showConsentBanner();
   }
+  window.manageDomaAnalyticsConsent = () => {
+    localStorage.removeItem(CONSENT_KEY);
+    document.querySelector(".doma-consent")?.remove();
+    if (navigator.doNotTrack !== "1") showConsentBanner();
+  };
   document.addEventListener("click",event=>{
     const link=event.target.closest && event.target.closest("a[href]");
     if(!link)return;
