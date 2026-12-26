@@ -14,13 +14,18 @@
       </nav>
     </div>`;
   const place = () => {
-    if (document.querySelector('.ce-global-nav')) return;
-    document.body.insertBefore(nav, document.body.firstChild);
+    if (!document.querySelector('.ce-global-nav')) document.body.insertBefore(nav, document.body.firstChild);
     document.querySelectorAll('body header:not(.ce-global-nav)').forEach(header => {
       if (!header.querySelector('nav')) return;
       if (header.querySelector('h1,h2')) header.querySelector('nav').hidden = true;
       else header.hidden = true;
     });
+    const path = window.location.pathname || '/';
+    document.querySelectorAll('.ce-nav-group').forEach(group => {
+      const active = [...group.querySelectorAll('a')].some(link => new URL(link.href, window.location.href).pathname === path);
+      if (active) group.classList.add('is-active');
+    });
+    if (path === '/') document.querySelector('.ce-nav-play')?.classList.add('is-active');
   };
   if (document.body) place();
   else document.addEventListener('DOMContentLoaded', place, {once:true});
