@@ -344,7 +344,7 @@ assert.ok(domainWatchlistPage.includes('baselineForNextRun'));
 assert.ok(domainWatchlistSource.includes('export function compareDomainSnapshots'));
 assert.ok(agentSitemap.includes('/domain-watchlist.html'));
 assert.ok(sitemap.includes('/domain-watchlist.html'));
-assert.ok(api.includes("version: '1.5.1'"));
+assert.ok(api.includes("version: '1.6.0'"));
 assert.equal(domainApiContract.mcp.version, '1.6.0');
 assert.equal(domainApiContract.mcp.tools.length, 5);
 assert.ok(domainApiContract.mcp.tools.some((tool) => tool.name === 'monitor_domain_changes'));
@@ -395,6 +395,13 @@ try {
 }
 assert.ok(smokeTest.includes('lookup_domain_dns'));
 assert.ok(smokeTest.includes('audit_domain_dns_security'));
+const inlineWatchlistScripts = [...domainWatchlistPage.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1]) && !/application\/ld\+json/i.test(match[1]));
+assert.equal(inlineWatchlistScripts.length, 1, 'Domain Watchlist should have one executable inline script');
+for (const [index, match] of inlineWatchlistScripts.entries()) {
+  assert.doesNotThrow(() => new Function(match[2]), 'Domain Watchlist inline script ' + (index + 1) + ' must parse');
+}
+
 const stableDomainSnapshot = {
   dns: { recordSets: [{ type: 'A', status: 'NOERROR', statusCode: 0, dnssecValidated: true, records: ['192.0.2.1'] }] },
   rdap: { found: true, registeredName: 'EXAMPLE.COM', statuses: ['active'], events: [{ action: 'registration', date: '1995-08-14T04:00:00Z' }], nameservers: ['NS1.EXAMPLE.COM'], dnssec: true }
