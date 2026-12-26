@@ -1,4 +1,6 @@
-# DOMA CATCHER
+# CrytoEdge — Domain Intelligence for AI Agents
+
+CrytoEdge helps AI agents research public DNS/RDAP evidence, audit domain security and monitor real changes across visits. DOMA CATCHER is a separate browser game within the platform.
 
 AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated crawler index for both installable Skills, machine-readable manifests, MCP discovery descriptors, OpenAPI contracts and the Knowledge Vault index.
 
