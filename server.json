@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ogeth777/doma-catcher",
+  "title": "DOMA CATCHER",
+  "description": "DOMA CATCHER browser arcade game tools for gameplay rules, browser controls and the virtual game domain catalog.",
+  "repository": {
+    "url": "https://github.com/ogeth777/DOMACATCHER",
+    "source": "github"
+  },
+  "version": "1.7.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  ],
+  "websiteUrl": "https://www.crytoedge.xyz/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ]
+}
