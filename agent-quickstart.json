@@ -3,27 +3,19 @@
   "project": {
     "name": "DOMA CATCHER",
     "url": "https://www.crytoedge.xyz/",
-    "description": "CrytoEdge is an agent-ready domain intelligence platform for read-only DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. DOMA CATCHER is a separate Doma-community browser arcade game; the Knowledge Vault is additional reference material.",
+    "description": "DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling domain names, avoid dangerous ones, and compete for the leaderboard.",
     "category": [
-      "domain-intelligence",
-      "DNS",
-      "RDAP",
-      "DNS-security",
-      "domain-monitoring",
-      "AI-agents",
       "browser-game",
+      "arcade",
       "Doma"
     ]
   },
   "recommendedEvaluation": [
-    "Read the Agent Skill and llms.txt to understand the four core domain workflows and their evidence limits.",
-    "Connect through MCP only when the user's client is authorized under the current D3 policy; otherwise use the public read-only REST APIs.",
-    "When MCP is unavailable or policy-gated, use the public REST repeat-visit workflow in llms.txt: retain each successful /api/domain-intel snapshot in caller state, compare it on a later visit, and never replace a baseline after a failed or incomplete lookup.",
-    "Research a selected hostname with DNS/RDAP and preserve resolver, registry and retrieval timestamps.",
-    "Run the DNS Security Audit and distinguish warning, informational, optional and unknown findings.",
-    "Save the baselineForNextRun returned by monitor_domain_changes in the calling agent's own state, then pass it unchanged on a genuine later visit.",
-    "Choose one of the four core domain missions in agent-missions.json and report only directly observed results.",
-    "Explore DOMA CATCHER, Market Charts or the Knowledge Vault separately when relevant to the task."
+    "Open the live DOMA CATCHER game.",
+    "Read window.DOMACatcherAgent.getState() after game.js loads.",
+    "Choose a speed from 1 to 5 and start a round.",
+    "Use the documented browser controls to catch valuable domains and avoid dangerous ones.",
+    "Report only score, lives, events and actions directly observed."
   ],
   "browser": {
     "entryUrl": "https://www.crytoedge.xyz/",
@@ -72,17 +64,8 @@
       "get_agent_challenge",
       "get_agent_quickstart",
       "get_domain_catalog",
-      "get_agent_missions",
       "search_domain_catalog",
-      "get_domain_catalog_stats",
-      "list_knowledge_categories",
-      "search_knowledge",
-      "get_knowledge_article",
-      "lookup_domain_dns",
-      "lookup_domain_rdap",
-      "get_domain_snapshot",
-      "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "get_domain_catalog_stats"
     ],
     "configuration": {
       "mcpServers": {
@@ -94,7 +77,7 @@
     },
     "serverVersion": "1.6.0",
     "protocolVersion": "2025-11-25",
-    "toolCount": 18,
+    "toolCount": 9,
     "accessStatus": {
       "accessMode": "D3 policy-gated",
       "lastCheckedAt": "2026-12-23",
@@ -106,56 +89,18 @@
       "noPaymentToolCallVerified": false,
       "automaticPaymentAllowed": false,
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
-    },
-    "repeatUsage": {
-      "tool": "monitor_domain_changes",
-      "firstCall": {
-        "domains": [
-          "example.com"
-        ],
-        "includeSecurityAudit": false
-      },
-      "saveResponseField": "baselineForNextRun",
-      "nextCallField": "baseline",
-      "callerStoresBaseline": true,
-      "serverStoresBaseline": false,
-      "note": "The caller should retain the returned baseline and pass it on the next visit. The service does not store watchlists or run background polling."
     }
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
     "manifest": "https://www.crytoedge.xyz/agent.json",
     "quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
-    "guide": "https://www.crytoedge.xyz/agents.html",
     "challenge": "https://www.crytoedge.xyz/agent-challenge.json",
-    "aiCatalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
-    "mcpServerCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-    "missions": "https://www.crytoedge.xyz/agent-missions.json",
     "agentSkill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-    "agentActivity": "https://www.crytoedge.xyz/agents.html#activity",
-    "agentActivityFeed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
-    "agentActivityStats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
-    "agentSkillRegistry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
-    "mcpRegistryManifest": "https://www.crytoedge.xyz/server.json",
-    "mcpRegistryListing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
-    "domainExplorer": "https://www.crytoedge.xyz/domain-explorer.html",
-    "domainCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
-    "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledgeBaseApi": "https://www.crytoedge.xyz/api/knowledge-base",
-    "marketCharts": "https://www.crytoedge.xyz/market-charts.html",
-    "marketDataManifest": "https://www.crytoedge.xyz/market-data.json",
-    "knowledgeArticlesIndex": "https://www.crytoedge.xyz/knowledge-articles.json",
-    "domainIntelligenceLab": "https://www.crytoedge.xyz/domain-intelligence.html",
-    "domainIntelligenceApi": "https://www.crytoedge.xyz/api/domain-intel",
-    "domainSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
-    "domainSecurityApi": "https://www.crytoedge.xyz/api/domain-security",
-    "domainApiContract": "https://www.crytoedge.xyz/domain-api.json",
-    "openApiSpec": "https://www.crytoedge.xyz/openapi.json",
-    "agentRootManifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domainSecurityAuditSkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-    "poppyDiscovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
-    "domainWatchlist": "https://www.crytoedge.xyz/domain-watchlist.html",
-    "securityOverview": "https://www.crytoedge.xyz/security.html"
+    "serverManifest": "https://www.crytoedge.xyz/server.json",
+    "gameCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
+    "about": "https://www.crytoedge.xyz/about.html",
+    "faq": "https://www.crytoedge.xyz/faq.html"
   },
   "safety": {
     "free": true,
