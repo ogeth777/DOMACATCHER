@@ -122,7 +122,7 @@ if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id=
   throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
 }
 const hubHtml = responses.get('/agents.html').body;
-for (const phrase of ['Research a domain', 'Audit domain security', 'Monitor changes', 'Play DOMA CATCHER', 'monitor_domain_changes', 'baselineForNextRun']) {
+for (const phrase of ['Research a domain', 'Audit domain security', 'Monitor Domain Changes', 'Play DOMA CATCHER', 'monitor_domain_changes', 'baselineForNextRun']) {
   if (!hubHtml.includes(phrase)) throw new Error('Agent Hub is missing a core repeat-visit workflow: ' + phrase);
 }
 if (hubHtml.indexOf('id="domain-intelligence"') > hubHtml.indexOf('id="domain-watchlist"') ||
