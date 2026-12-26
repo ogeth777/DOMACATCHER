@@ -145,6 +145,11 @@ assert.ok(index.includes('#startScreen.overlay-screen.active'), 'Start screen mu
 assert.ok(index.includes('#game-container{position:relative'), 'Game container must own the available viewport space');
 assert.ok(game.includes('canvas.getBoundingClientRect()'), 'Canvas sizing must use the actual game viewport, not the browser window');
 assert.ok(game.includes('e.clientX - bounds.left'), 'Pointer controls must account for the canvas horizontal offset');
+assert.ok(!index.includes('aiPilotHudBtn') && !index.includes('aiPlayBtn'), 'AI Pilot UI must be removed from the game');
+assert.ok(!/aiPilot|startAiPilot|stopAiPilot|getAiPilotStatus|AI PILOT|LET AI PLAY/i.test(game), 'AI Pilot implementation and browser API must be removed');
+assert.ok(!quickstart.browser.aiPilot, 'Agent quickstart must not advertise AI Pilot');
+assert.ok(!skill.includes('startAiPilot') && !skill.includes('AI PILOT'), 'Game skill must document explicit manual/agent controls only');
+assert.ok(!api.includes('startAiPilot') && !api.includes('getAiPilotStatus'), 'MCP quickstart must not advertise removed AI Pilot methods');
 assert.ok(faq.includes('Does DOMA CATCHER provide an MCP server for AI agents?'));
 assert.ok(faq.includes('Can AI agents play DOMA CATCHER through MCP?'));
 assert.ok(serverManifest.description.length <= 100);
