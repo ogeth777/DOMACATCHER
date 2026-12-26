@@ -60,3 +60,48 @@ body:not(:has(#game-container)) header:not(.ce-global-nav):has(nav){display:none
 @media(max-width:760px){.ce-global-nav{height:94px;min-height:94px}.ce-nav-shell{width:calc(100% - 24px);flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 0}.ce-global-brand{font-size:11px;gap:8px}.ce-global-brand img{width:29px;height:29px;border-radius:9px}.ce-global-links{width:100%;justify-content:flex-start;gap:5px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;white-space:nowrap;padding-bottom:1px}.ce-global-links::-webkit-scrollbar{display:none}.ce-nav-group>summary{min-height:34px;padding:6px 8px;font-size:11px}.ce-nav-menu{position:fixed;top:91px;left:12px;right:12px;min-width:0;max-height:70vh;overflow:auto}.ce-nav-play{min-height:34px;padding:0 10px;font-size:10px}body:has(#game-container) .ce-global-nav{flex-basis:94px}}
 @media(max-width:480px){main,.wrap,.container,.page-shell{width:calc(100% - 28px)}.ce-nav-group>summary{font-size:10px;padding:6px}.ce-nav-play{font-size:9px;padding:0 8px}.hero{padding:20px!important;border-radius:17px!important}.panel,.item,.notice,.reader,.content-section{padding:17px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* Homepage game HUD: four matching glass tiles with aligned control heights. */
+body:has(#game-container) .stats-panel{
+ display:flex;align-items:stretch;justify-content:center;gap:9px;
+ left:50%;width:max-content;max-width:calc(100% - 28px);
+ padding:8px;border:1px solid rgba(145,174,220,.19);border-radius:16px;
+ background:rgba(7,15,31,.82);box-shadow:0 16px 42px rgba(0,0,0,.24),0 0 24px rgba(34,211,238,.055);
+ backdrop-filter:blur(20px);
+}
+body:has(#game-container) .stats-panel .stat-box,
+body:has(#game-container) .stats-panel .mini-cyber-btn{
+ height:62px;min-height:62px;align-self:stretch;border-radius:12px!important;
+}
+body:has(#game-container) .stats-panel .stat-box{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ min-width:118px;padding:8px 14px;border:1px solid rgba(135,168,214,.14);
+ border-bottom:2px solid rgba(34,211,238,.56);
+ background:linear-gradient(145deg,rgba(23,39,68,.88),rgba(10,19,37,.9));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+body:has(#game-container) .stats-panel .stat-box .label{font-size:9px;letter-spacing:.13em;color:#a8b8d0}
+body:has(#game-container) .stats-panel .stat-box .value{font-size:21px;margin-top:3px}
+body:has(#game-container) .stats-panel .mini-cyber-btn{
+ display:flex;align-items:center;justify-content:center;min-width:110px;padding:0 14px;
+ border:1px solid rgba(135,168,214,.2)!important;
+ background:linear-gradient(145deg,rgba(23,39,68,.9),rgba(10,19,37,.94))!important;
+ color:#dcecff!important;font-size:10px;font-weight:700;letter-spacing:.06em;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+body:has(#game-container) .stats-panel .quick-leaderboard-btn{
+ border-color:rgba(139,92,246,.38)!important;
+ background:linear-gradient(145deg,rgba(56,42,99,.42),rgba(14,22,44,.95))!important;
+}
+body:has(#game-container) #startScreen.overlay-screen.active{
+ border-color:rgba(34,211,238,.36);
+ box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.10),0 0 44px rgba(34,211,238,.10),inset 0 1px 0 rgba(255,255,255,.07);
+}
+body:has(#game-container) #startScreen h1.glitch{text-shadow:0 0 24px rgba(34,211,238,.16)}
+body:has(#game-container) #startScreen #startBtn{min-height:54px;font-size:13px;letter-spacing:.055em}
+@media(max-width:600px){
+ body:has(#game-container) .stats-panel{gap:5px;width:calc(100% - 16px);padding:5px}
+ body:has(#game-container) .stats-panel .stat-box,body:has(#game-container) .stats-panel .mini-cyber-btn{height:52px;min-height:52px}
+ body:has(#game-container) .stats-panel .stat-box{min-width:0;flex:1;padding:5px 6px}
+ body:has(#game-container) .stats-panel .mini-cyber-btn{min-width:42px;padding:0 7px;font-size:8px}
+ body:has(#game-container) .stats-panel .quick-leaderboard-btn{min-width:42px}
+}
