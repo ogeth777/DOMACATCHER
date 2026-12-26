@@ -209,7 +209,8 @@ if (quickstart.mcp?.accessStatus?.accessMode !== 'D3 policy-gated' ||
     quickstart.mcp?.accessStatus?.automaticPaymentAllowed !== false) {
   throw new Error('agent-quickstart.json has inconsistent MCP access metadata');
 }
-if (quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-known/agentroot.json' ||
+if (quickstart.machineReadableResources?.securityOverview !== base + '/security.html' ||
+    quickstart.machineReadableResources?.agentRootManifest !== base + '/.well-known/agentroot.json' ||
     quickstart.machineReadableResources?.domainSecurityAuditSkill !== base + '/skills/domain-security-audit/SKILL.md') {
   throw new Error('agent quickstart does not link the AgentRoot manifest and DNS audit Skill');
 }
