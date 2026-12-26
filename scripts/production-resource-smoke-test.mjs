@@ -27,6 +27,7 @@ const required = [
   '/server.json',
   '/skills/doma-catcher/SKILL.md',
   '/skills/domain-security-audit/SKILL.md',
+  '/game.js',
   '/robots.txt',
   '/sitemap.xml',
   '/agent-sitemap.xml',
@@ -115,8 +116,19 @@ for (const path of corePages) {
 }
 
 const homepageHtml = responses.get('/').body;
-for (const phrase of ['Domain Intelligence for AI Agents', 'Research', 'Security', 'Monitor', 'Domain Watchlist', 'DOMA CATCHER']) {
-  if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the primary CrytoEdge experience: ' + phrase);
+for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING', 'LET AI PLAY FOR ME']) {
+  if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the game-first experience or top navigation item: ' + phrase);
+}
+const homepageBody = homepageHtml.replace(/<head[\s\S]*?<\/head>/i, ' ');
+if (homepageBody.includes('Domain Intelligence for AI Agents') || homepageHtml.includes('ce-home-hero')) {
+  throw new Error('The previous domain-intelligence hero must not appear above the homepage game');
+}
+if (!homepageHtml.includes('id="crytoedge-game-layout-fix"')) throw new Error('Homepage is missing the responsive game layout styles');
+const gameScript = responses.get('/game.js');
+if (!gameScript.body.includes('canvas.getBoundingClientRect()') ||
+    !gameScript.body.includes('e.clientX - bounds.left') ||
+    gameScript.response.headers.get('x-crytoedge-game-version') !== 'canvas-viewport-2026-12-26') {
+  throw new Error('Production game.js is not serving the viewport-aware canvas version');
 }
 if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id="startScreen"')) {
   throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
