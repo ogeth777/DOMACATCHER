@@ -75,6 +75,7 @@ export function compareDomainSnapshots(previous, current) {
 
   for (const [area, key] of [
     ['rdap_registration', 'found'],
+    ['rdap_registered_name', 'registeredName'],
     ['rdap_statuses', 'statuses'],
     ['rdap_events', 'events'],
     ['nameservers', 'nameservers'],
