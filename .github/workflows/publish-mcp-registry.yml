@@ -6,8 +6,6 @@ on:
     paths:
       - "server.json"
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * *"
 
 permissions:
   contents: read
@@ -35,24 +33,19 @@ jobs:
       - name: Validate Agent Hub and machine-readable resources
         run: node scripts/site-integrity-test.mjs
 
-      - name: Wait until production MCP matches server.json
+      - name: Check production MCP descriptor once
         shell: bash
         run: |
           EXPECTED_VERSION="$(node -p "require('./server.json').version")"
-          for attempt in $(seq 1 36); do
-            STATUS="$(curl -sS -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
-            ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
-            if [ "$STATUS" = "200" ] && [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ]; then
-              echo "Production MCP descriptor is serving $EXPECTED_VERSION."
-              echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "Waiting for production MCP version $EXPECTED_VERSION (attempt $attempt/36; HTTP $STATUS; current ${ACTUAL_VERSION:-unknown})."
-            sleep 10
-          done
-          echo "Production MCP did not reach expected version $EXPECTED_VERSION."
-          cat /tmp/doma-mcp-version.json || true
-          exit 1
+          STATUS="$(curl --max-time 12 -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+          ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
+          if [ "$STATUS" != "200" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+            echo "MCP descriptor unavailable or stale (HTTP $STATUS; expected $EXPECTED_VERSION; received ${ACTUAL_VERSION:-unknown})."
+            cat /tmp/doma-mcp-version.json || true
+            exit 1
+          fi
+          echo "Production MCP descriptor is serving $EXPECTED_VERSION."
+          echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
 
       - name: Smoke-test the canonical production MCP endpoint
         env:
