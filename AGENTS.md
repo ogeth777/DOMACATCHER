@@ -20,7 +20,7 @@ Do not confuse this repository with other projects or domains.
 - Free access claims apply to gameplay only: the browser game does not require an account, wallet, signature or payment.
 - MCP access is a separate service protected by D3 policy. Production access may return HTTP 402 or a payment handoff; do not claim it is free or universally available. Verify the live response before documenting access status.
 - If MCP returns HTTP 402, stop and ask the human. Never follow `payUrl`, `fetchUrl` or `d3pay_handoff` links, sign, or pay automatically.
-- The 17-tool MCP implementation has passed full production CI initialize, tools/list and tool-call smoke tests using the explicit `x-doma-test-client` marker. Production resource checks cover the Agent Hub, public APIs, crawler headers, MCP discovery descriptors and three active AgentRoot records. These test-client checks validate the deployed path but do not prove that an unaffiliated client can use MCP without a D3 policy decision.
+- The 18-tool MCP implementation has passed full production CI initialize, tools/list and tool-call smoke tests using the explicit `x-doma-test-client` marker. Production resource checks cover the Agent Hub, public APIs, crawler headers, MCP discovery descriptors and three active AgentRoot records. These test-client checks validate the deployed path but do not prove that an unaffiliated client can use MCP without a D3 policy decision.
 
 ## Agent interfaces
 
