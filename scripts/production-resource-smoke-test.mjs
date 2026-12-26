@@ -82,7 +82,7 @@ if ((sitemapText.match(/<loc>/g) || []).length !== 24) throw new Error('Main sit
 for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html']) {
   const url = base + path;
   const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
-  const expectedLastmod = path === '/domain-watchlist.html' ? '2026-12-26' : '2026-12-24';
+  const expectedLastmod = ['/', '/about.html', '/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-26' : '2026-12-24';
   if (!entry?.includes('<lastmod>' + expectedLastmod + '</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
 }
 const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'].map(async userAgent => {
@@ -114,6 +114,22 @@ for (const path of corePages) {
   seenDescriptions.add(description);
 }
 
+const homepageHtml = responses.get('/').body;
+for (const phrase of ['Domain Intelligence for AI Agents', 'Research', 'Security', 'Monitor', 'Domain Watchlist', 'DOMA CATCHER']) {
+  if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the primary CrytoEdge experience: ' + phrase);
+}
+if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id="startScreen"')) {
+  throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
+}
+const hubHtml = responses.get('/agents.html').body;
+for (const phrase of ['Research a domain', 'Audit domain security', 'Monitor changes', 'Play DOMA CATCHER', 'monitor_domain_changes', 'baselineForNextRun']) {
+  if (!hubHtml.includes(phrase)) throw new Error('Agent Hub is missing a core repeat-visit workflow: ' + phrase);
+}
+if (hubHtml.indexOf('id="domain-intelligence"') > hubHtml.indexOf('id="domain-watchlist"') ||
+    hubHtml.indexOf('id="domain-watchlist"') > hubHtml.indexOf('id="missions"') ||
+    hubHtml.indexOf('id="missions"') > hubHtml.indexOf('id="knowledge-vault"')) {
+  throw new Error('Agent Hub primary sections are not ordered by the intended agent workflow');
+}
 const llmsText = responses.get('/llms.txt');
 if (!llmsText.body.includes('live production endpoint') ||
     !llmsText.body.includes('calls without session IDs') ||
