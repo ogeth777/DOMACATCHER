@@ -372,7 +372,7 @@ assert.ok(agents.includes('lookup_domain_dns'));
 assert.ok(agents.includes('audit_domain_dns_security'));
 assert.ok(index.includes('href="/domain-intelligence.html"'));
 assert.ok(index.includes('href="/domain-watchlist.html"'));
-assert.ok(index.includes('<strong>Domain Watchlist</strong>'));
+assert.ok(index.includes('<strong>Domain Watchlist · Return Here</strong>'));
 assert.ok(index.includes('href="/domain-security.html"'));
 assert.ok(sitemap.includes('/domain-intelligence.html'));
 assert.ok(sitemap.includes('/domain-security.html'));
