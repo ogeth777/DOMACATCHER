@@ -148,16 +148,34 @@ export async function monitorDomainChanges(payload) {
 
   const previousByDomain = new Map();
   for (const item of baseline) {
+    const validStringList = (value) => Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+    const validNullableString = (value) => value === null || typeof value === 'string';
+    const validDnsSets = Array.isArray(item?.dns?.recordSets) && item.dns.recordSets.every((set) =>
+      set && typeof set === 'object' &&
+      typeof set.type === 'string' &&
+      typeof set.status === 'string' &&
+      typeof set.dnssecValidated === 'boolean' &&
+      Array.isArray(set.records) &&
+      set.records.every((record) => record && typeof record.name === 'string' && typeof record.data === 'string')
+    );
+    const validEvents = Array.isArray(item?.rdap?.events) && item.rdap.events.every((event) =>
+      event && typeof event.action === 'string' && validNullableString(event.date)
+    );
     if (!item || typeof item !== 'object' || Array.isArray(item) ||
         item.version !== 1 || !normalizeKey(item.domain) ||
         typeof item.checkedAt !== 'string' ||
-        !item.dns || typeof item.dns !== 'object' || !Array.isArray(item.dns.recordSets) ||
+        !item.dns || typeof item.dns !== 'object' ||
+        !validNullableString(item.dns.resolver) || !validDnsSets ||
         !item.rdap || typeof item.rdap !== 'object' ||
         typeof item.rdap.found !== 'boolean' ||
-        !Array.isArray(item.rdap.statuses) ||
-        !Array.isArray(item.rdap.nameservers) ||
-        !Array.isArray(item.rdap.events)) {
-      throw new TypeError('Each baseline item must be a version 1 DNS/RDAP snapshot returned by this service.');
+        !validNullableString(item.rdap.registeredName) ||
+        !validStringList(item.rdap.statuses) ||
+        !validStringList(item.rdap.nameservers) ||
+        !(item.rdap.dnssec === null || typeof item.rdap.dnssec === 'boolean') ||
+        !validEvents ||
+        !validNullableString(item.rdap.source) ||
+        !validNullableString(item.rdap.rdapServer)) {
+      throw new TypeError('Each baseline item must be a complete version 1 DNS/RDAP snapshot returned by this service.');
     }
     const key = normalizeKey(item.domain);
     if (previousByDomain.has(key)) {
