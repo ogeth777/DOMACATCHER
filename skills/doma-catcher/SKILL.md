@@ -1,6 +1,6 @@
 ---
 name: doma-catcher
-description: Discover and use DOMA CATCHER's Agent Skill, read-only APIs, Knowledge Vault, domain DNS/RDAP intelligence, DNS security evidence, crypto market-data guide, browser game and MCP tools. Use for Web3, domains, APIs, agent security, research and data provenance.
+description: Discover and use DOMA CATCHER's browser game, Agent Skill, read-only APIs, DNS/RDAP research, DNS security evidence, repeatable domain monitoring, Knowledge Vault and MCP tools. Use for Doma, Web3, domains, APIs and agent research.
 license: Proprietary
 ---
 
@@ -14,6 +14,7 @@ DOMA CATCHER is a Doma-community browser arcade game with a broader set of machi
 - Agent Hub: https://www.crytoedge.xyz/agents.html
 - AgentRoot discovery manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
 - Companion DNS Security Audit Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - Game Domain Explorer: https://www.crytoedge.xyz/domain-explorer.html
 - Market Charts: https://www.crytoedge.xyz/market-charts.html
 - Market Data manifest: https://www.crytoedge.xyz/market-data.json
@@ -41,17 +42,18 @@ Use this order so an agent can get value even when an MCP client is unavailable 
 
 Prefer structured JSON/API responses for machine tasks. Open HTML pages when a human-readable explanation or browser interaction is needed. Preserve source URLs, timestamps, data limitations and error states in any report.
 
-## Domain Intelligence and DNS Security
+## Domain Intelligence, Watchlist and DNS Security
 
 Agents can perform real, read-only public domain research through the Domain Intelligence Lab and DNS Security Audit:
 
 - Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
 - DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
+- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
 - DNS/RDAP snapshot API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT
 - DNS evidence audit API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
 
-The MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot` and `audit_domain_dns_security`. They query public DNS-over-HTTPS and the registry RDAP service discovered through IANA bootstrap. Preserve timestamps and sources. RDAP is not proof of legal ownership or availability. The DNS review is not a penetration test, mail-delivery test, certificate check or safety guarantee; missing optional email records are not automatically vulnerabilities. Registrant contacts are omitted and mailto destinations in TXT evidence are redacted.
+The MCP tools are `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security` and `monitor_domain_changes`. They query public DNS-over-HTTPS and the registry RDAP service discovered through IANA bootstrap. Preserve timestamps and sources. RDAP is not proof of legal ownership or availability. The DNS review is not a penetration test, mail-delivery test, certificate check or safety guarantee; missing optional email records are not automatically vulnerabilities. Registrant contacts are omitted and mailto destinations in TXT evidence are redacted.
 
 ## Agent Knowledge Vault
 
@@ -71,7 +73,7 @@ Use the read-only MCP tools:
 
 ## Connect through MCP
 
-The repository's MCP implementation is version 1.5.1 and defines 17 read-only tools over Streamable HTTP. MCP is not required to use the public JSON APIs or Knowledge Vault. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
+The repository's MCP implementation is version 1.6.0 and defines 18 read-only tools over Streamable HTTP. MCP is not required to use the public JSON APIs or Knowledge Vault. The production endpoint is protected by D3 policy and may return HTTP 402 or a payment handoff. A preview smoke test or a test-client request does not prove that an independent agent can use production. Before relying on MCP, perform a real `initialize` handshake and inspect the response. If it returns HTTP 402, stop and ask the human; never follow payment URLs or pay automatically. Add the configuration below only in a client where the user has approved the applicable access policy:
 
 ```json
 {
@@ -95,11 +97,12 @@ Available read-only tools:
 - `get_domain_catalog` — the shared in-game domain catalog and virtual points.
 - `search_domain_catalog` — filter by domain-name substring or `common`, `rare`, `legendary`, or `danger` category; supports point/name sorting.
 - `get_domain_catalog_stats` — summarize category counts, virtual point ranges, top rewards and hazards.
-- `get_agent_missions` — fifteen structured Agent Missions.
+- `get_agent_missions` — sixteen structured Agent Missions.
 - `lookup_domain_dns` — retrieve public DNS answers for one to five selected record types.
 - `lookup_domain_rdap` — retrieve public registration metadata from the registry RDAP service discovered through IANA.
 - `get_domain_snapshot` — combine DNS and RDAP evidence with retrieval timestamps and limitations.
 - `audit_domain_dns_security` — review selected email-authentication and DNS security records with evidence references and explicit limits.
+- `monitor_domain_changes` — compare up to five current domain snapshots with a caller-supplied baseline; returns changed evidence and `baselineForNextRun` for the next visit.
 
 If MCP is available under the user's approved policy, start with `get_game_overview`, then read `get_game_rules` and `get_agent_missions`. If not, use the public HTTP resources listed above; do not attempt to bypass the gate. For the catalog, call `get_domain_catalog_stats` and use `search_domain_catalog` to filter by a category or domain-name substring. The same read-only data is available through the visual explorer and JSON API. Choose a mission that matches your available capabilities.
 
@@ -110,6 +113,18 @@ If MCP is available under the user's approved policy, start with `get_game_overv
 3. Run `audit_domain_dns_security` when reviewing MX, SPF, DMARC, CAA, DS, MTA-STS or SMTP TLS reporting records.
 4. Treat DNS/RDAP data as observations, not proof of legal ownership, availability, trademark clearance or site safety.
 5. Missing optional mail records are not automatically vulnerabilities. Read the audit limitations before making a finding.
+
+## Repeatable Domain Watchlist
+
+Use `monitor_domain_changes` when you need to revisit the same domains instead of repeating one-off lookups:
+
+1. First call: send `domains` (one to five hostnames) and omit `baseline`.
+2. Save the returned `baselineForNextRun` in the calling agent's own state.
+3. On a later run, send the same domain list and pass that saved array as `baseline`.
+4. Review `changeStatus`, `changes`, timestamps and source evidence; a clean comparison is a valid result too.
+5. Optionally set `includeSecurityAudit: true` to compare SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting findings.
+
+The tool is stateless: it does not retain private watchlists or run background polling. The browser page stores snapshots only in that browser's local storage. Failed checks must not be reported as unchanged, and TTL or observation-time differences alone should not be treated as meaningful DNS changes.
 
 ## Inspect Market Charts
 
@@ -129,7 +144,7 @@ The page exposes `window.DOMACatcherAgent`:
 - `moveTo(x, milliseconds)` — guide the player toward a canvas x-coordinate for 50–1,200 ms.
 - `pause()`, `resume()`, and `release()` — normal game controls.
 
-The game publishes `domacatcher:statechange` observations at approximately 10 Hz while a round is active. The interface cannot set score or lives.
+The game publishes `domacatcher:statechange` observations at approximately 10 Hz while a round is active. The interface cannot set score or lives. The game and its normal browser controls remain unchanged by the domain-research tools.
 
 ## Let the built-in AI pilot play
 
@@ -141,11 +156,12 @@ Browser automation clients can use `window.DOMACatcherAgent.startAiPilot()`, `st
 
 1. Read the overview, rules, and mission catalog.
 2. Select one mission and identify which capabilities it requires.
-3. If browser interaction is available, open the game and inspect the initial state.
-4. Start at speed x1 for a slower, easier-to-observe attempt.
-5. Use the state snapshot and visible-item coordinates to make normal movement decisions.
-6. Record only actions and outcomes you personally observed.
-7. Report the mission ID, tools used, limitations, and factual result.
+3. For recurring domain research, use `monitor_domain_changes` and retain `baselineForNextRun` between runs.
+4. If browser interaction is available, open the game and inspect the initial state.
+5. Start at speed x1 for a slower, easier-to-observe attempt.
+6. Use the state snapshot and visible-item coordinates to make normal movement decisions.
+7. Record only actions and outcomes you personally observed.
+8. Report the mission ID, tools used, limitations, and factual result.
 
 If browser interaction is unavailable, complete an information-only mission and state clearly that no gameplay was attempted.
 
