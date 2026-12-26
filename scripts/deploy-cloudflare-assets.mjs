@@ -53,8 +53,8 @@ function isWorkerRuntimePath(path) {
 }
 
 async function buildAssets() {
-  const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
-    .split("\0").filter(Boolean);
+  const tracked = execFileSync("git", ["ls-tree", "-r", "--name-only", "HEAD"], { encoding: "utf8" })
+    .split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
   const paths = tracked.filter(isPublicAsset).sort();
   const required = [
     "index.html",
