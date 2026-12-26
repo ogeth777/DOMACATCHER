@@ -494,7 +494,42 @@ function buildServer() {
             domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5),
             baseline: z.array(z.object({
                 domain: z.string().trim().min(1).max(253),
-                snapshot: z.any()
+                snapshot: z.object({
+                    dns: z.object({
+                        recordSets: z.array(z.object({
+                            type: z.enum(DNS_RECORD_TYPES),
+                            status: z.string(),
+                            statusCode: z.number().int().nullable(),
+                            dnssecValidated: z.boolean().nullable(),
+                            records: z.array(z.string())
+                        })).max(5)
+                    }),
+                    rdap: z.object({
+                        found: z.boolean().nullable(),
+                        registeredName: z.string().nullable(),
+                        statuses: z.array(z.string()),
+                        events: z.array(z.object({
+                            action: z.string(),
+                            date: z.string()
+                        })),
+                        nameservers: z.array(z.string()),
+                        dnssec: z.boolean().nullable()
+                    }),
+                    securityAudit: z.object({
+                        findings: z.array(z.object({
+                            id: z.string(),
+                            severity: z.string(),
+                            title: z.string(),
+                            detail: z.string()
+                        })),
+                        summary: z.object({
+                            pass: z.number(),
+                            warning: z.number(),
+                            info: z.number(),
+                            unknown: z.number()
+                        }).nullable()
+                    }).optional()
+                })
             })).max(5).optional(),
             recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional(),
             includeSecurityAudit: z.boolean().optional()
