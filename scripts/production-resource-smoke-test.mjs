@@ -116,7 +116,7 @@ for (const path of corePages) {
 }
 
 const homepageHtml = responses.get('/').body;
-for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING', 'LET AI PLAY FOR ME']) {
+for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING']) {
   if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the game-first experience or top navigation item: ' + phrase);
 }
 const homepageBody = homepageHtml.replace(/<head[\s\S]*?<\/head>/i, ' ');
@@ -128,6 +128,12 @@ const gameScript = responses.get('/game.js');
 if (!gameScript.body.includes('canvas.getBoundingClientRect()') ||
     !gameScript.body.includes('e.clientX - bounds.left')) {
   throw new Error('Production game.js is not serving the viewport-aware canvas version');
+}
+if (/aiPilot|startAiPilot|stopAiPilot|getAiPilotStatus|AI PILOT|LET AI PLAY/i.test(gameScript.body) ||
+    /aiPilotHudBtn|aiPlayBtn|AI PILOT|LET AI PLAY/i.test(homepageHtml) ||
+    /startAiPilot|stopAiPilot|getAiPilotStatus|AI PILOT/i.test(responses.get('/agent-quickstart.json').body) ||
+    /startAiPilot|AI PILOT/i.test(responses.get('/skills/doma-catcher/SKILL.md').body)) {
+  throw new Error('The removed AI Pilot mode is still present in Production game assets or agent docs');
 }
 if (!homepageHtml.includes('id="game-container"') || !homepageHtml.includes('id="startScreen"')) {
   throw new Error('Homepage must retain the original DOMA CATCHER game container and start screen');
