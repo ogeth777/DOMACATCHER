@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { DOMAIN_TYPES, getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
 import { auditDomainDnsSecurity, DNS_RECORD_TYPES, isDomainInputError, lookupDomainDns } from '../domain-intelligence.js';
-import { compareDomainSnapshots } from '../domain-watchlist.js';
+import { compareDomainSnapshots, monitorDomainChanges } from '../domain-watchlist.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const parseJson = async (path) => JSON.parse(await read(path));
@@ -406,6 +406,11 @@ assert.ok(domainWatchlistPage.includes('baselineForNextRun'));
 assert.ok(domainWatchlistPage.includes('Baseline portability'));
 assert.ok(domainWatchlistPage.includes('Export baseline JSON'));
 assert.ok(domainWatchlistPage.includes('Import baseline JSON'));
+assert.ok(domainWatchlistPage.includes('renderSavedWatchlist(loadSaved(), { hydrateInput: true })'), 'Saved domains must be restored into the form on return visits');
+assert.ok(domainWatchlistPage.includes('Saved baselines are loaded from this browser when you return'));
+assert.ok(domainWatchlistPage.includes('MAX_DOMAINS = 5'));
+assert.ok(domainWatchlistPage.includes('renderSavedWatchlist(nextSaved)'), 'The visible saved list must refresh after successful checks');
+assert.ok(domainWatchlistPage.includes('previous?.securityAudit'), 'First-time optional security evidence must not be reported as a change');
 assert.ok(domainWatchlistPage.includes('RDAP registered name'));
 assert.ok(domainWatchlistSource.includes('export function compareDomainSnapshots'));
 assert.ok(domainWatchlistSource.includes('rdap_registered_name'));
@@ -479,6 +484,104 @@ const changedDomainSnapshot = {
   dns: { recordSets: [{ type: 'A', status: 'NOERROR', statusCode: 0, dnssecValidated: true, records: ['192.0.2.2'] }] }
 };
 assert.ok(compareDomainSnapshots(stableDomainSnapshot, changedDomainSnapshot).some((change) => change.area === 'dns_records'), 'Changed DNS records should be detected');
+
+assert.equal(
+  compareDomainSnapshots(stableDomainSnapshot, { ...stableDomainSnapshot, securityAudit: { findings: [], summary: { pass: 1, warning: 0, info: 0, unknown: 0 } } })
+    .some((change) => change.area === 'dns_security_findings'),
+  false,
+  'Enabling the optional security audit for the first time must create evidence, not a false change alert'
+);
+await assert.rejects(
+  monitorDomainChanges({ domains: ['example.com'], baseline: 'not-an-array' }),
+  /Baseline must be an array/,
+  'A malformed baseline container must be rejected before external lookups'
+);
+await assert.rejects(
+  monitorDomainChanges({ domains: ['example.com'], baseline: [{ domain: 'example.com', snapshot: { dns: { recordSets: [] }, rdap: {} } }] }),
+  /Invalid RDAP evidence/,
+  'A structurally incomplete baseline must not be mistaken for a previous snapshot'
+);
+await assert.rejects(
+  monitorDomainChanges({ domains: ['example.com'], baseline: [
+    { domain: 'example.com', snapshot: stableDomainSnapshot },
+    { domain: 'EXAMPLE.COM.', snapshot: stableDomainSnapshot }
+  ] }),
+  /duplicate domain entries/,
+  'Duplicate baseline domains must be rejected case-insensitively'
+);
+await assert.rejects(
+  monitorDomainChanges({ domains: ['example.com'], recordTypes: ['A', 'A'] }),
+  /unique supported DNS record types/,
+  'Duplicate DNS record types must be rejected'
+);
+
+const originalWatchlistFetch = globalThis.fetch;
+let watchedAddress = '203.0.113.10';
+let watchlistFetchFails = false;
+try {
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    if (url.hostname === 'cloudflare-dns.com') {
+      if (watchlistFetchFails) return new Response('temporary resolver failure', { status: 503 });
+      const type = url.searchParams.get('type');
+      const answer = type === 'A'
+        ? [{ name: 'example.com.', TTL: 120, data: watchedAddress }]
+        : [];
+      return new Response(JSON.stringify({ Status: 0, AD: true, Answer: answer }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/dns-json' }
+      });
+    }
+    if (url.hostname === 'data.iana.org') {
+      return new Response(JSON.stringify({ services: [[['com'], ['https://rdap.test/']]] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    if (url.hostname === 'rdap.test') {
+      return new Response(JSON.stringify({
+        ldhName: 'EXAMPLE.COM',
+        status: ['active'],
+        events: [{ eventAction: 'registration', eventDate: '1995-08-14T04:00:00Z' }],
+        nameservers: [{ ldhName: 'NS1.EXAMPLE.COM' }],
+        secureDNS: { delegationSigned: true }
+      }), { status: 200, headers: { 'Content-Type': 'application/rdap+json' } });
+    }
+    throw new Error('Unexpected mocked upstream URL: ' + url.href);
+  };
+
+  const firstWatch = await monitorDomainChanges({ domains: ['EXAMPLE.COM', 'example.com.'] });
+  assert.equal(firstWatch.domainsRequested, 1, 'Domain aliases differing only by case or trailing dot must be de-duplicated');
+  assert.equal(firstWatch.results[0].changeStatus, 'baseline_created');
+  assert.equal(firstWatch.baselineForNextRun.length, 1);
+  assert.equal(firstWatch.baselineForNextRun[0].domain, 'example.com');
+
+  const unchangedWatch = await monitorDomainChanges({
+    domains: ['example.com'],
+    baseline: firstWatch.baselineForNextRun
+  });
+  assert.equal(unchangedWatch.results[0].changeStatus, 'unchanged', 'A repeated identical snapshot must not create false changes');
+
+  watchedAddress = '203.0.113.11';
+  const changedWatch = await monitorDomainChanges({
+    domains: ['example.com'],
+    baseline: unchangedWatch.baselineForNextRun
+  });
+  assert.equal(changedWatch.results[0].changeStatus, 'changed');
+  assert.ok(changedWatch.results[0].changes.some((change) => change.area === 'dns_records'));
+  assert.equal(changedWatch.baselineForNextRun.length, 1, 'A successful comparison must produce the next baseline');
+
+  watchlistFetchFails = true;
+  const failedWatch = await monitorDomainChanges({
+    domains: ['example.com'],
+    baseline: changedWatch.baselineForNextRun
+  });
+  assert.equal(failedWatch.results[0].changeStatus, 'not_compared');
+  assert.deepEqual(failedWatch.baselineForNextRun, changedWatch.baselineForNextRun, 'Failed upstream checks must preserve the last successful baseline');
+} finally {
+  globalThis.fetch = originalWatchlistFetch;
+}
+
 
 const names = catalog.map((item) => item.name);
 assert.equal(new Set(names).size, names.length, 'Domain names must be unique');
