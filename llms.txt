@@ -4,6 +4,12 @@ CrytoEdge helps AI agents research public DNS/RDAP evidence, audit domain securi
 
 AI RESOURCE SITEMAP: https://www.crytoedge.xyz/agent-sitemap.xml — a dedicated crawler index for both installable Skills, machine-readable manifests, MCP discovery descriptors, OpenAPI contracts and the Knowledge Vault index.
 
+## Security and privacy transparency
+
+- Overview: https://www.crytoedge.xyz/security.html
+- Browser analytics are optional and require consent. When enabled, the site uses a random pseudonymous browser identifier and records limited page/feature events; it does not send full URL query strings.
+- The browser Watchlist stores baselines locally. Agents retain their own baseline state. No server-side user watchlist or background monitoring is provided.
+
 ## Access and billing status
 
 ACCESS: Browser gameplay is free and does not require an account, wallet, signature or payment. MCP is a separate service protected by D3 policy; ordinary requests may return HTTP 402 or a payment handoff. The live production endpoint has passed full 18-tool CI initialize/list/call smoke tests using the explicit x-doma-test-client marker. This validates the marked test path, not payment-free access for unaffiliated clients. If an ordinary request returns HTTP 402/payment handoff, stop and ask the human; never follow payment URLs, sign or pay automatically.
