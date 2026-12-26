@@ -8,7 +8,8 @@
     "dnsSecurityAudit": "https://www.crytoedge.xyz/domain-security.html",
     "agentHub": "https://www.crytoedge.xyz/agents.html",
     "knowledgeDns": "https://www.crytoedge.xyz/knowledge/dns-resolution.html",
-    "knowledgeRdap": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html"
+    "knowledgeRdap": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html",
+    "domainWatchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
   },
   "http": {
     "domainSnapshot": {
@@ -66,7 +67,7 @@
   "mcp": {
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "transport": "Streamable HTTP",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "tools": [
       {
         "name": "lookup_domain_dns",
@@ -109,6 +110,24 @@
           "domain": "example.com"
         },
         "purpose": "Review selected DNS security and email-authentication records."
+      },
+      {
+        "name": "monitor_domain_changes",
+        "input": {
+          "domains": [
+            "example.com"
+          ],
+          "baseline": [],
+          "recordTypes": [
+            "A",
+            "AAAA",
+            "MX",
+            "NS",
+            "TXT"
+          ],
+          "includeSecurityAudit": false
+        },
+        "purpose": "Compare current DNS/RDAP observations against a caller-supplied baseline for up to five domains; return changes and an updated baseline."
       }
     ],
     "allTools": "See /agent.json and use MCP tools/list for the complete current tool list."
