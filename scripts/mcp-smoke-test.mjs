@@ -143,6 +143,8 @@ const domainSnapshot = await callToolJson('get_domain_snapshot', { domain: 'exam
 if (domainSnapshot.domain !== 'example.com' || !domainSnapshot.dns?.recordSets || typeof domainSnapshot.rdap?.found !== 'boolean') throw new Error('get_domain_snapshot returned incomplete DNS/RDAP evidence');
 const dnsAudit = await callToolJson('audit_domain_dns_security', { domain: 'example.com' }, 23);
 if (dnsAudit.domain !== 'example.com' || !Array.isArray(dnsAudit.findings) || !dnsAudit.summary || !dnsAudit.evidence?.dmarc) throw new Error('audit_domain_dns_security returned incomplete evidence');
+const watchlist = await callToolJson('monitor_domain_changes', { domains: ['example.com'], baseline: [] }, 24);
+if (watchlist.domainCount !== 1 || watchlist.results?.[0]?.status !== 'baseline_missing' || !Array.isArray(watchlist.baselineForNextRun) || watchlist.baselineForNextRun[0]?.domain !== 'example.com') throw new Error('monitor_domain_changes returned an incomplete first-run baseline');
 
 const domainApiUrl = new URL('/api/domain-intel?domain=example.com&type=A&type=MX', endpoint);
 const domainApiResponse = await fetch(domainApiUrl, { headers: { accept: 'application/json' } });
