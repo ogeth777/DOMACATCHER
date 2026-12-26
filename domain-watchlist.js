@@ -1,9 +1,13 @@
+import { domainToASCII } from 'node:url';
 import { getDomainSnapshot } from './domain-intelligence.js';
 
 export const DOMAIN_WATCHLIST_RECORD_TYPES = Object.freeze(['A', 'AAAA', 'MX', 'NS', 'TXT']);
 export const DOMAIN_WATCHLIST_MAX_DOMAINS = 3;
 
-const normalizeKey = (value) => typeof value === 'string' ? value.trim().replace(/\.$/, '').toLowerCase() : '';
+const normalizeKey = (value) => {
+  if (typeof value !== 'string') return '';
+  return domainToASCII(value.trim().replace(/\.$/, '')).toLowerCase();
+};
 
 function sortedStrings(values) {
   return [...new Set((Array.isArray(values) ? values : []).map((value) => String(value)).filter(Boolean))].sort();
@@ -33,7 +37,7 @@ export function buildDomainWatchSnapshot(snapshot) {
       action: String(event.action || '').toLowerCase(),
       date: typeof event.date === 'string' ? event.date : null
     }))
-    .sort((a, b) => a.action.localeCompare(b.action));
+    .sort((a, b) => a.action.localeCompare(b.action) || String(a.date || '').localeCompare(String(b.date || '')));
 
   const recordSets = (Array.isArray(dns.recordSets) ? dns.recordSets : [])
     .map((set) => ({
@@ -142,11 +146,25 @@ export async function monitorDomainChanges(payload) {
     throw new TypeError('Baseline is too large. Keep only the baselineForNextRun returned by this service.');
   }
 
-  const previousByDomain = new Map(
-    baseline
-      .filter((item) => item && typeof item === 'object' && !Array.isArray(item) && normalizeKey(item.domain))
-      .map((item) => [normalizeKey(item.domain), item])
-  );
+  const previousByDomain = new Map();
+  for (const item of baseline) {
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        item.version !== 1 || !normalizeKey(item.domain) ||
+        typeof item.checkedAt !== 'string' ||
+        !item.dns || typeof item.dns !== 'object' || !Array.isArray(item.dns.recordSets) ||
+        !item.rdap || typeof item.rdap !== 'object' ||
+        typeof item.rdap.found !== 'boolean' ||
+        !Array.isArray(item.rdap.statuses) ||
+        !Array.isArray(item.rdap.nameservers) ||
+        !Array.isArray(item.rdap.events)) {
+      throw new TypeError('Each baseline item must be a version 1 DNS/RDAP snapshot returned by this service.');
+    }
+    const key = normalizeKey(item.domain);
+    if (previousByDomain.has(key)) {
+      throw new TypeError('Baseline contains the same domain more than once: ' + key + '.');
+    }
+    previousByDomain.set(key, item);
+  }
 
   const checkedAt = new Date().toISOString();
   const observations = await Promise.all(normalizedDomains.map(async (domain) => {
