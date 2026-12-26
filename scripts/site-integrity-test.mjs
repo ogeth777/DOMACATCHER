@@ -118,6 +118,8 @@ assert.equal(quickstart.mcp.toolCount, agent.mcp_server.tools.length);
 assert.equal(quickstart.missionsCount, missions.missions.length);
 assert.ok(quickstart.domainIntelligence.repeatUsage?.endpoint === 'https://www.crytoedge.xyz/api/domain-intel', 'Quickstart must expose the no-MCP repeat-visit endpoint');
 assert.ok(securityPage.includes('Security & Privacy Overview') && securityPage.includes('pseudonymous') && securityPage.includes('leaderboard service'), 'Security page must document the real data flows');
+assert.ok(analytics.includes("window.manageDomaAnalyticsConsent") && analytics.includes('navigator.doNotTrack !== "1"'), "Analytics consent must be revocable and respect Do Not Track");
+assert.ok(securityPage.includes("Manage analytics choice"), "Security page must expose an analytics consent control");
 assert.ok(index.includes('href="/security.html"') && agents.includes('href="/security.html"') && llms.includes('https://www.crytoedge.xyz/security.html'), 'Security overview must be discoverable from human and agent entry points');
 assert.ok(sitemap.includes('https://www.crytoedge.xyz/security.html') && agentSitemap.includes('https://www.crytoedge.xyz/security.html'), 'Security overview must be discoverable in both sitemaps');
 assert.equal(quickstart.domainIntelligence.repeatUsage?.serverStoresBaseline, false);
