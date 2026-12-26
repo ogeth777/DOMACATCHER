@@ -172,5 +172,6 @@
       "Not a penetration test, certificate check, mail-delivery test or guarantee that a site is safe.",
       "SPF includes, DMARC alignment, MTA-STS policy files, TLS report delivery and complete DNSSEC chains are not fully validated."
     ]
-  }
+  },
+  "toolCount": 9
 }
