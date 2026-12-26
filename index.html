@@ -32,6 +32,7 @@
     <link rel="alternate" type="text/markdown" href="/skills/domain-security-audit/SKILL.md" title="Public Domain DNS Security Audit Skill">
 
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script type="application/ld+json">
     {
@@ -1143,6 +1144,91 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
   #startScreen .agent-discovery-link{margin-top:5px;padding:5px 8px}
 }
 @media(prefers-reduced-motion:reduce){#startScreen.overlay-screen.active{animation:none}}
+</style>
+<style id="crytoedge-navigation-polish">
+/* Precise, shared alignment for the CrytoEdge top navigation. */
+.ce-home{
+  position:relative;isolation:isolate;z-index:40;flex:0 0 76px;
+  width:100%;min-height:76px;
+  color:#eaf4ff;
+  font-family:'Sora',sans-serif;
+  background:linear-gradient(108deg,rgba(7,22,36,.99) 0%,rgba(8,13,29,.99) 58%,rgba(17,12,34,.99) 100%);
+  border-bottom:1px solid rgba(79,192,236,.26);
+  box-shadow:0 8px 25px rgba(0,0,0,.26),0 2px 18px rgba(27,178,236,.06);
+}
+.ce-home::after{
+  content:"";position:absolute;left:7%;right:7%;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(66,214,255,.38) 28%,rgba(148,119,255,.34) 72%,transparent);
+}
+.ce-home *{box-sizing:border-box}
+.ce-home-wrap{width:min(1520px,calc(100% - 48px));height:76px;margin:0 auto}
+.ce-home-nav{
+  display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;
+  gap:28px;width:100%;height:76px;min-height:76px;padding:0;
+}
+.ce-home-brand{
+  display:flex;align-items:center;justify-content:flex-start;gap:11px;min-width:0;
+  color:#f3f8ff;text-decoration:none;white-space:nowrap;
+  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;
+  line-height:1;text-shadow:0 0 12px rgba(89,210,255,.22);
+}
+.ce-home-brand img{
+  display:block;flex:0 0 40px;width:40px;height:40px;margin:0;
+  border-radius:12px;object-fit:cover;
+  border:1px solid rgba(92,209,255,.50);
+  box-shadow:0 0 0 3px rgba(61,188,255,.055),0 0 16px rgba(42,199,255,.18);
+}
+.ce-home-links{
+  display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,.95vw,16px);
+  flex:1 1 auto;min-width:0;min-height:44px;padding:0 1px;
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+  scrollbar-width:none;overscroll-behavior-x:contain;
+}
+.ce-home-links::-webkit-scrollbar{display:none}
+.ce-home-links a{
+  position:relative;display:inline-flex;flex:0 0 auto;align-items:center;
+  min-height:38px;padding:8px 0;
+  color:#b9c9df;text-decoration:none;white-space:nowrap;
+  font-family:'Sora',sans-serif;font-size:clamp(10px,.69vw,11.5px);
+  font-weight:600;letter-spacing:.005em;line-height:1.2;
+  text-shadow:0 0 8px rgba(67,175,255,.13);
+  transition:color .18s ease,text-shadow .18s ease,transform .18s ease;
+}
+.ce-home-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;
+  border-radius:2px;opacity:0;transform:scaleX(.45);
+  background:linear-gradient(90deg,#48e2ff,#a78bff);
+  box-shadow:0 0 7px rgba(69,211,255,.48);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.ce-home-links a:hover,.ce-home-links a:focus-visible{
+  color:#f4fbff;text-shadow:0 0 7px rgba(63,215,255,.48),0 0 17px rgba(139,112,255,.24);
+}
+.ce-home-links a:hover{transform:translateY(-1px)}
+.ce-home-links a:hover::after,.ce-home-links a:focus-visible::after{opacity:1;transform:scaleX(1)}
+.ce-home-links a:focus-visible{outline:2px solid rgba(81,213,255,.65);outline-offset:3px;border-radius:4px}
+@media(max-width:1180px){
+  .ce-home-wrap{width:calc(100% - 32px)}
+  .ce-home-nav{grid-template-columns:174px minmax(0,1fr);gap:18px}
+  .ce-home-links{justify-content:flex-start;gap:19px}
+}
+@media(max-width:760px){
+  .ce-home{flex-basis:82px;min-height:82px}
+  .ce-home-wrap{width:calc(100% - 24px);height:82px}
+  .ce-home-nav{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;gap:5px;height:82px;min-height:82px;padding:6px 0}
+  .ce-home-brand{gap:8px;font-size:10px}
+  .ce-home-brand img{flex-basis:29px;width:29px;height:29px;border-radius:9px}
+  .ce-home-links{width:100%;min-height:30px;justify-content:flex-start;gap:18px;padding:0 0 1px}
+  .ce-home-links a{min-height:28px;padding:6px 0;font-size:10px}
+  .ce-home-links a::after{bottom:1px}
+}
+@media(max-width:420px){
+  .ce-home-links{gap:15px}
+  .ce-home-links a{font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ce-home-links a,.ce-home-links a::after{transition:none}
+}
 </style>
 </head>
 
