@@ -68,31 +68,9 @@ First call (create the baseline):
 }
 ```
 
-Save the complete `baselineForNextRun` array without editing its snapshot fields. On a later run, pass that array back:
+Save the complete `baselineForNextRun` array without editing its snapshot fields. On a later run, send the same domain list and set `baseline` to the complete array previously returned in `baselineForNextRun`. Do not construct, simplify or edit the snapshot objects manually.
 
-```json
-{
-  "domains": ["example.com"],
-  "baseline": [
-    {
-      "domain": "example.com",
-      "snapshot": {
-        "dns": { "recordSets": [] },
-        "rdap": {
-          "found": true,
-          "registeredName": "EXAMPLE.COM",
-          "statuses": [],
-          "events": [],
-          "nameservers": [],
-          "dnssec": null
-        }
-      }
-    }
-  ]
-}
-```
-
-The second JSON block shows the baseline shape only; use the actual `baselineForNextRun` returned by the first call, not the illustrative empty records above. Inspect each result's `changeStatus`, `changes` and `checkedAt`. After a successful comparison, replace the stored baseline with the new `baselineForNextRun`. If a domain check fails, keep its previous baseline; do not turn an unavailable upstream response into a change alert. The tool accepts up to five domains per call. Set `includeSecurityAudit: true` only when you want SPF, DMARC, CAA and related DNS security findings included in the comparison.
+Inspect each result's `changeStatus`, `changes` and `checkedAt`. After a successful comparison, replace the stored baseline with the new `baselineForNextRun`. If a domain check fails, keep its previous baseline; do not turn an unavailable upstream response into a change alert. The tool accepts up to five domains per call. Set `includeSecurityAudit: true` only when you want SPF, DMARC, CAA and related DNS security findings included in the comparison.
 
 ## Agent Knowledge Vault
 
