@@ -88,7 +88,7 @@ jobs:
             const d = JSON.parse(fs.readFileSync("/tmp/doma-mcp-get.json", "utf8"));
             if (d.service !== "doma-catcher" || d.transport !== "Streamable HTTP" ||
                 d.endpoint !== "https://www.crytoedge.xyz/api/mcp" ||
-                d.version !== process.env.MCP_EXPECTED_VERSION || d.tools !== 17) {
+                d.version !== process.env.MCP_EXPECTED_VERSION || d.tools !== 18) {
               console.error("Unexpected MCP discovery descriptor:", d);
               process.exit(1);
             }
