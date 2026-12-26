@@ -12,6 +12,7 @@ Run a read-only evidence review of public DNS configuration. This is a bounded d
 
 - Audit page: https://www.crytoedge.xyz/domain-security.html
 - JSON API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
+- Repeat DNS/RDAP monitoring: https://www.crytoedge.xyz/api/domain-watchlist
 - OpenAPI 3.1 schema: https://www.crytoedge.xyz/openapi.json
 - Agent Hub: https://www.crytoedge.xyz/agents.html
 - Main project Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
@@ -59,6 +60,17 @@ The result can include:
 6. Treat a resolver's authenticated-data flag as resolver evidence, not an independent full-chain validation.
 7. Cite applicable RFCs and identify checks that need independent verification.
 8. Keep direct DNS observations separate from interpretation and recommendations.
+
+## Optional repeat monitoring
+
+When a domain needs periodic review, use the read-only `monitor_domain_changes` MCP tool or `POST /api/domain-watchlist`. This checks one to three hostnames and compares the current DNS/RDAP observation with a baseline supplied by the calling agent.
+
+1. Make the first call with `domains` and no baseline (or an empty baseline array).
+2. Save `baselineForNextRun` in the agent's own state.
+3. On a later run, pass the saved array as `baseline` with the same `domains`.
+4. Review `results[].status` and `results[].changes`, then replace the saved baseline with the latest `baselineForNextRun`.
+
+The service does not store watchlists or run background polling. TTLs and volatile lookup timestamps are ignored when comparing observations. This is a caller-scheduled workflow, not an automatic alert service.
 
 ## Interpretation boundaries
 
