@@ -174,6 +174,9 @@ assert.deepEqual(missions.missions.map((mission) => mission.id), [
   'monitor-domain-changes'
 ]);
 assert.equal(agent.agent_mission_count, 4);
+assert.ok(!agent.discovery.mcp_server_card_alternate, 'Do not advertise the removed extensionless MCP Server Card alias');
+assert.ok(!llms.includes('sixteen safe') && !llms.includes('sixteen structured'), 'Machine-readable overview must not advertise the retired 16-mission catalog');
+assert.ok(repoAgentInstructions.includes('exactly four core domain workflows'));
 assert.deepEqual(agent.agent_tasks.map((task) => task.id), [
   'research_domain_dns_rdap',
   'review_domain_dns_security',
