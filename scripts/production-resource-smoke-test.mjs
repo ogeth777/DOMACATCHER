@@ -12,6 +12,7 @@ const required = [
   '/domain-intelligence.html',
   '/domain-security.html',
   '/domain-watchlist.html',
+  '/security.html',
   '/market-data.json',
   '/llms-install.md',
   '/knowledge-articles.json',
@@ -79,11 +80,11 @@ for (const crawler of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Cla
   if (!block.includes('Disallow: /api/analytics')) throw new Error('robots.txt does not exclude analytics for ' + crawler);
 }
 const sitemapText = responses.get('/sitemap.xml').body;
-if ((sitemapText.match(/<loc>/g) || []).length !== 24) throw new Error('Main sitemap URL count changed; review page coverage');
+if ((sitemapText.match(/<loc>/g) || []).length !== 25) throw new Error('Main sitemap URL count changed; review page coverage');
 for (const path of ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html']) {
   const url = base + path;
   const entry = sitemapText.split('<url>').find(part => part.includes('<loc>' + url + '</loc>'));
-  const expectedLastmod = path === '/domain-watchlist.html' ? '2026-12-27' : ['/', '/agents.html'].includes(path) ? '2026-12-27' : path === '/about.html' ? '2026-12-26' : '2026-12-24';
+  const expectedLastmod = ['/domain-watchlist.html', '/security.html'].includes(path) ? '2026-12-27' : ['/', '/agents.html'].includes(path) ? '2026-12-27' : path === '/about.html' ? '2026-12-26' : '2026-12-24';
   if (!entry?.includes('<lastmod>' + expectedLastmod + '</lastmod>')) throw new Error('Main sitemap is missing current lastmod for ' + path);
 }
 const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot'].map(async userAgent => {
@@ -94,7 +95,7 @@ const crawlerChecks = await Promise.all(['OAI-SearchBot', 'ChatGPT-User', 'Claud
   }
   return userAgent;
 }));
-const corePages = ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html'];
+const corePages = ['/', '/about.html', '/faq.html', '/market-charts.html', '/agents.html', '/domain-explorer.html', '/knowledge.html', '/domain-intelligence.html', '/domain-security.html', '/domain-watchlist.html', '/security.html'];
 const seenTitles = new Set();
 const seenDescriptions = new Set();
 for (const path of corePages) {
@@ -107,7 +108,7 @@ for (const path of corePages) {
   if (!title || seenTitles.has(title)) throw new Error(path + ' has a missing or duplicate title');
   if (!description || seenDescriptions.has(description)) throw new Error(path + ' has a missing or duplicate meta description');
   if (canonical !== base + path && !(path === '/' && canonical === base + '/')) throw new Error(path + ' has an incorrect canonical URL');
-  const expectedUpdatedAt = ['/', '/about.html'].includes(path) ? '2026-12-26T00:00:00Z' : ['/agents.html', '/domain-watchlist.html'].includes(path) ? '2026-12-27T00:00:00Z' : '2026-12-24T00:00:00Z';
+  const expectedUpdatedAt = ['/', '/about.html'].includes(path) ? '2026-12-26T00:00:00Z' : ['/agents.html', '/domain-watchlist.html', '/security.html'].includes(path) ? '2026-12-27T00:00:00Z' : '2026-12-24T00:00:00Z';
   if (!head.includes('og:updated_time') || !head.includes(expectedUpdatedAt)) throw new Error(path + ' is missing page update metadata');
   const staticText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (staticText.length < 500) throw new Error(path + ' has insufficient server-delivered HTML text');
@@ -116,7 +117,7 @@ for (const path of corePages) {
 }
 
 const homepageHtml = responses.get('/').body;
-for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING']) {
+for (const phrase of ['CRYPTOEDGE', 'About', 'FAQ', 'AI Agent Hub', 'MCP Setup', 'Domain Intelligence', 'Domain Watchlist', 'DNS Security Audit', 'Security & Privacy', 'Domain Explorer', 'Market Charts', 'Knowledge Vault', 'Agent Challenge', 'DOMA CATCHER', 'START MINTING']) {
   if (!homepageHtml.includes(phrase)) throw new Error('Homepage is missing the game-first experience or top navigation item: ' + phrase);
 }
 const homepageBody = homepageHtml.replace(/<head[\s\S]*?<\/head>/i, ' ');
