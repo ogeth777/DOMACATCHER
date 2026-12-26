@@ -75,7 +75,7 @@
         }
       }
     },
-    "serverVersion": "1.6.0",
+    "serverVersion": "1.7.0",
     "protocolVersion": "2025-11-25",
     "toolCount": 9,
     "accessStatus": {
@@ -114,64 +114,6 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "missionsCount": 4,
-  "domainIntelligence": {
-    "page": "https://www.crytoedge.xyz/domain-intelligence.html",
-    "httpEndpoint": "https://www.crytoedge.xyz/api/domain-intel",
-    "mcpTools": [
-      "lookup_domain_dns",
-      "lookup_domain_rdap",
-      "get_domain_snapshot"
-    ],
-    "example": {
-      "domain": "example.com",
-      "recordTypes": [
-        "A",
-        "AAAA",
-        "MX",
-        "NS",
-        "TXT"
-      ]
-    },
-    "limitations": [
-      "DNS answers can be cached and vary by resolver.",
-      "RDAP metadata is not proof of legal ownership or domain availability.",
-      "Registrant contact details are omitted."
-    ],
-    "repeatUsage": {
-      "endpoint": "https://www.crytoedge.xyz/api/domain-intel",
-      "firstVisit": "GET with domain and selected repeated type parameters; store the complete successful JSON response in caller-owned state keyed by normalized hostname.",
-      "laterVisit": "Call the same endpoint and compare DNS record values/status, RDAP statuses, nameservers, DNSSEC indication and registration events.",
-      "ignore": [
-        "queriedAt",
-        "DNS TTL-only changes"
-      ],
-      "failurePolicy": "Keep the previous baseline if the request fails or the response is incomplete.",
-      "serverStoresBaseline": false,
-      "backgroundPolling": false,
-      "details": "https://www.crytoedge.xyz/llms.txt#repeatable-domain-watchlist"
-    }
-  },
-  "domainSecurityAudit": {
-    "page": "https://www.crytoedge.xyz/domain-security.html",
-    "httpEndpoint": "https://www.crytoedge.xyz/api/domain-security",
-    "mcpTool": "audit_domain_dns_security",
-    "example": {
-      "domain": "example.com"
-    },
-    "checks": [
-      "MX",
-      "SPF",
-      "DMARC",
-      "CAA",
-      "DS",
-      "MTA-STS",
-      "SMTP TLS reporting"
-    ],
-    "limitations": [
-      "Not a penetration test, certificate check, mail-delivery test or guarantee that a site is safe.",
-      "SPF includes, DMARC alignment, MTA-STS policy files, TLS report delivery and complete DNSSEC chains are not fully validated."
-    ]
-  },
+  "missionsCount": 1,
   "toolCount": 9
 }
