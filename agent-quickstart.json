@@ -19,6 +19,7 @@
     "Read agent.json and this quickstart to discover capabilities and access boundaries.",
     "Use the public Knowledge Vault HTTP API first; it does not require an MCP client: GET https://www.crytoedge.xyz/api/knowledge-base, then search with ?q= and retrieve an article with ?id=.",
     "Use the public DNS/RDAP and DNS security HTTP APIs described in domain-api.json for read-only domain research.",
+    "Use the Domain Watchlist for repeat checks: first call monitor_domain_changes with one to five domains and no baseline, save baselineForNextRun, then pass it as baseline on a later run.",
     "Read market-data.json before using its documented Binance Spot public market-data endpoints.",
     "Use the public game catalog API and Domain Explorer for virtual game catalog research.",
     "MCP is optional and separate from free gameplay. Attempt a production initialize handshake only if the user's client is authorized under D3 policy. HTTP 402/payment handoff requires stopping for explicit human approval; never pay or sign automatically.",
