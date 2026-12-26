@@ -507,10 +507,6 @@ a:focus-visible {
 a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 .game-menu-disabled{opacity:.55;cursor:default}
 .game-menu-disabled small{color:#8c9bb1;font-size:9px;letter-spacing:.12em}
-.game-menu-mission{align-items:flex-start;border-color:#1d9eb2;background:linear-gradient(110deg,rgba(0,194,220,.12),rgba(17,21,42,.95))}
-.game-menu-mission>span{display:grid;gap:5px}
-.game-menu-mission small{max-width:290px;color:#aab8ca;font-size:11px;line-height:1.45;font-weight:450}
-.game-menu-mission>b{flex:none;padding:4px 7px;border-radius:5px;background:#00cfe8;color:#06111b;font-size:10px;letter-spacing:.08em}
 @media(max-width:480px){.game-menu-panel{padding:27px 16px 18px}.game-menu-link{min-height:49px;padding:11px 12px}}
 \n
 /* Leaderboard dialog */
@@ -910,16 +906,20 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
 .game-menu-text small { color: #7f93ae; font-size: 9px; font-weight: 450; line-height: 1.35; }
 .game-menu-arrow { color: #72dff4; font-size: 16px; transition: transform .18s; }
 .game-menu-link:hover .game-menu-arrow { transform: translate(2px, -2px); }
-.game-menu-leaderboard { width: 100%; }
-.game-menu-mission {
+.game-menu-watchlist {
     grid-column: 1 / -1;
-    grid-template-columns: 39px minmax(0, 1fr) auto 18px;
-    align-items: center;
-    border-color: rgba(113, 109, 239, .4);
-    background: linear-gradient(105deg, rgba(35, 115, 145, .18), rgba(53, 52, 121, .22), rgba(12, 22, 43, .96));
+    border-color: rgba(34, 211, 238, .46);
+    background: linear-gradient(105deg, rgba(13, 91, 111, .28), rgba(17, 26, 52, .96) 58%, rgba(36, 27, 77, .55));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 25px rgba(34,211,238,.055);
 }
-.game-menu-mission .game-menu-icon { color: #c1b4ff; border-color: rgba(159, 139, 255, .28); background: rgba(98, 79, 177, .16); }
-.game-menu-new { justify-self: end; padding: 4px 7px; border: 1px solid rgba(104, 235, 255, .3); border-radius: 999px; background: rgba(17, 190, 216, .12); color: #83edff; font-size: 8px; letter-spacing: .1em; }
+.game-menu-watchlist .game-menu-icon {
+    border-color: rgba(34, 211, 238, .35);
+    background: rgba(34, 211, 238, .10);
+    color: #8ff2ff;
+}
+.game-menu-watchlist .game-menu-text strong { color: #e8fcff; }
+.game-menu-watchlist .game-menu-text small { color: #b4cbe0; font-size: 10px; }
+.game-menu-agent-hub { grid-column: 1 / -1; }
 .game-menu-footer { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 15px; color: #5e7593; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
 .game-menu-footer-dot { width: 6px; height: 6px; flex: 0 0 6px; }
 
@@ -960,7 +960,6 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     .game-menu-close { top: 17px; right: 16px; width: 34px; height: 34px; }
     .game-menu-links { grid-template-columns: 1fr; gap: 8px; }
     .game-menu-link { min-height: 62px; padding: 9px 11px; grid-template-columns: 35px minmax(0, 1fr) 18px; border-radius: 13px; }
-    .game-menu-mission { grid-template-columns: 35px minmax(0, 1fr) auto 18px; }
     .game-menu-icon { width: 35px; height: 35px; border-radius: 10px; }
     .game-menu-icon svg { width: 17px; height: 17px; }
     .game-menu-text strong { font-size: 11px; }
@@ -1315,65 +1314,39 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
                             <span class="game-menu-brand-mark"><img src="data:image/png;base64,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" alt=""></span>
                             <span class="game-menu-brand-copy">
                                 <strong>DOMA CATCHER</strong>
-                                <small>Explore the ecosystem</small>
+                                <small>Research · Security · Monitoring</small>
                             </span>
                         </div>
                         <button id="closeGameMenuBtn" class="game-menu-close" type="button" aria-label="Close menu">×</button>
                     </div>
                     <div class="game-menu-title-wrap">
-                        <p class="game-menu-eyebrow">YOUR NEXT MOVE</p>
-                        <h2 id="gameMenuTitle" class="neon-text">MENU</h2>
-                        <p class="game-menu-description">Choose a destination and keep exploring.</p>
+                        <p class="game-menu-eyebrow">THE AGENT RETURN LOOP</p>
+                        <h2 id="gameMenuTitle" class="neon-text">DOMAIN WORKFLOW</h2>
+                        <p class="game-menu-description">Research → audit → save a baseline → compare again when you return.</p>
                     </div>
-                    <nav class="game-menu-links" aria-label="Game menu">
-                        <a class="game-menu-link" href="/faq.html">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 5v14a3 3 0 0 1 3-3h12M9 7h7m-7 4h7"/></svg></span>
-                            <span class="game-menu-text"><strong>How to Play</strong><small>Learn the rules and controls</small></span>
-                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
-                        </a>
-                        <button class="game-menu-link game-menu-leaderboard" id="openLeaderboardBtn" type="button">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></span>
-                            <span class="game-menu-text"><strong>Leaderboard</strong><small>See the top player scores</small></span>
-                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
-                        </button>
-                        <a class="game-menu-link" href="/agents.html">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 17h6M2 12h2m16 0h2"/></svg></span>
-                            <span class="game-menu-text"><strong>Agent Hub</strong><small>Tools, APIs and agent resources</small></span>
-                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
-                        </a>
-                        <a class="game-menu-link" href="/domain-explorer.html">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
-                            <span class="game-menu-text"><strong>Game Domain Explorer</strong><small>Explore the domain catalogue</small></span>
-                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
-                        </a>
+                    <nav class="game-menu-links" aria-label="Agent domain workflow">
                         <a class="game-menu-link" href="/domain-intelligence.html">
                             <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4m-2-20a7 7 0 0 0-4 12.7c.8.6 1.3 1.4 1.4 2.3h3.2c.1-.9.6-1.7 1.4-2.3A7 7 0 0 0 12 2z"/><path d="M12 6v4m-2-2h4"/></svg></span>
-                            <span class="game-menu-text"><strong>Domain Intelligence Lab</strong><small>Research domain signals</small></span>
+                            <span class="game-menu-text"><strong>Research a Domain</strong><small>Inspect DNS, RDAP and domain snapshots</small></span>
                             <span class="game-menu-arrow" aria-hidden="true">↗</span>
                         </a>
                         <a class="game-menu-link" href="/domain-security.html">
                             <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                            <span class="game-menu-text"><strong>DNS Security Audit</strong><small>Review DNS security signals</small></span>
+                            <span class="game-menu-text"><strong>Audit DNS Security</strong><small>Review SPF, DMARC, CAA and DNSSEC</small></span>
                             <span class="game-menu-arrow" aria-hidden="true">↗</span>
                         </a>
-                        <a class="game-menu-link" href="/domain-watchlist.html">
+                        <a class="game-menu-link game-menu-watchlist" href="/domain-watchlist.html">
                             <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 5l2 2m12 10 2 2"/></svg></span>
-                            <span class="game-menu-text"><strong>Domain Watchlist</strong><small>Compare DNS and RDAP changes when you return</small></span>
+                            <span class="game-menu-text"><strong>Domain Watchlist · Return Here</strong><small>Save your DNS/RDAP baseline, revisit later and compare exactly what changed</small></span>
                             <span class="game-menu-arrow" aria-hidden="true">↗</span>
                         </a>
-                        <a class="game-menu-link" href="/market-charts.html">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M15 6h5v5"/></svg></span>
-                            <span class="game-menu-text"><strong>Market Charts</strong><small>Track selected crypto markets</small></span>
-                            <span class="game-menu-arrow" aria-hidden="true">↗</span>
-                        </a>
-                        <a class="game-menu-link game-menu-mission" href="/agents.html#missions">
-                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.5 6.5L20 11l-6.5 1.5L12 19l-1.5-6.5L4 11l6.5-1.5zM19 16l.6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6z"/></svg></span>
-                            <span class="game-menu-text"><strong>Agent Missions</strong><small>Inspect data, test the game and evaluate agent tools</small></span>
-                            <b class="game-menu-new">NEW</b>
+                        <a class="game-menu-link game-menu-agent-hub" href="/agents.html">
+                            <span class="game-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 17h6M2 12h2m16 0h2"/></svg></span>
+                            <span class="game-menu-text"><strong>Agent Hub</strong><small>Browser API, MCP tools, missions and integration guide</small></span>
                             <span class="game-menu-arrow" aria-hidden="true">↗</span>
                         </a>
                     </nav>
-                    <div class="game-menu-footer"><span class="game-menu-footer-dot"></span> DOMA CATCHER · BUILT FOR THE DOMA COMMUNITY</div>
+                    <div class="game-menu-footer"><span class="game-menu-footer-dot"></span> RESEARCH · SAVE BASELINE · RETURN · COMPARE</div>
                 </div>
             </div>
 
@@ -1430,14 +1403,5 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
 
     <script defer src="/analytics.js"></script>
     <script type="module" src="/game.js"></script>
-    <script>
-    window.addEventListener('DOMContentLoaded', () => {
-        const quickButton = document.getElementById('quickLeaderboardBtn');
-        const menuLeaderboardButton = document.getElementById('openLeaderboardBtn');
-        if (quickButton && menuLeaderboardButton && quickButton.dataset.leaderboardDirect !== 'true') {
-            quickButton.addEventListener('click', () => menuLeaderboardButton.click());
-        }
-    });
-    </script>
 </body>
 </html>
