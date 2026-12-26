@@ -18,6 +18,7 @@
   "recommendedEvaluation": [
     "Read the Agent Skill and llms.txt to understand the four core domain workflows and their evidence limits.",
     "Connect through MCP only when the user's client is authorized under the current D3 policy; otherwise use the public read-only REST APIs.",
+    "When MCP is unavailable or policy-gated, use the public REST repeat-visit workflow in llms.txt: retain each successful /api/domain-intel snapshot in caller state, compare it on a later visit, and never replace a baseline after a failed or incomplete lookup.",
     "Research a selected hostname with DNS/RDAP and preserve resolver, registry and retrieval timestamps.",
     "Run the DNS Security Audit and distinguish warning, informational, optional and unknown findings.",
     "Save the baselineForNextRun returned by monitor_domain_changes in the calling agent's own state, then pass it unchanged on a genuine later visit.",
@@ -190,7 +191,20 @@
       "DNS answers can be cached and vary by resolver.",
       "RDAP metadata is not proof of legal ownership or domain availability.",
       "Registrant contact details are omitted."
-    ]
+    ],
+    "repeatUsage": {
+      "endpoint": "https://www.crytoedge.xyz/api/domain-intel",
+      "firstVisit": "GET with domain and selected repeated type parameters; store the complete successful JSON response in caller-owned state keyed by normalized hostname.",
+      "laterVisit": "Call the same endpoint and compare DNS record values/status, RDAP statuses, nameservers, DNSSEC indication and registration events.",
+      "ignore": [
+        "queriedAt",
+        "DNS TTL-only changes"
+      ],
+      "failurePolicy": "Keep the previous baseline if the request fails or the response is incomplete.",
+      "serverStoresBaseline": false,
+      "backgroundPolling": false,
+      "details": "https://www.crytoedge.xyz/llms.txt#repeatable-domain-watchlist"
+    }
   },
   "domainSecurityAudit": {
     "page": "https://www.crytoedge.xyz/domain-security.html",
