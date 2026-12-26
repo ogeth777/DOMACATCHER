@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "CrytoEdge is an agent-ready domain intelligence platform for read-only public DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring. It also hosts DOMA CATCHER, a separate Doma-community browser arcade game.",
+  "description": "DOMA CATCHER is a free Doma-community browser arcade game. Catch falling domain names, avoid dangerous domains, and earn virtual game points.",
   "access": {
     "gameplay": {
       "free": true,
@@ -56,67 +56,23 @@
   },
   "agent_tasks": [
     {
-      "id": "research_domain_dns_rdap",
-      "goal": "Build an evidence-based domain snapshot from public DNS and RDAP data, with clear source and time attribution.",
-      "start_url": "https://www.crytoedge.xyz/domain-intelligence.html",
-      "success_evidence": "Separates resolver-observed DNS data from registry-sourced RDAP metadata and states that neither alone proves legal ownership or availability."
-    },
-    {
-      "id": "review_domain_dns_security",
-      "goal": "Review public DNS email-authentication and security records and explain which findings are warnings, optional features or unknowns.",
-      "start_url": "https://www.crytoedge.xyz/domain-security.html",
-      "success_evidence": "Cites evidence and limitations and makes no blanket claim that the domain or website is safe."
-    },
-    {
-      "id": "corroborate_domain_evidence",
-      "goal": "Compare individual DNS and RDAP tool outputs with the combined domain snapshot and identify where the sources differ.",
-      "start_url": "https://www.crytoedge.xyz/domain-intelligence.html",
-      "success_evidence": "Records exact query inputs, timestamps, sources and observed differences without inferring registration ownership."
-    },
-    {
-      "id": "monitor_domain_changes",
-      "goal": "Monitor one to five selected domains across genuine repeat visits by comparing current public DNS/RDAP snapshots with a caller-supplied previous baseline.",
-      "start_url": "https://www.crytoedge.xyz/domain-watchlist.html",
-      "success_evidence": "The agent saves baselineForNextRun after the first check, passes it on a later run and reports only changes present in the returned evidence."
+      "id": "play_doma_catcher",
+      "goal": "Play DOMA CATCHER using the live browser game and report only directly observed results.",
+      "start_url": "https://www.crytoedge.xyz/",
+      "success_evidence": "Reads live game state, plays a round when browser interaction is available, and reports observed score and remaining lives."
     }
   ],
   "machine_readable_resources": {
     "agent_manifest": "https://www.crytoedge.xyz/agent.json",
-    "agent_guide": "https://www.crytoedge.xyz/agents.html",
+    "agent_quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
     "llms_txt": "https://www.crytoedge.xyz/llms.txt",
-    "about": "https://www.crytoedge.xyz/about.html",
-    "faq": "https://www.crytoedge.xyz/faq.html",
-    "server_json": "https://www.crytoedge.xyz/server.json",
-    "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
-    "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "agent_challenge": "https://www.crytoedge.xyz/agent-challenge.json",
-    "agent_missions": "https://www.crytoedge.xyz/agent-missions.json",
     "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-    "agent_activity": "https://www.crytoedge.xyz/agents.html#activity",
-    "agent_activity_feed": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity",
-    "agent_activity_stats": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats",
-    "agent_skill_registry": "https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher",
-    "glama_connector": "https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher",
-    "mcp_registry_manifest": "https://www.crytoedge.xyz/server.json",
-    "mcp_registry_listing": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher",
-    "domain_explorer": "https://www.crytoedge.xyz/domain-explorer.html",
-    "domain_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
-    "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
-    "knowledge_base_api": "https://www.crytoedge.xyz/api/knowledge-base",
-    "market_charts": "https://www.crytoedge.xyz/market-charts.html",
-    "market_data_manifest": "https://www.crytoedge.xyz/market-data.json",
-    "knowledge_articles_index": "https://www.crytoedge.xyz/knowledge-articles.json",
-    "domain_intelligence_lab": "https://www.crytoedge.xyz/domain-intelligence.html",
-    "domain_intelligence_api": "https://www.crytoedge.xyz/api/domain-intel",
-    "domain_security_audit": "https://www.crytoedge.xyz/domain-security.html",
-    "domain_security_api": "https://www.crytoedge.xyz/api/domain-security",
-    "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
-    "openapi_spec": "https://www.crytoedge.xyz/openapi.json",
-    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
-    "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-    "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
-    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html",
-    "security_overview": "https://www.crytoedge.xyz/security.html"
+    "server_json": "https://www.crytoedge.xyz/server.json",
+    "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "game_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
+    "about": "https://www.crytoedge.xyz/about.html",
+    "faq": "https://www.crytoedge.xyz/faq.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
