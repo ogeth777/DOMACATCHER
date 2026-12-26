@@ -117,7 +117,6 @@
           "domains": [
             "example.com"
           ],
-          "baseline": [],
           "recordTypes": [
             "A",
             "AAAA",
@@ -127,7 +126,19 @@
           ],
           "includeSecurityAudit": false
         },
-        "purpose": "Compare current DNS/RDAP observations against a caller-supplied baseline for up to five domains; return changes and an updated baseline."
+        "purpose": "First call with domains only to create a baseline. Save baselineForNextRun exactly as returned and pass it as baseline on a later call; failed checks preserve the previous baseline. The service is stateless and does not poll in the background.",
+        "returnFields": [
+          "results[].changeStatus",
+          "results[].changes",
+          "results[].checkedAt",
+          "baselineForNextRun"
+        ],
+        "limitations": [
+          "Maximum five domains per call.",
+          "Pass the complete baselineForNextRun array unchanged; do not reconstruct snapshot fields.",
+          "A failed lookup does not replace the previous successful baseline.",
+          "DNS TTL and retrieval timestamps are ignored when comparing record data."
+        ]
       }
     ],
     "allTools": "See /agent.json and use MCP tools/list for the complete current tool list."
