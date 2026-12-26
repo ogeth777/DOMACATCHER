@@ -4,10 +4,6 @@ import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
-import { KNOWLEDGE_BASE, getKnowledgeArticle, getKnowledgeCategories, searchKnowledge } from '../knowledge-base.js';
-import { auditDomainDnsSecurity, getDomainSnapshot, lookupDomainDns, lookupDomainRdap, DNS_RECORD_TYPES } from '../domain-intelligence.js';
-import { monitorDomainChanges } from '../domain-watchlist.js';
-import AGENT_MISSIONS from '../agent-missions.json' with { type: 'json' };
 
 const GAME_OVERVIEW = {
     name: 'DOMA CATCHER',
@@ -374,174 +370,23 @@ function buildServer() {
     );
 
 
-    server.registerTool(
-        'list_knowledge_categories',
-        {
-            title: 'List Agent Knowledge Vault topics',
-            description: 'List the knowledge library categories, article counts and descriptions. Topics cover AI agents, APIs, domains, Web3, security and cloud infrastructure.',
-            inputSchema: z.object({})
-        },
-        async () => {
-            await trackMcpTool('list_knowledge_categories');
-            return textResult({
-                title: KNOWLEDGE_BASE.title,
-                updatedAt: KNOWLEDGE_BASE.updatedAt,
-                totalArticles: KNOWLEDGE_BASE.articles.length,
-                categories: getKnowledgeCategories(),
-                api: 'https://www.crytoedge.xyz/api/knowledge-base',
-                guide: 'https://www.crytoedge.xyz/knowledge.html'
-            });
-        }
-    );
+    
 
-    server.registerTool(
-        'search_knowledge',
-        {
-            title: 'Search Agent Knowledge Vault',
-            description: 'Search source-linked educational articles by keyword and category. Returns article summaries and source links; use get_knowledge_article to retrieve the full article.',
-            inputSchema: z.object({
-                query: z.string().trim().max(120).optional(),
-                category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional(),
-                limit: z.number().int().min(1).max(20).optional()
-            })
-        },
-        async (args) => {
-            await trackMcpTool('search_knowledge');
-            const result = searchKnowledge(args);
-            return textResult({
-                query: result.query,
-                category: result.category,
-                total: result.total,
-                articles: result.articles.map((article) => ({
-                    id: article.id,
-                    title: article.title,
-                    category: article.category,
-                    summary: article.summary,
-                    tags: article.tags,
-                    readTimeMinutes: article.readTimeMinutes,
-                    updatedAt: article.updatedAt || KNOWLEDGE_BASE.updatedAt,
-                    sources: article.sources
-                }))
-            });
-        }
-    );
+    
 
-    server.registerTool(
-        'get_knowledge_article',
-        {
-            title: 'Read an Agent Knowledge Vault article',
-            description: 'Retrieve a complete article by ID, including structured sections, safety or freshness notes and primary source URLs.',
-            inputSchema: z.object({
-                id: z.string().trim().min(1).max(80)
-            })
-        },
-        async (args) => {
-            await trackMcpTool('get_knowledge_article');
-            const article = getKnowledgeArticle(args.id);
-            if (!article) {
-                return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: 'Article not found', id: args.id, hint: 'Call search_knowledge or list_knowledge_categories to discover available articles.' }) }] };
-            }
-            return textResult(article);
-        }
-    );
+    
 
 
-    server.registerTool('lookup_domain_dns', {
-        title: 'Look up public DNS records',
-        description: 'Query public DNS-over-HTTPS for a hostname. Read-only; accepts one to five record types and does not establish ownership, availability or website safety.',
-        inputSchema: z.object({ domain: z.string().trim().min(1).max(253), recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional() })
-    }, async (args) => {
-        await trackMcpTool('lookup_domain_dns');
-        try { return textResult(await lookupDomainDns(args.domain, args.recordTypes)); }
-        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS lookup failed') }) }] }; }
-    });
+    
 
-    server.registerTool('lookup_domain_rdap', {
-        title: 'Look up domain RDAP registration data',
-        description: 'Use the IANA RDAP bootstrap to query the relevant registry for public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership or domain availability.',
-        inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
-    }, async (args) => {
-        await trackMcpTool('lookup_domain_rdap');
-        try { return textResult(await lookupDomainRdap(args.domain)); }
-        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'RDAP lookup failed') }) }] }; }
-    });
+    
 
-    server.registerTool('get_domain_snapshot', {
-        title: 'Get a domain DNS and RDAP snapshot',
-        description: 'Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.',
-        inputSchema: z.object({ domain: z.string().trim().min(1).max(253), recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional() })
-    }, async (args) => {
-        await trackMcpTool('get_domain_snapshot');
-        try { return textResult(await getDomainSnapshot(args.domain, args.recordTypes)); }
-        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'Domain snapshot failed') }) }] }; }
-    });
+    
 
-    server.registerTool('audit_domain_dns_security', {
-        title: 'Audit public DNS security records',
-        description: 'Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Not a penetration test or safety guarantee.',
-        inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
-    }, async (args) => {
-        await trackMcpTool('audit_domain_dns_security');
-        try { return textResult(await auditDomainDnsSecurity(args.domain)); }
-        catch (error) { return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'DNS security audit failed') }) }] }; }
-    });
+    
 
 
-    server.registerTool('monitor_domain_changes', {
-        title: 'Monitor selected domains for changes',
-        description: 'Compare current public DNS and RDAP evidence with a caller-supplied previous baseline. First call with domains only and save baselineForNextRun; revisit later with the same baseline to detect changed DNS records, nameservers, DNSSEC, RDAP statuses and registration events. The caller stores the baseline; this server does not retain private watchlists or run background polling. Supports up to five domains. Set includeSecurityAudit to true to compare SPF, DMARC, CAA and related DNS security findings as well.',
-        inputSchema: z.object({
-            domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5),
-            baseline: z.array(z.object({
-                domain: z.string().trim().min(1).max(253),
-                snapshot: z.object({
-                    dns: z.object({
-                        recordSets: z.array(z.object({
-                            type: z.enum(DNS_RECORD_TYPES),
-                            status: z.string(),
-                            statusCode: z.number().int().nullable(),
-                            dnssecValidated: z.boolean().nullable(),
-                            records: z.array(z.string())
-                        })).max(5)
-                    }),
-                    rdap: z.object({
-                        found: z.boolean().nullable(),
-                        registeredName: z.string().nullable(),
-                        statuses: z.array(z.string()),
-                        events: z.array(z.object({
-                            action: z.string(),
-                            date: z.string()
-                        })),
-                        nameservers: z.array(z.string()),
-                        dnssec: z.boolean().nullable()
-                    }),
-                    securityAudit: z.object({
-                        findings: z.array(z.object({
-                            id: z.string(),
-                            severity: z.string(),
-                            title: z.string(),
-                            detail: z.string()
-                        })),
-                        summary: z.object({
-                            pass: z.number(),
-                            warning: z.number(),
-                            info: z.number(),
-                            unknown: z.number()
-                        }).nullable()
-                    }).optional()
-                })
-            })).max(5).optional(),
-            recordTypes: z.array(z.enum(DNS_RECORD_TYPES)).min(1).max(5).optional(),
-            includeSecurityAudit: z.boolean().optional()
-        })
-    }, async (args) => {
-        await trackMcpTool('monitor_domain_changes');
-        try {
-            return textResult(await monitorDomainChanges(args));
-        } catch (error) {
-            return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: String(error.message || 'Domain monitoring failed') }) }] };
-        }
-    });
+    
 
     return server;
 }
