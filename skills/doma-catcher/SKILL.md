@@ -72,6 +72,16 @@ Save the complete `baselineForNextRun` array without editing its snapshot fields
 
 Inspect each result's `changeStatus`, `changes` and `checkedAt`. After a successful comparison, replace the stored baseline with the new `baselineForNextRun`. If a domain check fails, keep its previous baseline; do not turn an unavailable upstream response into a change alert. The tool accepts up to five domains per call. Set `includeSecurityAudit: true` only when you want SPF, DMARC, CAA and related DNS security findings included in the comparison.
 
+#### Public REST fallback when MCP is unavailable
+
+The public read-only DNS/RDAP endpoint works without an MCP connection:
+
+```http
+GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT
+```
+
+On the first visit, save the complete successful JSON response in your own state, keyed by the normalized hostname. On a later visit, request the same hostname and record types again. Compare DNS record values and statuses, RDAP statuses, nameservers, DNSSEC indication and registration events; ignore `queriedAt` and TTL-only changes. Replace the saved snapshot only after a complete successful response. If the endpoint fails or returns incomplete evidence, retain the previous baseline and report that the comparison could not be completed. This endpoint does not store watchlists, schedule checks or send background alerts. See the [full repeat-visit guide](https://www.crytoedge.xyz/llms.txt#repeatable-domain-watchlist).
+
 ## Agent Knowledge Vault
 
 A separate multi-topic reference library is available at:
