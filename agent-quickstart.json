@@ -95,7 +95,8 @@
       "lookup_domain_dns",
       "lookup_domain_rdap",
       "get_domain_snapshot",
-      "audit_domain_dns_security"
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ],
     "configuration": {
       "mcpServers": {
@@ -105,9 +106,9 @@
         }
       }
     },
-    "serverVersion": "1.5.1",
+    "serverVersion": "1.5.2",
     "protocolVersion": "2025-11-25",
-    "toolCount": 17,
+    "toolCount": 18,
     "accessStatus": {
       "accessMode": "D3 policy-gated",
       "lastCheckedAt": "2026-12-23",
@@ -152,7 +153,8 @@
     "openApiSpec": "https://www.crytoedge.xyz/openapi.json",
     "agentRootManifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
     "domainSecurityAuditSkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
-    "poppyDiscovery": "https://www.crytoedge.xyz/.well-known/poppy.json"
+    "poppyDiscovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
+    "domainWatchlistApi": "https://www.crytoedge.xyz/api/domain-watchlist"
   },
   "safety": {
     "free": true,
@@ -173,7 +175,8 @@
     "mcpTools": [
       "lookup_domain_dns",
       "lookup_domain_rdap",
-      "get_domain_snapshot"
+      "get_domain_snapshot",
+      "monitor_domain_changes"
     ],
     "example": {
       "domain": "example.com",
@@ -189,7 +192,20 @@
       "DNS answers can be cached and vary by resolver.",
       "RDAP metadata is not proof of legal ownership or domain availability.",
       "Registrant contact details are omitted."
-    ]
+    ],
+    "domainWatchlistApi": "https://www.crytoedge.xyz/api/domain-watchlist",
+    "monitoring": {
+      "maxDomainsPerCheck": 3,
+      "baselineInput": "Pass the baselineForNextRun array from the previous response as baseline.",
+      "repeatWorkflow": [
+        "First call with domains and an empty baseline.",
+        "Save baselineForNextRun in the calling agent's own state.",
+        "Pass the saved array as baseline on the next call with the same domains.",
+        "Review changes and replace the saved baseline with the latest baselineForNextRun."
+      ],
+      "serverStorage": false,
+      "backgroundPolling": false
+    }
   },
   "domainSecurityAudit": {
     "page": "https://www.crytoedge.xyz/domain-security.html",
