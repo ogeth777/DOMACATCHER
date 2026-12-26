@@ -252,6 +252,7 @@ async function deploy() {
     throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100%.");
   }
   await verifyPublicPages();
+  execFileSync("node", ["scripts/production-resource-smoke-test.mjs"], { stdio: "inherit" });
   console.log("Production Worker updated: " + WORKER_NAME);
   console.log("Version: " + version.id);
   console.log("Deployment: " + deployment.id);
