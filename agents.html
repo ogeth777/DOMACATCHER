@@ -180,7 +180,7 @@
         </div>
       </article>
       <article class="card" id="mcp">
-        <h2>02 · Connect through MCP</h2><p>Use the remote Streamable HTTP MCP endpoint for 18 read-only tools covering game facts, missions, the Knowledge Vault, public DNS/RDAP research and DNS security. Use the OpenAPI contract for ordinary HTTP GET endpoints.</p>
+        <h2>02 · Connect through MCP</h2><p>Use the remote Streamable HTTP MCP endpoint for 18 read-only tools covering game facts, missions, the Knowledge Vault, public DNS/RDAP research and DNS security. Use the OpenAPI contract for the read-only HTTP APIs, including the POST baseline-comparison endpoint.</p>
         <p><strong>Endpoint</strong><br><code>https://www.crytoedge.xyz/api/mcp</code></p>
         <p class="small" role="note"><strong>MCP access:</strong> The production endpoint is governed by D3 policy. Observed responses have included HTTP 200 and HTTP 402/payment_required, so access is not guaranteed to be free or available for every request. A request-level HTTP 200 is not proof of a completed no-payment tool call. If HTTP 402 or a payment handoff appears, stop and ask the human; never approve, sign or pay automatically. The browser game itself remains free.</p>
         <div class="copybar"><strong>Copy MCP client configuration</strong><button class="copy" type="button" data-copy="mcpConfig">Copy</button></div>
