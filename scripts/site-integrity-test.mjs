@@ -119,6 +119,11 @@ const homepageDescription = index.match(/<meta name="description" content="([^"]
 assert.ok(homepageDescription.length > 0 && homepageDescription.length <= 160, 'Homepage meta description should be concise');
 assert.ok(!index.includes('href="/api/mcp"'), 'Homepage must not link to POST-only MCP endpoint as a normal page');
 assert.ok(index.includes('href="/agents.html#mcp"'), 'Homepage should link to MCP connection instructions');
+assert.ok(index.includes('id="crytoedge-game-layout-fix"'), 'Homepage must use the final game-first layout rules');
+assert.ok(index.includes('#startScreen.overlay-screen.active'), 'Start screen must reserve space below the game status bar');
+assert.ok(index.includes('#game-container{position:relative'), 'Game container must own the available viewport space');
+assert.ok(game.includes('canvas.getBoundingClientRect()'), 'Canvas sizing must use the actual game viewport, not the browser window');
+assert.ok(game.includes('e.clientX - bounds.left'), 'Pointer controls must account for the canvas horizontal offset');
 assert.ok(faq.includes('Does DOMA CATCHER provide an MCP server for AI agents?'));
 assert.ok(faq.includes('Can AI agents play DOMA CATCHER through MCP?'));
 assert.ok(serverManifest.description.length <= 100);
