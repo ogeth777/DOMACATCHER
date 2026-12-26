@@ -115,7 +115,8 @@
     "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
     "domain_security_audit_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
     "poppy_discovery": "https://www.crytoedge.xyz/.well-known/poppy.json",
-    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
+    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html",
+    "security_overview": "https://www.crytoedge.xyz/security.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
