@@ -7,7 +7,7 @@
   "domain_catalog": "Searchable read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog and MCP tools search_domain_catalog / get_domain_catalog_stats. Values are virtual game points, not real domain prices or valuations.",
   "type": "interactive_browser_game",
   "community": "Doma",
-  "description": "A free Doma-community browser game plus a source-linked AI Agent Knowledge Vault covering Web3, domains, APIs, security, data and cloud infrastructure.",
+  "description": "A free Doma-community browser arcade game with companion read-only AI-agent tools for DNS/RDAP research, DNS security evidence and repeatable domain-change monitoring, plus a source-linked Knowledge Vault.",
   "access": {
     "gameplay": {
       "free": true,
@@ -114,6 +114,12 @@
       "goal": "Compare individual DNS and RDAP tool outputs with the combined domain snapshot and identify where the sources differ.",
       "start_url": "https://www.crytoedge.xyz/domain-intelligence.html",
       "success_evidence": "Records exact query inputs, timestamps, sources and observed differences without inferring registration ownership."
+    },
+    {
+      "id": "monitor_domain_changes",
+      "goal": "Monitor one to five selected domains across genuine repeat visits by comparing current public DNS/RDAP snapshots with a caller-supplied previous baseline.",
+      "start_url": "https://www.crytoedge.xyz/domain-watchlist.html",
+      "success_evidence": "The agent saves baselineForNextRun after the first check, passes it on a later run and reports only changes present in the returned evidence."
     }
   ],
   "machine_readable_resources": {

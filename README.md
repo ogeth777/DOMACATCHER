@@ -6,6 +6,7 @@ A free browser-based Web3 arcade game created for the Doma community.
 **Market Charts:** https://www.crytoedge.xyz/market-charts.html  
 **Market data guide:** https://www.crytoedge.xyz/market-data.json  
 **AI agent guide:** https://www.crytoedge.xyz/agents.html  
+**Domain Watchlist:** https://www.crytoedge.xyz/domain-watchlist.html  
 **AI resource sitemap:** https://www.crytoedge.xyz/agent-sitemap.xml  
 **Personal Agent Protocol (Poppy 1.0):** https://www.crytoedge.xyz/.well-known/poppy.json  
 **Agent Knowledge Vault:** https://www.crytoedge.xyz/knowledge.html  
@@ -99,6 +100,10 @@ GitHub Actions runs full Streamable HTTP initialize, tools/list and tool-call sm
 The repository's remote-only `server.json` and the official MCP Registry both publish version **1.6.0**. GitHub Actions successfully validated the production endpoint and published `io.github.ogeth777/doma-catcher@1.6.0` with GitHub Actions OIDC in [workflow run 51268014126](https://github.com/ogeth777/DOMACATCHER/actions/runs/51268014126). Verify the [live registry listing](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) for the current version and official status.
 
 The public connector pages are [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher) and [Glama](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher). A directory listing or health badge is discovery metadata, not proof of successful tool execution from every client. The [Cline Marketplace review #5137](https://github.com/cline/mcp-marketplace/issues/5137) is still pending; the Cline-specific first-install test remains unchecked.
+
+## Repeatable Domain Watchlist
+
+Use the read-only `monitor_domain_changes` MCP tool or the browser Watchlist to compare up to five domains against a prior DNS/RDAP baseline. Save `baselineForNextRun` in the calling agent and pass it as `baseline` on a later run. The service does not retain private watchlists or run background polling.
 
 ## Domain Intelligence APIs
 
