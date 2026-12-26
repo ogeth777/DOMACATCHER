@@ -58,16 +58,11 @@ async function buildAssets() {
   const paths = tracked.filter(isPublicAsset).sort();
   const required = [
     "index.html",
-    "agents.html",
-    "domain-watchlist.html",
-    "security.html",
     "llms.txt",
     "agent-quickstart.json",
     "skills/doma-catcher/SKILL.md",
     "game.js",
     "domain-catalog.js",
-    "theme.css",
-    "theme.js",
     "sitemap.xml",
     "agent-sitemap.xml",
     ".well-known/agentroot.json"
