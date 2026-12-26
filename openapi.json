@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DOMA CATCHER Public APIs",
-    "version": "1.0.0",
-    "summary": "Read-only domain research, DNS security, game catalog and Agent Knowledge Vault HTTP APIs.",
-    "description": "All documented endpoints are read-only GET requests. DNS and RDAP data are observations from public infrastructure, not proof of legal ownership, domain availability, trademark clearance or website safety. Game catalog point values are virtual game scores, not real-world domain listings or valuations. MCP is a separate Streamable HTTP JSON-RPC service described in x-mcp."
+    "version": "1.1.0",
+    "summary": "Read-only DNS/RDAP research, DNS change monitoring, DNS security, game catalog and Agent Knowledge Vault HTTP APIs.",
+    "description": "GET endpoints expose read-only research and reference data. POST /api/domain-watchlist is also read-only: it compares current public DNS/RDAP observations with a caller-supplied baseline and returns an updated baseline. DNS and RDAP data are observations, not proof of legal ownership, domain availability, trademark clearance or website safety. Game catalog point values are virtual game scores, not real-world domain listings or valuations. MCP is a separate Streamable HTTP JSON-RPC service described in x-mcp."
   },
   "servers": [
     {
@@ -340,6 +340,65 @@
           }
         }
       }
+    },
+    "/api/domain-watchlist": {
+      "post": {
+        "operationId": "monitorDomainChanges",
+        "tags": [
+          "Domain Intelligence"
+        ],
+        "summary": "Monitor DNS and RDAP changes for saved domains",
+        "description": "Checks one to three hostnames using public DNS-over-HTTPS and IANA-bootstrapped RDAP. Compares current observations with the caller-supplied previous baseline and returns changed fields plus baselineForNextRun. The service does not store watchlists or run background polling. TTLs and volatile lookup timestamps are ignored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainWatchlistRequest"
+              },
+              "example": {
+                "domains": [
+                  "example.com",
+                  "project.xyz"
+                ],
+                "baseline": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current observations, changes and the baseline to save for the next run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainWatchlistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain list or baseline.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body or baseline is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -601,18 +660,198 @@
             ]
           }
         ]
+      },
+      "DomainWatchlistSnapshot": {
+        "type": "object",
+        "description": "Compact caller-held baseline. Volatile TTLs and observation timestamps are excluded from comparisons.",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "domain": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dns": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "rdap": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "version",
+          "domain",
+          "checkedAt",
+          "dns",
+          "rdap"
+        ],
+        "additionalProperties": true
+      },
+      "DomainWatchlistRequest": {
+        "type": "object",
+        "description": "Check one to three hostnames. On later calls, pass back baselineForNextRun from the previous response.",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            }
+          },
+          "baseline": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/DomainWatchlistSnapshot"
+            }
+          }
+        },
+        "required": [
+          "domains"
+        ],
+        "additionalProperties": false
+      },
+      "DomainWatchlistChange": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "dns",
+              "rdap"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "before": {},
+          "after": {}
+        },
+        "required": [
+          "area",
+          "field",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      },
+      "DomainWatchlistResult": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "baseline_missing",
+              "changed",
+              "unchanged",
+              "error"
+            ]
+          },
+          "previousCheckedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changeCount": {
+            "type": "integer"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainWatchlistChange"
+            }
+          },
+          "sources": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "status"
+        ],
+        "additionalProperties": true
+      },
+      "DomainWatchlistResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "domainCount": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainWatchlistResult"
+            }
+          },
+          "baselineForNextRun": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainWatchlistSnapshot"
+            }
+          },
+          "nextRun": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "disclaimer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "checkedAt",
+          "domainCount",
+          "results",
+          "baselineForNextRun"
+        ],
+        "additionalProperties": true
       }
     }
   },
   "x-mcp": {
     "name": "io.github.ogeth777/doma-catcher",
     "title": "DOMA CATCHER",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "transport": "Streamable HTTP",
     "protocolVersion": "2025-11-25",
     "readOnly": true,
-    "toolCount": 17,
+    "toolCount": 18,
     "note": "MCP is JSON-RPC, not a REST path. Use an MCP client and confirm capabilities through initialize and tools/list.",
     "tools": [
       {
@@ -665,6 +904,10 @@
       },
       {
         "name": "audit_domain_dns_security"
+      },
+      {
+        "name": "monitor_domain_changes",
+        "description": "Compare current DNS/RDAP observations with a caller-held baseline; returns changes and baselineForNextRun."
       }
     ]
   }
