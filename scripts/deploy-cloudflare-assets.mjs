@@ -11,12 +11,12 @@ const DRY_RUN = process.argv.includes("--dry-run");
 const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "package.json"]);
 
 function isPublicAsset(path) {
-  if (path.startsWith(".well-known/")) return /\\.(json|txt|xml)$/i.test(path);
-  if (path.startsWith("knowledge/")) return /\\.html$/i.test(path);
-  if (path.startsWith("skills/")) return /\\.md$/i.test(path);
+  const lower = path.toLowerCase();
+  if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
+  if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
+  if (lower.startsWith("skills/")) return lower.endsWith(".md");
   if (path.includes("/") || ROOT_EXCLUDED.has(path)) return false;
-  if (path === "llms-install.md") return true;
-  return /\\.(html|css|js|json|xml|txt|svg|jpg|jpeg|png)$/i.test(path);
+  return [".html", ".css", ".js", ".json", ".xml", ".txt", ".svg", ".jpg", ".jpeg", ".png", ".md"].some((ext) => lower.endsWith(ext));
 }
 
 function mimeType(path) {
