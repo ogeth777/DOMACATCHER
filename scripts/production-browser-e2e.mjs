@@ -121,7 +121,7 @@ try {
   await gameOverPage.locator('#recordNickname').fill('E2E Roundtrip');
   const formValidity = await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity());
   assert.equal(formValidity, true, 'nickname form must pass native validation');
-  await gameOverPage.locator('#recordForm').evaluate(form => form.requestSubmit());
+  await gameOverPage.locator('#recordForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   await gameOverPage.waitForFunction(
     () => {
       const status = document.querySelector('#leaderboardStatus')?.textContent || '';
