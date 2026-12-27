@@ -89,6 +89,12 @@
       "noPaymentToolCallVerified": false,
       "automaticPaymentAllowed": false,
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
+    },
+    "productionObservation": {
+      "version": "1.6.0",
+      "advertisedToolCount": 18,
+      "checkedAt": "2026-12-27",
+      "note": "The live public GET descriptor reports 18 advertised tools, while repository source currently registers nine game-only tools. Query live tools/list; D3 policy may gate actual tool calls."
     }
   },
   "machineReadableResources": {
@@ -100,7 +106,8 @@
     "serverManifest": "https://www.crytoedge.xyz/server.json",
     "gameCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
     "about": "https://www.crytoedge.xyz/about.html",
-    "faq": "https://www.crytoedge.xyz/faq.html"
+    "faq": "https://www.crytoedge.xyz/faq.html",
+    "domainSecuritySkill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
   },
   "safety": {
     "free": true,
