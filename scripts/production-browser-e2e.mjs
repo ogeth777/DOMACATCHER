@@ -119,7 +119,7 @@ try {
   );
   await gameOverPage.locator('#recordPrompt').waitFor({ state: 'visible', timeout: 10000 });
   const finalScoreText = await gameOverPage.locator('#finalScore').textContent();
-  assert.match(finalScoreText || '', /^\\$[\\d,]+$/, 'game-over screen must show a formatted final score');
+  assert.match(finalScoreText || '', /^\$[\d,]+$/, 'game-over screen must show a formatted final score');
   await gameOverPage.locator('#recordNickname').fill('gg');
   assert.ok(Number((finalScoreText || '').replace(/[^0-9]/g, '')) < 1042950, 'test score must remain below the existing gg high score');
   assert.equal(await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity()), true, 'nickname form must pass native validation');
