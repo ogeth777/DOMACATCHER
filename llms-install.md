@@ -34,10 +34,12 @@ Ask Cline to call `get_game_overview`, `get_game_rules`, `get_agent_playbook`, a
 ## Install the reusable Skills
 
 ```bash
-npx skills add oget777/DOMACATCHER --skill doma-catcher
+npx skills add ogeth777/DOMACATCHER --skill doma-catcher
+npx skills add ogeth777/DOMACATCHER --skill domain-security-audit
 ```
 
 - The DOMA CATCHER Skill documents game discovery, missions, browser-play controls, public APIs and MCP access boundaries.
+- The Domain Security Audit Skill documents read-only DNS/RDAP research, DNS email-security evidence and caller-managed change monitoring.
 
 ## Important limits
 
