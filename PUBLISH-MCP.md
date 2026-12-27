@@ -4,29 +4,34 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 
 - **Registry name:** `io.github.ogeth777/doma-catcher`
 - **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
-- **Version:** `1.5.0`
+- **Registry manifest version:** `1.6.0`
+- **Production-observed MCP inventory:** 18 advertised read-only tools (checked 2026-12-27)
+- **Repository source:** `api/mcp.js` currently describes a separate 9-tool source implementation at version `1.7.0`; it is not a drop-in replacement for the deployed Worker runtime.
 - **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 
 ## Automated publication
 
 The workflow `.github/workflows/publish-mcp-registry.yml` publishes this manifest using the official `mcp-publisher` CLI and GitHub Actions OIDC. It needs no PAT, personal token, private key or added repository secret.
 
-The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. The current manifest version is `1.5.0`; its MCP server exposes 17 read-only tools, including DNS/RDAP lookup and DNS security evidence review. Before publishing, it:
+The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. Before publication, it:
 
-1. Runs the site-integrity checks.
-1. Waits for the Cloudflare Worker and custom-domain route to answer with the expected version.
-2. Performs a live MCP POST smoke test, including all 17 tool definitions and domain research endpoints.
-3. Validates `server.json` with the official publisher.
-4. Authenticates with `github-oidc` and publishes the remote server metadata.
+1. Runs the repository site-integrity checks.
+2. Checks that the canonical production MCP endpoint responds with the manifest version.
+3. Runs the production MCP smoke test against the advertised production inventory.
+4. Validates `server.json` with the official publisher.
+5. Authenticates with `github-oidc` and publishes the remote server metadata.
+
+**D3 policy gate:** production MCP requests may return HTTP 402/payment handoff. The smoke test must stop on that response. Do not pay, sign, follow payment URLs, or bypass the gate automatically. A blocked smoke test means publication is not completed by that workflow run.
 
 After a successful run, verify the listing at https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher.
 
-## Important
+## Important implementation notes
 
+- The 18-tool inventory is an observation of the active production Worker runtime, not a claim that the repository's 9-tool source file reproduces that runtime.
+- Do not replace the deployed Worker with `api/mcp.js` without first reconciling its implementation and bindings.
 - Publishing adds discoverable server metadata; it does not itself generate agent visits.
-- The Registry is currently in preview and may change.
-- The remote endpoint must remain publicly accessible.
-- The listing does not prove Doma Scouts visits or distinct agent users.
+- The Registry listing does not prove Doma Scouts visits, distinct agent users, or successful autonomous gameplay.
+- Production MCP access remains subject to D3 policy.
 
 Official references:
 - [MCP Registry quickstart](https://modelcontextprotocol.io/registry/quickstart)
