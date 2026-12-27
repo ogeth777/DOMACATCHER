@@ -1282,6 +1282,15 @@ header.ce-home .ce-home-socials a{justify-self:center!important}
   header.ce-home .ce-home-campaigns{grid-template-columns:1fr!important}
   header.ce-home .ce-home-socials a{font-size:8px!important}
 }
+
+/* Navigation must not create a full-width click shield over the game UI. */
+header.ce-home,
+header.ce-home .ce-home-nav,
+header.ce-home .ce-home-brand,
+header.ce-home .ce-home-links,
+header.ce-home .ce-home-campaigns,
+header.ce-home .ce-home-socials{pointer-events:none!important}
+header.ce-home a{pointer-events:auto!important}
 </style>
 </head>
 
