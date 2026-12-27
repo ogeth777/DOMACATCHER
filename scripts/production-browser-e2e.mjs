@@ -59,6 +59,7 @@ try {
   }
   // Verify the real production API separately from the deterministic UI fixture.
   const apiPage = await browser.newPage();
+  await apiPage.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const apiCheck = await apiPage.evaluate(async () => {
     const beforeResponse = await fetch('/api/leaderboard', { headers: { accept: 'application/json', 'cache-control': 'no-cache' } });
     const beforeText = await beforeResponse.text();
