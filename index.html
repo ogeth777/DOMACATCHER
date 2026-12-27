@@ -1154,6 +1154,41 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
 @media(prefers-reduced-motion:reduce){
   .ce-home-links a,.ce-home-links a::after{transition:none}
 }
+
+/* Navigation links: keep the two active campaigns visually prominent without crowding the game. */
+.ce-home-links .ce-home-link-primary{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:38px;padding:8px 11px;border:1px solid rgba(50,218,244,.34);
+  border-radius:10px;background:linear-gradient(110deg,rgba(13,115,146,.22),rgba(70,63,148,.22));
+  color:#e7fbff;font-weight:850;letter-spacing:.035em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 18px rgba(34,211,238,.07);
+}
+.ce-home-links .ce-home-link-primary span{
+  padding:3px 6px;border-radius:5px;background:rgba(34,211,238,.16);
+  color:#70efff;font-size:.78em;font-weight:900;letter-spacing:.12em;
+}
+.ce-home-links .ce-home-link-primary:hover{
+  border-color:rgba(81,232,255,.8);background:linear-gradient(110deg,rgba(13,153,181,.34),rgba(91,74,178,.32));
+  box-shadow:0 0 22px rgba(34,211,238,.14),0 0 18px rgba(139,92,246,.10);
+}
+.ce-home-links .ce-frontier-link{border-color:rgba(164,132,255,.48);background:linear-gradient(110deg,rgba(28,92,128,.25),rgba(86,57,155,.32))}
+.ce-home-links .ce-frontier-link span{background:rgba(139,92,246,.22);color:#d2c2ff}
+@media(max-width:760px){
+  .ce-home{flex-basis:82px;min-height:82px}
+  .ce-home-wrap{height:82px}
+  .ce-home-nav{height:82px;min-height:82px}
+  .ce-home-links{gap:9px}
+  .ce-home-links .ce-home-link-primary{min-height:27px;padding:5px 8px;border-radius:8px;font-size:9px}
+  .ce-home-links a{font-size:9px}
+}
+@media(max-width:420px){
+  .ce-home-brand{font-size:9px}
+  .ce-home-brand img{width:26px;height:26px;flex-basis:26px}
+  .ce-home-links{gap:8px}
+  .ce-home-links .ce-home-link-primary{gap:4px;padding:4px 6px;font-size:8px}
+  .ce-home-links a{font-size:8px}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 
@@ -1165,6 +1200,23 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
             <p>DOMA CATCHER is a free browser arcade game. Catch valuable falling domains, avoid dangerous ones, and compete for the leaderboard.</p>
         </main>
     </noscript>
+<header class="ce-home" aria-label="DOMA CATCHER navigation">
+  <div class="ce-home-wrap">
+    <nav class="ce-home-nav" aria-label="Main navigation">
+      <a class="ce-home-brand" href="/" aria-label="DOMA CATCHER home">
+        <img src="/logo.png" alt="" width="40" height="40">
+        <span>DOMA CATCHER</span>
+      </a>
+      <div class="ce-home-links">
+        <a class="ce-home-link ce-home-link-primary" href="https://app.doma.xyz/join/puot3uu3rzm4m" target="_blank" rel="noopener noreferrer">DOMA S1 <span>JOIN</span></a>
+        <a class="ce-home-link ce-home-link-primary ce-frontier-link" href="https://frontier.d3.com/r/84xwyxy58ctog" target="_blank" rel="noopener noreferrer">FRONTIER EPOCH 1 <span>JOIN</span></a>
+        <a href="https://x.com/domaprotocol" target="_blank" rel="noopener noreferrer">X DOMA</a>
+        <a href="https://x.com/OG_Cryptooo" target="_blank" rel="noopener noreferrer">CREATOR</a>
+        <a href="https://discord.gg/doma" target="_blank" rel="noopener noreferrer">DOMA DISCORD</a>
+      </div>
+    </nav>
+  </div>
+</header>
 <div id="game-container">
 
         <!-- UI Overlay -->
