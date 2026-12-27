@@ -1,6 +1,6 @@
 # Install DOMA CATCHER in Cline
 
-DOMA CATCHER is a free browser arcade game for the Doma community. It publishes one maintained Agent Skill, public read-only game APIs, a searchable virtual domain catalog, and a separate Streamable HTTP MCP server. Browser gameplay is free; MCP access is governed separately by D3 policy.
+DOMA CATCHER is a free browser arcade game for the Doma community. It publishes two installable Agent Skills, a separate Doma Market Skill, public read-only APIs, a searchable virtual domain catalog, and a separate Streamable HTTP MCP server. Browser gameplay is free; MCP access is governed separately by D3 policy.
 
 ## Optional: add the remote MCP server (D3-policy gated)
 
@@ -40,6 +40,12 @@ npx skills add ogeth777/DOMACATCHER --skill domain-security-audit
 
 - The DOMA CATCHER Skill documents game discovery, missions, browser-play controls, public APIs and MCP access boundaries.
 - The Domain Security Audit Skill documents read-only DNS/RDAP research, DNS email-security evidence and caller-managed change monitoring.
+
+## Separate Doma Market service
+- Market page: https://www.crytoedge.xyz/market
+- Read-only MCP endpoint: https://www.crytoedge.xyz/api/market-mcp
+- Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
+- The three market tools expose registry, fractional-token and marketplace reads only; no wallet or transaction actions.
 
 ## Important limits
 
