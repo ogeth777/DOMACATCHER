@@ -29,6 +29,7 @@ assert.ok(challenge.returnLoop?.persistence?.website?.includes('best score'), 'D
 assert.ok(challenge.returnLoop?.persistence?.agent?.includes('durable memory'), 'Daily challenge must define agent-side continuity');
 assert.ok(challenge.dailyRotation?.targetSelection?.source?.includes('/api/domain-catalog'), 'Daily focus target must come from the live game catalog');
 const server = await json('../server.json');
+const serverCard = await json('../.well-known/mcp/server-card.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
 const domainSecuritySkill = await read('../skills/domain-security-audit/SKILL.md');
@@ -90,6 +91,8 @@ assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match
 assert.equal(agent.repository_source_mcp_tool_count, 9, 'Agent manifest must identify the separate repository handler tool count');
 assert.equal(agent.mcp_server.version, '1.6.0', 'Agent manifest must advertise the live Production Worker version');
 assert.equal(server.version, '1.6.0', 'MCP Registry manifest version must match the live Production Worker');
+assert.equal(serverCard.version, '1.6.0', 'MCP Server Card version must match the live Production Worker');
+assert.ok(serverCard.description.includes('Eighteen advertised read-only tools'), 'MCP Server Card must describe the live Production Worker tool inventory');
 for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
