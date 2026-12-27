@@ -8,7 +8,7 @@ DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch f
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt
 - Agent manifest: https://www.crytoedge.xyz/agent.json
 - Agent quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Browser challenge: https://www.crytoedge.xyz/agent-challenge.json
+- Browser challenge: https://www.crytoedge.xyz/api/agent-challenge
 - Installable Agent Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 - Agent discovery catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
 - AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
