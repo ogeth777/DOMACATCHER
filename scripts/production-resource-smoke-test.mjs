@@ -17,6 +17,9 @@ function parseJson(path, body) {
 
 const checks = [
   ["/", "text/html"],
+  ["/about.html", "text/html"],
+  ["/faq.html", "text/html"],
+  ["/daily-challenge.html", "text/html"],
   ["/game.js", "javascript"],
   ["/style.css", "text/css"],
   ["/agent.json", "application/json"],
@@ -47,6 +50,25 @@ for (const [path, expected] of checks) {
 }
 
 const homepage = result.get("/").body;
+const aboutPage = result.get("/about.html").body;
+const faqPage = result.get("/faq.html").body;
+const dailyPage = result.get("/daily-challenge.html").body;
+for (const [path, body, markers] of [
+  ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
+  ["/faq.html", faqPage, ["DOMA CATCHER FAQ", "Space Grotesk", "Inter", "/about.html", "/daily-challenge.html", "/api/domain-catalog"]],
+  ["/daily-challenge.html", dailyPage, ["Today's challenge.", "continuity-note", "/api/agent-challenge", "/api/domain-catalog"]]
+]) {
+  for (const marker of markers) {
+    if (!body.includes(marker)) throw new Error(path + " is missing expected content or navigation: " + marker);
+  }
+  if (/href="\/(?:agents|domain-explorer)\.html(?:#[^"]*)?"/.test(body)) {
+    throw new Error(path + " contains a stale link to a removed page");
+  }
+  if (/href="\/theme\.css"|src="\/theme\.js"/.test(body)) {
+    throw new Error(path + " references missing shared theme assets");
+  }
+}
+console.log("Production About, FAQ and Daily Challenge pages verified");
 const navigation = [
   ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],
   ['FRONTIER EPOCH 1', 'https://frontier.d3.com/r/84xwyxy58ctog'],
