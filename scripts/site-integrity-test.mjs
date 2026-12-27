@@ -55,7 +55,7 @@ for (const [label, href] of navigationLinks) {
 assert.ok(index.includes('DOMA S1 <span>JOIN</span>'), 'DOMA S1 link must have a clear JOIN label');
 assert.ok(index.includes('FRONTIER EPOCH 1 <span>JOIN</span>'), 'FRONTIER link must have a clear JOIN label');
 assert.ok(index.includes('rel="noopener noreferrer"'), 'External navigation links must use safe new-tab attributes');
-assert.ok(css.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
+assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
 assert.equal(agent.mcp_tool_count, 18, 'Agent manifest must describe the live production MCP tool count');
