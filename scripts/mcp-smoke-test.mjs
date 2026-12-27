@@ -135,8 +135,21 @@ if (!Array.isArray(missions?.missions) || missions.missions.length !== 4 || !mis
 
 const quickstartResult = await rpc('tools/call', 7, { name: 'get_agent_quickstart', arguments: {} });
 if (quickstartResult?.isError) throw new Error('get_agent_quickstart returned an MCP error');
+const quickstartText = (quickstartResult?.content || []).find(item => item.type === 'text')?.text;
+let quickstartPayload;
+try { quickstartPayload = JSON.parse(quickstartText || 'null'); } catch { throw new Error('get_agent_quickstart did not return valid JSON text'); }
+if (quickstartPayload?.quickstartUrl !== 'https://www.crytoedge.xyz/agent-quickstart.json' ||
+    quickstartPayload?.mcpEndpoint !== endpoint ||
+    quickstartPayload?.stateEvent !== 'domacatcher:statechange' ||
+    !Array.isArray(quickstartPayload?.methods) ||
+    !quickstartPayload.methods.includes('getState') ||
+    !quickstartPayload.methods.includes('moveTo') ||
+    !Array.isArray(quickstartPayload?.limits) ||
+    !quickstartPayload.limits.length) {
+  throw new Error('get_agent_quickstart returned an incomplete or inconsistent integration contract');
+}
 
-const categoriesResult = await rpc('tools/call', 8, { name: 'list_knowledge_categories', arguments: {} });
+const categoriesResult = await rpc('tools/call', 9, { name: 'list_knowledge_categories', arguments: {} });
 if (categoriesResult?.isError) throw new Error('list_knowledge_categories returned an MCP error');
 const categoriesText = (categoriesResult?.content || []).find(item => item.type === 'text')?.text;
 let knowledgeCategories;
@@ -145,7 +158,7 @@ if (!Array.isArray(knowledgeCategories?.categories) || knowledgeCategories.categ
   throw new Error('list_knowledge_categories returned an incomplete knowledge library');
 }
 
-const knowledgeSearchResult = await rpc('tools/call', 8, {
+const knowledgeSearchResult = await rpc('tools/call', 10, {
   name: 'search_knowledge',
   arguments: { query: 'prompt injection', category: 'security-and-privacy', limit: 5 }
 });
@@ -157,7 +170,7 @@ if (!knowledgeSearch?.articles?.some(article => article.id === 'ai-agent-securit
   throw new Error('search_knowledge did not find the expected AI agent security article');
 }
 
-const knowledgeArticleResult = await rpc('tools/call', 9, {
+const knowledgeArticleResult = await rpc('tools/call', 11, {
   name: 'get_knowledge_article',
   arguments: { id: 'ai-agent-security' }
 });
