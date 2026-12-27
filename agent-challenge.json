@@ -127,5 +127,8 @@
     "signatureRequired": false,
     "fakeTrafficProhibited": true,
     "verifiedVisitNote": "Completing this task does not itself prove a verified Doma Scouts visit. Visit verification remains determined by Doma/D3."
-  }
+  },
+  "challengeEndpoint": "https://www.crytoedge.xyz/api/agent-challenge",
+  "agentSkill": "https://www.crytoedge.xyz/api/agent-skill",
+  "aiOverview": "https://www.crytoedge.xyz/api/agent-overview"
 }
