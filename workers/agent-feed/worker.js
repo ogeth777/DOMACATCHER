@@ -50,6 +50,29 @@ export default {
       }
     }
 
+
+    if (url.pathname === "/retention") {
+      try {
+        const windowSummary = await env.DB.prepare(
+          "WITH session_days AS (SELECT session_hash, COUNT(DISTINCT substr(created_at, 1, 10)) AS active_days FROM agent_activity WHERE source = 'mcp' AND event_name = 'mcp_tool_called' AND session_hash IS NOT NULL AND created_at >= datetime('now', '-30 days') GROUP BY session_hash) SELECT (SELECT COUNT(*) FROM session_days) AS identified_sessions_30d, (SELECT COUNT(*) FROM session_days WHERE active_days >= 2) AS returning_sessions_30d"
+        ).first();
+        const { results } = await env.DB.prepare(
+          "SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS tool_calls, COUNT(DISTINCT session_hash) AS identified_sessions FROM agent_activity WHERE source = 'mcp' AND event_name = 'mcp_tool_called' AND created_at >= datetime('now', '-30 days') GROUP BY substr(created_at, 1, 10) ORDER BY day DESC LIMIT 30"
+        ).all();
+
+        return json({
+          ok: true,
+          windowDays: 30,
+          identifiedSessions: windowSummary?.identified_sessions_30d || 0,
+          returningSessions: windowSummary?.returning_sessions_30d || 0,
+          daily: results || [],
+          measurement: "A returning session is an MCP session ID observed on at least two distinct UTC dates in the rolling 30-day window. Clients that omit session IDs cannot be deduplicated or included in this retention count. These are observed MCP contexts, not verified autonomous agents."
+        });
+      } catch {
+        return unavailable();
+      }
+    }
+
     if (url.pathname === "/stats") {
       try {
         const totals = await env.DB.prepare(
