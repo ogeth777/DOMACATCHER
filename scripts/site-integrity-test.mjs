@@ -25,6 +25,8 @@ assert.ok(challenge.dailyRotation?.targetSelection?.source?.includes('/api/domai
 const server = await json('../server.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
+const domainSecuritySkill = await read('../skills/domain-security-audit/SKILL.md');
+const aiCatalog = await json('../.well-known/ai-catalog.json');
 const llms = await read('../llms.txt');
 const about = await read('../about.html');
 const faq = await read('../faq.html');
@@ -71,7 +73,9 @@ assert.ok(!readme.includes('publishes 18 read-only tools'), 'README must not pre
 assert.ok(about.includes('/api/domain-catalog') && about.includes('/skills/doma-catcher/SKILL.md'), 'About page must link to live catalog and maintained Agent Skill');
 assert.ok(!about.includes('/domain-explorer.html') && !about.includes('/agents.html'), 'About page must not link to removed pages');
 assert.ok(faq.includes('current MCP tools retrieve project and game-catalog information'), 'FAQ must accurately describe current MCP scope');
-assert.ok(installGuide.includes('/api/agent-challenge') && installGuide.includes('--skill doma-catcher') && !installGuide.includes('domain-security-audit'), 'Agent install guide must reference current challenge and maintained Skill only');
+assert.ok(installGuide.includes('/api/agent-challenge') && installGuide.includes('--skill doma-catcher') && installGuide.includes('--skill domain-security-audit') && installGuide.includes('ogeth777/DOMACATCHER'), 'Agent install guide must reference both maintained Skills with the correct repository');
+assert.ok(domainSecuritySkill.includes('audit_domain_dns_security') && domainSecuritySkill.includes('monitor_domain_changes') && domainSecuritySkill.includes('baselineForNextRun'), 'Domain Security Audit Skill must document live read-only tools and caller-managed baselines');
+assert.ok(domainSecuritySkill.includes('/api/domain-security?domain=') && domainSecuritySkill.includes('/api/domain-intel?domain='), 'Domain Security Audit Skill must link to the live public APIs');
 assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe the nine registered game-only MCP tools');
 assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
 assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
@@ -86,17 +90,18 @@ for (const toolName of expectedMcpTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
-assert.ok(!skill.includes('exposes 18 read-only tools') && !llms.includes('Production endpoint currently advertises 18'), 'Public agent documentation must not present the historical 18-tool runtime as current source truth');
+assert.ok(skill.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools') && llms.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools'), 'Public agent documentation must distinguish live production descriptor from repository source');
 
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 2);
+assert.equal(agentRoot.records.length, 3);
+assert.ok(agentRoot.records.some(record => record.id === 'domain-security-audit' && record.skill_md.endsWith('/skills/domain-security-audit/SKILL.md')), 'AgentRoot must discover the Domain Security Audit Skill');
+assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-security-audit' && entry.url.endsWith('/skills/domain-security-audit/SKILL.md')), 'AI Catalog must discover the Domain Security Audit Skill');
 assert.ok(skill.includes('DOMA CATCHER'));
 assert.ok(llms.includes('DOMA CATCHER') && !llms.includes('DNS/RDAP'));
 for (const file of ['domain-intelligence.html','domain-security.html','domain-watchlist.html','domain-explorer.html','market-charts.html','knowledge.html','agents.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(!sitemap.includes('domain-intelligence.html') && !sitemap.includes('market-charts.html'));
-for (const url of ['/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
-assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json'), 'Agent sitemap must include live challenge and discovery catalog');
-assert.ok(!agentSitemap.includes('domain-security-audit'));
+for (const url of ['/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
+assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md'), 'Agent sitemap must include live challenge, discovery catalog and both Skills');
 console.log('DOMA CATCHER-only integrity checks passed.');
