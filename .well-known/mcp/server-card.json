@@ -3,7 +3,7 @@
   "name": "io.github.ogeth777/doma-catcher",
   "version": "1.7.0",
   "title": "DOMA CATCHER",
-  "description": "Nine read-only tools for DOMA CATCHER project information, browser gameplay instructions and the virtual game domain catalog. Production MCP access is governed by D3 policy and may require human approval.",
+  "description": "Eighteen read-only tools for DOMA CATCHER gameplay and agent missions, the virtual game catalog, knowledge search, and domain DNS/RDAP intelligence and security audits. Production MCP access is governed by D3 policy and may require human approval.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
