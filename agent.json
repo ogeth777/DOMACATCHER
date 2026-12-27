@@ -77,7 +77,8 @@
     "doma_market_guide": "https://www.crytoedge.xyz/market-agent.json",
     "doma_market_skill": "https://www.crytoedge.xyz/market-skill.md",
     "doma_market_server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
-    "agent_return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html"
+    "agent_return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
+    "daily_challenge_page": "https://www.crytoedge.xyz/daily-challenge.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -194,7 +195,8 @@
     "Agent Skill",
     "game catalog API",
     "browser game interface",
-    "MCP (D3 policy-gated)"
+    "MCP (D3 policy-gated)",
+    "daily challenge page with device-local continuity note"
   ],
   "repository_source_mcp_tool_count": 9,
   "agent_continuity": {
