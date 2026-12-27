@@ -149,7 +149,7 @@ async function deploy() {
   const currentVersion = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + deployedVersionId);
   // This workflow preserves the live Worker modules and deploys only public assets.
   // Track an asset-sync baseline separately: it does not claim runtime/source parity.
-  const assetSyncCommit = currentVersion.annotations?.["workers/asset_sync_commit_sha"];
+  const assetSyncCommit = currentVersion.annotations?.["workers/commit_sha"];
   if (assetSyncCommit) {
     const runtimeChanges = changedFilesSince(assetSyncCommit).filter(isWorkerRuntimePath);
     if (runtimeChanges.length) {
@@ -225,7 +225,6 @@ async function deploy() {
       "workers/asset_sync_commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Sync CrytoEdge public static assets; preserve the existing Worker runtime and bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER",
-      "workers/triggered_by": "github-actions"
     }
   };
 
