@@ -57,25 +57,25 @@
     "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "registryManifest": "https://www.crytoedge.xyz/server.json",
     "tools": [
-  "get_game_overview",
-  "get_game_rules",
-  "get_agent_playbook",
-  "get_agent_resources",
-  "get_agent_challenge",
-  "get_agent_quickstart",
-  "get_domain_catalog",
-  "get_agent_missions",
-  "search_domain_catalog",
-  "get_domain_catalog_stats",
-  "list_knowledge_categories",
-  "search_knowledge",
-  "get_knowledge_article",
-  "lookup_domain_dns",
-  "lookup_domain_rdap",
-  "get_domain_snapshot",
-  "audit_domain_dns_security",
-  "monitor_domain_changes"
-],
+      "get_game_overview",
+      "get_game_rules",
+      "get_agent_playbook",
+      "get_agent_resources",
+      "get_agent_challenge",
+      "get_agent_quickstart",
+      "get_domain_catalog",
+      "get_agent_missions",
+      "search_domain_catalog",
+      "get_domain_catalog_stats",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
+    ],
     "configuration": {
       "mcpServers": {
         "doma-catcher": {
@@ -98,7 +98,8 @@
       "noPaymentToolCallVerified": false,
       "automaticPaymentAllowed": false,
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
-    }
+    },
+    "missionsCount": 4
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
@@ -123,6 +124,6 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "missionsCount": 1,
+  "missionsCount": 4,
   "toolCount": 18
 }
