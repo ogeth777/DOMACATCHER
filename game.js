@@ -4,6 +4,11 @@ const ctx = canvas.getContext('2d');
 // UI Elements
 const scoreEl = document.getElementById('scoreValue');
 const livesEl = document.getElementById('livesValue');
+const bestScoreHudEl = document.getElementById('bestScoreHud');
+const bestScoreValueEl = document.getElementById('bestScoreValue');
+const dailyStreakValueEl = document.getElementById('dailyStreakValue');
+const comboValueEl = document.getElementById('comboValue');
+const comboMultiplierEl = document.getElementById('comboMultiplier');
 const startScreen = document.getElementById('startScreen');
 const gameOverScreen = document.getElementById('gameOverScreen');
 const finalScoreEl = document.getElementById('finalScore');
@@ -48,6 +53,10 @@ let isPlaying = false;
 let isPaused = false;
 let score = 0;
 let lives = 3;
+let bestScore = 0;
+let comboCount = 0;
+let comboMultiplier = 1;
+let dailyStreak = { count: 0, lastDate: '' };
 let frameCount = 0;
 let animationId;
 let itemSequence = 0;
@@ -61,6 +70,33 @@ const sessionStats = { collected: 0, missed: 0, hazardsHit: 0, hazardsAvoided: 0
 let difficultyBaseMultiplier = 1.0;
 let difficultyRampMultiplier = 1.0;
 let minDistanceBetweenItems = 350; // Minimum vertical spacing between falling domains
+
+// Local-only progression (best score and daily streak).
+try { bestScore = Math.max(0, Number(localStorage.getItem('domaCatcherBestScore')) || 0); } catch {}
+try { const saved = JSON.parse(localStorage.getItem('domaCatcherDailyStreak') || '{}'); dailyStreak = { count: Math.max(0, Number(saved.count) || 0), lastDate: typeof saved.lastDate === 'string' ? saved.lastDate : '' }; } catch {}
+function renderProgress() {
+    const money = String.fromCharCode(36);
+    if (bestScoreHudEl) bestScoreHudEl.textContent = money + bestScore.toLocaleString();
+    if (bestScoreValueEl) bestScoreValueEl.textContent = money + bestScore.toLocaleString();
+    if (dailyStreakValueEl) dailyStreakValueEl.textContent = dailyStreak.count + (dailyStreak.count === 1 ? ' DAY' : ' DAYS');
+    if (comboValueEl) comboValueEl.textContent = comboCount ? String(comboCount) : '—';
+    if (comboMultiplierEl) comboMultiplierEl.textContent = comboCount ? 'x' + comboMultiplier + ' MULTIPLIER' : 'CATCH STREAK';
+}
+function recordDailyPlay() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (dailyStreak.lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        dailyStreak.count = dailyStreak.lastDate === yesterday ? dailyStreak.count + 1 : 1;
+        dailyStreak.lastDate = today;
+        try { localStorage.setItem('domaCatcherDailyStreak', JSON.stringify(dailyStreak)); } catch {}
+    }
+    renderProgress();
+}
+function updateCombo() {
+    comboCount += 1;
+    comboMultiplier = comboCount >= 10 ? 5 : comboCount >= 6 ? 3 : comboCount >= 3 ? 2 : 1;
+}
+function breakCombo() { comboCount = 0; comboMultiplier = 1; }
 
 // Physics & Objects
 const gravity = 0.15;
@@ -396,6 +432,7 @@ function update() {
             createExplosion(item.x + item.width/2, item.y + item.height/2, item.data.color, 30);
             
             if (item.data.type === 'danger') {
+                breakCombo();
                 lives--;
                 sessionStats.hazardsHit++;
                 recordGameEvent('hazard_hit', { itemId: item.id, domain: item.data.name });
@@ -405,9 +442,10 @@ function update() {
                     return;
                 }
             } else {
-                score += item.data.points;
+                updateCombo();
+                score += item.data.points * comboMultiplier;
                 sessionStats.collected++;
-                recordGameEvent('domain_collected', { itemId: item.id, domain: item.data.name, points: item.data.points });
+                recordGameEvent('domain_collected', { itemId: item.id, domain: item.data.name, basePoints: item.data.points, combo: comboCount, multiplier: comboMultiplier, points: item.data.points * comboMultiplier });
                 scoreEl.style.transform = 'scale(1.5)';
                 setTimeout(() => scoreEl.style.transform = 'scale(1)', 100);
                 updateUI();
@@ -420,6 +458,7 @@ function update() {
         // Remove off-screen
         if (item.y > canvas.height + 100) {
             if (item.data.type !== 'danger') {
+                breakCombo();
                 lives--;
                 sessionStats.missed++;
                 recordGameEvent('domain_missed', { itemId: item.id, domain: item.data.name });
@@ -462,7 +501,9 @@ function draw() {
 // --- Game Flow ---
 function updateUI() {
     // Format score with commas
-    scoreEl.innerText = '$' + Math.max(0, score).toLocaleString();
+    scoreEl.innerText = String.fromCharCode(36) + Math.max(0, score).toLocaleString();
+    if (score > bestScore) { bestScore = score; try { localStorage.setItem('domaCatcherBestScore', String(bestScore)); } catch {} }
+    renderProgress();
     
     let hearts = '';
     for(let i=0; i<3; i++) {
@@ -475,6 +516,9 @@ function updateUI() {
 function startGame() {
     score = 0;
     lives = 3;
+    comboCount = 0;
+    comboMultiplier = 1;
+    recordDailyPlay();
     items = [];
     particles = [];
     frameCount = 0;
