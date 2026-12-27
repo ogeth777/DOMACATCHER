@@ -34,7 +34,7 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
-        serverVersion: '1.6.0',
+        serverVersion: '1.7.0',
         toolCount: 9
     }
 };
