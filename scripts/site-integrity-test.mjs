@@ -5,6 +5,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
+const dailyChallengePage = await read('../daily-challenge.html');
 const game = await read('../game.js');
 const css = await read('../style.css');
 const catalog = await read('../domain-catalog.js');
@@ -20,6 +21,8 @@ const agent = await json('../agent.json');
 const quickstart = await json('../agent-quickstart.json');
 const challenge = await json('../agent-challenge.json');
 assert.equal(challenge.schemaVersion, 2, 'Daily challenge schema must be current');
+assert.ok(index.includes('class="ce-daily-entry"') && index.includes('/daily-challenge.html'), 'Homepage must expose the daily challenge entry point');
+assert.ok(dailyChallengePage.includes('dailyRotation') && dailyChallengePage.includes('/api/domain-catalog') && dailyChallengePage.includes('continuity-note'), 'Daily challenge page must render UTC rotation, catalog focus and device-local continuity');
 assert.equal(challenge.challengeEndpoint, 'https://www.crytoedge.xyz/api/agent-challenge', 'Published challenge endpoint must use the live Worker route');
 assert.equal(challenge.dailyRotation?.timezone, 'UTC', 'Daily task rotation must use UTC');
 const dailyTasks = challenge.dailyRotation?.dailyTasks;
@@ -109,11 +112,12 @@ assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedg
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:doma-market' && entry.url.endsWith('/market-skill.md')), 'AI Catalog must discover the Doma Market Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.url.endsWith('/api/knowledge-base')), 'AI Catalog must use the live Knowledge Vault API, not a missing index file');
 assert.ok(skill.includes('DOMA CATCHER'));
+assert.ok(llms.includes('/daily-challenge.html'), 'Agent overview must discover the daily challenge page');
 assert.ok(llms.includes('DOMA CATCHER') && llms.includes('DNS/RDAP') && llms.includes('/skills/domain-security-audit/SKILL.md'), 'llms.txt must advertise the companion domain research Skill');
 for (const file of ['domain-intelligence.html','domain-security.html','domain-watchlist.html','domain-explorer.html','market-charts.html','knowledge.html','agents.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(!sitemap.includes('domain-intelligence.html') && !sitemap.includes('market-charts.html'));
-for (const url of ['/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
+for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
