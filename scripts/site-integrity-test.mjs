@@ -59,7 +59,9 @@ assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign link
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
 assert.equal(agent.mcp_tool_count, 9, 'Agent manifest must describe the nine registered game-only MCP tools');
-assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart must describe the nine registered game-only MCP tools');
+assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe the nine registered game-only MCP tools');
+assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
+assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
 assert.deepEqual(quickstart.mcp.tools, ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"]);
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
 assert.equal(agentRoot.records.length, 2);
