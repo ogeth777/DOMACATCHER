@@ -523,9 +523,9 @@ function gameOver() {
     recordGameEvent('round_ended', { score, lives });
     publishAgentState();
     window.trackDomaEvent?.('game_round_completed', { duration_ms: getElapsedMs() });
-    if (score > 0) {
-        setTimeout(() => openLeaderboard(true), 450);
-    }
+    // Always offer to save the completed run, including a zero-point result.
+    // The leaderboard accepts non-negative scores and keeps each nickname's best score.
+    setTimeout(() => openLeaderboard(true), 450);
 }
 
 function showMainMenu() {
