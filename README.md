@@ -29,7 +29,7 @@ The live game exposes `window.DOMACatcherAgent` after `game.js` loads. Agents ca
 
 The public game catalog API is read-only. It exposes the same virtual game catalog used by gameplay.
 
-The current repository MCP source registers exactly nine read-only game tools:
+The current repository MCP source registers nine read-only game tools:
 
 - `get_game_overview`
 - `get_game_rules`
