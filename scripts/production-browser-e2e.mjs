@@ -89,22 +89,19 @@ try {
     return { rows: before.leaderboard.length, invalidPostStatus: invalidResponse.status };
   });
   await apiPage.close();
-  // Run a complete natural game-over cycle and exercise the save-record UI.
-  // Intercept the POST so CI never writes synthetic scores to the public leaderboard.
+  // Run a complete natural game-over cycle and submit through the real Production API.
+  // Reuse an existing high-score nickname with a lower score so the test cannot alter its record.
   const gameOverPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   let submittedRecord = null;
+  let saveResponse = null;
   let gameOverApiGets = 0;
   gameOverPage.on('pageerror', error => failures.push('game-over page error: ' + error.message));
   gameOverPage.on('console', message => { if (message.type() === 'error') failures.push('game-over console error: ' + message.text()); });
-  await gameOverPage.route('**/api/leaderboard', async route => {
-    if (route.request().method() === 'POST') {
-      submittedRecord = route.request().postDataJSON();
-      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
-      return;
+  gameOverPage.on('response', async response => {
+    if (new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'POST') {
+      saveResponse = { status: response.status(), body: await response.json().catch(() => null) };
     }
-    gameOverApiGets++;
-    const rows = submittedRecord ? [{ nickname: submittedRecord.nickname, score: submittedRecord.score }] : [];
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ leaderboard: rows }) });
+    if (new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'GET') gameOverApiGets++;
   });
   const gameOverResponse = await gameOverPage.goto(baseURL, { waitUntil: 'networkidle', timeout: 30000 });
   assert.equal(gameOverResponse.status(), 200, 'game-over test homepage must load');
@@ -118,26 +115,31 @@ try {
   await gameOverPage.locator('#recordPrompt').waitFor({ state: 'visible', timeout: 10000 });
   const finalScoreText = await gameOverPage.locator('#finalScore').textContent();
   assert.match(finalScoreText || '', /^\$[\d,]+$/, 'game-over screen must show a formatted final score');
-  await gameOverPage.locator('#recordNickname').fill('E2E Roundtrip');
+  await gameOverPage.locator('#recordNickname').fill('gg');
+  assert.ok(Number((finalScoreText || '').replace(/[^0-9]/g, '')) < 1042950, 'test score must remain below the existing gg high score');
   const formValidity = await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity());
   assert.equal(formValidity, true, 'nickname form must pass native validation');
   await gameOverPage.locator('#recordForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   await gameOverPage.waitForFunction(
-    () => document.querySelector('#leaderboardList')?.textContent?.includes('E2E Roundtrip'),
+    () => document.querySelector('#leaderboardList')?.textContent?.includes('gg'),
     null,
     { timeout: 10000 }
   );
   assert.ok(submittedRecord, 'save-record form must issue a POST request');
   assert.deepEqual(submittedRecord, {
-    nickname: 'E2E Roundtrip',
+    nickname: 'gg',
     score: Number((finalScoreText || '').replace(/[^0-9]/g, ''))
   }, 'save-record form must submit the completed run score and nickname');
-  await gameOverPage.locator('#leaderboardList li').filter({ hasText: 'E2E Roundtrip' }).waitFor({ state: 'visible' });
-  assert.ok(gameOverApiGets >= 2, 'game-over save flow must reload the leaderboard after saving');
+  assert.equal(saveResponse?.status, 200, 'real Production leaderboard POST must succeed: ' + JSON.stringify(saveResponse));
+  assert.equal(saveResponse?.body?.ok, true, 'Production API must confirm the saved record');
+  assert.ok(Array.isArray(saveResponse?.body?.leaderboard), 'Production POST must return persisted leaderboard rows');
+  assert.ok(saveResponse.body.leaderboard.some(row => row.nickname.toLowerCase() === 'gg' && Number(row.score) === 1042950), 'POST response must include the unchanged existing D1 record');
+  await gameOverPage.locator('#leaderboardList li').filter({ hasText: 'gg' }).waitFor({ state: 'visible' });
+  assert.ok(gameOverApiGets >= 2, 'game-over save flow must reload the real leaderboard after saving');
   await gameOverPage.close();
 
   assert.deepEqual(failures, [], 'no browser console or uncaught page errors');
-  console.log('Production browser E2E passed: desktop + mobile, header links, difficulty, bounded agent movement, pause/resume, leaderboard UI, real API read and rejected invalid write (' + JSON.stringify(apiCheck) + ').');
+  console.log('Production browser E2E passed: desktop + mobile, header links, difficulty, bounded agent movement, pause/resume, real leaderboard read, rejected invalid write, and real game-over POST/DB roundtrip (' + JSON.stringify(apiCheck) + ').');
 } finally {
   await browser.close();
 }
