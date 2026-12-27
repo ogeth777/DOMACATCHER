@@ -71,7 +71,7 @@ assert.ok(!readme.includes('publishes 18 read-only tools'), 'README must not pre
 assert.ok(about.includes('/api/domain-catalog') && about.includes('/skills/doma-catcher/SKILL.md'), 'About page must link to live catalog and maintained Agent Skill');
 assert.ok(!about.includes('/domain-explorer.html') && !about.includes('/agents.html'), 'About page must not link to removed pages');
 assert.ok(faq.includes('current MCP tools retrieve project and game-catalog information'), 'FAQ must accurately describe current MCP scope');
-assert.ok(installGuide.includes('/api/agent-challenge') && !installGuide.includes('domain-security-audit'), 'Agent install guide must reference current challenge and maintained Skill only');
+assert.ok(installGuide.includes('/api/agent-challenge') && installGuide.includes('--skill doma-catcher') && !installGuide.includes('domain-security-audit'), 'Agent install guide must reference current challenge and maintained Skill only');
 assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe the nine registered game-only MCP tools');
 assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
 assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');

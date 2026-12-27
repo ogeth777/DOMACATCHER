@@ -52,5 +52,4 @@ Official game: https://www.crytoedge.xyz/
 Agent quickstart: https://www.crytoedge.xyz/agent-quickstart.json  
 MCP endpoint: https://www.crytoedge.xyz/api/mcp  
 Agent Skill — DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
-Agent Skill — DNS Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
 AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
