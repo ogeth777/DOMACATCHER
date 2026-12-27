@@ -64,7 +64,7 @@ assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its 
 assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
 assert.deepEqual(quickstart.mcp.tools, ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"]);
 const expectedMcpTools = quickstart.mcp.tools;
-const registeredMcpTools = [...mcp.matchAll(/server\\.registerTool\\(\\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+const registeredMcpTools = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, expectedMcpTools, 'MCP source registrations must exactly match the published quickstart tool list');
 assert.deepEqual(agent.mcp_server.tools, expectedMcpTools, 'Agent manifest MCP tools must match the published quickstart tool list');
 assert.equal(agent.mcp_tool_count, registeredMcpTools.length, 'Agent manifest MCP tool count must match source registrations');
