@@ -705,24 +705,24 @@ function openGameMenu() {
     menuPausedRound = isPlaying && !isPaused;
     if (menuPausedRound) pauseGame();
     window.trackDomaEvent?.('game_menu_opened');
-    gameMenuScreen.classList.add('active');
-    gameMenuScreen.setAttribute('aria-hidden', 'false');
-    closeGameMenuBtn.focus();
+    gameMenuScreen?.classList.add('active');
+    gameMenuScreen?.setAttribute('aria-hidden', 'false');
+    closeGameMenuBtn?.focus();
 }
 function closeGameMenu() {
-    gameMenuScreen.classList.remove('active');
-    gameMenuScreen.setAttribute('aria-hidden', 'true');
+    gameMenuScreen?.classList.remove('active');
+    gameMenuScreen?.setAttribute('aria-hidden', 'true');
     if (menuPausedRound && isPaused) resumeGame();
     menuPausedRound = false;
-    ingameMenuBtn.focus();
+    ingameMenuBtn?.focus();
 }
-ingameMenuBtn.addEventListener('click', openGameMenu);
-closeGameMenuBtn.addEventListener('click', closeGameMenu);
-gameMenuScreen.addEventListener('click', event => {
+ingameMenuBtn?.addEventListener('click', openGameMenu);
+closeGameMenuBtn?.addEventListener('click', closeGameMenu);
+gameMenuScreen?.addEventListener('click', event => {
     if (event.target === gameMenuScreen) closeGameMenu();
 });
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && gameMenuScreen.classList.contains('active')) closeGameMenu();
+    if (event.key === 'Escape' && gameMenuScreen?.classList.contains('active')) closeGameMenu();
 });
 const leaderboardEndpoint = '/api/leaderboard';
 const leaderboardScreen = document.getElementById('leaderboardScreen');
@@ -764,8 +764,8 @@ async function loadLeaderboard() {
 }
 function openLeaderboard(showPrompt = false) {
     window.trackDomaEvent?.('leaderboard_opened');
-    gameMenuScreen.classList.remove('active');
-    gameMenuScreen.setAttribute('aria-hidden', 'true');
+    gameMenuScreen?.classList.remove('active');
+    gameMenuScreen?.setAttribute('aria-hidden', 'true');
     leaderboardScreen.classList.add('active');
     leaderboardScreen.setAttribute('aria-hidden', 'false');
     recordPrompt.hidden = !showPrompt;
@@ -787,7 +787,7 @@ function closeLeaderboard() {
         if (leaderboardReturnFocus && leaderboardReturnFocus.isConnected) {
             leaderboardReturnFocus.focus();
         } else {
-            ingameMenuBtn.focus();
+            ingameMenuBtn?.focus();
         }
     }
 }
