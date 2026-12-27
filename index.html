@@ -1201,7 +1201,49 @@ body{display:flex!important;flex-direction:column!important;height:100vh!importa
 }
 
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="crytoedge-header-alignment-fix">
+/* Keep the brand anchored left and distribute all five navigation items on a
+   consistent grid. This is intentionally isolated from the game layout. */
+.ce-home-wrap{width:min(1520px,calc(100% - 48px))}
+.ce-home-nav{grid-template-columns:220px minmax(0,1fr);gap:24px}
+.ce-home-links{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:center;
+  justify-items:center;
+  justify-content:stretch;
+  gap:12px;
+  min-width:0;
+  min-height:44px;
+  padding:0;
+  overflow:visible;
+}
+.ce-home-links a{justify-self:center;max-width:100%}
+.ce-home-links .ce-home-link-primary{justify-content:center}
+@media(max-width:1100px){
+  .ce-home-wrap{width:calc(100% - 32px)}
+  .ce-home-nav{grid-template-columns:174px minmax(0,1fr);gap:16px}
+  .ce-home-links{
+    display:flex;
+    justify-content:flex-end;
+    gap:clamp(9px,1.15vw,14px);
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:0 1px;
+  }
+}
+@media(max-width:760px){
+  .ce-home-wrap{width:calc(100% - 24px)}
+  .ce-home-nav{grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px}
+  .ce-home-links{width:100%;justify-content:flex-start;gap:14px}
+}
+@media(max-width:420px){
+  .ce-home-links{gap:9px}
+  .ce-home-links .ce-home-link-primary{gap:4px;padding:4px 6px;font-size:8px}
+  .ce-home-links a{font-size:8px}
+}
+</style>
+</head>
 
 <body>
     <noscript>
