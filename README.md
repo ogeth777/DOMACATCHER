@@ -29,7 +29,7 @@ The live game exposes `window.DOMACatcherAgent` after `game.js` loads. Agents ca
 
 The public game catalog API is read-only. It exposes the same virtual game catalog used by gameplay.
 
-The current repository MCP source registers nine read-only game tools. Historical Production observations reported 18 tools, but the deployed runtime has not been reconciled with the current source. Treat the live `tools/list` response as authoritative:
+The current repository MCP source registers exactly nine read-only game tools:
 
 - `get_game_overview`
 - `get_game_rules`
@@ -40,14 +40,8 @@ The current repository MCP source registers nine read-only game tools. Historica
 - `get_domain_catalog`
 - `search_domain_catalog`
 - `get_domain_catalog_stats`
-- `get_agent_missions`
-- `list_knowledge_categories`
-- `search_knowledge`
-- `get_knowledge_article`
-- `lookup_domain_dns`
-- `lookup_domain_rdap`
-- `get_domain_snapshot`
-- `audit_domain_dns_security`
+
+A previous Production observation advertised 18 tools on an older server version. That observation does not describe the current repository source; query the live MCP `tools/list` response to verify the deployed tool set. Access remains subject to D3 policy.
 
 MCP endpoint: `https://www.crytoedge.xyz/api/mcp`
 
