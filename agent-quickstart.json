@@ -132,7 +132,8 @@
     "domaMarketGuide": "https://www.crytoedge.xyz/market-agent.json",
     "domaMarketSkill": "https://www.crytoedge.xyz/market-skill.md",
     "domaMarketServerCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
-    "agentReturnLoop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html"
+    "agentReturnLoop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
+    "dailyChallengePage": "https://www.crytoedge.xyz/daily-challenge.html"
   },
   "safety": {
     "free": true,
@@ -167,6 +168,8 @@
       "next_action"
     ],
     "identityPolicy": "Do not invent a persistent ID or merge unrelated sessions. If the client supplies no supported stable identifier, mark the visit unattributed.",
-    "verificationPolicy": "Self-reported mission evidence is not proof of a Doma Scouts verified visit; only Doma/D3 determines verification."
+    "verificationPolicy": "Self-reported mission evidence is not proof of a Doma Scouts verified visit; only Doma/D3 determines verification.",
+    "websiteEntryPoint": "https://www.crytoedge.xyz/daily-challenge.html",
+    "websiteEntryPointDescription": "Homepage daily-run card opens the current UTC challenge, derives the focus domain from the live catalog, and offers an explicitly device-local note. It does not create cross-device identity or verified-visit claims."
   }
 }
