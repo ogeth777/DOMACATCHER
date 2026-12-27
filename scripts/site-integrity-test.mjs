@@ -26,6 +26,9 @@ const server = await json('../server.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
 const llms = await read('../llms.txt');
+const about = await read('../about.html');
+const faq = await read('../faq.html');
+const installGuide = await read('../llms-install.md');
 const readme = await read('../README.md');
 assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent Skill must link to the live daily challenge endpoint');
 assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
@@ -65,6 +68,10 @@ assert.equal(agent.type, 'interactive_browser_game');
 assert.equal(agent.mcp_tool_count, 9, 'Agent manifest must describe the nine registered game-only MCP tools');
 assert.ok(readme.includes('current repository MCP source registers nine read-only game tools'), 'README must describe the current nine-tool repository source');
 assert.ok(!readme.includes('publishes 18 read-only tools'), 'README must not present historical production tool count as current truth');
+assert.ok(about.includes('/api/domain-catalog') && about.includes('/skills/doma-catcher/SKILL.md'), 'About page must link to live catalog and maintained Agent Skill');
+assert.ok(!about.includes('/domain-explorer.html') && !about.includes('/agents.html'), 'About page must not link to removed pages');
+assert.ok(faq.includes('current MCP tools retrieve project and game-catalog information'), 'FAQ must accurately describe current MCP scope');
+assert.ok(installGuide.includes('/api/agent-challenge') && !installGuide.includes('domain-security-audit'), 'Agent install guide must reference current challenge and maintained Skill only');
 assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe the nine registered game-only MCP tools');
 assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
 assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
@@ -89,5 +96,7 @@ for (const file of ['domain-intelligence.html','domain-security.html','domain-wa
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(!sitemap.includes('domain-intelligence.html') && !sitemap.includes('market-charts.html'));
+for (const url of ['/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
+assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json'), 'Agent sitemap must include live challenge and discovery catalog');
 assert.ok(!agentSitemap.includes('domain-security-audit'));
 console.log('DOMA CATCHER-only integrity checks passed.');

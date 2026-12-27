@@ -1,6 +1,6 @@
 # Install DOMA CATCHER in Cline
 
-DOMA CATCHER is a free browser arcade game for the Doma community. It publishes two reusable Agent Skills, public read-only REST APIs, a source-linked Knowledge Vault, and a separate Streamable HTTP MCP server. Browser gameplay is free; MCP access is governed separately by D3 policy.
+DOMA CATCHER is a free browser arcade game for the Doma community. It publishes one maintained Agent Skill, public read-only game APIs, a searchable virtual domain catalog, and a separate Streamable HTTP MCP server. Browser gameplay is free; MCP access is governed separately by D3 policy.
 
 ## Optional: add the remote MCP server (D3-policy gated)
 
@@ -29,7 +29,7 @@ Or add this remote server in Cline's MCP settings (only when the user has approv
 
 ## First useful requests
 
-Ask Cline to call `get_game_overview`, `get_game_rules`, `get_domain_catalog`, and `get_agent_missions`. For a practical browser evaluation, ask it to open https://www.crytoedge.xyz/ in a JavaScript-enabled browser and follow the [Agent Challenge](https://www.crytoedge.xyz/agent-challenge.json).
+Ask Cline to call `get_game_overview`, `get_game_rules`, `get_agent_playbook`, and `get_domain_catalog`. For a practical browser evaluation, ask it to open https://www.crytoedge.xyz/ in a JavaScript-enabled browser and follow the [Agent Challenge](https://www.crytoedge.xyz/api/agent-challenge).
 
 ## Install the reusable Skills
 
@@ -39,7 +39,6 @@ npx skills add oget777/DOMACATCHER --skill domain-security-audit
 ```
 
 - The DOMA CATCHER Skill documents game discovery, missions, browser-play controls, public APIs and MCP access boundaries.
-- The DNS Security Audit Skill explains how to interpret read-only SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting evidence.
 
 ## Important limits
 
@@ -50,7 +49,7 @@ npx skills add oget777/DOMACATCHER --skill domain-security-audit
 - Report only actions and results actually observed. An MCP call or page view does not by itself prove a verified Doma Scouts visit.
 
 Official game: https://www.crytoedge.xyz/  
-Agent hub: https://www.crytoedge.xyz/agents.html  
+Agent quickstart: https://www.crytoedge.xyz/agent-quickstart.json  
 MCP endpoint: https://www.crytoedge.xyz/api/mcp  
 Agent Skill — DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md  
 Agent Skill — DNS Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md  
