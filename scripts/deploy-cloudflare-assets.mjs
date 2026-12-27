@@ -222,7 +222,7 @@ async function deploy() {
     bindings: [{ name: "ASSETS", type: "assets" }],
     keep_bindings: ["d1", "secret_text", "plain_text"],
     annotations: {
-      "workers/asset_sync_commit_sha": process.env.GITHUB_SHA || "manual",
+      "workers/commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Sync CrytoEdge public static assets; preserve the existing Worker runtime and bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER",
     }
