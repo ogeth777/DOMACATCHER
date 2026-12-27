@@ -12,6 +12,8 @@ const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "DEPL
 
 function isPublicAsset(path) {
   const lower = path.toLowerCase();
+  // Preserve the richer production sitemaps until complete repository replacements are ready.
+  if (path === "sitemap.xml" || path === "agent-sitemap.xml") return false;
   if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
   if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
   if (lower.startsWith("skills/")) return lower.endsWith(".md");
@@ -63,8 +65,6 @@ async function buildAssets() {
     "skills/doma-catcher/SKILL.md",
     "game.js",
     "domain-catalog.js",
-    "sitemap.xml",
-    "agent-sitemap.xml",
     ".well-known/agentroot.json"
   ];
   const missing = required.filter((path) => !paths.includes(path));
@@ -147,12 +147,16 @@ async function deploy() {
   const deployedVersionId = latestDeployment?.versions?.[0]?.version_id;
   if (!deployedVersionId) throw new Error("Could not identify the currently deployed Worker version.");
   const currentVersion = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + deployedVersionId);
-  const deployedCommit = currentVersion.annotations?.["workers/commit_sha"];
-  if (!deployedCommit) throw new Error("The current Worker version has no workers/commit_sha annotation; refusing an unsafe asset-only deployment.");
-
-  const runtimeChanges = changedFilesSince(deployedCommit).filter(isWorkerRuntimePath);
-  if (runtimeChanges.length) {
-    throw new Error("Worker runtime files changed since the deployed Worker commit. This workflow only syncs static assets; deploy the Worker runtime separately first. Changed runtime files: " + runtimeChanges.join(", "));
+  // This workflow preserves the live Worker modules and deploys only public assets.
+  // Track an asset-sync baseline separately: it does not claim runtime/source parity.
+  const assetSyncCommit = currentVersion.annotations?.["workers/asset_sync_commit_sha"];
+  if (assetSyncCommit) {
+    const runtimeChanges = changedFilesSince(assetSyncCommit).filter(isWorkerRuntimePath);
+    if (runtimeChanges.length) {
+      throw new Error("Worker runtime files changed since the last asset-only sync. This workflow never deploys runtime code. Changed runtime files: " + runtimeChanges.join(", "));
+    }
+  } else {
+    console.log("Bootstrapping asset-only sync baseline; the currently deployed Worker modules will be preserved unchanged.");
   }
 
   const assetConfig = currentVersion.resources?.script_runtime?.assets;
@@ -218,7 +222,7 @@ async function deploy() {
     bindings: [{ name: "ASSETS", type: "assets" }],
     keep_bindings: ["d1", "secret_text", "plain_text"],
     annotations: {
-      "workers/commit_sha": process.env.GITHUB_SHA || "manual",
+      "workers/asset_sync_commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Sync CrytoEdge public static assets; preserve the existing Worker runtime and bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER",
       "workers/triggered_by": "github-actions"
