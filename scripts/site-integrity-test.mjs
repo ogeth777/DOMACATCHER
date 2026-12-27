@@ -15,8 +15,6 @@ const quickstart = await json('../agent-quickstart.json');
 const challenge = await json('../agent-challenge.json');
 assert.equal(challenge.schemaVersion, 2, 'Daily challenge schema must be current');
 assert.equal(challenge.challengeEndpoint, 'https://www.crytoedge.xyz/api/agent-challenge', 'Published challenge endpoint must use the live Worker route');
-assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent Skill must link to the live daily challenge endpoint');
-assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
 assert.equal(challenge.dailyRotation?.timezone, 'UTC', 'Daily task rotation must use UTC');
 const dailyTasks = challenge.dailyRotation?.dailyTasks;
 assert.ok(Array.isArray(dailyTasks) && dailyTasks.length >= 7, 'Daily challenge must provide a full week of rotating tasks');
@@ -28,6 +26,8 @@ const server = await json('../server.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
 const llms = await read('../llms.txt');
+assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent Skill must link to the live daily challenge endpoint');
+assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
 const sitemap = await read('../sitemap.xml');
 const agentSitemap = await read('../agent-sitemap.xml');
 
