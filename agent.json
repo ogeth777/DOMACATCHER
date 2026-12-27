@@ -122,7 +122,7 @@
   "audit_domain_dns_security",
   "monitor_domain_changes"
 ],
-    "purpose": "Expose DOMA CATCHER gameplay instructions, the shared game domain catalog, and browser-agent resources.",
+    "purpose": "Expose DOMA CATCHER gameplay instructions, browser-agent resources, the shared virtual game domain catalog, searchable knowledge articles, and read-only DNS/RDAP domain intelligence and security monitoring tools.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
     "version": "1.7.0",
     "access": {
