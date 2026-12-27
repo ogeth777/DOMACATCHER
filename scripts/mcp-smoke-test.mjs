@@ -82,7 +82,7 @@ const descriptionChecks = {
   get_game_rules: ['gameplay mechanics only', 'objective', 'hazards'],
   get_agent_playbook: ['complete procedural browser workflow', 'step-by-step'],
   get_agent_resources: ['canonical URL directory', 'Skill files'],
-  get_agent_challenge: ['one self-contained browser evaluation task', 'acceptance criteria'],
+  get_agent_challenge: ['current rotating UTC daily', 'date-derived objective', 'return-visit comparison workflow'],
   get_agent_quickstart: ['machine-oriented integration reference', 'state-event schema'],
   get_agent_missions: ['catalog of distinct mission IDs', 'expected evidence'],
   monitor_domain_changes: ['compare current public DNS and RDAP evidence', 'baselineForNextRun', 'background polling']
