@@ -119,7 +119,9 @@ try {
   const finalScoreText = await gameOverPage.locator('#finalScore').textContent();
   assert.match(finalScoreText || '', /^\$[\d,]+$/, 'game-over screen must show a formatted final score');
   await gameOverPage.locator('#recordNickname').fill('E2E Roundtrip');
-  await gameOverPage.locator('#recordForm button[type="submit"]').click();
+  const formValidity = await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity());
+  assert.equal(formValidity, true, 'nickname form must pass native validation');
+  await gameOverPage.locator('#recordForm').evaluate(form => form.requestSubmit());
   await gameOverPage.waitForFunction(
     () => {
       const status = document.querySelector('#leaderboardStatus')?.textContent || '';
