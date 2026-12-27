@@ -114,41 +114,23 @@ const oversizedResult = parseJson("/api/agent-progress oversized response", over
 if (oversizedResult.maxBytes !== 5000) throw new Error("/api/agent-progress oversized response missing 5000-byte limit");
 console.log("HTTP 413 /api/agent-progress oversized request rejected at 5000-byte limit");
 
-const testAgentId = "7b6f3a1e-2d4c-4a9b-8e1f-6c5d4b3a2910";
-const testEvidence = "Production round-trip verification record; synthetic test only.";
-const progressHeaders = {
-  "content-type": "application/json",
-  "X-Doma-Agent-Id": testAgentId,
-  "accept": "application/json",
-  "cache-control": "no-cache"
-};
-const progressPost = await fetch(new URL("/api/agent-progress", base), {
-  method: "POST",
-  headers: progressHeaders,
-  body: JSON.stringify({ missionId: "domain-dns-rdap-snapshot", evidence: testEvidence })
+// Production smoke tests must never create persistent D1 rows. Verify the
+// read path without submitting synthetic progress or changing agent history.
+const progressRead = await fetch(new URL("/api/agent-progress", base), {
+  headers: {
+    "X-Doma-Agent-Id": "7b6f3a1e-2d4c-4a9b-8e1f-6c5d4b3a2910",
+    "accept": "application/json",
+    "cache-control": "no-cache"
+  }
 });
-const progressPostText = await progressPost.text();
-if (progressPost.status !== 201) {
-  throw new Error("/api/agent-progress write expected HTTP 201, received HTTP " + progressPost.status + " — " + progressPostText.slice(0, 240));
+const progressReadText = await progressRead.text();
+if (progressRead.status !== 200) {
+  throw new Error("/api/agent-progress read expected HTTP 200, received HTTP " + progressRead.status + " — " + progressReadText.slice(0, 240));
 }
-const progressPostJson = parseJson("/api/agent-progress POST", progressPostText);
-if (!progressPostJson.ok || progressPostJson.saved?.mission_id !== "domain-dns-rdap-snapshot") {
-  throw new Error("/api/agent-progress write response did not confirm the expected saved report");
+const progressReadJson = parseJson("/api/agent-progress GET", progressReadText);
+if (progressReadJson.ok !== true || !Array.isArray(progressReadJson.missionReports)) {
+  throw new Error("/api/agent-progress GET returned an invalid read-only response");
 }
-const progressGet = await fetch(new URL("/api/agent-progress", base), {
-  headers: progressHeaders
-});
-const progressGetText = await progressGet.text();
-if (progressGet.status !== 200) {
-  throw new Error("/api/agent-progress read expected HTTP 200, received HTTP " + progressGet.status + " — " + progressGetText.slice(0, 240));
-}
-const progressGetJson = parseJson("/api/agent-progress GET", progressGetText);
-const savedReport = progressGetJson.missionReports?.find((report) =>
-  report.mission_id === "domain-dns-rdap-snapshot" && report.evidence === testEvidence
-);
-if (!progressGetJson.ok || !savedReport) {
-  throw new Error("/api/agent-progress GET could not read back the synthetic report written moments earlier");
-}
-console.log("HTTP 201 /api/agent-progress write; HTTP 200 read-back from D1 verified");
+console.log("HTTP 200 /api/agent-progress read verified without writing to D1");
 
 console.log("Production resource smoke test passed (" + checks.length + " endpoints/resources).");
