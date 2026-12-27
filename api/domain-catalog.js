@@ -42,7 +42,7 @@ export default function handler(req, res) {
     res.end(JSON.stringify({
       ...result,
       api: 'https://www.crytoedge.xyz/api/domain-catalog',
-      documentation: 'https://www.crytoedge.xyz/domain-explorer.html'
+      documentation: 'https://www.crytoedge.xyz/llms.txt#game-catalog'
     }));
   } catch {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
