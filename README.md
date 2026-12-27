@@ -29,7 +29,9 @@ The live game exposes `window.DOMACatcherAgent` after `game.js` loads. Agents ca
 
 The public game catalog API is read-only. It exposes the same virtual game catalog used by gameplay.
 
-The current repository MCP source registers nine read-only game tools:
+The active Cloudflare Worker runtime currently advertises 18 read-only tools at version 1.6.0, including DOMA CATCHER gameplay, agent missions, Knowledge Vault and public DNS/RDAP research. The separate repository `api/mcp.js` handler registers nine game-only tools at version 1.7.0; it is not the source bundle currently running in the Worker and must not be deployed as a replacement without a deliberate migration. Query the live MCP endpoint to verify access, because D3 policy may return HTTP 402/payment handoff.
+
+The repository MCP source registers nine read-only game tools:
 
 - `get_game_overview`
 - `get_game_rules`
