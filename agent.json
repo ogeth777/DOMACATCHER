@@ -115,11 +115,20 @@
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats"
+      "get_domain_catalog_stats",
+      "get_agent_missions",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ],
     "purpose": "Expose DOMA CATCHER gameplay instructions, browser-agent resources, and the read-only virtual game domain catalog.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
-    "version": "1.7.0",
+    "version": "1.6.0",
     "access": {
       "access_mode": "d3_policy_gated",
       "last_checked_at": "2026-12-23",
@@ -135,9 +144,41 @@
     "production_observation": {
       "version": "1.6.0",
       "advertised_tool_count": 18,
+      "tools": [
+        "get_game_overview",
+        "get_game_rules",
+        "get_agent_playbook",
+        "get_agent_resources",
+        "get_agent_challenge",
+        "get_agent_quickstart",
+        "get_domain_catalog",
+        "search_domain_catalog",
+        "get_domain_catalog_stats",
+        "get_agent_missions",
+        "list_knowledge_categories",
+        "search_knowledge",
+        "get_knowledge_article",
+        "lookup_domain_dns",
+        "lookup_domain_rdap",
+        "get_domain_snapshot",
+        "audit_domain_dns_security",
+        "monitor_domain_changes"
+      ],
       "checked_at": "2026-12-27",
-      "note": "The live public GET descriptor reports 18 advertised tools. The repository MCP source currently registers nine game-only tools. Query the live tools/list response; D3 policy may gate actual tool calls."
-    }
+      "note": "Tool inventory extracted from the active Cloudflare Worker runtime. Actual tool calls remain subject to D3 policy; HTTP 402 is a hard stop, not an instruction to pay."
+    },
+    "repository_source_version": "1.7.0",
+    "repository_source_tools": [
+      "get_game_overview",
+      "get_game_rules",
+      "get_agent_playbook",
+      "get_agent_resources",
+      "get_agent_challenge",
+      "get_agent_quickstart",
+      "get_domain_catalog",
+      "search_domain_catalog",
+      "get_domain_catalog_stats"
+    ]
   },
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
@@ -147,11 +188,12 @@
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 9,
+  "mcp_tool_count": 18,
   "agent_interfaces": [
     "Agent Skill",
     "game catalog API",
     "browser game interface",
     "MCP (D3 policy-gated)"
-  ]
+  ],
+  "repository_source_mcp_tool_count": 9
 }
