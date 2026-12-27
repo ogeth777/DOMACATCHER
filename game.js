@@ -494,7 +494,8 @@ function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     items.forEach(item => item.draw(ctx));
-    drawPlayer(ctx);
+    renderProgress();
+drawPlayer(ctx);
     particles.forEach(p => p.draw(ctx));
 }
 
