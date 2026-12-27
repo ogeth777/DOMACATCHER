@@ -73,7 +73,10 @@
     "game_catalog_api": "https://www.crytoedge.xyz/api/domain-catalog",
     "about": "https://www.crytoedge.xyz/about.html",
     "faq": "https://www.crytoedge.xyz/faq.html",
-    "domain_security_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    "domain_security_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+    "doma_market_guide": "https://www.crytoedge.xyz/market-agent.json",
+    "doma_market_skill": "https://www.crytoedge.xyz/market-skill.md",
+    "doma_market_server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
