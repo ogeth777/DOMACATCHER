@@ -82,7 +82,7 @@ assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools mus
 assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must separately identify the nine-tool repository handler');
 assert.equal(quickstart.mcp.serverVersion, '1.6.0', 'Quickstart must advertise the live Production Worker version');
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
-const registeredMcpTools = [...mcp.matchAll(/server\\.registerTool\\(\\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+const registeredMcpTools = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
 assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must distinguish repository source tools');
