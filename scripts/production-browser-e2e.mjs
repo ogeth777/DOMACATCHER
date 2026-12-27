@@ -30,9 +30,17 @@ try {
       'https://discord.gg/doma'
     ]) assert.equal(await page.locator('.ce-home a[href="' + href + '"]').count(), 1, 'header link exists: ' + href);
 
+    await page.locator('[data-mult="5"]').click();
     await page.locator('#startBtn').click();
     await page.locator('#pauseBtn').waitFor({ state: 'visible' });
-    assert.equal(await page.evaluate(() => window.DOMACatcherAgent.getState().status), 'playing');
+    const started = await page.evaluate(() => window.DOMACatcherAgent.getState());
+    assert.equal(started.status, 'playing');
+    assert.equal(started.speed, 5, 'selected difficulty must reach the game state');
+    const beforeMove = { score: started.score, lives: started.lives };
+    await page.evaluate(() => window.DOMACatcherAgent.moveTo(999999, 300));
+    const moved = await page.evaluate(() => window.DOMACatcherAgent.getState());
+    assert.ok(moved.player.x <= moved.player.canvasWidth, 'agent movement must clamp to the canvas');
+    assert.deepEqual({ score: moved.score, lives: moved.lives }, beforeMove, 'movement API must not alter score or lives');
     await page.locator('#pauseBtn').click();
     assert.equal(await page.evaluate(() => window.DOMACatcherAgent.getState().status), 'paused');
     await page.locator('#resumeBtn').click();
@@ -49,8 +57,39 @@ try {
     }
     await page.close();
   }
+  // Verify the real production API separately from the deterministic UI fixture.
+  const apiPage = await browser.newPage();
+  const apiCheck = await apiPage.evaluate(async () => {
+    const beforeResponse = await fetch('/api/leaderboard', { headers: { accept: 'application/json', 'cache-control': 'no-cache' } });
+    const beforeText = await beforeResponse.text();
+    let before;
+    try { before = JSON.parse(beforeText); } catch { throw new Error('Live leaderboard GET returned invalid JSON: ' + beforeText.slice(0, 160)); }
+    if (!beforeResponse.ok || !Array.isArray(before.leaderboard)) throw new Error('Live leaderboard GET contract failed: HTTP ' + beforeResponse.status);
+    for (const row of before.leaderboard) {
+      if (typeof row.nickname !== 'string' || !Number.isFinite(Number(row.score)) || Number(row.score) < 0) {
+        throw new Error('Live leaderboard contains an invalid row');
+      }
+    }
+    const invalidResponse = await fetch('/api/leaderboard', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ nickname: '', score: -1 })
+    });
+    const invalidText = await invalidResponse.text();
+    if (![400, 422].includes(invalidResponse.status)) {
+      throw new Error('Invalid leaderboard submission must be rejected without writing; got HTTP ' + invalidResponse.status + ': ' + invalidText.slice(0, 160));
+    }
+    const afterResponse = await fetch('/api/leaderboard', { headers: { accept: 'application/json', 'cache-control': 'no-cache' } });
+    const afterText = await afterResponse.text();
+    const after = JSON.parse(afterText);
+    if (!afterResponse.ok || !Array.isArray(after.leaderboard) || JSON.stringify(after.leaderboard) !== JSON.stringify(before.leaderboard)) {
+      throw new Error('Rejected invalid submission changed the live leaderboard');
+    }
+    return { rows: before.leaderboard.length, invalidPostStatus: invalidResponse.status };
+  });
+  await apiPage.close();
   assert.deepEqual(failures, [], 'no browser console or uncaught page errors');
-  console.log('Production browser E2E passed: desktop + mobile, header links, start/pause/resume, leaderboard fetch and render.');
+  console.log('Production browser E2E passed: desktop + mobile, header links, difficulty, bounded agent movement, pause/resume, leaderboard UI, real API read and rejected invalid write (' + JSON.stringify(apiCheck) + ').');
 } finally {
   await browser.close();
 }
