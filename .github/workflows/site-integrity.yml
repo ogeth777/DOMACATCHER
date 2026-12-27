@@ -31,6 +31,8 @@ jobs:
           grep -Fq "name: doma-catcher" .agents/skills/doma-catcher/SKILL.md
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
+      - name: Validate Doma Market source and read-only boundary
+        run: node scripts/market-worker-test.mjs
       - name: Check JavaScript syntax
         run: |
           node --check game.js
@@ -40,6 +42,10 @@ jobs:
           node --check scripts/mcp-smoke-test.mjs
           node --check scripts/production-resource-smoke-test.mjs
           node --check scripts/deploy-cloudflare-assets.mjs
+          node --check market-worker/worker.js
+          node --check market-worker/assets/market.js
+          node --check scripts/market-worker-test.mjs
+          node --check scripts/deploy-market-worker.mjs
 
   deploy-production-assets:
     needs: site-integrity
@@ -59,8 +65,8 @@ jobs:
         id: credentials
         shell: bash
         env:
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [[ -z "$CF_ACCOUNT_ID" || -z "$CF_API_TOKEN" ]]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
@@ -68,10 +74,47 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Deploy static assets to the production Worker
-        if: steps.credentials.outputs.configured == 'true'
+      - name: Detect public asset changes
+        id: assets
+        shell: bash
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          GITHUB_SHA: ${{ github.sha }}
+          BEFORE_SHA: \${{ github.event.before }}
+          AFTER_SHA: \${{ github.sha }}
+        run: |
+          if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=false
+          while IFS= read -r path; do
+            case "$path" in
+              market-worker/*|scripts/*|.github/*|README.md|AGENTS.md|PUBLISH-MCP.md|DEPLOY-CLOUDFLARE.md|package.json)
+                ;;
+              .well-known/*|skills/*|knowledge/*)
+                changed=true
+                ;;
+              */*)
+                ;;
+              *)
+                case "$path" in
+                  *.html|*.css|*.js|*.json|*.xml|*.txt|*.svg|*.jpg|*.jpeg|*.png|*.md)
+                    case "$path" in
+                      README.md|AGENTS.md|PUBLISH-MCP.md|DEPLOY-CLOUDFLARE.md) ;;
+                      *) changed=true ;;
+                    esac
+                    ;;
+                esac
+                ;;
+            esac
+          done < <(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - name: Deploy static assets to the production Worker
+        if: steps.credentials.outputs.configured == 'true' && steps.assets.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_SHA: \${{ github.sha }}
         run: node scripts/deploy-cloudflare-assets.mjs
+      - name: Skip legacy static-asset sync for Worker-only changes
+        if: steps.credentials.outputs.configured == 'true' && steps.assets.outputs.changed != 'true'
+        run: echo "No public asset changes in this commit; the existing production site assets were left untouched."

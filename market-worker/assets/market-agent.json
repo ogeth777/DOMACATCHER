@@ -1,0 +1,34 @@
+{
+  "name": "CrytoEdge Doma Market",
+  "version": "1.0.0",
+  "website": "https://www.crytoedge.xyz/market",
+  "description": "Read-only access to the Doma tokenized-domain registry, fractional-token market data and active marketplace listings.",
+  "network": { "name": "Doma Mainnet", "networkId": "eip155:97477" },
+  "dataSources": {
+    "overview": "https://www.crytoedge.xyz/api/market/overview",
+    "domains": "https://www.crytoedge.xyz/api/market/domains",
+    "fractionalTokens": "https://www.crytoedge.xyz/api/market/tokens",
+    "activeListings": "https://www.crytoedge.xyz/api/market/listings"
+  },
+  "mcp": {
+    "transport": "streamable-http",
+    "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+    "tools": ["search_doma_domains", "lookup_doma_domain", "list_doma_fractional_tokens", "list_doma_marketplace_listings", "list_doma_marketplace_offers", "get_doma_market_context", "get_doma_market_overview"],
+    "readOnly": true
+  },
+  "access": {
+    "authenticationRequired": false,
+    "walletRequired": false,
+    "signatureRequired": false,
+    "transactionsSupported": false,
+    "purchaseToolsExposed": false,
+    "swapToolsExposed": false,
+    "bridgeToolsExposed": false
+  },
+  "dataPolicy": {
+    "countsAreLive": true,
+    "pricesOnlyShownWhenSuppliedByDoma": true,
+    "source": "Doma official MCP read-only tools",
+    "catalogNote": "The Doma MCP tokenized-domain registry and the Doma Explore Domains interface are separate catalog views; their totals can differ."
+  }
+}
