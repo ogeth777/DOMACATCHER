@@ -5,7 +5,7 @@
       "type": "mcp",
       "id": "doma-catcher-mcp",
       "name": "DOMA CATCHER MCP Server",
-      "description": "MCP tools for the DOMA CATCHER browser arcade game, gameplay rules, browser agent controls and game catalog. Production access is governed by D3 policy.",
+      "description": "Read-only Streamable HTTP MCP for DOMA CATCHER game information, browser gameplay guidance, agent missions, Knowledge Vault and public DNS/RDAP research. Production access is governed by D3 policy.",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http"
     },
@@ -13,7 +13,7 @@
       "type": "skill",
       "id": "doma-catcher",
       "name": "DOMA CATCHER Agent Skill",
-      "description": "Play DOMA CATCHER, inspect live game state, use documented browser controls and query the virtual game catalog.",
+      "description": "Discover DOMA CATCHER, inspect live game state, use documented browser controls and report genuine gameplay observations.",
       "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
     },
     {
@@ -22,6 +22,22 @@
       "name": "Domain Security Audit Agent Skill",
       "description": "Read-only DNS and RDAP research, email-security and CAA evidence review, and caller-saved domain change monitoring.",
       "skill_md": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
+    },
+    {
+      "type": "mcp",
+      "id": "doma-market-mcp",
+      "name": "CrytoEdge Doma Market MCP Server",
+      "description": "Read-only Streamable HTTP MCP for searching the Doma tokenized-domain registry, inspecting fractional-token market data and browsing marketplace listings. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.",
+      "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+      "transport": "streamable-http",
+      "server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+    },
+    {
+      "type": "skill",
+      "id": "doma-market",
+      "name": "CrytoEdge Doma Market Agent Skill",
+      "description": "Discover and query the Doma tokenized-domain registry, fractional tokens and marketplace listings through read-only market APIs and MCP tools.",
+      "skill_md": "https://www.crytoedge.xyz/market-skill.md"
     }
   ]
 }
