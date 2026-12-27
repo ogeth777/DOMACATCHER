@@ -77,15 +77,10 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 - `get_domain_catalog` — shared in-game catalog.
 - `search_domain_catalog` — catalog search.
 - `get_domain_catalog_stats` — catalog summary.
-- `get_agent_missions` — available agent mission definitions.
-- `list_knowledge_categories`, `search_knowledge`, `get_knowledge_article` — read-only knowledge library.
-- `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot` — public DNS and registration evidence.
-- `audit_domain_dns_security` — DNS security findings.
-- `monitor_domain_changes` — compare a supplied baseline with current public DNS/RDAP evidence; it does not run background polling.
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The production Streamable HTTP MCP endpoint exposes 18 read-only tools. The live `tools/list` response is authoritative; available capabilities include gameplay resources, missions, knowledge search, DNS/RDAP lookup, snapshots, security audits, and repeatable domain-change checks.
+The repository's current MCP source registers nine read-only game tools. Historical production observations reported a broader 18-tool runtime, but that runtime has not been independently reconciled with the current source. Always treat the live `tools/list` response as authoritative; do not assume the repository list and deployed runtime are identical.
 
 The read-only Streamable HTTP MCP endpoint is:
 
