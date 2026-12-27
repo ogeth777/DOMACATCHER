@@ -48,6 +48,28 @@
       ]
     },
     {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-security-audit",
+      "displayName": "Domain Security Audit Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable read-only workflow for public DNS and RDAP snapshots, email-security record review, and caller-managed domain-change monitoring.",
+      "tags": [
+        "Agent-Skill",
+        "DNS",
+        "RDAP",
+        "Domain-Security",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "MCP"
+      ],
+      "representativeQueries": [
+        "Audit public DNS email-security and certificate-authority records for a domain.",
+        "Compare DNS and RDAP evidence with a saved baseline on a later visit."
+      ]
+    },
+    {
       "identifier": "urn:air:crytoedge.xyz:agentroot:manifest",
       "displayName": "AgentRoot Discovery Manifest",
       "type": "application/json",
