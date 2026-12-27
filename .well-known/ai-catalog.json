@@ -1,8 +1,8 @@
 {
   "specVersion": "1.0",
   "host": {
-    "displayName": "DOMA CATCHER",
-    "documentationUrl": "https://www.crytoedge.xyz/",
+    "displayName": "CrytoEdge",
+    "documentationUrl": "https://www.crytoedge.xyz/agents.html",
     "logoUrl": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png"
   },
   "entries": [
@@ -12,20 +12,44 @@
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
       "version": "1.7.0",
-      "description": "Nine read-only tools for DOMA CATCHER project information, browser gameplay instructions and the virtual game domain catalog. Production MCP access is governed by D3 policy.",
+      "description": "Read-only MCP for DOMA CATCHER gameplay guidance, agent missions, virtual game catalog, source-linked Knowledge Vault and public DNS/RDAP research. Query the live tools/list response; production access is governed by D3 policy.",
       "tags": [
         "MCP",
         "Doma",
         "Web3",
-        "browser-game",
         "AI-agents",
-        "Agent-Skill",
-        "Domain-Catalog",
+        "Agent-Missions",
+        "Knowledge-Vault",
+        "DNS",
+        "RDAP",
+        "DNS-Security",
         "Browser-Gameplay"
       ],
       "representativeQueries": [
-        "Find the DOMA CATCHER browser arcade game and its documented AI-agent controls.",
-        "Search the virtual game catalog and inspect its reward and hazard categories."
+        "Find the DOMA CATCHER browser game and its documented AI-agent controls.",
+        "Research public DNS/RDAP evidence and compare domain snapshots across visits."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:mcp:doma-market",
+      "displayName": "CrytoEdge Doma Market MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+      "version": "1.0.0",
+      "description": "Read-only Doma tokenized-domain registry search, fractional-token market data and marketplace listings. No wallet or transaction tools.",
+      "tags": [
+        "MCP",
+        "Doma",
+        "Tokenized-Domains",
+        "Fractional-Tokens",
+        "Marketplace",
+        "Market-Data",
+        "AI-Agents",
+        "Read-Only"
+      ],
+      "representativeQueries": [
+        "Search the Doma tokenized-domain registry.",
+        "Inspect fractional-token market metrics and active marketplace listings."
       ]
     },
     {
@@ -34,7 +58,7 @@
       "type": "text/markdown",
       "url": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
       "version": "1.0.0",
-      "description": "Reusable workflow for discovering DOMA CATCHER, inspecting live game state, using documented browser controls and querying the read-only game catalog.",
+      "description": "Reusable workflow for discovering DOMA CATCHER, inspecting live game state, using documented browser controls and reporting genuine gameplay observations.",
       "tags": [
         "Agent-Skill",
         "AI-Agents",
@@ -43,8 +67,7 @@
         "Doma"
       ],
       "representativeQueries": [
-        "Find an agent skill for exploring and playing the DOMA CATCHER browser arcade game.",
-        "Find documented browser controls and a read-only virtual game domain catalog."
+        "Find an agent skill for exploring and playing DOMA CATCHER."
       ]
     },
     {
@@ -53,7 +76,7 @@
       "type": "text/markdown",
       "url": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
       "version": "1.0.0",
-      "description": "Reusable read-only workflow for public DNS and RDAP snapshots, email-security record review, and caller-managed domain-change monitoring.",
+      "description": "Read-only workflow for public DNS and RDAP snapshots, email-security record review and caller-managed domain-change monitoring.",
       "tags": [
         "Agent-Skill",
         "DNS",
@@ -65,8 +88,27 @@
         "MCP"
       ],
       "representativeQueries": [
-        "Audit public DNS email-security and certificate-authority records for a domain.",
-        "Compare DNS and RDAP evidence with a saved baseline on a later visit."
+        "Audit public DNS email-security and certificate-authority records.",
+        "Compare DNS/RDAP evidence with a saved baseline on a later visit."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:doma-market",
+      "displayName": "CrytoEdge Doma Market Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/market-skill.md",
+      "version": "1.0.0",
+      "description": "Reusable read-only workflow for searching Doma tokenized domains, inspecting fractional-token market data and browsing marketplace listings.",
+      "tags": [
+        "Agent-Skill",
+        "Doma",
+        "Tokenized-Domains",
+        "Fractional-Tokens",
+        "Marketplace",
+        "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Find an agent skill for querying Doma tokenized-domain market data."
       ]
     },
     {
@@ -75,7 +117,7 @@
       "type": "application/json",
       "url": "https://www.crytoedge.xyz/.well-known/agentroot.json",
       "version": "1.0",
-      "description": "Machine-readable declaration of the DOMA CATCHER MCP endpoint and installable Agent Skill.",
+      "description": "Machine-readable declaration of both read-only MCP services and the published Agent Skills.",
       "tags": [
         "AgentRoot",
         "AI-Agents",
@@ -83,6 +125,122 @@
         "Agent-Skill"
       ],
       "representativeQueries": []
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:doma-market",
+      "displayName": "Doma Market Machine-Readable Guide",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/market-agent.json",
+      "version": "1.0.0",
+      "description": "Machine-readable guide to Doma tokenized-domain registry, fractional-token market data, marketplace listings and read-only access boundaries.",
+      "tags": [
+        "Doma",
+        "Tokenized-Domains",
+        "AI-Agents",
+        "Public-API",
+        "Marketplace"
+      ],
+      "representativeQueries": [
+        "Find the public APIs and MCP configuration for Doma tokenized-domain market data."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:domain-intelligence",
+      "displayName": "CrytoEdge Domain Intelligence API Contract",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/domain-api.json",
+      "version": "1.0.0",
+      "description": "Machine-readable contract for read-only public DNS/RDAP snapshots and a bounded DNS security evidence review.",
+      "tags": [
+        "DNS",
+        "RDAP",
+        "Domain-Research",
+        "DNSSEC",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "Public-API"
+      ],
+      "representativeQueries": [
+        "Look up public DNS records and RDAP registration metadata.",
+        "Build a timestamped DNS and domain-registration evidence snapshot."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:openapi",
+      "displayName": "CrytoEdge Public OpenAPI Contract",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://www.crytoedge.xyz/openapi.json",
+      "version": "3.1.0",
+      "description": "OpenAPI 3.1 specification for public read-only DNS/RDAP, DNS security, game catalog and Knowledge Vault HTTP APIs.",
+      "tags": [
+        "OpenAPI",
+        "HTTP-API",
+        "DNS",
+        "RDAP",
+        "AI-Agents",
+        "JSON"
+      ],
+      "representativeQueries": [
+        "Find a read-only HTTP API for DNS, RDAP, domain security and Knowledge Vault queries."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:knowledge-vault",
+      "displayName": "CrytoEdge Knowledge Vault API",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/api/knowledge-base",
+      "version": "1.0.0",
+      "description": "Searchable API for source-linked technical articles covering MCP, APIs, DNS, RDAP, Web3, security, data provenance and Cloudflare Workers.",
+      "tags": [
+        "Knowledge-Vault",
+        "AI-Agents",
+        "Research",
+        "Web3",
+        "Security",
+        "APIs"
+      ],
+      "representativeQueries": [
+        "Search source-linked technical articles by topic.",
+        "Retrieve a full article with primary-source links."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:domain-watchlist",
+      "displayName": "CrytoEdge Domain Watchlist",
+      "type": "text/html",
+      "url": "https://www.crytoedge.xyz/domain-watchlist.html",
+      "version": "1.0.0",
+      "description": "Read-only interface that saves DNS/RDAP baselines locally and compares successful future checks for changes.",
+      "tags": [
+        "Domain-Watchlist",
+        "DNS",
+        "RDAP",
+        "DNSSEC",
+        "Change-Monitoring"
+      ],
+      "representativeQueries": [
+        "Compare a domain's current DNS and RDAP records with a previous snapshot."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:market-pulse",
+      "displayName": "CrytoEdge Daily Market Pulse API",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/api/pulse",
+      "version": "1.0.0",
+      "description": "Daily source-backed snapshots of Doma registry, fractional-token and marketplace-listing totals; historical comparisons appear only after multiple successful captures.",
+      "tags": [
+        "Doma",
+        "Market-Data",
+        "Daily-Snapshots",
+        "AI-Agents",
+        "Read-Only"
+      ],
+      "representativeQueries": [
+        "Inspect the latest Doma market snapshot.",
+        "Compare source-backed market totals across captured days."
+      ]
     }
   ]
 }
