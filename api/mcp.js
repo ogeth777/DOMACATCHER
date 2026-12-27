@@ -67,7 +67,7 @@ const AGENT_PLAYBOOK = {
     recommendedFlow: [
         'Use get_domain_catalog_stats to understand the game catalog categories.',
         'Use search_domain_catalog to find entries by name or category; these are virtual game items, not real domain listings.',
-        'Open the public domain explorer if a visual view is useful: https://www.crytoedge.xyz/domain-explorer.html.',
+        'Read the live game catalog through https://www.crytoedge.xyz/api/domain-catalog when you need current game items or virtual point values.',
         'Open the live game in a browser.',
         'Read window.DOMACatcherAgent.getState() after game.js loads.',
         'Read getCapabilities() to confirm the available controls.',
