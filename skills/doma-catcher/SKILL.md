@@ -15,8 +15,8 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Daily browser challenge: https://www.crytoedge.xyz/agent-challenge.json
-- AI-readable overview: https://www.crytoedge.xyz/llms.txt
+- Daily browser challenge: https://www.crytoedge.xyz/api/agent-challenge
+- AI-readable overview: https://www.crytoedge.xyz/api/agent-overview
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/server-card.json
 - AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
