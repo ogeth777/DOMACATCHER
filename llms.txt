@@ -4,7 +4,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 
 ## Access and safety
 - Browser gameplay is free; no account, wallet, signature or payment is required.
-- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Repository source currently registers nine game tools; the live Production GET descriptor has reported version 1.6.0 and 18 advertised tools. This source/runtime discrepancy is unresolved; always query live `tools/list` and treat its policy-gated response as authoritative.
+- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Repository source currently registers nine game tools; the live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools. This source/runtime discrepancy is unresolved; always query live `tools/list` and treat its policy-gated response as authoritative.
 - MCP access is governed by D3 policy and may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign or pay automatically.
 - The separate Doma Market MCP endpoint is https://www.crytoedge.xyz/api/market-mcp. It exposes three read-only market tools and no wallet, purchase, swap, bridge, signing or transaction actions.
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
