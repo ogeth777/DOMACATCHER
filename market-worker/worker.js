@@ -145,11 +145,11 @@ async function callDomaTool(name, args) {
 async function buildOverview() {
   const requests = await Promise.allSettled([
     callDomaTool("domains.search.v1", { skip: 0, take: 1 }),
-    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1 }),
-    callDomaTool("marketplace.listings.v1", { skip: 0, take: 1 }),
-    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, statuses: ["FRACTIONALIZED"], launchStatus: "UPCOMING" }),
-    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, statuses: ["FRACTIONALIZED"], launchStatus: "BONDING" }),
-    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, statuses: ["GRADUATION_SUCCESSFUL"] })
+    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, networkIds: [NETWORK_ID] }),
+    callDomaTool("marketplace.listings.v1", { skip: 0, take: 1, networkIds: [NETWORK_ID] }),
+    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, networkIds: [NETWORK_ID], statuses: ["FRACTIONALIZED"], launchStatus: "UPCOMING" }),
+    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, networkIds: [NETWORK_ID], statuses: ["FRACTIONALIZED"], launchStatus: "BONDING" }),
+    callDomaTool("tokens.fractional.v1", { skip: 0, take: 1, networkIds: [NETWORK_ID], statuses: ["GRADUATION_SUCCESSFUL"] })
   ]);
   const value = (index) => requests[index].status === "fulfilled" ? requests[index].value : null;
   const count = (index) => {
@@ -165,7 +165,8 @@ async function buildOverview() {
       tokenizedDomains: count(0), fractionalTokens: count(1), activeListings: count(2),
       upcomingLaunches: count(3), bondingTokens: count(4), graduatedTokens: count(5)
     },
-    catalogNote: "The Doma MCP tokenized-domain registry and the Doma Explore Domains interface are separate catalog views; their totals can differ."
+    networkScopes: { domainRegistry: "all indexed networks", fractionalTokens: NETWORK_ID, activeListings: NETWORK_ID },
+    catalogNote: "The Doma MCP tokenized-domain registry spans all indexed networks. Fractional-token and listing market data are filtered to Doma Mainnet. The registry and Doma Explore Domains interface are separate catalog views; their totals can differ."
   };
 }
 
@@ -218,11 +219,11 @@ async function handleApi(request) {
 
   if (path === "/api/market/domains") {
     return cachedJson(request, async () => {
-      const args = { skip: page.skip, take: page.take };
+      const args = { skip: page.skip, take: page.take, networkIds: [NETWORK_ID] };
       if (query) args.name = query;
       if (tlds.length) args.tlds = tlds;
       const data = await callDomaTool("domains.search.v1", args);
-      return { ...data, source: "Doma official MCP", networkId: NETWORK_ID, pageSize: page.take };
+      return { ...data, source: "Doma official MCP", networkScope: "all indexed networks", pageSize: page.take };
     }, 30);
   }
 
@@ -232,7 +233,7 @@ async function handleApi(request) {
       const allowedSorts = ["CREATED_AT", "PRICE", "PRICE_CHANGE_24H", "VOLUME_24H", "VOLUME", "FDV", "HOLDER_COUNT", "POTENTIAL_UPSIDE", "GRADUATED_AT"];
       const requestedSort = String(url.searchParams.get("sortBy") || "").toUpperCase();
       const args = {
-        skip: page.skip, take: page.take,
+        skip: page.skip, take: page.take, networkIds: [NETWORK_ID],
         sortBy: allowedSorts.includes(requestedSort) ? requestedSort : (view === "graduated" ? "GRADUATED_AT" : "VOLUME_24H"),
         sortOrder: String(url.searchParams.get("sortOrder") || "DESC").toUpperCase() === "ASC" ? "ASC" : "DESC"
       };

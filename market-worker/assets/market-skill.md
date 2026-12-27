@@ -30,6 +30,7 @@ Use this skill when an agent needs read-only Doma domain-registry or marketplace
 ## Usage notes
 
 - Results are live indexed data from Doma's official read-only MCP tools.
+- Domain-registry search covers all networks indexed by Doma; fractional-token and active-listing market data are filtered to Doma Mainnet (eip155:97477).
 - Pagination defaults to 50 records and supports up to 100 per request.
 - Filter by a partial domain name or TLD when narrowing the registry.
 - Use view=trending, view=upcoming, view=bonding or view=graduated on the fractional-token REST endpoint.

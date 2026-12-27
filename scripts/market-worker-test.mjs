@@ -29,6 +29,8 @@ assert(html.includes('data-tab="upcoming"') && html.includes('data-tab="bonding"
 assert(!/36,817|30,710|551|271/.test(html), "Live counts must not be hardcoded into the page.");
 assert(css.includes("prefers-reduced-motion") && css.includes("@media"), "Responsive and reduced-motion styles are required.");
 assert(client.includes("PAGE_SIZE = 50") && client.includes("/api/market"), "Client must use 50-record pagination and the live market API.");
+assert(agent.dataScopes?.domainRegistry === "all indexed networks", "Domain registry scope must be explicit.");
+assert(agent.dataScopes?.fractionalTokens === "Doma Mainnet (eip155:97477)", "Fractional-token scope must be mainnet-filtered.");
 assert(agent.access.authenticationRequired === false && agent.access.walletRequired === false, "The read-only market must not require authentication or a wallet.");
 assert(agent.access.transactionsSupported === false && agent.mcp.readOnly === true, "The machine-readable agent manifest must remain read-only.");
 assert(server.remotes?.[0]?.url === "https://www.crytoedge.xyz/api/market-mcp", "MCP server manifest endpoint is incorrect.");

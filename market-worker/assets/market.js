@@ -3,7 +3,7 @@
   const PAGE_SIZE = 50;
   const state = { tab: "domains", page: 1, query: "", tld: "", sortBy: "VOLUME_24H", controller: null, timer: null };
   const el = (id) => document.getElementById(id);
-  const number = (value) => Number.isFinite(Number(value)) ? Number(value) : null;
+  const number = (value) => value === null || value === undefined || value === "" ? null : (Number.isFinite(Number(value)) ? Number(value) : null);
   const fmtCount = (value) => { const n = number(value); return n === null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n); };
   const fmtUsd = (value) => { const n = number(value); return n === null ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 1 ? 6 : 2 }).format(n); };
   const fmtPercent = (current, previous) => { const a = number(current), b = number(previous); if (a === null || b === null || b === 0) return "—"; const value = (a / b - 1) * 100; return (value > 0 ? "+" : "") + value.toFixed(2) + "%"; };
@@ -53,7 +53,7 @@
     const grid = node("div", "metric-grid");
     metric(grid, "24H volume", fmtUsd(item.volume24hUsd)); metric(grid, "TVL", fmtUsd(item.tvlUsd));
     metric(grid, "FDV", fmtUsd(item.fdvUsd)); metric(grid, "Holders", fmtCount(item.holderCount));
-    metric(grid, "Potential upside", number(item.potentialUpside) === null ? "—" : Number(item.potentialUpside).toFixed(2) + "×");
+    metric(grid, "Potential upside", number(item.potentialUpside) === null ? "—" : Number(item.potentialUpside).toFixed(2) + "%");
     metric(grid, "Graduated", item.graduatedAt ? fmtDate(item.graduatedAt) : "Not yet");
     card.append(grid, cardFooter(item)); return card;
   }
@@ -133,7 +133,7 @@
       if (items.length) { const grid = el("resultsGrid"); grid.replaceChildren(); items.forEach((item) => grid.append(renderer(item))); }
       else if (state.tab === "upcoming") renderEmpty("No upcoming launches right now", "Doma currently reports no fractional tokens whose launch start time is still in the future.");
       else renderEmpty("No matching records", "Try another name, TLD or market category.");
-      updatePagination(data); setStatus("Source: Doma official MCP · Network " + (data.networkId || "eip155:97477") + " · Live read-only index", false);
+      updatePagination(data); setStatus("Source: Doma official MCP · " + (data.networkScope || data.networkId || "eip155:97477") + " · Live read-only index", false);
     } catch (error) {
       if (error.name !== "AbortError") { renderEmpty("Doma data is temporarily unavailable", error.message); setStatus("Could not load market data. Use Refresh to try again.", true); }
     } finally { if (!signal.aborted) el("resultsGrid").setAttribute("aria-busy", "false"); }

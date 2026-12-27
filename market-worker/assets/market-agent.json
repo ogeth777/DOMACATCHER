@@ -4,6 +4,7 @@
   "website": "https://www.crytoedge.xyz/market",
   "description": "Read-only access to the Doma tokenized-domain registry, fractional-token market data and active marketplace listings.",
   "network": { "name": "Doma Mainnet", "networkId": "eip155:97477" },
+  "dataScopes": { "domainRegistry": "all indexed networks", "fractionalTokens": "Doma Mainnet (eip155:97477)", "activeListings": "Doma Mainnet (eip155:97477)" },
   "dataSources": {
     "overview": "https://www.crytoedge.xyz/api/market/overview",
     "domains": "https://www.crytoedge.xyz/api/market/domains",

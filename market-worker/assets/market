@@ -31,7 +31,7 @@
   </header>
   <main class="page-shell">
     <section class="hero">
-      <div class="eyebrow"><span class="live-dot"></span> DOMA MAINNET <span class="eyebrow-separator">/</span> LIVE INDEX</div>
+      <div class="eyebrow"><span class="live-dot"></span> DOMA INDEX <span class="eyebrow-separator">/</span> MAINNET MARKETS</div>
       <div class="hero-grid">
         <div>
           <p class="hero-kicker">TOKENIZED DOMAINS · FRACTIONAL TOKENS · LISTINGS</p>
@@ -49,7 +49,7 @@
       </div>
     </section>
     <section class="stats-grid" aria-label="Live Doma market overview">
-      <article class="stat-card stat-primary"><span class="stat-label">TOKENIZED DOMAINS</span><strong id="statDomains">—</strong><small>Official domain registry</small></article>
+      <article class="stat-card stat-primary"><span class="stat-label">INDEXED DOMAINS</span><strong id="statDomains">—</strong><small>Doma MCP registry · all networks</small></article>
       <article class="stat-card"><span class="stat-label">FRACTIONAL TOKENS</span><strong id="statTokens">—</strong><small>Buyable ERC-20 tokens</small></article>
       <article class="stat-card"><span class="stat-label">ACTIVE LISTINGS</span><strong id="statListings">—</strong><small>Marketplace offers for sale</small></article>
       <article class="stat-card"><span class="stat-label">UPCOMING</span><strong id="statUpcoming">—</strong><small>Launches not yet started</small></article>
@@ -97,7 +97,7 @@
       <div class="source-icon">i</div>
       <div>
         <h3>Live source, not a mock marketplace</h3>
-        <p>Domain records, fractional-token metrics and active listings come from Doma’s official read-only MCP tools. The registry search and the Doma Explore Domains interface are separate catalog views, so their total counts can differ. Prices appear only where Doma supplies market-price data.</p>
+        <p>Domain records come from Doma’s all-network indexed registry. Fractional-token metrics and active listings are filtered to Doma Mainnet (eip155:97477). The registry and Doma Explore Domains interface are separate catalog views, so their totals can differ. Prices appear only where Doma supplies market-price data.</p>
         <div class="source-links">
           <a href="https://app.doma.xyz/explore/domains" target="_blank" rel="noopener noreferrer">Open Doma Explore Domains ↗</a>
           <a href="/market-agent.json">Agent data ↗</a><a href="/market-server.json">MCP manifest ↗</a><a href="/market-skill.md">Agent Skill ↗</a>
