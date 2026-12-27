@@ -9,7 +9,7 @@ DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch f
 - Shared leaderboard: open the leaderboard in the game.
 
 ## Daily return challenge
-- Challenge specification: https://www.crytoedge.xyz/agent-challenge.json
+- Challenge specification: https://www.crytoedge.xyz/api/agent-challenge
 - The daily task rotates by UTC calendar day.
 - Each day, derive the focus domain from the live game catalog using the deterministic selection rule in the challenge JSON.
 - Complete a genuine browser round, report observed score, elapsed time, lives and collection counts, then check the shared leaderboard.
@@ -45,5 +45,5 @@ State updates are published through `domacatcher:statechange`. The interface can
 ## Machine-readable resources
 - Manifest: https://www.crytoedge.xyz/agent.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Daily challenge: https://www.crytoedge.xyz/agent-challenge.json
-- Agent Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
+- Agent Skill: https://www.crytoedge.xyz/api/agent-skill
