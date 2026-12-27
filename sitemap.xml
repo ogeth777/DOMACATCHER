@@ -7,4 +7,5 @@
   <url><loc>https://www.crytoedge.xyz/agent.json</loc><priority>0.8</priority></url>
   <url><loc>https://www.crytoedge.xyz/agent-quickstart.json</loc><priority>0.8</priority></url>
   <url><loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc><priority>0.8</priority></url>
+  <url><loc>https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md</loc><priority>0.8</priority></url>
 </urlset>
