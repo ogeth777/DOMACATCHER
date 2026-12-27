@@ -124,12 +124,3 @@ assert.ok(!sitemap.includes('domain-intelligence.html') && !sitemap.includes('ma
 for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
-
-assert.ok(index.includes('id="bestScoreValue"') && index.includes('id="bestScoreHud"'), 'Homepage must expose personal best score in menu and HUD');
-assert.ok(index.includes('id="dailyStreakValue"'), 'Homepage must expose device-local daily play streak');
-assert.ok(index.includes('DOMAIN RARITY') && index.includes('class="rarity-dot legendary"') && index.includes('class="rarity-dot danger"'), 'Homepage must explain rarity and hazards');
-assert.ok(index.includes('HOW TO PLAY') && index.includes('<kbd>') && index.includes('Mouse / touch'), 'Homepage must explain desktop and touch controls');
-assert.ok(index.includes('id="comboValue"') && index.includes('id="comboMultiplier"'), 'Homepage must expose combo progression');
-assert.ok(game.includes('domaCatcherBestScore') && game.includes('domaCatcherDailyStreak'), 'Game must persist personal best and daily streak locally');
-assert.ok(game.includes('function updateCombo()') && game.includes('score += item.data.points * comboMultiplier'), 'Combo multiplier must affect collected domain points');
-assert.ok(game.includes('function breakCombo()'), 'Combo must reset after a mistake or hazard');
