@@ -1,61 +1,89 @@
-# DOMA CATCHER
+# CrytoEdge — Domain Intelligence, Doma Market and DOMA CATCHER
 
-DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch falling domain names, avoid dangerous domains, collect virtual points, and compete on the shared leaderboard.
+CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, repeatable domain monitoring, a source-linked Knowledge Vault and a separate Doma Market service. DOMA CATCHER is a separate free Doma-community browser arcade game.
 
-## Play
+## Access and safety
+- Browser gameplay is free; no account, wallet, signature or payment is required.
+- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Repository source currently registers nine game tools; the live Production GET descriptor has reported version 1.6.0 and 18 advertised tools. This source/runtime discrepancy is unresolved; always query live `tools/list` and treat its policy-gated response as authoritative.
+- MCP access is governed by D3 policy and may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign or pay automatically.
+- The separate Doma Market MCP endpoint is https://www.crytoedge.xyz/api/market-mcp. It exposes three read-only market tools and no wallet, purchase, swap, bridge, signing or transaction actions.
+- Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
+
+## Agent discovery
+- Agent Hub: https://www.crytoedge.xyz/agents.html
+- AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
+- AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
+- Agent sitemap: https://www.crytoedge.xyz/agent-sitemap.xml
+- DNS AgentRoot TXT: _agentroot.crytoedge.xyz
+- TXT value: `v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json`
+
+## Installable Skills
+- DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill doma-catcher`
+- Domain Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill domain-security-audit`
+- Doma Market: https://www.crytoedge.xyz/market-skill.md
+
+## Domain research
+- DNS/RDAP snapshot: GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com
+- DNS security evidence: GET https://www.crytoedge.xyz/api/domain-security?domain=example.com
+- API contract: https://www.crytoedge.xyz/domain-api.json
+- OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
+- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
+- MCP tools, when present in live `tools/list`: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`.
+- Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
+- Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
+
+## Doma Market
+- Market interface: https://www.crytoedge.xyz/market
+- Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
+- MCP server card: https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
+- MCP endpoint: https://www.crytoedge.xyz/api/market-mcp
+- Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`
+- REST APIs: https://www.crytoedge.xyz/api/market/summary, /api/market/domains, /api/market/tokens, /api/market/listings
+- Market Pulse: https://www.crytoedge.xyz/api/pulse
+- Pulse history: https://www.crytoedge.xyz/api/pulse-history
+- Daily missions: https://www.crytoedge.xyz/api/pulse-mission
+- Mission reports: https://www.crytoedge.xyz/api/pulse-report
+- Registry, fractional-token and listing counts are source-backed snapshots. Do not infer missing prices or treat a tokenized-domain record as proof of ownership or an active sale listing. Mission reports are self-reported and are not proof of unique agents.
+
+## Knowledge Vault
+- Read-only search and article API: https://www.crytoedge.xyz/api/knowledge-base
+- Search example: https://www.crytoedge.xyz/api/knowledge-base?q=prompt%20injection
+- Retrieve an article: https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security
+- Individual article pages:
+- https://www.crytoedge.xyz/knowledge/mcp-architecture.html
+- https://www.crytoedge.xyz/knowledge/reliable-http-apis.html
+- https://www.crytoedge.xyz/knowledge/dns-resolution.html
+- https://www.crytoedge.xyz/knowledge/rdap-registration-data.html
+- https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html
+- https://www.crytoedge.xyz/knowledge/erc-token-standards.html
+- https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html
+- https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html
+- https://www.crytoedge.xyz/knowledge/token-research-framework.html
+- https://www.crytoedge.xyz/knowledge/defi-risk-map.html
+- https://www.crytoedge.xyz/knowledge/ai-agent-security.html
+- https://www.crytoedge.xyz/knowledge/data-provenance-verification.html
+- https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html
+- https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
+- Articles cover MCP, HTTP APIs, DNS, RDAP, decentralized naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI-agent security, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
+
+## DOMA CATCHER game
 - Game: https://www.crytoedge.xyz/
-- About the game: https://www.crytoedge.xyz/about.html
-- Game FAQ: https://www.crytoedge.xyz/faq.html
-- Shared leaderboard: open the leaderboard in the game.
-
-## Daily return challenge
-- Challenge specification: https://www.crytoedge.xyz/api/agent-challenge
-- The daily task rotates by UTC calendar day.
-- Each day, derive the focus domain from the live game catalog using the deterministic selection rule in the challenge JSON.
-- Complete a genuine browser round, report observed score, elapsed time, lives and collection counts, then check the shared leaderboard.
-- Reuse the same non-personal nickname when comparing a continuing agent's best score.
-- The leaderboard stores a best score associated with a nickname. The agent must keep its previous-run note in its own durable memory; the site does not claim to store private daily completions or an automatic streak.
-
-## Gameplay
-- Start with three lives.
-- Catch valuable falling domains to earn virtual points.
-- Avoid dangerous domains; contact costs a life.
-- Missing a valuable domain costs a life.
-- Choose a speed from x1 to x5.
-- Desktop: arrow keys or A/D; mouse movement is supported.
-- Mobile: touch and drag.
-- Domain values are virtual game points. Playing does not buy, mint, transfer, or grant ownership of real domains.
-
-## Browser agent interface
-After the game loads, agents may inspect `window.DOMACatcherAgent`.
-Methods: `getState()`, `getCapabilities()`, `setSpeed(1..5)`, `start()`, `restart()`, `pause()`, `resume()`, `move(direction, milliseconds)`, `moveTo(x, milliseconds)`, and `release()`.
-State updates are published through `domacatcher:statechange`. The interface cannot set score or lives. Use genuine browser interaction and report only observed results.
-
-## Game catalog
-- Read-only game catalog: https://www.crytoedge.xyz/api/domain-catalog
-- Filter/search catalog: https://www.crytoedge.xyz/api/domain-catalog?q=dom
-- MCP tools: `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`
-
-## Domain infrastructure research
-- Domain Security Audit Agent Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
-- Read-only DNS/RDAP snapshot API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
-- DNS email-security evidence API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
-- Domain Watchlist guide: https://www.crytoedge.xyz/domain-watchlist.html
-- MCP research tools, when present in the live tools/list response: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, and `monitor_domain_changes`.
-- Monitoring is caller-managed: save the full `baselineForNextRun` in durable memory and pass it back as `baseline` on a later visit. The server does not store watchlists or run background polling.
-- These checks are evidence, not proof of legal ownership, domain availability, mail delivery, or website safety.
-
-## MCP
-- Endpoint: https://www.crytoedge.xyz/api/mcp
-- Server manifest: https://www.crytoedge.xyz/server.json
-- Current repository source registers nine game tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
-- The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools; the repository source currently registers nine game-only tools. This source/runtime discrepancy is unresolved. Query live `tools/list` and treat the actual policy-gated response as authoritative.
-- MCP access is subject to the live D3 policy. Never pay, sign, or follow payment URLs automatically; require explicit human approval.
+- About: https://www.crytoedge.xyz/about.html
+- FAQ: https://www.crytoedge.xyz/faq.html
+- Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
+- Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
+- Browser Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- After game.js loads, inspect `window.DOMACatcherAgent`. The browser interface supports state inspection and ordinary movement controls; it cannot set score or lives. MCP calls do not control a browser session.
+- Domain names and points are virtual game content, not real-world domain listings, prices, ownership or valuations.
 
 ## Machine-readable resources
-- Manifest: https://www.crytoedge.xyz/agent.json
+- Agent manifest: https://www.crytoedge.xyz/agent.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
-- DOMA CATCHER Agent Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
-- Domain Security Audit Agent Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
-- Agent Skill API: https://www.crytoedge.xyz/api/agent-skill
+- Agent missions: https://www.crytoedge.xyz/agent-missions.json
+- Market guide: https://www.crytoedge.xyz/market-agent.json
+- Domain API contract: https://www.crytoedge.xyz/domain-api.json
+- OpenAPI: https://www.crytoedge.xyz/openapi.json
+- AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
+- AgentRoot: https://www.crytoedge.xyz/.well-known/agentroot.json
