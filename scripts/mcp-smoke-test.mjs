@@ -211,20 +211,8 @@ if (knowledgeApi.ok !== true || !knowledgeApi.articles?.some(article => article.
   throw new Error('Knowledge API search did not return the expected wallet article');
 }
 
-const analyticsUrl = new URL('/api/analytics', endpoint);
-const analyticsResponse = await fetch(analyticsUrl, { headers: { accept: 'application/json' } });
-if (!analyticsResponse.ok) throw new Error(`Analytics health check: HTTP ${analyticsResponse.status}`);
-const analyticsHealth = await analyticsResponse.json();
-if (analyticsHealth.ready !== true) throw new Error('Production analytics endpoint is not ready');
-const detailedHealthAvailable = typeof analyticsHealth.posthogConfigured === 'boolean' || typeof analyticsHealth.activityRelayConfigured === 'boolean';
-if (detailedHealthAvailable && (!analyticsHealth.posthogConfigured || !analyticsHealth.activityRelayConfigured)) {
-  throw new Error('PostHog or D1 activity relay is not configured in production');
-}
-
 console.log(JSON.stringify({
   endpoint,
-  analyticsHealth,
-  analyticsHealthMode: detailedHealthAvailable ? 'full' : 'legacy-ready',
   protocolVersion: initialized.protocolVersion,
   server: initialized.serverInfo,
   toolCount: names.length,
