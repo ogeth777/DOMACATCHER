@@ -76,7 +76,8 @@
     "domain_security_skill": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
     "doma_market_guide": "https://www.crytoedge.xyz/market-agent.json",
     "doma_market_skill": "https://www.crytoedge.xyz/market-skill.md",
-    "doma_market_server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+    "doma_market_server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+    "agent_return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -195,5 +196,11 @@
     "browser game interface",
     "MCP (D3 policy-gated)"
   ],
-  "repository_source_mcp_tool_count": 9
+  "repository_source_mcp_tool_count": 9,
+  "agent_continuity": {
+    "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
+    "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",
+    "identity_policy": "Never fabricate persistent identities or merge unattributed sessions.",
+    "evidence_policy": "Record only directly observed browser actions and outcomes; self-reported evidence is not Doma/D3 verification."
+  }
 }
