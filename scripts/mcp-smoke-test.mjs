@@ -191,13 +191,6 @@ console.log(JSON.stringify({
   knowledgeArticleCount: knowledgeCategories.totalArticles,
   knowledgeSearchHits: knowledgeSearch.total,
   knowledgeArticleId: knowledgeArticle.id,
-  domainDnsRecordSets: dnsLookup.recordSets.length,
-  domainRdapFound: rdapLookup.found,
-  domainSnapshotRecordSets: domainSnapshot.dns.recordSets.length,
-  domainSecurityFindings: dnsAudit.findings.length,
-  domainWatchlistStatus: nextWatch.results[0].changeStatus,
-  domainApiStatus: domainApi.ok,
-  domainSecurityApiStatus: domainSecurity.ok,
   knowledgeApiStatus: knowledgeApi.ok,
   status: 'PASS'
 }, null, 2));
