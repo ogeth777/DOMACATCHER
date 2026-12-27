@@ -36,15 +36,26 @@ State updates are published through `domacatcher:statechange`. The interface can
 - Filter/search catalog: https://www.crytoedge.xyz/api/domain-catalog?q=dom
 - MCP tools: `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`
 
+## Domain infrastructure research
+- Domain Security Audit Agent Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+- Read-only DNS/RDAP snapshot API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
+- DNS email-security evidence API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
+- Domain Watchlist guide: https://www.crytoedge.xyz/domain-watchlist.html
+- MCP research tools, when present in the live tools/list response: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, and `monitor_domain_changes`.
+- Monitoring is caller-managed: save the full `baselineForNextRun` in durable memory and pass it back as `baseline` on a later visit. The server does not store watchlists or run background polling.
+- These checks are evidence, not proof of legal ownership, domain availability, mail delivery, or website safety.
+
 ## MCP
 - Endpoint: https://www.crytoedge.xyz/api/mcp
 - Server manifest: https://www.crytoedge.xyz/server.json
 - Current repository source registers nine game tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
-- Historical production observations reported 18 tools, but the deployed runtime has not been reconciled with the current source. Treat the live `tools/list` response as authoritative; do not assume source and production match.
+- The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools; the repository source currently registers nine game-only tools. This source/runtime discrepancy is unresolved. Query live `tools/list` and treat the actual policy-gated response as authoritative.
 - MCP access is subject to the live D3 policy. Never pay, sign, or follow payment URLs automatically; require explicit human approval.
 
 ## Machine-readable resources
 - Manifest: https://www.crytoedge.xyz/agent.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
 - Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
-- Agent Skill: https://www.crytoedge.xyz/api/agent-skill
+- DOMA CATCHER Agent Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- Domain Security Audit Agent Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+- Agent Skill API: https://www.crytoedge.xyz/api/agent-skill
