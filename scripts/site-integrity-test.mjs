@@ -71,6 +71,9 @@ for (const [label, href] of navigationLinks) {
 assert.ok(index.includes('DOMA S1 <span>JOIN</span>'), 'DOMA S1 link must have a clear JOIN label');
 assert.ok(index.includes('FRONTIER EPOCH 1 <span>JOIN</span>'), 'FRONTIER link must have a clear JOIN label');
 assert.ok(index.includes('rel="noopener noreferrer"'), 'External navigation links must use safe new-tab attributes');
+assert.ok(!about.includes('href="/theme.css"') && !about.includes('src="/theme.js"'), 'About page must not reference missing theme assets');
+assert.ok(!faq.includes('href="/theme.css"') && !faq.includes('src="/theme.js"'), 'FAQ page must not reference missing theme assets');
+assert.ok(!faq.includes('href="/agents.html') && !faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(index.includes('name="twitter:card" content="summary_large_image"'), 'Homepage must define a large social preview card');
 assert.ok(index.includes('property="og:site_name" content="DOMA CATCHER"'), 'Homepage must define its social site identity');
