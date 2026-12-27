@@ -62,6 +62,11 @@ let difficultyBaseMultiplier = 1.0;
 let difficultyRampMultiplier = 1.0;
 let minDistanceBetweenItems = 350; // Minimum vertical spacing between falling domains
 
+function recordDailyPlay() { const today = new Date().toISOString().slice(0,10); if (dailyStreak.lastDate !== today) { const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10); dailyStreak.count = dailyStreak.lastDate === yesterday ? dailyStreak.count + 1 : 1; dailyStreak.lastDate = today; try { localStorage.setItem('domaCatcherDailyStreak', JSON.stringify(dailyStreak)); } catch {} } renderProgress(); }
+function renderProgress() { if (bestScoreHudEl) bestScoreHudEl.textContent = bestScore.toLocaleString(); if (bestScoreValueEl) bestScoreValueEl.textContent = bestScore.toLocaleString(); if (dailyStreakValueEl) dailyStreakValueEl.textContent = dailyStreak.count + (dailyStreak.count === 1 ? ' DAY' : ' DAYS'); if (comboValueEl) comboValueEl.textContent = comboCount ? String(comboCount) : '—'; if (comboMultiplierEl) comboMultiplierEl.textContent = comboCount ? 'x' + comboMultiplier + ' MULTIPLIER' : 'CATCH STREAK'; }
+function updateCombo() { comboCount++; comboMultiplier = comboCount >= 10 ? 5 : comboCount >= 6 ? 3 : comboCount >= 3 ? 2 : 1; renderProgress(); }
+function breakCombo() { comboCount = 0; comboMultiplier = 1; renderProgress(); }
+
 // Physics & Objects
 const gravity = 0.15;
 let particles = [];
