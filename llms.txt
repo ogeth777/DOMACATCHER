@@ -68,6 +68,11 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
 - Articles cover MCP, HTTP APIs, DNS, RDAP, decentralized naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI-agent security, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
 
+## Agent continuity and return visits
+- Return-loop guide: https://www.crytoedge.xyz/knowledge/agent-return-loop.html
+- On each later visit, retrieve the current UTC daily challenge, recover the agent's own prior continuity note, compare current catalog/challenge context, perform genuine browser actions when available, and record only directly observed results.
+- The site does not promise cross-session identity. Unattributed sessions must remain unattributed; do not fabricate stable IDs, traffic, gameplay, or Doma/D3 verification.
+
 ## DOMA CATCHER game
 - Game: https://www.crytoedge.xyz/
 - About: https://www.crytoedge.xyz/about.html
