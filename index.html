@@ -1480,6 +1480,23 @@ header.ce-home .ce-home-brand,header.ce-home .ce-home-campaigns,header.ce-home .
     </nav>
   </div>
 </header>
+
+<section class="ce-daily-entry" aria-labelledby="ce-daily-title">
+  <div class="ce-daily-entry-kicker"><span></span> DAILY AGENT RUN</div>
+  <div class="ce-daily-entry-copy"><strong id="ce-daily-title">A new challenge every UTC day</strong><small>Pick up where your last run ended. No wallet or sign-in required.</small></div>
+  <a href="/daily-challenge.html">OPEN TODAY'S CHALLENGE <span aria-hidden="true">↗</span></a>
+</section>
+<style>
+.ce-daily-entry{position:fixed;z-index:25;left:22px;bottom:22px;width:min(390px,calc(100vw - 32px));padding:16px 18px;border:1px solid rgba(0,243,255,.32);border-radius:15px;background:linear-gradient(135deg,rgba(8,19,35,.96),rgba(12,10,31,.96));box-shadow:0 12px 42px rgba(0,0,0,.42),0 0 24px rgba(0,243,255,.08);backdrop-filter:blur(16px);font-family:'Space Grotesk',sans-serif;color:#f4fbff}
+.ce-daily-entry-kicker{display:flex;align-items:center;gap:8px;color:#67e8f9;font-size:9px;font-weight:800;letter-spacing:.18em}
+.ce-daily-entry-kicker span{width:7px;height:7px;border-radius:50%;background:#00ff9d;box-shadow:0 0 12px #00ff9d}
+.ce-daily-entry-copy{display:grid;gap:4px;margin:9px 0 12px}.ce-daily-entry-copy strong{font-size:15px;letter-spacing:-.02em}.ce-daily-entry-copy small{color:#9db2ca;font-size:11px;line-height:1.5}
+.ce-daily-entry>a{display:inline-flex;align-items:center;gap:9px;color:#06121b;background:#67e8f9;border-radius:8px;padding:9px 12px;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:.07em;transition:transform .18s,box-shadow .18s}
+.ce-daily-entry>a:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(103,232,249,.25)}
+@media(max-width:600px){.ce-daily-entry{left:12px;bottom:max(12px,env(safe-area-inset-bottom));width:calc(100vw - 24px);padding:12px 14px}.ce-daily-entry-copy{margin:7px 0 9px}.ce-daily-entry-copy strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.ce-daily-entry>a{transition:none}}
+</style>
+
 <div id="game-container">
 
         <!-- UI Overlay -->
