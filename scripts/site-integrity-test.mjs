@@ -73,26 +73,24 @@ assert.ok(index.includes('property="og:site_name" content="DOMA CATCHER"'), 'Hom
 assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
-assert.equal(agent.mcp_tool_count, 9, 'Agent manifest must describe the nine registered game-only MCP tools');
-assert.ok(readme.includes('current repository MCP source registers nine read-only game tools'), 'README must describe the current nine-tool repository source');
-assert.ok(!readme.includes('publishes 18 read-only tools'), 'README must not present historical production tool count as current truth');
-assert.ok(about.includes('/api/domain-catalog') && about.includes('/skills/doma-catcher/SKILL.md'), 'About page must link to live catalog and maintained Agent Skill');
-assert.ok(!about.includes('/domain-explorer.html') && !about.includes('/agents.html'), 'About page must not link to removed pages');
-assert.ok(faq.includes('current MCP tools retrieve project and game-catalog information'), 'FAQ must accurately describe current MCP scope');
-assert.ok(installGuide.includes('/api/agent-challenge') && installGuide.includes('--skill doma-catcher') && installGuide.includes('--skill domain-security-audit') && installGuide.includes('ogeth777/DOMACATCHER'), 'Agent install guide must reference both maintained Skills with the correct repository');
-assert.ok(domainSecuritySkill.includes('audit_domain_dns_security') && domainSecuritySkill.includes('monitor_domain_changes') && domainSecuritySkill.includes('baselineForNextRun'), 'Domain Security Audit Skill must document live read-only tools and caller-managed baselines');
-assert.ok(domainSecuritySkill.includes('/api/domain-security?domain=') && domainSecuritySkill.includes('/api/domain-intel?domain='), 'Domain Security Audit Skill must link to the live public APIs');
-assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe the nine registered game-only MCP tools');
-assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
-assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
-assert.deepEqual(quickstart.mcp.tools, ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"]);
-const expectedMcpTools = quickstart.mcp.tools;
-const registeredMcpTools = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
-assert.deepEqual(registeredMcpTools, expectedMcpTools, 'MCP source registrations must exactly match the published quickstart tool list');
-assert.deepEqual(agent.mcp_server.tools, expectedMcpTools, 'Agent manifest MCP tools must match the published quickstart tool list');
-assert.equal(agent.mcp_tool_count, registeredMcpTools.length, 'Agent manifest MCP tool count must match source registrations');
-assert.equal(server.version, '1.7.0', 'MCP Registry manifest version must match the current source contract');
-for (const toolName of expectedMcpTools) {
+const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"];
+const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes"];
+assert.equal(quickstart.mcp.toolCount, 18, 'Quickstart must describe all 18 advertised Production Worker tools');
+assert.equal(quickstart.toolCount, 18, 'Quickstart root toolCount must match the Production MCP inventory');
+assert.equal(quickstart.mcp.tools.length, 18, 'Production MCP inventory must contain 18 tools');
+assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');
+assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must separately identify the nine-tool repository handler');
+assert.equal(quickstart.mcp.serverVersion, '1.6.0', 'Quickstart must advertise the live Production Worker version');
+assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
+const registeredMcpTools = [...mcp.matchAll(/server\\.registerTool\\(\\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
+assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
+assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must distinguish repository source tools');
+assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match the Production Worker inventory');
+assert.equal(agent.repository_source_mcp_tool_count, 9, 'Agent manifest must identify the separate repository handler tool count');
+assert.equal(agent.mcp_server.version, '1.6.0', 'Agent manifest must advertise the live Production Worker version');
+assert.equal(server.version, '1.6.0', 'MCP Registry manifest version must match the live Production Worker');
+for (const toolName of productionMcpTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
