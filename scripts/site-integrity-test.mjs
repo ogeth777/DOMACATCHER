@@ -40,6 +40,22 @@ assert.ok(css.includes('#gameCanvas') || css.includes('canvas'), 'Game styleshee
 assert.ok(catalog.includes('legendary') && catalog.includes('danger'), 'Shared game catalog must include rewards and hazards');
 assert.ok(catalogApi.includes('searchPublicDomainCatalog'), 'Game catalog API must remain functional');
 assert.ok(mcp.includes('get_game_overview') && mcp.includes('get_game_rules') && mcp.includes('search_domain_catalog'), 'Game MCP tools must remain');
+const navigationLinks = [
+  ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],
+  ['FRONTIER EPOCH 1', 'https://frontier.d3.com/r/84xwyxy58ctog'],
+  ['X DOMA', 'https://x.com/domaprotocol'],
+  ['CREATOR', 'https://x.com/OG_Cryptooo'],
+  ['DOMA DISCORD', 'https://discord.gg/doma']
+];
+assert.ok(index.includes('<header class="ce-home"'), 'Homepage must render the responsive top navigation, not only its CSS');
+assert.ok(index.includes('<nav class="ce-home-nav"'), 'Top navigation must use semantic nav markup');
+for (const [label, href] of navigationLinks) {
+  assert.ok(index.includes('href="' + href + '"'), 'Top navigation is missing ' + label);
+}
+assert.ok(index.includes('DOMA S1 <span>JOIN</span>'), 'DOMA S1 link must have a clear JOIN label');
+assert.ok(index.includes('FRONTIER EPOCH 1 <span>JOIN</span>'), 'FRONTIER link must have a clear JOIN label');
+assert.ok(index.includes('rel="noopener noreferrer"'), 'External navigation links must use safe new-tab attributes');
+assert.ok(css.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
 assert.equal(agent.mcp_tool_count, 18, 'Agent manifest must describe the live production MCP tool count');
