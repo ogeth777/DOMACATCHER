@@ -47,6 +47,23 @@ for (const [path, expected] of checks) {
 }
 
 const homepage = result.get("/").body;
+const navigation = [
+  ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],
+  ['FRONTIER EPOCH 1', 'https://frontier.d3.com/r/84xwyxy58ctog'],
+  ['X DOMA', 'https://x.com/domaprotocol'],
+  ['CREATOR', 'https://x.com/OG_Cryptooo'],
+  ['DOMA DISCORD', 'https://discord.gg/doma']
+];
+if (!homepage.includes('<header class="ce-home"') || !homepage.includes('<nav class="ce-home-nav"')) {
+  throw new Error("Production homepage is missing the visible semantic top navigation");
+}
+for (const [label, href] of navigation) {
+  if (!homepage.includes('href="' + href + '"')) throw new Error("Production homepage is missing navigation link " + label);
+}
+if (!homepage.includes('DOMA S1 <span>JOIN</span>') || !homepage.includes('FRONTIER EPOCH 1 <span>JOIN</span>')) {
+  throw new Error("Production campaign links are missing JOIN labels");
+}
+console.log("Production top navigation and five external links verified");
 for (const marker of ['id="game-container"', 'id="startScreen"', 'id="gameCanvas"', 'id="startBtn"', 'DOMA CATCHER']) {
   if (!homepage.includes(marker)) throw new Error("Homepage missing game element: " + marker);
 }
