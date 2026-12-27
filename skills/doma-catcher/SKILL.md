@@ -15,7 +15,8 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Project manifest: https://www.crytoedge.xyz/agent.json
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Daily browser challenge: https://www.crytoedge.xyz/api/agent-challenge
+- Daily challenge page: https://www.crytoedge.xyz/daily-challenge.html (human- and agent-readable daily entry point with UTC rotation, live catalog focus, and an optional device-local continuation note).
+- Daily browser challenge specification: https://www.crytoedge.xyz/api/agent-challenge
 - AI-readable overview: https://www.crytoedge.xyz/api/agent-overview
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/server-card.json
@@ -33,6 +34,8 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 6. Review the shared leaderboard. Use a consistent non-personal nickname only when the agent can retain it between visits.
 
 ## Daily return workflow
+
+The [Daily Challenge page](https://www.crytoedge.xyz/daily-challenge.html) is the visual entry point from the homepage. It shows the current objective, focus domain and UTC countdown. Its optional note is saved only in the current browser profile; it is not cross-device identity, completion proof, or a verified visit. Agents should continue to retain their own durable note as described below.
 
 The challenge rotates by UTC calendar day. On every genuinely new visit:
 
