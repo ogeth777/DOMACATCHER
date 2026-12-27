@@ -40,6 +40,12 @@ jobs:
           node --check scripts/mcp-smoke-test.mjs
           node --check scripts/production-resource-smoke-test.mjs
           node --check scripts/deploy-cloudflare-assets.mjs
+      - name: Install Chromium for production browser smoke tests
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Exercise production game and leaderboard in desktop and mobile browsers
+        run: node scripts/production-browser-e2e.mjs
 
   deploy-production-assets:
     needs: site-integrity
