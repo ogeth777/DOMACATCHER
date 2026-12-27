@@ -219,7 +219,7 @@ async function handleApi(request) {
 
   if (path === "/api/market/domains") {
     return cachedJson(request, async () => {
-      const args = { skip: page.skip, take: page.take, networkIds: [NETWORK_ID] };
+      const args = { skip: page.skip, take: page.take };
       if (query) args.name = query;
       if (tlds.length) args.tlds = tlds;
       const data = await callDomaTool("domains.search.v1", args);
@@ -257,7 +257,7 @@ async function handleApi(request) {
 
   if (path === "/api/market/listings") {
     return cachedJson(request, async () => {
-      const args = { skip: page.skip, take: page.take };
+      const args = { skip: page.skip, take: page.take, networkIds: [NETWORK_ID] };
       if (query) {
         const dot = query.indexOf(".");
         if (dot > 0) {
@@ -301,7 +301,7 @@ async function handleMcp(request) {
           protocolVersion: supported.includes(requested) ? requested : PROTOCOL_VERSION,
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "crytoedge-doma-market", version: "1.0.0" },
-          instructions: "Read-only Doma mainnet domain catalog, fractional-token market data and active marketplace listings. No wallet, signing, payment, purchase, swap, bridge or transaction tools are exposed."
+          instructions: "Read-only Doma indexed domain registry and Doma mainnet fractional-token market data and active marketplace listings. No wallet, signing, payment, purchase, swap, bridge or transaction tools are exposed."
         }
       };
     }
