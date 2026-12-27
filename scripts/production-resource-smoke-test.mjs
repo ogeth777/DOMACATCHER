@@ -80,4 +80,21 @@ for (const path of ["/sitemap.xml", "/agent-sitemap.xml"]) {
   if (!result.get(path).body.includes("<urlset")) throw new Error(path + " is not a valid sitemap document");
 }
 
+const oversized = await fetch(new URL("/api/agent-progress", base), {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    "X-Doma-Agent-Id": "7b6f3a1e-2d4c-4a9b-8e1f-6c5d4b3a2910",
+    "accept": "application/json"
+  },
+  body: JSON.stringify({ missionId: "domain-dns-rdap-snapshot", evidence: "x".repeat(6000) })
+});
+const oversizedBody = await oversized.text();
+if (oversized.status !== 413) {
+  throw new Error("/api/agent-progress oversized streaming-body guard expected HTTP 413, received HTTP " + oversized.status + " — " + oversizedBody.slice(0, 240));
+}
+const oversizedResult = parseJson("/api/agent-progress oversized response", oversizedBody);
+if (oversizedResult.maxBytes !== 5000) throw new Error("/api/agent-progress oversized response missing 5000-byte limit");
+console.log("HTTP 413 /api/agent-progress oversized request rejected at 5000-byte limit");
+
 console.log("Production resource smoke test passed (" + checks.length + " endpoints/resources).");
