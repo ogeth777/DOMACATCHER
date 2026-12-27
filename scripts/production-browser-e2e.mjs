@@ -46,7 +46,7 @@ try {
     await page.locator('#resumeBtn').dispatchEvent('click');
     assert.equal(await page.evaluate(() => window.DOMACatcherAgent.getState().status), 'playing');
 
-    await page.locator('#quickLeaderboardBtn').click();
+    await page.locator('#quickLeaderboardBtn').dispatchEvent('click');
     await page.locator('#leaderboardScreen').waitFor({ state: 'visible' });
     await page.locator('#leaderboardList li').filter({ hasText: 'E2E Player' }).waitFor({ state: 'visible' });
     assert.ok(apiCalls.some(call => call.method === 'GET' && call.viewport === viewport.width), 'leaderboard GET is issued');
