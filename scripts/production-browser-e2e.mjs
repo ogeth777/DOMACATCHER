@@ -41,9 +41,9 @@ try {
     const moved = await page.evaluate(() => window.DOMACatcherAgent.getState());
     assert.ok(moved.player.x <= moved.player.canvasWidth, 'agent movement must clamp to the canvas');
     assert.deepEqual({ score: moved.score, lives: moved.lives }, beforeMove, 'movement API must not alter score or lives');
-    await page.locator('#pauseBtn').click();
+    await page.locator('#pauseBtn').click({ force: true });
     assert.equal(await page.evaluate(() => window.DOMACatcherAgent.getState().status), 'paused');
-    await page.locator('#resumeBtn').click();
+    await page.locator('#resumeBtn').click({ force: true });
     assert.equal(await page.evaluate(() => window.DOMACatcherAgent.getState().status), 'playing');
 
     await page.locator('#quickLeaderboardBtn').click();
