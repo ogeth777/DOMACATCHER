@@ -29,7 +29,7 @@ The live game exposes `window.DOMACatcherAgent` after `game.js` loads. Agents ca
 
 The public game catalog API is read-only. It exposes the same virtual game catalog used by gameplay.
 
-The production MCP server uses Streamable HTTP and publishes 18 read-only tools (the live endpoint is authoritative):
+The current repository MCP source registers nine read-only game tools. Historical Production observations reported 18 tools, but the deployed runtime has not been reconciled with the current source. Treat the live `tools/list` response as authoritative:
 
 - `get_game_overview`
 - `get_game_rules`
@@ -48,7 +48,6 @@ The production MCP server uses Streamable HTTP and publishes 18 read-only tools 
 - `lookup_domain_rdap`
 - `get_domain_snapshot`
 - `audit_domain_dns_security`
-- `monitor_domain_changes`
 
 MCP endpoint: `https://www.crytoedge.xyz/api/mcp`
 
