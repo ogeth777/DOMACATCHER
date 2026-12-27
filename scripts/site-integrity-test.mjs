@@ -63,6 +63,18 @@ assert.equal(quickstart.mcp.toolCount, 9, 'Quickstart MCP section must describe 
 assert.equal(quickstart.toolCount, 9, 'Quickstart root toolCount must match its MCP tool list');
 assert.equal(quickstart.mcp.tools.length, quickstart.toolCount, 'Quickstart root and MCP tool counts must agree');
 assert.deepEqual(quickstart.mcp.tools, ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"]);
+const expectedMcpTools = quickstart.mcp.tools;
+const registeredMcpTools = [...mcp.matchAll(/server\\.registerTool\\(\\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+assert.deepEqual(registeredMcpTools, expectedMcpTools, 'MCP source registrations must exactly match the published quickstart tool list');
+assert.deepEqual(agent.mcp_server.tools, expectedMcpTools, 'Agent manifest MCP tools must match the published quickstart tool list');
+assert.equal(agent.mcp_tool_count, registeredMcpTools.length, 'Agent manifest MCP tool count must match source registrations');
+assert.equal(server.version, '1.7.0', 'MCP Registry manifest version must match the current source contract');
+for (const toolName of expectedMcpTools) {
+  assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
+  assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
+}
+assert.ok(!skill.includes('exposes 18 read-only tools') && !llms.includes('Production endpoint currently advertises 18'), 'Public agent documentation must not present the historical 18-tool runtime as current source truth');
+
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
 assert.equal(agentRoot.records.length, 2);
 assert.ok(skill.includes('DOMA CATCHER'));
