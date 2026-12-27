@@ -436,8 +436,8 @@ function update() {
                     return;
                 }
             } else {
-                score += item.data.points * comboMultiplier;
                 updateCombo();
+                score += item.data.points * comboMultiplier;
                 sessionStats.collected++;
                 recordGameEvent('domain_collected', { itemId: item.id, domain: item.data.name, basePoints: item.data.points, combo: comboCount, multiplier: comboMultiplier, points: item.data.points * comboMultiplier });
                 scoreEl.style.transform = 'scale(1.5)';
