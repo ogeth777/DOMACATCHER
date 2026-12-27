@@ -97,11 +97,9 @@ try {
   let gameOverApiGets = 0;
   gameOverPage.on('pageerror', error => failures.push('game-over page error: ' + error.message));
   gameOverPage.on('console', message => { if (message.type() === 'error') failures.push('game-over console error: ' + message.text()); });
-  gameOverPage.on('response', async response => {
-    if (new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'POST') {
-      saveResponse = { status: response.status(), body: await response.json().catch(() => null) };
-    }
-    if (new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'GET') gameOverApiGets++;
+  gameOverPage.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/leaderboard' && request.method() === 'POST') submittedRecord = request.postDataJSON();
+    if (new URL(request.url()).pathname === '/api/leaderboard' && request.method() === 'GET') gameOverApiGets++;
   });
   const gameOverResponse = await gameOverPage.goto(baseURL, { waitUntil: 'networkidle', timeout: 30000 });
   assert.equal(gameOverResponse.status(), 200, 'game-over test homepage must load');
@@ -119,7 +117,10 @@ try {
   assert.ok(Number((finalScoreText || '').replace(/[^0-9]/g, '')) < 1042950, 'test score must remain below the existing gg high score');
   const formValidity = await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity());
   assert.equal(formValidity, true, 'nickname form must pass native validation');
+  const postResponsePromise = gameOverPage.waitForResponse(response => new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'POST', { timeout: 15000 });
   await gameOverPage.locator('#recordForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  const postResponse = await postResponsePromise;
+  saveResponse = { status: postResponse.status(), body: await postResponse.json() };
   await gameOverPage.waitForFunction(
     () => document.querySelector('#leaderboardList')?.textContent?.includes('gg'),
     null,
