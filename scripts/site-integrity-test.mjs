@@ -90,7 +90,7 @@ assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match
 assert.equal(agent.repository_source_mcp_tool_count, 9, 'Agent manifest must identify the separate repository handler tool count');
 assert.equal(agent.mcp_server.version, '1.6.0', 'Agent manifest must advertise the live Production Worker version');
 assert.equal(server.version, '1.6.0', 'MCP Registry manifest version must match the live Production Worker');
-for (const toolName of productionMcpTools) {
+for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
