@@ -15,6 +15,13 @@
       "name": "DOMA CATCHER Agent Skill",
       "description": "Play DOMA CATCHER, inspect live game state, use documented browser controls and query the virtual game catalog.",
       "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-security-audit",
+      "name": "Domain Security Audit Agent Skill",
+      "description": "Read-only DNS and RDAP research, email-security and CAA evidence review, and caller-saved domain change monitoring.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md"
     }
   ]
 }
