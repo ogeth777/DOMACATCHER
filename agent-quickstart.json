@@ -95,7 +95,7 @@
     "overview": "https://www.crytoedge.xyz/llms.txt",
     "manifest": "https://www.crytoedge.xyz/agent.json",
     "quickstart": "https://www.crytoedge.xyz/agent-quickstart.json",
-    "challenge": "https://www.crytoedge.xyz/agent-challenge.json",
+    "challenge": "https://www.crytoedge.xyz/api/agent-challenge",
     "agentSkill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
     "serverManifest": "https://www.crytoedge.xyz/server.json",
     "gameCatalogApi": "https://www.crytoedge.xyz/api/domain-catalog",
