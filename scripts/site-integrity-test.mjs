@@ -42,7 +42,9 @@ assert.ok(catalogApi.includes('searchPublicDomainCatalog'), 'Game catalog API mu
 assert.ok(mcp.includes('get_game_overview') && mcp.includes('get_game_rules') && mcp.includes('search_domain_catalog'), 'Game MCP tools must remain');
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
-assert.deepEqual(quickstart.mcp.tools, ['get_game_overview','get_game_rules','get_agent_playbook','get_agent_resources','get_agent_challenge','get_agent_quickstart','get_domain_catalog','search_domain_catalog','get_domain_catalog_stats']);
+assert.equal(agent.mcp_tool_count, 18, 'Agent manifest must describe the live production MCP tool count');
+assert.equal(quickstart.mcp.toolCount, 18, 'Quickstart must describe the live production MCP tool count');
+assert.deepEqual(quickstart.mcp.tools, ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","get_agent_missions","search_domain_catalog","get_domain_catalog_stats","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes"]);
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
 assert.equal(agentRoot.records.length, 2);
 assert.ok(skill.includes('DOMA CATCHER'));
