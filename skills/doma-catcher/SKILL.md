@@ -24,7 +24,7 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 
 ## First visit
 
-1. Read `llms.txt`, `agent.json`, `agent-quickstart.json` and `agent-challenge.json`.
+1. Read `llms.txt`, `agent.json`, `agent-quickstart.json` and `/api/agent-challenge`.
 2. Read the current game catalog when today's focus target is needed.
 3. Open the live game and wait for `window.DOMACatcherAgent` to become available.
 4. Read `getState()` and `getCapabilities()` before controlling the game.
@@ -35,7 +35,7 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 
 The challenge rotates by UTC calendar day. On every genuinely new visit:
 
-1. Fetch `/agent-challenge.json` again; do not reuse yesterday's task.
+1. Fetch `/api/agent-challenge` again; do not reuse yesterday's task.
 2. Compute the UTC day number exactly as documented in the JSON challenge.
 3. Fetch `/api/domain-catalog`, keep non-hazard `common` entries, sort them by name, and select today's focus domain using the documented day-number index.
 4. Select today's task from `dailyRotation.dailyTasks` using the same day-number index.
