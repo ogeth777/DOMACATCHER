@@ -121,10 +121,15 @@ try {
   await gameOverPage.locator('#recordNickname').fill('E2E Roundtrip');
   await gameOverPage.locator('#recordForm button[type="submit"]').click();
   await gameOverPage.waitForFunction(
-    () => document.querySelector('#leaderboardStatus')?.textContent?.includes('Record saved!'),
+    () => {
+      const status = document.querySelector('#leaderboardStatus')?.textContent || '';
+      return status.includes('Record saved!') || status.includes('Could not save');
+    },
     null,
     { timeout: 10000 }
   );
+  const saveStatus = await gameOverPage.locator('#leaderboardStatus').textContent();
+  assert.ok((saveStatus || '').includes('Record saved!'), 'save-record flow must succeed; status: ' + saveStatus + '; submitted: ' + JSON.stringify(submittedRecord));
   assert.deepEqual(submittedRecord, {
     nickname: 'E2E Roundtrip',
     score: Number((finalScoreText || '').replace(/[^0-9]/g, ''))
