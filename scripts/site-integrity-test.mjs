@@ -14,7 +14,8 @@ const dbIndexesMigration = await read('../migrations/0002_agent_activity_indexes
 assert.ok(dbIndexesMigration.includes('agent_activity_agent_created_idx'), 'D1 migration must index per-agent activity timelines');
 assert.ok(dbIndexesMigration.includes('agent_activity_agent_id_idx'), 'D1 migration must index recent per-agent activity');
 assert.ok(dbIndexesMigration.includes('agent_activity_mission_evidence_idx'), 'D1 migration must index mission evidence checks');
-assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).length, 3, 'D1 index migration must remain idempotent and contain exactly three indexes');
+assert.ok(dbIndexesMigration.includes('agent_mission_reports_agent_updated_idx'), 'D1 migration must index per-agent mission report history');
+assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).length, 4, 'D1 index migration must remain idempotent and contain exactly four indexes');
 const agent = await json('../agent.json');
 const quickstart = await json('../agent-quickstart.json');
 const challenge = await json('../agent-challenge.json');
