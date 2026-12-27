@@ -123,15 +123,11 @@ try {
   assert.equal(formValidity, true, 'nickname form must pass native validation');
   await gameOverPage.locator('#recordForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   await gameOverPage.waitForFunction(
-    () => {
-      const status = document.querySelector('#leaderboardStatus')?.textContent || '';
-      return status.includes('Record saved!') || status.includes('Could not save');
-    },
+    () => document.querySelector('#leaderboardList')?.textContent?.includes('E2E Roundtrip'),
     null,
     { timeout: 10000 }
   );
-  const saveStatus = await gameOverPage.locator('#leaderboardStatus').textContent();
-  assert.ok((saveStatus || '').includes('Record saved!'), 'save-record flow must succeed; status: ' + saveStatus + '; submitted: ' + JSON.stringify(submittedRecord));
+  assert.ok(submittedRecord, 'save-record form must issue a POST request');
   assert.deepEqual(submittedRecord, {
     nickname: 'E2E Roundtrip',
     score: Number((finalScoreText || '').replace(/[^0-9]/g, ''))
