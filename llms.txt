@@ -74,6 +74,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
+- Current repository game-only MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
 - Browser Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 - After game.js loads, inspect `window.DOMACatcherAgent`. The browser interface supports state inspection and ordinary movement controls; it cannot set score or lives. MCP calls do not control a browser session.
 - Domain names and points are virtual game content, not real-world domain listings, prices, ownership or valuations.
