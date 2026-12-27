@@ -124,5 +124,5 @@
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
   "missionsCount": 1,
-  "toolCount": 9
+  "toolCount": 18
 }
