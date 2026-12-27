@@ -89,6 +89,50 @@ try {
     return { rows: before.leaderboard.length, invalidPostStatus: invalidResponse.status };
   });
   await apiPage.close();
+  // Run a complete natural game-over cycle and exercise the save-record UI.
+  // Intercept the POST so CI never writes synthetic scores to the public leaderboard.
+  const gameOverPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let submittedRecord = null;
+  let gameOverApiGets = 0;
+  gameOverPage.on('pageerror', error => failures.push('game-over page error: ' + error.message));
+  gameOverPage.on('console', message => { if (message.type() === 'error') failures.push('game-over console error: ' + message.text()); });
+  await gameOverPage.route('**/api/leaderboard', async route => {
+    if (route.request().method() === 'POST') {
+      submittedRecord = route.request().postDataJSON();
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+      return;
+    }
+    gameOverApiGets++;
+    const rows = submittedRecord ? [{ nickname: submittedRecord.nickname, score: submittedRecord.score }] : [];
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ leaderboard: rows }) });
+  });
+  const gameOverResponse = await gameOverPage.goto(baseURL, { waitUntil: 'networkidle', timeout: 30000 });
+  assert.equal(gameOverResponse.status(), 200, 'game-over test homepage must load');
+  await gameOverPage.locator('[data-mult="5"]').click();
+  await gameOverPage.locator('#startBtn').click();
+  await gameOverPage.waitForFunction(
+    () => window.DOMACatcherAgent?.getState().status === 'game_over',
+    null,
+    { timeout: 60000, polling: 100 }
+  );
+  await gameOverPage.locator('#recordPrompt').waitFor({ state: 'visible', timeout: 10000 });
+  const finalScoreText = await gameOverPage.locator('#finalScore').textContent();
+  assert.match(finalScoreText || '', /^\$[\d,]+$/, 'game-over screen must show a formatted final score');
+  await gameOverPage.locator('#recordNickname').fill('E2E Roundtrip');
+  await gameOverPage.locator('#recordForm button[type="submit"]').click();
+  await gameOverPage.waitForFunction(
+    () => document.querySelector('#leaderboardStatus')?.textContent?.includes('Record saved!'),
+    null,
+    { timeout: 10000 }
+  );
+  assert.deepEqual(submittedRecord, {
+    nickname: 'E2E Roundtrip',
+    score: Number((finalScoreText || '').replace(/[^0-9]/g, ''))
+  }, 'save-record form must submit the completed run score and nickname');
+  await gameOverPage.locator('#leaderboardList li').filter({ hasText: 'E2E Roundtrip' }).waitFor({ state: 'visible' });
+  assert.ok(gameOverApiGets >= 2, 'game-over save flow must reload the leaderboard after saving');
+  await gameOverPage.close();
+
   assert.deepEqual(failures, [], 'no browser console or uncaught page errors');
   console.log('Production browser E2E passed: desktop + mobile, header links, difficulty, bounded agent movement, pause/resume, leaderboard UI, real API read and rejected invalid write (' + JSON.stringify(apiCheck) + ').');
 } finally {
