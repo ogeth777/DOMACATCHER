@@ -25,7 +25,7 @@ const GAME_OVERVIEW = {
         llms: 'https://www.crytoedge.xyz/llms.txt',
         liveGame: 'https://www.crytoedge.xyz/',
         quickstart: 'https://www.crytoedge.xyz/agent-quickstart.json',
-        challenge: 'https://www.crytoedge.xyz/agent-challenge.json',
+        challenge: 'https://www.crytoedge.xyz/api/agent-challenge',
         agentSkill: 'https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md',
         agentSkillRegistry: 'https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher',
         mcpRegistryManifest: 'https://www.crytoedge.xyz/server.json',
@@ -68,6 +68,10 @@ const AGENT_PLAYBOOK = {
         'Use get_domain_catalog_stats to understand the game catalog categories.',
         'Use search_domain_catalog to find entries by name or category; these are virtual game items, not real domain listings.',
         'Read the live game catalog through https://www.crytoedge.xyz/api/domain-catalog when you need current game items or virtual point values.',
+        'Fetch the current daily challenge from https://www.crytoedge.xyz/api/agent-challenge on every new UTC-day visit; never reuse yesterday’s task.',
+        'Derive the daily task and focus domain from the UTC day number and live catalog using the challenge JSON rules.',
+        'Compare the new genuine browser result with the prior-run note retained in your own durable memory; the website does not claim private per-agent history or streaks.',
+        'Use the shared leaderboard to compare a continuing nickname, and report a save only after explicit confirmation.',
         'Open the live game in a browser.',
         'Read window.DOMACatcherAgent.getState() after game.js loads.',
         'Read getCapabilities() to confirm the available controls.',
@@ -266,7 +270,7 @@ function buildServer() {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Return one self-contained browser evaluation task with explicit steps, safety constraints, observable acceptance criteria and reporting requirements. Use when asked to attempt a real round; this is one challenge, not the mission catalog.',
+            description: 'Return the current UTC-rotating daily browser challenge, including task selection, focus-domain derivation, browser controls, truthful reporting, and the return workflow. Fetch this tool again on a new UTC day rather than reusing a previous challenge.',
             inputSchema: z.object({})
         },
         async () => { await trackMcpTool('get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
