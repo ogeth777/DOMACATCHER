@@ -16,3 +16,6 @@ CREATE INDEX IF NOT EXISTS agent_activity_mission_evidence_idx
     substr(created_at, 1, 10),
     tool_name
   );
+
+CREATE INDEX IF NOT EXISTS agent_mission_reports_agent_updated_idx
+  ON agent_mission_reports(agent_id_hash, utc_day DESC, updated_at DESC);
