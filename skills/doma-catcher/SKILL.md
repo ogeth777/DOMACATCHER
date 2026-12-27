@@ -19,6 +19,7 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 - AI-readable overview: https://www.crytoedge.xyz/api/agent-overview
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/server-card.json
+- Domain Security Audit Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
 - AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
 
@@ -80,7 +81,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The repository's current MCP source registers nine read-only game tools. Historical production observations reported a broader 18-tool runtime, but that runtime has not been independently reconciled with the current source. Always treat the live `tools/list` response as authoritative; do not assume the repository list and deployed runtime are identical.
+The repository's current MCP source registers nine read-only game tools. The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools, while the repository source registers nine game-only tools. This source/runtime discrepancy is unresolved. Always treat the live `tools/list` response as authoritative; D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 
