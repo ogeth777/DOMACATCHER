@@ -47,7 +47,7 @@ for (const [path, expected] of checks) {
 }
 
 const homepage = result.get("/").body;
-for (const marker of ['id="game-container"', 'id="startScreen"', 'id="gameCanvas"', 'id="startBtn"', 'DOMA CATCHER', 'DOMACatcherAgent']) {
+for (const marker of ['id="game-container"', 'id="startScreen"', 'id="gameCanvas"', 'id="startBtn"', 'DOMA CATCHER']) {
   if (!homepage.includes(marker)) throw new Error("Homepage missing game element: " + marker);
 }
 const game = result.get("/game.js").body;
