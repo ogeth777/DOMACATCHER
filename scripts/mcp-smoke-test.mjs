@@ -77,8 +77,8 @@ if (statsResult?.isError || !stats?.totalDomains || !Array.isArray(stats.hazards
 }
 const quickResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 const quick = JSON.parse((quickResult?.content || []).find(item => item.type === 'text')?.text || 'null');
-if (quickResult?.isError || quick?.mcpEndpoint !== endpoint ||
-    quick?.stateEvent !== 'domacatcher:statechange' || !quick?.methods?.includes('moveTo')) {
+if (quickResult?.isError || quick?.mcp?.endpoint !== endpoint ||
+    quick?.browser?.stateEvent !== 'domacatcher:statechange' || !quick?.browser?.methods?.moveTo) {
   throw new Error('Agent quickstart contract failed');
 }
 function parseToolPayload(result, label) {
