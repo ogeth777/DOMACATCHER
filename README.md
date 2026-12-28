@@ -3,7 +3,7 @@
 DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch falling domain names, avoid dangerous domains, collect virtual game points and compete on the leaderboard.
 
 - Live game: https://www.crytoedge.xyz/
-- Doma Market Intelligence: https://www.crytoedge.xyz/market-intelligence.html
+- Doma Market Intelligence: https://www.crytoedge.xyz/doma-intelligence.html
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt

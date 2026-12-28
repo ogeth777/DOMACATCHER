@@ -32,8 +32,8 @@ const checks = [
   ["/.well-known/agentroot.json", "application/json"],
   ["/api/domain-catalog", "application/json"],
   ["/api/agent-challenge", "application/json"],
-  ["/market-intelligence.html", "text/html"],
-  ["/market-intelligence.js", "javascript"]
+  ["/doma-intelligence.html", "text/html"],
+  ["/doma-intelligence.js", "javascript"]
 ];
 
 const result = new Map();
@@ -55,10 +55,10 @@ const homepage = result.get("/").body;
 const aboutPage = result.get("/about.html").body;
 const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
-const intelligencePage = result.get("/market-intelligence.html").body;
-const intelligenceScript = result.get("/market-intelligence.js").body;
-for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day comparison", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/market-intelligence.html is missing " + marker);
-for (const endpoint of ["/api/pulse", "/api/pulse-history?days=7", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/market-intelligence.js is missing " + endpoint);
+const intelligencePage = result.get("/doma-intelligence.html").body;
+const intelligenceScript = result.get("/doma-intelligence.js").body;
+for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day comparison", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
+for (const endpoint of ["/api/pulse", "/api/pulse-history?days=7", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
 for (const [path, body, markers] of [
   ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
   ["/faq.html", faqPage, ["DOMA CATCHER FAQ", "Space Grotesk", "Inter", "/about.html", "/daily-challenge.html", "/api/domain-catalog"]],
