@@ -117,7 +117,7 @@ async function cloudflareRaw(path) {
 async function verifyPublicPages() {
   const checks = [
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/doma-intelligence.html", "Market Intelligence"],
+    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
     ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
