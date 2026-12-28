@@ -385,7 +385,7 @@ async function markUnavailable(db, entityId, source, at) {
     entityId, source, at);
 }
 
-async function persistResearch(db, result, tracked = false) {
+export async function persistResearch(db, result, tracked = false) {
   const at = result.observedAt || nowIso();
   const entity = await ensureEntity(db, result.domain, at);
   const evidence = [];

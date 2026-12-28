@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { handleLedger } from '../workers/market-pulse/ledger.js';
+import { handleLedger, persistResearch } from '../workers/market-pulse/ledger.js';
 
 function createLocalD1() {
   const sqlite = new DatabaseSync(':memory:');
@@ -89,5 +89,78 @@ const optInRes = await handleLedger(
 assert.equal(optInRes.status, 400);
 assert.equal((await optInRes.json()).error.code, 'explicit_storage_required');
 
+// 6. Full Intelligence Memory lifecycle on real SQLite (migrations 0003-0005)
+const fixture1 = {
+  domain: 'example.com',
+  status: 'ok',
+  observedAt: '2026-01-01T10:00:00.000Z',
+  failedSources: [],
+  snapshot: {
+    domain: 'example.com',
+    dns: { recordSets: [{ queryName: 'example.com', type: 'NS', statusCode: 0, status: 'NOERROR', dnssecValidated: true, records: [{ name: 'example.com', data: 'ns1.example.com' }] }] },
+    rdap: { found: true, registeredName: 'example.com', statuses: ['active'], nameservers: ['ns1.example.com'], dnssec: true, events: [] }
+  },
+  securityAudit: { findings: [], summary: { pass: 1, warning: 0, info: 0, unknown: 0 } }
+};
+
+// Cycle 1: first observation -> snapshot + evidence, 0 change events
+const c1 = await persistResearch(db, fixture1, true);
+assert.ok(c1.snapshot_id.startsWith('snap_'));
+assert.ok(c1.evidence.length > 0);
+assert.equal(c1.changed_facets.count, 0);
+
+// Cycle 2: identical observation at later timestamp -> new receipt, still 0 false change events
+const c2 = await persistResearch(db, { ...fixture1, observedAt: '2026-01-01T11:00:00.000Z' }, false);
+assert.ok(c2.snapshot_id.startsWith('snap_'));
+assert.equal(c2.changed_facets.count, 0);
+
+// Cycle 3: changed NS record -> creates exactly 1 change event for dns:NS
+const c3 = await persistResearch(db, {
+  ...fixture1,
+  observedAt: '2026-01-01T12:00:00.000Z',
+  snapshot: {
+    ...fixture1.snapshot,
+    dns: { recordSets: [{ queryName: 'example.com', type: 'NS', statusCode: 0, status: 'NOERROR', dnssecValidated: true, records: [{ name: 'example.com', data: 'ns2.example.com' }] }] }
+  }
+}, false);
+assert.equal(c3.changed_facets.count, 1);
+
+// Cycle 4: partial collection (DNS/RDAP unavailable, security ok) preserves previous successful dns:NS observation
+const c4 = await persistResearch(db, {
+  domain: 'example.com',
+  status: 'partial',
+  observedAt: '2026-01-01T13:00:00.000Z',
+  failedSources: [{ source: 'dns_rdap', error: 'timeout' }],
+  snapshot: null,
+  securityAudit: fixture1.securityAudit
+}, false);
+assert.ok(c4.snapshot_id.startsWith('snap_'));
+
+// Verify real SQL history returns all 4 snapshots
+const histAfter = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/history?domain=example.com&limit=10', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(histAfter.status, 'ok');
+assert.equal(histAfter.snapshots.length, 4);
+
+// Verify real SQL changes returns the single dns:NS change event
+const chgAfter = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/changes?domain=example.com&since=2026-01-01T00:00:00Z', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(chgAfter.status, 'ok');
+assert.equal(chgAfter.events.length, 1);
+assert.equal(chgAfter.events[0].facet, 'dns:NS');
+
+// Verify real SQL evidence retrieval returns persisted dns:NS payload
+const nsObsId = c3.evidence.find((e) => e.facet === 'dns:NS').id;
+const evAfter = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/evidence?id=' + encodeURIComponent(nsObsId), { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(evAfter.status, 'ok');
+assert.equal(evAfter.evidence.payload.records[0].data, 'ns2.example.com');
+
 db.sqlite.close();
-console.log('Local SQLite D1 integration test passed: migrations 0003-0005 applied and handleLedger() verified against real SQL.');
+console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');
