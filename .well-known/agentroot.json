@@ -48,6 +48,13 @@
       "name": "CrytoEdge Domain Intelligence Agent Skill",
       "description": "Read-only DNS/RDAP evidence research, DNS security review, source and freshness interpretation, and caller-managed repeat monitoring.",
       "skill_md": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md"
+    },
+    {
+      "type": "guide",
+      "id": "connect-ai-agents",
+      "name": "Connect CrytoEdge to ChatGPT, Claude and MCP clients",
+      "description": "Verified remote MCP setup, connection verification, workspace permissions and D3 policy-gate safety instructions.",
+      "url": "https://www.crytoedge.xyz/docs/connect-ai-agents.md"
     }
   ]
 }
