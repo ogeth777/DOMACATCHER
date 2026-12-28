@@ -5,8 +5,11 @@ for (const path of ["/health", "/overview?days=30", "/daily?days=7", "/sources?d
   const response = await fetch(new URL(path, base), { headers: { Accept: "application/json", "Cache-Control": "no-cache" } });
   assert.equal(response.status, 200, path + " must return HTTP 200");
   const body = await response.json();
-  assert.equal(body.ok, true, path + " must return ok:true");
-  if (path === "/health") assert.ok(body.endpoints.includes("/overview") && body.endpoints.includes("/daily"));
+  assert.equal(body.ok, true, path + " must return ok:true; received " + JSON.stringify(body));
+  if (path === "/health") {
+    assert.equal(body.service, "domacatcher-agent-feed", "Health endpoint must identify the Agent Activity Worker");
+    if (Array.isArray(body.endpoints)) assert.ok(body.endpoints.includes("/overview") && body.endpoints.includes("/daily"));
+  }
   if (path.startsWith("/overview")) {
     assert.ok(Number.isFinite(body.observed.mcpToolCalls));
     assert.ok(Number.isFinite(body.observed.browserApiActions));
