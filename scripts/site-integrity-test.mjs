@@ -31,7 +31,8 @@ assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/doma-intelligence.htm
 assert.equal(agent.machine_readable_resources.doma_market_intelligence, 'https://www.crytoedge.xyz/doma-intelligence.html', 'Agent manifest must advertise Doma Intelligence');
 
 assert.ok(marketIntelligencePage.includes('src="/doma-intelligence.js"'), 'Market Intelligence page must load its dedicated script');
-for (const endpoint of ['/api/pulse', '/api/pulse-history?days=7', '/api/pulse-mission', '/api/pulse-report?days=7', '/api/market/summary']) assert.ok(marketIntelligenceScript.includes(endpoint), 'Market Intelligence must consume ' + endpoint);
+for (const endpoint of ['/api/pulse', '/api/pulse-history?days=30', '/api/pulse-mission', '/api/pulse-report?days=7', '/api/market/summary', '/api/pulse-daily-report?days=2', '/api/pulse-weekly-report?days=7', '/api/pulse-monthly-report?days=30']) assert.ok(marketIntelligenceScript.includes(endpoint), 'Market Intelligence must consume ' + endpoint);
+assert.ok(marketIntelligencePage.includes('Rolling 30-day research report'), 'Market Intelligence must include a 30-day report');
 assert.ok(marketIntelligenceScript.includes('textContent'), 'Market Intelligence must render untrusted API values as text');
 assert.ok(!marketIntelligenceScript.includes('innerHTML'), 'Market Intelligence must not inject API responses as HTML');
 assert.ok(marketIntelligencePage.includes('missing history is shown as missing'), 'Market Intelligence must disclose that missing history is not estimated');

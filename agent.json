@@ -79,7 +79,11 @@
     "doma_market_server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
     "agent_return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "daily_challenge_page": "https://www.crytoedge.xyz/daily-challenge.html",
-    "doma_market_intelligence": "https://www.crytoedge.xyz/doma-intelligence.html"
+    "doma_market_intelligence": "https://www.crytoedge.xyz/doma-intelligence.html",
+    "doma_daily_report": "https://www.crytoedge.xyz/api/pulse-daily-report?days=2",
+    "doma_weekly_report": "https://www.crytoedge.xyz/api/pulse-weekly-report?days=7",
+    "doma_rolling_30_day_report": "https://www.crytoedge.xyz/api/pulse-monthly-report?days=30",
+    "doma_market_history": "https://www.crytoedge.xyz/api/pulse-history?days=30"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,

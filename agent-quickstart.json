@@ -133,7 +133,11 @@
     "domaMarketSkill": "https://www.crytoedge.xyz/market-skill.md",
     "domaMarketServerCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
     "agentReturnLoop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
-    "dailyChallengePage": "https://www.crytoedge.xyz/daily-challenge.html"
+    "dailyChallengePage": "https://www.crytoedge.xyz/daily-challenge.html",
+    "domaDailyReport": "https://www.crytoedge.xyz/api/pulse-daily-report?days=2",
+    "domaWeeklyReport": "https://www.crytoedge.xyz/api/pulse-weekly-report?days=7",
+    "domaRolling30DayReport": "https://www.crytoedge.xyz/api/pulse-monthly-report?days=30",
+    "domaMarketHistory": "https://www.crytoedge.xyz/api/pulse-history?days=30"
   },
   "safety": {
     "free": true,
