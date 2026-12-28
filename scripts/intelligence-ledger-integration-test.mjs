@@ -100,4 +100,16 @@ const noSinceRes = await handleLedger(
 assert.equal(noSinceRes.status, 400);
 assert.equal((await noSinceRes.json()).error.code, 'since_required');
 
+// track: true with store: false must be rejected (explicit opt-in required)
+const trackWithoutStoreRes = await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/research', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ domain: 'example.com', store: false, track: true })
+  }),
+  { INTEL_DB: db }
+);
+assert.equal(trackWithoutStoreRes.status, 400);
+assert.equal((await trackWithoutStoreRes.json()).error.code, 'explicit_storage_required');
+
 console.log('Intelligence Ledger + MCP integration tests passed.');
