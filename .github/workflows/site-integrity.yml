@@ -48,6 +48,12 @@ jobs:
         run: node scripts/agent-feed-test.mjs
       - name: Validate MCP tool-selection evaluation corpus
         run: node scripts/mcp-tool-selection-eval-test.mjs
+      - name: Test Intelligence Ledger, Verification Engine and Discovery
+        run: |
+          node scripts/domain-verification-test.mjs
+          node scripts/intelligence-ledger-integration-test.mjs
+          node scripts/intelligence-ledger-sqlite-test.mjs
+          node scripts/intelligence-discovery-test.mjs
       - name: Test Domain Intelligence source mirror
         run: node scripts/domain-intelligence-source-test.mjs
       - name: Validate Intelligence Ledger logic and evidence fixtures
