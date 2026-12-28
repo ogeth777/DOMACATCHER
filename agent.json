@@ -95,7 +95,8 @@
     "knowledge_identity_guide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
     "knowledge_mcp_guide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
     "knowledge_domain_evidence_guide": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html",
-    "connect_ai_agents_guide": "https://www.crytoedge.xyz/docs/connect-ai-agents.md"
+    "connect_ai_agents_guide": "https://www.crytoedge.xyz/docs/connect-ai-agents.md",
+    "agent_workflows": "https://www.crytoedge.xyz/agent-workflows.json"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
