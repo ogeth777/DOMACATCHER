@@ -77,6 +77,18 @@ export function normalizeDnsName(value) {
   return String(value ?? "").trim().toLowerCase().replace(/\.$/, "");
 }
 
+export function normalizeMxData(value) {
+  const trimmed = String(value ?? "").trim();
+  const match = trimmed.match(/^(\d+)\s+(\S+)$/);
+  if (!match) return trimmed;
+  const priority = Number.parseInt(match[1], 10);
+  const exchange = normalizeDnsName(match[2]);
+  if (!Number.isFinite(priority) || priority < 0 || priority > 65535 || !exchange) {
+    return trimmed;
+  }
+  return `${priority} ${exchange}`;
+}
+
 export function validateIsoTimestamp(value) {
   if (typeof value !== "string" || !value.trim()) return null;
   const trimmed = value.trim();
@@ -111,9 +123,11 @@ export function buildDomainFacets(snapshot, securityAudit) {
         records: (Array.isArray(set.records) ? set.records : [])
           .map((record) => {
             const rawData = String(record.data || "").trim();
-            const data = (type === "NS" || type === "CNAME" || type === "MX")
-              ? rawData.toLowerCase().replace(/\.$/, "")
-              : rawData;
+            const data = type === "MX"
+              ? normalizeMxData(rawData)
+              : (type === "NS" || type === "CNAME")
+                ? normalizeDnsName(rawData)
+                : rawData;
             return { name: normalizeDnsName(record.name || ""), data };
           })
           .sort((a, b) => compareText(a.name, b.name) || compareText(a.data, b.data))

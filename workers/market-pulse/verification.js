@@ -9,7 +9,26 @@ export const VERIFICATION_STATUS = Object.freeze({
   INCOMPLETE: "incomplete"
 });
 
-const DEFAULT_MAX_SKEW_SECONDS = 86400; // 24 hours
+const DEFAULT_MAX_SKEW_SECONDS = 86400; // 24 hours (balances daily collection cadence with propagation drift)
+const MIN_MAX_SKEW_SECONDS = 60;
+const MAX_MAX_SKEW_SECONDS = 604800; // 7 days
+const EVIDENCE_ID_PATTERN = /^obs_[a-f0-9]{40}$/;
+
+export function validateMaxSkewSeconds(value) {
+  if (value === undefined) return DEFAULT_MAX_SKEW_SECONDS;
+  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value)) {
+    throw new RangeError("maxSkewSeconds must be a finite integer.");
+  }
+  if (value < MIN_MAX_SKEW_SECONDS || value > MAX_MAX_SKEW_SECONDS) {
+    throw new RangeError(`maxSkewSeconds must be between ${MIN_MAX_SKEW_SECONDS} and ${MAX_MAX_SKEW_SECONDS} seconds.`);
+  }
+  return value;
+}
+
+export function sanitizeEvidenceRefs(refs) {
+  if (!Array.isArray(refs)) return [];
+  return [...new Set(refs.filter((ref) => typeof ref === "string" && EVIDENCE_ID_PATTERN.test(ref)))];
+}
 
 function compareText(a, b) {
   if (a === b) return 0;
@@ -257,10 +276,8 @@ export function verifyDomain(input = {}) {
   const securityAudit = input.securityAudit || null;
   const doma = input.doma || null;
   const paginationComplete = input.paginationComplete !== false;
-  const maxSkewSeconds = Number.isFinite(input.maxSkewSeconds) && input.maxSkewSeconds > 0
-    ? input.maxSkewSeconds
-    : DEFAULT_MAX_SKEW_SECONDS;
-  const evidenceRefs = Array.isArray(input.evidenceRefs) ? input.evidenceRefs : [];
+  const maxSkewSeconds = validateMaxSkewSeconds(input.maxSkewSeconds);
+  const evidenceRefs = sanitizeEvidenceRefs(input.evidenceRefs);
 
   const temporalAlignment = checkTemporalAlignment(
     input.dnsObservedAt || dns?.queriedAt || null,
@@ -287,6 +304,14 @@ export function verifyDomain(input = {}) {
     overallStatus = VERIFICATION_STATUS.PARTIAL_MATCH;
   } else if (coreStatuses.every((s) => s === VERIFICATION_STATUS.UNAVAILABLE)) {
     overallStatus = VERIFICATION_STATUS.UNAVAILABLE;
+  } else if (temporalAlignment.status === VERIFICATION_STATUS.INCOMPLETE) {
+    overallStatus = VERIFICATION_STATUS.INCOMPLETE;
+  } else if (temporalAlignment.status === VERIFICATION_STATUS.INSUFFICIENT_DATA) {
+    overallStatus = VERIFICATION_STATUS.INSUFFICIENT_DATA;
+  } else if (coreStatuses.includes(VERIFICATION_STATUS.INCOMPLETE)) {
+    overallStatus = VERIFICATION_STATUS.INCOMPLETE;
+  } else if (coreStatuses.includes(VERIFICATION_STATUS.INSUFFICIENT_DATA) || coreStatuses.includes(VERIFICATION_STATUS.UNAVAILABLE)) {
+    overallStatus = VERIFICATION_STATUS.INSUFFICIENT_DATA;
   } else if (coreStatuses.every((s) => s === VERIFICATION_STATUS.MATCH)) {
     overallStatus = VERIFICATION_STATUS.MATCH;
   } else {

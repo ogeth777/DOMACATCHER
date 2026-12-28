@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import {
   normalizeDomain,
   normalizeDnsName,
+  normalizeMxData,
   validateIsoTimestamp,
   buildDomainFacets
 } from '../workers/market-pulse/ledger.js';
 import {
   VERIFICATION_STATUS,
+  validateMaxSkewSeconds,
+  sanitizeEvidenceRefs,
   normalizeNameserverList,
   checkTemporalAlignment,
   compareDnsAndRdapNameservers,
@@ -167,7 +170,13 @@ const mockHandlers = createIntelligenceToolHandlers({
       status: 200,
       body: {
         status: 'ok',
-        data: { snapshot: { dns: dnsMatch, rdap: rdapMatch, queriedAt: '2026-01-01T12:00:00Z' }, securityAudit: null },
+        data: {
+          snapshot: {
+            dns: { ...dnsMatch, queriedAt: '2026-01-01T12:00:00Z' },
+            rdap: { ...rdapMatch, queriedAt: '2026-01-01T12:05:00Z' }
+          },
+          securityAudit: null
+        },
         evidence: [{ id: 'obs_' + 'c'.repeat(40) }],
         freshness: { observed_at: '2026-01-01T12:00:00Z' }
       }
@@ -197,5 +206,89 @@ assert.equal(changesRes.isError, false);
 
 const researchRes = await mockHandlers.intel_research_domain({ domain: 'example.com', store: false });
 assert.equal(researchRes.isError, false);
+
+// 8. Regression tests from PR #19 review
+assert.equal(normalizeMxData('10 MAIL.EXAMPLE.COM.'), '10 mail.example.com');
+assert.equal(normalizeMxData('0 mx1.Example.ORG'), '0 mx1.example.org');
+assert.equal(normalizeMxData('malformed-mx-value'), 'malformed-mx-value');
+
+assert.throws(() => validateMaxSkewSeconds(0), RangeError);
+assert.throws(() => validateMaxSkewSeconds(-10), RangeError);
+assert.throws(() => validateMaxSkewSeconds(9999999), RangeError);
+assert.throws(() => validateMaxSkewSeconds(NaN), RangeError);
+assert.throws(() => validateMaxSkewSeconds(12.5), RangeError);
+assert.equal(validateMaxSkewSeconds(3600), 3600);
+
+assert.deepEqual(
+  sanitizeEvidenceRefs(['obs_' + 'a'.repeat(40), 'invalid', 'obs_' + 'a'.repeat(40), 123]),
+  ['obs_' + 'a'.repeat(40)]
+);
+
+// Missing timestamps must never produce overall match
+const missingTsReport = verifyDomain({
+  domain: 'example.com',
+  dns: dnsMatch,
+  rdap: rdapMatch
+});
+assert.equal(missingTsReport.overall_status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+
+// Excessive skew must never produce overall match
+const skewedReport = verifyDomain({
+  domain: 'example.com',
+  dns: dnsMatch,
+  rdap: rdapMatch,
+  dnsObservedAt: '2026-01-01T00:00:00Z',
+  rdapObservedAt: '2026-01-05T00:00:00Z',
+  maxSkewSeconds: 3600
+});
+assert.equal(skewedReport.overall_status, VERIFICATION_STATUS.INCOMPLETE);
+
+// Conflicting statuses: match + mismatch => mismatch
+const conflictReport = verifyDomain({
+  domain: 'example.com',
+  dns: dnsMatch,
+  rdap: { ...rdapMatch, dnssec: false },
+  dnsObservedAt: '2026-01-01T12:00:00Z',
+  rdapObservedAt: '2026-01-01T12:05:00Z'
+});
+assert.equal(conflictReport.overall_status, VERIFICATION_STATUS.MISMATCH);
+
+// Partial DNSSEC data with matching NS must not become match
+const partialDnssecReport = verifyDomain({
+  domain: 'example.com',
+  dns: dnsMatch,
+  rdap: { nameservers: rdapMatch.nameservers },
+  dnsObservedAt: '2026-01-01T12:00:00Z',
+  rdapObservedAt: '2026-01-01T12:05:00Z'
+});
+assert.equal(partialDnssecReport.overall_status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+
+// Single snapshot.queriedAt must NOT be reused as two independent timestamps
+const singleTsHandlers = createIntelligenceToolHandlers({
+  origin: 'https://mock.test',
+  fetchJson: async () => ({
+    ok: true,
+    status: 200,
+    body: {
+      status: 'ok',
+      data: { snapshot: { dns: dnsMatch, rdap: rdapMatch, queriedAt: '2026-01-01T12:00:00Z' }, securityAudit: null },
+      evidence: []
+    }
+  })
+});
+const singleTsVerify = JSON.parse((await singleTsHandlers.intel_verify_domain({ domain: 'example.com' })).content[0].text);
+assert.equal(singleTsVerify.overall_status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+assert.equal(singleTsVerify.temporal_alignment.status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+
+// Upstream status: 'unavailable' must return MCP error even on HTTP 200
+const unavailHandlers = createIntelligenceToolHandlers({
+  origin: 'https://mock.test',
+  fetchJson: async () => ({
+    ok: true,
+    status: 200,
+    body: { status: 'unavailable', error: { code: 'ledger_unavailable', message: 'Disabled', retryable: true } }
+  })
+});
+assert.equal((await unavailHandlers.intel_verify_domain({ domain: 'example.com' })).isError, true);
 
 console.log('Domain verification & Intelligence MCP unit tests passed.');

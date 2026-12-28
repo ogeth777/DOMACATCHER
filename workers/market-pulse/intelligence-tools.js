@@ -121,18 +121,25 @@ export function createIntelligenceToolHandlers(options = {}) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ domain: normalized, store: false, track: false })
         });
-        if (!res.ok) return errorResult('upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (!res.ok || res.body?.status === 'unavailable') {
+          return errorResult(
+            res.body?.error?.code || 'ledger_unavailable',
+            res.body?.error?.message || `HTTP ${res.status}`,
+            res.status >= 500 || Boolean(res.body?.error?.retryable)
+          );
+        }
         const snapshot = res.body?.data?.snapshot || null;
         const securityAudit = res.body?.data?.securityAudit || null;
         const evidenceRefs = Array.isArray(res.body?.evidence) ? res.body.evidence.map((e) => e.id).filter(Boolean) : [];
+        // Preserve individual source timestamps only; never reuse a single snapshot timestamp as two independent observations.
         const verification = verifyDomain({
           domain: normalized,
           dns: snapshot?.dns || null,
           rdap: snapshot?.rdap || null,
           securityAudit,
           doma: null,
-          dnsObservedAt: snapshot?.queriedAt || res.body?.freshness?.observed_at || null,
-          rdapObservedAt: snapshot?.queriedAt || res.body?.freshness?.observed_at || null,
+          dnsObservedAt: snapshot?.dns?.queriedAt || null,
+          rdapObservedAt: snapshot?.rdap?.queriedAt || null,
           maxSkewSeconds: max_skew_seconds,
           evidenceRefs
         });
@@ -141,6 +148,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...verification
         });
       } catch (err) {
+        if (err instanceof RangeError) return errorResult('invalid_max_skew_seconds', err.message);
         return errorResult('upstream_unavailable', String(err?.message || err), true);
       }
     },
