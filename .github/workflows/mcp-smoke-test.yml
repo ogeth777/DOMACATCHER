@@ -1,8 +1,12 @@
 name: On-demand MCP endpoint smoke test
 
 # This test invokes the production Worker and consumes request quota.
-# Run manually after a deliberate MCP deployment, not on every content push.
+# Run manually after deliberate MCP deployments, and automatically only when the protocol probe itself changes.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/mcp-protocol-compat-test.mjs'
   workflow_dispatch:
 
 permissions:

@@ -1,3 +1,4 @@
+// This compatibility probe runs only on deliberate test-harness changes or manual dispatch.
 import assert from 'node:assert/strict';
 
 const endpoint = process.env.MCP_URL || 'https://www.crytoedge.xyz/api/mcp';
