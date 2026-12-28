@@ -4,7 +4,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 
 ## Access and safety
 - Browser gameplay is free; no account, wallet, signature or payment is required.
-- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools; the repository `api/mcp.js` file is a legacy nine-tool handler and is not the deployed runtime. Use https://www.crytoedge.xyz/mcp-tools.json as a discovery aid, but always query live `tools/list` for authoritative current schemas.
+- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Production v1.7.0 exposes 18 read-only tools, and the source-controlled `api/mcp.js` handler now matches that inventory. The separate Doma Market MCP endpoint exposes nine additional read-only tools. Use https://www.crytoedge.xyz/mcp-tools.json as a discovery aid, but always query live `tools/list` for authoritative current schemas.
 - MCP access is governed by D3 policy and may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign or pay automatically.
 - The separate Doma Market MCP endpoint is https://www.crytoedge.xyz/api/market-mcp. It exposes nine read-only market tools: three live catalogue queries and six source-backed snapshot, history, report and health tools. The machine-readable tool manifest is https://www.crytoedge.xyz/api/market-mcp-tools. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
@@ -42,7 +42,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
-- MCP tools, when present in live `tools/list`: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`.
+- DOMA CATCHER MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`, `get_agent_missions`, `list_knowledge_categories`, `search_knowledge`, `get_knowledge_article`, `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
 - Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
