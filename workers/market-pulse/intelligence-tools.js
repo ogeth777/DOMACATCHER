@@ -1,5 +1,6 @@
 import { normalizeDomain } from './ledger.js';
 import { verifyDomain } from './verification.js';
+import { emitIntelligenceEvent } from './intelligence-analytics.js';
 
 const DEFAULT_ORIGIN = 'https://www.crytoedge.xyz';
 const EVIDENCE_ID_PATTERN = /^obs_[a-f0-9]{40}$/;
@@ -67,8 +68,11 @@ function upstreamError(res, fallbackCode = 'upstream_error') {
 export function createIntelligenceToolHandlers(options = {}) {
   const origin = options.origin || DEFAULT_ORIGIN;
   const fetchJson = options.fetchJson || defaultFetchJson;
+  const analyticsEndpoint = options.analyticsEndpoint || null;
+  const analyticsFetch = options.analyticsFetch || undefined;
+  const onEvent = typeof options.onEvent === 'function' ? options.onEvent : null;
 
-  return {
+  const rawHandlers = {
     async intel_get_domain_current({ domain }) {
       let normalized;
       try { normalized = normalizeDomain(domain); }
@@ -244,4 +248,42 @@ export function createIntelligenceToolHandlers(options = {}) {
       }
     }
   };
+
+  if (!onEvent && !analyticsEndpoint) return rawHandlers;
+
+  const instrumented = {};
+  for (const [toolName, fn] of Object.entries(rawHandlers)) {
+    instrumented[toolName] = async (args = {}) => {
+      const started = Date.now();
+      const result = await fn(args);
+      const latencyMs = Math.max(0, Date.now() - started);
+      let errorCode = null;
+      if (result?.isError) {
+        try {
+          errorCode = JSON.parse(result.content?.[0]?.text || '{}')?.error?.code || 'tool_error';
+        } catch {
+          errorCode = 'tool_error';
+        }
+      }
+      const payload = {
+        eventType: 'mcp_tool_called',
+        tool: toolName,
+        network: args?.network || null,
+        latencyMs,
+        ok: !result?.isError,
+        errorCode
+      };
+      try {
+        if (onEvent) await onEvent(payload);
+        if (analyticsEndpoint) {
+          await emitIntelligenceEvent(payload, {
+            endpoint: analyticsEndpoint,
+            fetchImpl: analyticsFetch
+          });
+        }
+      } catch {}
+      return result;
+    };
+  }
+  return instrumented;
 }

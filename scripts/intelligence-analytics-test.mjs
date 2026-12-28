@@ -68,4 +68,30 @@ const failed = await emitIntelligenceEvent(
 );
 assert.equal(failed.status, 'failed');
 
+// Verify createIntelligenceToolHandlers emits events for real tool calls (success & error)
+import { createIntelligenceToolHandlers } from '../workers/market-pulse/intelligence-tools.js';
+
+const captured = [];
+const wiredHandlers = createIntelligenceToolHandlers({
+  origin: 'https://mock.test',
+  fetchJson: async () => ({ ok: true, status: 200, body: { status: 'ok', network: 'mainnet', metrics: {} } }),
+  analyticsEndpoint: 'https://d3.example/events',
+  analyticsFetch: async () => ({ status: 402, ok: false }),
+  onEvent: (payload) => { captured.push(payload); }
+});
+
+const okRes = await wiredHandlers.intel_get_market_current({ network: 'mainnet' });
+assert.equal(okRes.isError, false);
+const errRes = await wiredHandlers.intel_get_market_current({ network: 'devnet' });
+assert.equal(errRes.isError, true);
+
+assert.equal(captured.length, 2);
+assert.equal(captured[0].tool, 'intel_get_market_current');
+assert.equal(captured[0].network, 'mainnet');
+assert.equal(captured[0].ok, true);
+assert.equal(captured[0].errorCode, null);
+assert.equal(captured[1].tool, 'intel_get_market_current');
+assert.equal(captured[1].ok, false);
+assert.equal(captured[1].errorCode, 'invalid_network');
+
 console.log('Intelligence D3 analytics emitter tests passed.');
