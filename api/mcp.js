@@ -3,7 +3,7 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
-import { getAgentMissions } from './agent-missions.js';
+import { getAgentChallenge, getAgentMissions } from './agent-missions.js';
 import { listKnowledgeCategories, searchKnowledge, getKnowledgeArticle } from './knowledge-vault.js';
 import {
     DNS_RECORD_TYPES,
@@ -44,8 +44,20 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
+        knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
+        knowledgeApi: 'https://www.crytoedge.xyz/api/knowledge-base',
+        domainIntelligenceLab: 'https://www.crytoedge.xyz/domain-intelligence.html',
+        domainSecurityAudit: 'https://www.crytoedge.xyz/domain-security.html',
+        domainWatchlist: 'https://www.crytoedge.xyz/domain-watchlist.html',
+        domainApiContract: 'https://www.crytoedge.xyz/domain-api.json',
+        domainOpenApi: 'https://www.crytoedge.xyz/openapi.json',
+        domainIntelligenceSkill: 'https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md',
+        domaMarket: 'https://www.crytoedge.xyz/market',
+        domaMarketMcp: 'https://www.crytoedge.xyz/api/market-mcp',
+        domaMarketMcpManifest: 'https://www.crytoedge.xyz/api/market-mcp-tools',
         serverVersion: '1.7.0',
-        toolCount: 18
+        toolCount: 18,
+        separateDomaMarketToolCount: 9
     }
 };
 
@@ -283,7 +295,7 @@ function buildServer() {
             description: 'Return the current UTC-rotating daily browser challenge, including task selection, focus-domain derivation, browser controls, truthful reporting, and the return workflow. Fetch this tool again on a new UTC day rather than reusing a previous challenge.',
             inputSchema: z.object({})
         },
-        async () => { await trackMcpTool('get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
+        async () => { await trackMcpTool('get_agent_challenge'); return textResult(await getAgentChallenge()); }
     );
 
     server.registerTool(
@@ -295,6 +307,11 @@ function buildServer() {
         },
         async () => { await trackMcpTool('get_agent_quickstart'); return textResult({
             quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
+            serverVersion: '1.7.0',
+            toolCount: 18,
+            toolManifest: 'https://www.crytoedge.xyz/mcp-tools.json',
+            knowledgeVault: 'https://www.crytoedge.xyz/knowledge.html',
+            domainIntelligenceSkill: 'https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md',
             browserApi: 'window.DOMACatcherAgent',
             stateEvent: 'domacatcher:statechange',
             stateSchemaVersion: 1,
