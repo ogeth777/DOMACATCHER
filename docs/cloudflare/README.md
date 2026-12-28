@@ -19,3 +19,17 @@ This is the source snapshot of the production Worker `crytoedge-market-pulse`.
 - Do not change D1 schemas or other Workers as part of a Market Pulse-only update.
 
 This file is a source-controlled backup for review and recovery. The production Worker remains separately deployed and is not automatically replaced by the static asset workflow.
+
+
+# Doma Market MCP Worker
+
+Production Worker: `crytoedge-doma-market`.
+
+- Production version: 1.1.0.
+- Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP, protocol 2025-03-26).
+- Public tool manifest: `https://www.crytoedge.xyz/market-mcp-tools.json`.
+- Health endpoint: `https://www.crytoedge.xyz/api/market-mcp-health`.
+- Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`, `intelligence.snapshot.v1`, `intelligence.history.v1`, `intelligence.daily-report.v1`, `intelligence.weekly-report.v1`, `intelligence.rolling-30-day-report.v1`, and `intelligence.health.v1`.
+- All tools are read-only and annotated as non-destructive/idempotent. Intelligence tools read the dedicated Market Pulse Worker via its workers.dev hostname to avoid same-zone route dispatch ambiguity.
+- No new bindings, databases, queues, paid services or transaction capabilities were introduced.
+- Health checks exercise the upstream Doma registry and the Pulse snapshot/report endpoints. The production smoke test calls the live MCP tool list and executes the intelligence tools read-only.

@@ -33,7 +33,9 @@ const checks = [
   ["/api/domain-catalog", "application/json"],
   ["/api/agent-challenge", "application/json"],
   ["/doma-intelligence.html", "text/html"],
-  ["/doma-intelligence.js", "javascript"]
+  ["/doma-intelligence.js", "javascript"],
+  ["/market-mcp-tools.json", "application/json"],
+  ["/api/market-mcp-health", "application/json"]
 ];
 
 const result = new Map();
@@ -194,6 +196,34 @@ for (const [path, key] of marketPaths) {
   marketData[key] = parseJson(path, response.body);
   console.log("HTTP " + response.response.status + " " + path);
 }
+const marketMcpManifest = parseJson("/market-mcp-tools.json", result.get("/market-mcp-tools.json").body);
+if (marketMcpManifest.version !== "1.1.0" || marketMcpManifest.read_only !== true || marketMcpManifest.tools?.length !== 9) throw new Error("Doma Market MCP manifest is missing the current read-only tool inventory");
+const mcpHealth = parseJson("/api/market-mcp-health", result.get("/api/market-mcp-health").body);
+if (mcpHealth.server?.version !== "1.1.0" || mcpHealth.intelligenceHealth?.status !== "healthy") throw new Error("Doma Market MCP health endpoint reports an unhealthy upstream or outdated server version");
+const mcpHeaders = { "content-type": "application/json", "accept": "application/json, text/event-stream", "mcp-protocol-version": "2025-03-26" };
+const mcpListResponse = await fetch(new URL("/api/market-mcp", base), { method: "POST", headers: mcpHeaders, body: JSON.stringify({ jsonrpc: "2.0", id: 100, method: "tools/list", params: {} }) });
+const mcpList = parseJson("/api/market-mcp tools/list", await mcpListResponse.text());
+const mcpToolNames = new Set((mcpList.result?.tools || []).map(tool => tool.name));
+for (const name of marketMcpManifest.tools.map(tool => tool.name)) if (!mcpToolNames.has(name)) throw new Error("Live Doma Market MCP tools/list is missing " + name);
+async function callMarketMcpTool(name, args = {}) {
+  const response = await fetch(new URL("/api/market-mcp", base), { method: "POST", headers: mcpHeaders, body: JSON.stringify({ jsonrpc: "2.0", id: 101, method: "tools/call", params: { name, arguments: args } }) });
+  const result = parseJson("/api/market-mcp tools/call " + name, await response.text());
+  if (!response.ok || result.result?.isError || result.error) throw new Error("Doma Market MCP tool failed: " + name + " — " + JSON.stringify(result).slice(0, 300));
+  const value = result.result?.structuredContent;
+  if (value) return value;
+  const textContent = result.result?.content?.find(item => item.type === "text")?.text;
+  if (!textContent) throw new Error("Doma Market MCP tool returned no structured content: " + name);
+  return JSON.parse(textContent);
+}
+const mcpSnapshot = await callMarketMcpTool("intelligence.snapshot.v1");
+const mcpHistory = await callMarketMcpTool("intelligence.history.v1", { days: 7 });
+const mcpDaily = await callMarketMcpTool("intelligence.daily-report.v1");
+const mcpWeekly = await callMarketMcpTool("intelligence.weekly-report.v1");
+const mcpMonthly = await callMarketMcpTool("intelligence.rolling-30-day-report.v1");
+if (mcpSnapshot.service !== "CrytoEdge Market Pulse" || !mcpSnapshot.current?.capturedAt) throw new Error("MCP snapshot tool returned invalid provenance");
+if (!Array.isArray(mcpHistory.history) || !Array.isArray(mcpHistory.missingDates)) throw new Error("MCP history tool returned an invalid coverage structure");
+for (const [report, type] of [[mcpDaily, "daily"], [mcpWeekly, "weekly"], [mcpMonthly, "rolling_30_day"]]) if (report.reportType !== type || !report.source?.capturedAt || !report.coverage) throw new Error("MCP report tool returned invalid " + type + " report");
+console.log("Doma Market MCP 1.1 verified: nine tools listed, five intelligence tools executed, live health healthy");
 const summary = marketData.summary;
 for (const key of ["domains", "tokens", "listings"]) {
   const section = summary[key];

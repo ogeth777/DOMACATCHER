@@ -23,10 +23,17 @@ assert.ok(dbIndexesMigration.includes('agent_activity_mission_evidence_idx'), 'D
 assert.ok(dbIndexesMigration.includes('agent_mission_reports_agent_updated_idx'), 'D1 migration must index per-agent mission report history');
 assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).length, 4, 'D1 index migration must remain idempotent and contain exactly four indexes');
 const agent = await json('../agent.json');
+const marketMcpTools = await json('../market-mcp-tools.json');
+assert.equal(marketMcpTools.version, '1.1.0', 'Doma Market MCP tool manifest must match deployed version');
+assert.equal(marketMcpTools.endpoint, 'https://www.crytoedge.xyz/api/market-mcp');
+assert.equal(marketMcpTools.read_only, true, 'Doma Market MCP manifest must remain read-only');
+assert.equal(marketMcpTools.tools.length, 9, 'Doma Market MCP manifest must describe all nine tools');
+for (const name of ['intelligence.snapshot.v1','intelligence.history.v1','intelligence.daily-report.v1','intelligence.weekly-report.v1','intelligence.rolling-30-day-report.v1','intelligence.health.v1']) assert.ok(marketMcpTools.tools.some(tool => tool.name === name), 'Doma Market MCP manifest missing ' + name);
 const quickstart = await json('../agent-quickstart.json');
 const challenge = await json('../agent-challenge.json');
 assert.equal(challenge.schemaVersion, 2, 'Daily challenge schema must be current');
 assert.ok(marketIntelligencePage.includes('<title>Doma Market Intelligence | CrytoEdge</title>'), 'Market Intelligence page must have a descriptive title');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/market-mcp-tools.json'), 'Agent sitemap must discover the Doma Market MCP tool manifest');
 assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/doma-intelligence.html'), 'Agent sitemap must discover the Doma Intelligence report page');
 assert.equal(agent.machine_readable_resources.doma_market_intelligence, 'https://www.crytoedge.xyz/doma-intelligence.html', 'Agent manifest must advertise Doma Intelligence');
 
