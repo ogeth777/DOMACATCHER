@@ -91,8 +91,9 @@ function parseToolPayload(result, label) {
 
 const missionsResult = await rpc('tools/call', 7, { name: 'get_agent_missions', arguments: {} });
 const missions = parseToolPayload(missionsResult, 'get_agent_missions');
-if (!Array.isArray(missions.missions) || missions.missionCount < 7 || missions.timezone !== 'UTC') {
-  throw new Error('Agent mission catalog is missing the current UTC rotation');
+if (!Array.isArray(missions.missions) || missions.missions.length !== 4 ||
+    !missions.missions.every(item => item.id && item.title && item.mcpTool)) {
+  throw new Error('Domain Intelligence mission catalog is missing its four read-only workflows');
 }
 const categoriesResult = await rpc('tools/call', 8, { name: 'list_knowledge_categories', arguments: {} });
 const categories = parseToolPayload(categoriesResult, 'list_knowledge_categories');
