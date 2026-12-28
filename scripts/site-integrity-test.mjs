@@ -115,8 +115,8 @@ assert.equal(quickstart.mcp.toolCount, 18, 'Quickstart must describe all 18 adve
 assert.equal(quickstart.toolCount, 18, 'Quickstart root toolCount must match the Production MCP inventory');
 assert.equal(quickstart.mcp.tools.length, 18, 'Production MCP inventory must contain 18 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');
-assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must separately identify the nine-tool repository handler');
-assert.equal(quickstart.mcp.serverVersion, '1.6.0', 'Quickstart must advertise the live Production Worker version');
+assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart source tools must match the synchronized 18-tool handler');
+assert.equal(quickstart.mcp.serverVersion, '1.7.0', 'Quickstart must advertise the live Production Worker version');
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
 const registeredMcpTools = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
@@ -220,7 +220,7 @@ const newKnowledgeArticles = await Promise.all([
 const agentFeedSource = await read('../workers/agent-feed/worker.js');
 const agentFeedTest = await read('../scripts/agent-feed-test.mjs');
 const agentActivityPage = await read('../agents.html');
-assert.equal(productionMcpManifest.server.version, '1.6.0');
+assert.equal(productionMcpManifest.server.version, '1.7.0');
 assert.equal(productionMcpManifest.tools.length, 18);
 assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 18, 'Production MCP manifest tool names must be unique');
 assert.ok(productionMcpManifest.tools.every(tool => tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false), 'Every published MCP tool must be explicitly read-only');
