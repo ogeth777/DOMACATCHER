@@ -35,12 +35,23 @@ jobs:
           npx --yes skills add ogeth777/DOMACATCHER --skill domain-intelligence --project --copy --yes --no-lockfile --no-gitignore
           test -s .agents/skills/domain-intelligence/SKILL.md
           grep -Fq "name: domain-intelligence" .agents/skills/domain-intelligence/SKILL.md
+          npx --yes skills add ogeth777/DOMACATCHER --skill vet-tokenized-domain --project --copy --yes --no-lockfile --no-gitignore
+          test -s .agents/skills/vet-tokenized-domain/SKILL.md
+          grep -Fq "name: vet-tokenized-domain" .agents/skills/vet-tokenized-domain/SKILL.md
+          npx --yes skills add ogeth777/DOMACATCHER --skill weekly-doma-changes --project --copy --yes --no-lockfile --no-gitignore
+          test -s .agents/skills/weekly-doma-changes/SKILL.md
+          grep -Fq "name: weekly-doma-changes" .agents/skills/weekly-doma-changes/SKILL.md
+          npx --yes skills add ogeth777/DOMACATCHER --skill check-dns-drift --project --copy --yes --no-lockfile --no-gitignore
+          test -s .agents/skills/check-dns-drift/SKILL.md
+          grep -Fq "name: check-dns-drift" .agents/skills/check-dns-drift/SKILL.md
       - name: Test Agent Activity feed and metric definitions
         run: node scripts/agent-feed-test.mjs
       - name: Validate MCP tool-selection evaluation corpus
         run: node scripts/mcp-tool-selection-eval-test.mjs
       - name: Test Domain Intelligence source mirror
         run: node scripts/domain-intelligence-source-test.mjs
+      - name: Validate Intelligence Ledger logic and evidence fixtures
+        run: node scripts/intelligence-ledger-test.mjs
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
       - name: Check JavaScript syntax
@@ -56,6 +67,11 @@ jobs:
           node --check docs/cloudflare/domain-intelligence-source/domain-intelligence.js
           node --check docs/cloudflare/domain-intelligence-source/domain-watchlist.js
           node --check scripts/domain-intelligence-source-test.mjs
+          node --check workers/market-pulse/worker.js
+          node --check workers/market-pulse/ledger.js
+          node --check scripts/migrate-intelligence-ledger.mjs
+          node --check scripts/intelligence-ledger-test.mjs
+          node --check scripts/intelligence-ledger-production-smoke.mjs
           node --check scripts/mcp-smoke-test.mjs
           node --check scripts/mcp-tool-selection-eval-test.mjs
           node --check doma-intelligence.js

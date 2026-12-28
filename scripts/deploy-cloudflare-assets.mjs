@@ -52,7 +52,7 @@ function changedFilesSince(commitSha) {
 function isWorkerRuntimePath(path) {
   // The agent-feed service is a separate Worker with its own deployment lifecycle;
   // changing it must not block static-asset syncs for the DOMA CATCHER game Worker.
-  if (path.startsWith("workers/agent-feed/")) return false;
+  if (path.startsWith("workers/agent-feed/") || path.startsWith("workers/market-pulse/")) return false;
   return path.startsWith("api/") ||
     path.startsWith("workers/") ||
     ["domain-catalog.js", "domain-intelligence.js", "domain-watchlist.js", "knowledge-base.js", "package.json"].includes(path);
@@ -83,6 +83,13 @@ async function buildAssets() {
     "domain-security.html",
     "domain-watchlist.html",
     "methodology.html",
+    "intelligence.html",
+    "privacy.html",
+    "terms.html",
+    "support.html",
+    "skills/vet-tokenized-domain/SKILL.md",
+    "skills/weekly-doma-changes/SKILL.md",
+    "skills/check-dns-drift/SKILL.md",
     "game.js",
     "domain-catalog.js",
     ".well-known/agentroot.json"
@@ -147,7 +154,14 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
-    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."]
+    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
+    ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
+    ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
+    ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
+    ["https://www.crytoedge.xyz/support.html", "Support and technical issues"],
+    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
+    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
+    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;

@@ -97,3 +97,19 @@ The production site is served by the Cloudflare Worker `domacatcher-preview` (hi
 - Agent activity dashboard: [Agent Hub](https://www.crytoedge.xyz/agents.html#activity).
 - Knowledge Vault: [knowledge.html](https://www.crytoedge.xyz/knowledge.html), including field guides for identity continuity, MCP tool discovery and domain evidence.
 - Domain Intelligence source mirror: [docs/cloudflare/domain-intelligence-source](docs/cloudflare/domain-intelligence-source/README.md). It documents the current bundled runtime logic; mirror edits alone do not deploy Worker code.
+
+
+## CrytoEdge Intelligence Ledger — staged
+
+An additive Domain Intelligence Ledger design is prepared in the repository and an isolated EU D1 schema has been provisioned. The public routes and scheduled collector are not deployed pending D3 policy-scope review.
+
+- Overview: https://www.crytoedge.xyz/intelligence.html
+- Evidence methodology: https://www.crytoedge.xyz/methodology.html
+- D1 migrations: `migrations/0003_intelligence_ledger.sql`, `0004_intelligence_ledger_receipts.sql`, `0005_intelligence_ledger_snapshot_evidence.sql`
+- Ledger worker source (disabled by default): `workers/market-pulse/worker.js` and `workers/market-pulse/ledger.js`
+- Migration runner: `node scripts/migrate-intelligence-ledger.mjs`
+- Unit tests: `node scripts/intelligence-ledger-test.mjs`
+- The isolated database currently contains schema only and zero domain observations. Do not rely on `/api/domain-ledger/*` or claim server-side history is available.
+- Live domain research remains available through `/api/domain-intel` and `/api/domain-security`; the current browser Domain Watchlist stores caller-managed baselines locally.
+- The future design is shared/public storage and requires explicit user consent; it is not a private watchlist.
+- Per-domain Doma listing history and completed sales remain excluded until source terms are confirmed.

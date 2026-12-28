@@ -1,0 +1,786 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CrytoEdge Intelligence Ledger — Preview Contract",
+    "version": "0.1.0-preview",
+    "description": "Preview design contract only. These routes are NOT enabled in Production while D3 policy scope is under review. Do not call them yet. The future contract is stateless by default; store:true and track:true will require explicit public-storage consent.",
+    "contact": {
+      "url": "https://www.crytoedge.xyz/agents.html"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.crytoedge.xyz",
+      "description": "Reserved Production origin — Ledger routes not enabled"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Domain Intelligence"
+    },
+    {
+      "name": "Domain Security"
+    },
+    {
+      "name": "Domain Evidence Ledger"
+    }
+  ],
+  "paths": {
+    "/api/domain-intel": {
+      "get": {
+        "tags": [
+          "Domain Intelligence"
+        ],
+        "operationId": "getDomainDnsRdapSnapshot",
+        "summary": "Get DNS and RDAP evidence",
+        "description": "Queries Cloudflare DNS-over-HTTPS and the registry selected through the IANA RDAP bootstrap.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "AAAA",
+                  "CAA",
+                  "CNAME",
+                  "MX",
+                  "NS",
+                  "SOA",
+                  "SRV",
+                  "TXT",
+                  "HTTPS",
+                  "SVCB"
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DNS and RDAP snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain or record-type input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "DNS or RDAP upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-security": {
+      "get": {
+        "tags": [
+          "Domain Security"
+        ],
+        "operationId": "getDomainDnsSecurityEvidence",
+        "summary": "Audit DNS email-security and CA records",
+        "description": "Checks MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting. Does not test mail delivery or complete DNSSEC validation.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DNS security evidence and findings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSecurityAudit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "DNS resolver failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/health": {
+      "get": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "getIntelligenceLedgerHealth",
+        "summary": "Get ledger health and coverage",
+        "responses": {
+          "200": {
+            "description": "Ledger status, collection coverage, storage limits and public tracked-domain state."
+          },
+          "503": {
+            "description": "Ledger storage unavailable."
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/coverage": {
+      "get": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "getIntelligenceLedgerCoverage",
+        "summary": "Get observation and collection coverage",
+        "responses": {
+          "200": {
+            "description": "Coverage counters, current tracking list and last collector run."
+          },
+          "503": {
+            "description": "Ledger storage unavailable."
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/research": {
+      "post": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "researchDomainEvidence",
+        "summary": "Collect current DNS, RDAP and DNS-security evidence",
+        "description": "Stateless by default. Persist only when store=true is explicitly supplied. track=true additionally places the domain in a shared public daily watchlist and requires store=true.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "description": "Public hostname only; no URL, path, port or credentials."
+                  },
+                  "store": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Explicitly store hostname and public observations in the shared public ledger."
+                  },
+                  "track": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Explicitly add the domain to the shared public daily tracking list; requires store:true."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current evidence and, when requested and available, a stored snapshot with evidence IDs."
+          },
+          "400": {
+            "description": "Invalid domain, JSON or consent options."
+          },
+          "429": {
+            "description": "Rate limit or storage quota reached."
+          },
+          "502": {
+            "description": "All upstream sources unavailable."
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/history": {
+      "get": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "getDomainEvidenceHistory",
+        "summary": "Get stored domain snapshots",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "Public hostname to query.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Opaque pagination cursor from the previous response."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored snapshots and their evidence references, or no_baseline."
+          },
+          "400": {
+            "description": "Invalid domain or cursor."
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/changes": {
+      "get": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "getDomainEvidenceChanges",
+        "summary": "Get observed changes since a snapshot or time",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "description": "Public hostname to query.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "description": "Snapshot ID or ISO 8601 timestamp.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Opaque pagination cursor from the previous response."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Observed change events and previous/current evidence references."
+          },
+          "400": {
+            "description": "Invalid hostname, since value or cursor."
+          },
+          "404": {
+            "description": "Unknown snapshot ID."
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/evidence": {
+      "get": {
+        "tags": [
+          "Domain Evidence Ledger"
+        ],
+        "operationId": "getDomainEvidenceReceipt",
+        "summary": "Resolve an evidence observation by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Stable obs_ evidence identifier.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source, timestamps, content hash and captured payload."
+          },
+          "400": {
+            "description": "Invalid evidence ID."
+          },
+          "404": {
+            "description": "Evidence ID not found."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": true
+      },
+      "DnsRecord": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ttl": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ttl",
+          "data"
+        ]
+      },
+      "DnsRecordSet": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "dnssecValidated": {
+            "type": "boolean"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecord"
+            }
+          },
+          "queryName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "statusCode",
+          "status",
+          "dnssecValidated",
+          "records"
+        ],
+        "additionalProperties": true
+      },
+      "DnsEvidence": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "queriedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolver": {
+            "type": "string",
+            "format": "uri"
+          },
+          "recordSets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecordSet"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "domain",
+          "queriedAt",
+          "resolver",
+          "recordSets",
+          "notes"
+        ],
+        "additionalProperties": true
+      },
+      "RdapEvidence": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "queriedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rdapServer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "date"
+              ]
+            }
+          },
+          "nameservers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dnssec": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "found",
+          "queriedAt",
+          "source"
+        ],
+        "additionalProperties": true
+      },
+      "DomainSnapshot": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "queriedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/DnsEvidence"
+          },
+          "rdap": {
+            "$ref": "#/components/schemas/RdapEvidence"
+          },
+          "disclaimer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "domain",
+          "queriedAt",
+          "dns",
+          "rdap",
+          "disclaimer"
+        ],
+        "additionalProperties": true
+      },
+      "DnsCheckEvidence": {
+        "type": "object",
+        "properties": {
+          "queryName": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "dnssecValidated": {
+            "type": "boolean"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecord"
+            }
+          }
+        },
+        "required": [
+          "queryName",
+          "type",
+          "statusCode",
+          "status",
+          "dnssecValidated",
+          "records"
+        ]
+      },
+      "SecurityFinding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warning",
+              "info",
+              "unknown"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "title",
+          "detail",
+          "evidence"
+        ]
+      },
+      "DomainSecurityAudit": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolver": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DnsCheckEvidence"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityFinding"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "pass": {
+                "type": "integer"
+              },
+              "warning": {
+                "type": "integer"
+              },
+              "info": {
+                "type": "integer"
+              },
+              "unknown": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pass",
+              "warning",
+              "info",
+              "unknown"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "domain",
+          "checkedAt",
+          "resolver",
+          "evidence",
+          "findings",
+          "summary",
+          "limitations",
+          "sources"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "x-production-status": "disabled_pending_d3_policy_review"
+}

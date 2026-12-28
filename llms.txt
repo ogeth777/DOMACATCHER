@@ -164,3 +164,16 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - `intelligence.rolling-30-day-report.v1`: rolling 30-day report and coverage.
 - `intelligence.health.v1`: live market and report service checks.
 - All tools are read-only. Missing historical data is never reconstructed; counts are not proof of ownership or active listings.
+
+
+## CrytoEdge Intelligence — Ledger staging status
+- Overview: https://www.crytoedge.xyz/intelligence.html
+- Evidence methodology: https://www.crytoedge.xyz/methodology.html
+- Privacy: https://www.crytoedge.xyz/privacy.html
+- Terms: https://www.crytoedge.xyz/terms.html
+- Support: https://www.crytoedge.xyz/support.html
+- The Intelligence Ledger D1 schema has been provisioned in the EU, but its public Worker routes and scheduled collector are not enabled in Production pending D3 policy-scope review. The database currently contains schema only and no domain observations.
+- Do not call reserved /api/domain-ledger/* routes, promise server-side history, or use store:true / track:true until a release announcement confirms that the Ledger is live.
+- Existing domain research remains available through /api/domain-intel and /api/domain-security. The existing browser Domain Watchlist remains caller-managed local storage.
+- The future design is shared/public storage, not a private watchlist. Explicit consent, rate limits, caps, first-seen coverage and 365-day history retention are planned but not live.
+- Doma per-domain listing history and completed sales remain out of scope until upstream source terms are verified.

@@ -6,8 +6,7 @@
     "version": "1.6.0",
     "transport": "streamable-http",
     "protocolVersions": [
-      "2025-11-25",
-      "2026-07-28"
+      "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "toolCount": 18
@@ -15,7 +14,8 @@
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. The separate legacy Node handler in api/mcp.js has nine game-only tools; Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative."
+    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. The separate legacy Node handler in api/mcp.js has nine game-only tools; Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
     "policy": "D3 policy-gated",
@@ -37,12 +37,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -53,12 +47,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -69,12 +57,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -85,12 +67,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -101,12 +77,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -117,12 +87,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -133,12 +97,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -177,12 +135,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -193,12 +145,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -209,12 +155,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -225,12 +165,6 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -263,12 +197,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -288,12 +216,6 @@
           "id"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -335,12 +257,6 @@
           "domain"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -361,12 +277,6 @@
           "domain"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -408,12 +318,6 @@
           "domain"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -434,12 +338,6 @@
           "domain"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     },
     {
@@ -709,12 +607,6 @@
           "domains"
         ],
         "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
       }
     }
   ],
@@ -724,5 +616,13 @@
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
     "The Doma Market MCP is a separate endpoint and is not included in this 18-tool inventory."
-  ]
+  ],
+  "metadataParity": {
+    "productionWorkerVersion": "1.6.0",
+    "confirmedProtocolVersion": "2025-11-25",
+    "toolCount": 18,
+    "note": "Curated repository inventory. Do not treat metadata fields in this file as proof of the live tools/list payload. Live tools/list is authoritative; MCP access remains D3 policy-gated.",
+    "liveAnnotations": false,
+    "liveOutputSchemas": false
+  }
 }

@@ -59,3 +59,17 @@ Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads curren
 - Version 332 fixes a trailing comma in the embedded `AGENT_QUICKSTART_JSON` payload. The `get_agent_quickstart` tool now returns valid JSON matching the public quickstart schema.
 - The version is deployed at 100% traffic. Existing Workers Assets, D1, secret-text and plain-text bindings were preserved.
 - The Worker bundle is deployed independently from the legacy Node `api/mcp.js` handler. The `workers/commit_sha` annotation is the asset-only deployment baseline, not a claim that the compiled Worker bundle is generated from that Node handler.
+
+
+## CrytoEdge Intelligence Ledger — staged, not deployed
+
+An additive Domain Intelligence Ledger has been designed and its isolated EU D1 schema provisioned, but the public API routes and scheduled collector are not deployed pending review of the D3 policy boundary.
+
+- D1 database: `crytoedge-intelligence` (UUID `05db4f5b-6f31-4447-afff-d30712436d29`); 10 `intel_*` tables, schema only, zero entities and zero observations at the latest verification.
+- The database is not yet bound to the production `crytoedge-market-pulse` Worker.
+- The existing `PULSE_HISTORY` KV binding and daily `15 0 * * *` Market Pulse cron have not been changed.
+- No `/api/domain-ledger/*` routes or direct Worker routes have been registered. Do not deploy the proposed worker source as a separate public route; that could bypass the D3 policy layer on the primary site.
+- Source design: `workers/market-pulse/worker.js` and `workers/market-pulse/ledger.js`; the worker handler remains disabled by default until the D3 gate is explicitly integrated.
+- Reproducible schema files: `migrations/0003_intelligence_ledger.sql`, `0004_intelligence_ledger_receipts.sql`, `0005_intelligence_ledger_snapshot_evidence.sql`.
+- Doma per-domain listing lifecycle, seller history and completed sales are excluded pending confirmation of upstream source terms and redistribution rights.
+- The game leaderboard D1, Doma World D1 and Agent Activity D1 were not modified.

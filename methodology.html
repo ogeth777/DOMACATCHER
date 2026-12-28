@@ -38,14 +38,17 @@
   </section>
   <section class="panel">
     <h2>What history exists today?</h2>
-    <h3>Domain DNS/RDAP comparisons</h3>
-    <p><span class="tag">Caller-managed baseline</span></p>
-    <p><code>monitor_domain_changes</code> compares a current query with a baseline supplied by the calling agent. The caller must retain and return <code>baselineForNextRun</code>. CrytoEdge does not currently run background DNS polling or retain a private server-side watchlist through this tool. The Domain Watchlist page stores its baselines in that browser's local storage.</p>
+    <h3>Domain DNS/RDAP evidence ledger — staged, not live</h3>
+    <p><span class="tag">Explicitly stored observations</span></p>
+    <p>An isolated EU D1 database and additive schema have been prepared for public DNS, RDAP and DNS-security observations. The Ledger Worker route and public API are deliberately not enabled in Production pending D3 policy review. The database contains schema only and no domain observations. The intended future design is stateless by default; store:true will explicitly place a hostname and evidence in a shared public ledger, visible to other users, not a private watchlist.</p>
+    <h3>Shared scheduled tracking</h3>
+    <p><span class="tag">Explicit opt-in · Daily schedule</span></p>
+    <p>The proposed future collector will require both <code>store:true</code> and <code>track:true</code> to add a hostname to a shared public daily collection list. Proposed limits are 250 active tracked domains and up to 20 due checks per UTC day. These limits and collection behavior are not live until the D3 policy review and public release are complete.</p>
     <h3>Doma Market history</h3>
-    <p><span class="tag">Scheduled snapshots</span></p>
-    <p>Market Pulse reports use successfully captured daily snapshots. Missing dates are disclosed; they are not estimated, silently interpolated or backfilled. A snapshot is an observed point in time, not proof of transaction volume, legal ownership or a completed sale.</p>
-    <h3>Evidence boundary</h3>
-    <p>Current live lookup, caller-retained comparison and scheduled Market Pulse history are different data modes. Do not describe a first-time DNS lookup as historical monitoring, and do not infer an event date more precise than the observation window supports.</p>
+    <p><span class="tag">Scheduled aggregate snapshots</span></p>
+    <p>Market Pulse continues to save successful daily totals for domains, fractional tokens and active listings. The planned Ledger integration would record changes in these aggregate totals after its route is approved and deployed. Per-domain Doma listing events, seller histories and completed sales remain excluded pending confirmation of upstream data terms and redistribution rights.</p>
+    <h3>Coverage and retention</h3>
+    <p>When enabled, DNS/RDAP history will start with the first successful saved observation, not with a guessed historical date. The design proposes 365-day snapshot/event retention. Until the D3 policy review is complete, there is no live server-side Ledger history or collector status endpoint; use the current caller-managed Domain Watchlist instead.</p>
   </section>
   <section class="panel">
     <h2>How agent activity is measured</h2>

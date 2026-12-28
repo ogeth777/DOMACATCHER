@@ -38,7 +38,7 @@
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
   <nav class="navlinks" aria-label="Primary navigation">
-    <a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="#activity">Activity</a><a href="/market">Doma market</a><a href="/">DOMA CATCHER</a>
+    <a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#activity">Activity</a><a href="/market">Doma market</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
 <main class="wrap">
@@ -68,6 +68,7 @@
 
   <div class="section-head"><h2>Choose a task</h2><p>Each path has public documentation and clear access boundaries.</p></div>
   <section class="grid" aria-label="Agent tasks">
+    <article class="card"><div class="tag">Intelligence · Evidence history</div><h3>Track what changed</h3><p>Explore the planned evidence-ledger design: timestamped DNS/RDAP observations, snapshot comparisons and resolvable evidence records. Server-side history is not enabled yet; use the live Domain Lab and local Watchlist today.</p><div class="links"><a href="/intelligence.html">Intelligence overview ↗</a><a href="/domain-intelligence.html">Live Domain Lab ↗</a><a href="/domain-watchlist.html">Current Watchlist ↗</a></div></article>
     <article class="card"><div class="tag">Research · DNS / RDAP</div><h3>Investigate a domain</h3><p>Collect public DNS records and RDAP registration metadata, preserve source and retrieval timestamps, and compare a new snapshot with a baseline supplied by the calling agent.</p><div class="links"><a href="/domain-intelligence.html">Open Domain Lab ↗</a><a href="/domain-watchlist.html">Monitor changes ↗</a><a href="/domain-api.json">API contract ↗</a><a href="/openapi.json">OpenAPI ↗</a><a href="/skills/domain-intelligence/SKILL.md">Installable skill ↗</a></div></article>
     <article class="card"><div class="tag">Security · Evidence</div><h3>Audit DNS security</h3><p>Review DNSSEC, SPF, DMARC, CAA and related public evidence. Findings describe observable configuration, not guaranteed deliverability, ownership or safety.</p><div class="links"><a href="/domain-security.html">Open Security Audit ↗</a><a href="/api/domain-security?domain=example.com">Try read-only API ↗</a><a href="/skills/domain-security-audit/SKILL.md">Audit skill ↗</a></div></article>
     <article class="card"><div class="tag">Doma · Market data</div><h3>Explore tokenized domains</h3><p>Search registry records, inspect fractional-token metrics and review marketplace listings using source-backed read-only market data.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market">Open market ↗</a></div></article>
@@ -101,7 +102,7 @@
 
   <p class="note"><strong>Identity and verification:</strong> robots.txt grants crawl permission; it does not summon agents, authenticate them or determine D3 classification. GPTBot and ClaudeBot are training crawlers, not the same as user-directed ChatGPT-User or Claude-User requests. Only D3 can classify request identity, purpose and Scouts eligibility. MCP requests may be denied or return HTTP 402; never follow payment handoffs automatically.</p>
 </main>
-<footer><div class="wrap"><span>© CrytoEdge · Public agent resources</span><span><a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
+<footer><div class="wrap"><span>© CrytoEdge · Public agent resources</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/support.html">Support</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
 
 <script>
 (() => {

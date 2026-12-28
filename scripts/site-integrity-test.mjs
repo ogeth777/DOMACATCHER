@@ -7,6 +7,13 @@ const json = async (path) => JSON.parse(await read(path));
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
 const methodology = await read('../methodology.html');
+const intelligenceLanding = await read('../intelligence.html');
+const privacyPage = await read('../privacy.html');
+const termsPage = await read('../terms.html');
+const supportPage = await read('../support.html');
+const vetSkill = await read('../skills/vet-tokenized-domain/SKILL.md');
+const weeklySkill = await read('../skills/weekly-doma-changes/SKILL.md');
+const driftSkill = await read('../skills/check-dns-drift/SKILL.md');
 const robots = await read('../robots.txt');
 const agentSitemap = await read('../agent-sitemap.xml');
 const dailyChallengePage = await read('../daily-challenge.html');
@@ -242,7 +249,10 @@ const agentActivityPage = await read('../agents.html');
 assert.equal(productionMcpManifest.server.version, '1.6.0');
 assert.equal(productionMcpManifest.tools.length, 18);
 assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 18, 'Production MCP manifest tool names must be unique');
-assert.ok(productionMcpManifest.tools.every(tool => tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false), 'Every published MCP tool must be explicitly read-only');
+assert.deepEqual(productionMcpManifest.server.protocolVersions, ['2025-11-25'], 'Production MCP protocol claims must match the deployed Worker');
+assert.equal(productionMcpManifest.metadataParity.liveAnnotations, false);
+assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, false);
+assert.ok(productionMcpManifest.tools.every(tool => tool.inputSchema?.type === 'object'), 'Every published MCP tool must include an input schema');
 assert.ok(productionMcpManifest.tools.some(tool => tool.name === 'monitor_domain_changes' && tool.inputSchema.properties.baseline), 'MCP manifest must include the caller-owned domain baseline schema');
 assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('Only Doma/D3'), 'Agent activity manifest must describe separate metrics and D3 verification limits');
 for (const marker of ['Agent operations guides','agent-identity-and-continuity.html','mcp-discovery-and-tool-contracts.html','domain-evidence-and-freshness.html']) assert.ok(knowledgeVaultPage.includes(marker), 'Knowledge Vault page missing ' + marker);
@@ -256,3 +266,19 @@ assert.ok(agentFeedTest.includes('source-separated metrics'), 'Agent feed tests 
 assert.ok(agentActivityPage.includes('id="activity"') && agentActivityPage.includes('agent-top-tools') && agentActivityPage.includes('/agent-activity.json'), 'Agent Hub must expose the live activity dashboard and metric definitions');
 assert.ok(agentActivityPage.includes('/mcp-tools.json'), 'Agent Hub must link the production MCP tool inventory');
 console.log('Production MCP inventory, Knowledge Vault guides and source-separated Agent Activity dashboard integrity verified');
+
+for (const marker of ['See what changed.','/api/domain-ledger/research','Not live yet','/api/domain-ledger/evidence']) assert.ok(intelligenceLanding.includes(marker), 'Intelligence landing page missing ' + marker);
+for (const marker of ['not enabled in Production','schema only','Market Pulse','local storage']) assert.ok(privacyPage.includes(marker), 'Privacy policy missing ' + marker);
+assert.ok(termsPage.includes('Terms and service limitations') && termsPage.includes('HTTP 402') && termsPage.includes('not been enabled in Production'), 'Terms page missing staging or safety terms');
+assert.ok(supportPage.includes('GitHub Issue') && supportPage.includes('Doma Market MCP health'), 'Support page missing operational help');
+for (const [skill, name] of [[vetSkill,'vet-tokenized-domain'],[weeklySkill,'weekly-doma-changes'],[driftSkill,'check-dns-drift']]) {
+  assert.ok(skill.includes('name: ' + name), 'Skill frontmatter name mismatch: ' + name);
+  assert.ok(skill.includes('HTTP 402'), 'Skill must include a 402 stop condition: ' + name);
+}
+const ledgerPreview = await json('../docs/evals/intelligence-ledger-openapi.preview.json');
+for (const endpoint of ['/api/domain-ledger/health','/api/domain-ledger/research','/api/domain-ledger/history','/api/domain-ledger/changes','/api/domain-ledger/evidence']) assert.ok(ledgerPreview.paths[endpoint], 'Ledger preview contract missing ' + endpoint);
+assert.equal(ledgerPreview['x-production-status'], 'disabled_pending_d3_policy_review', 'Ledger preview routes must remain clearly marked as disabled');
+assert.equal(domainOpenApi.info.version, '1.0.0', 'Live OpenAPI version must remain unchanged while Ledger routes are disabled');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/intelligence.html'));
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/privacy.html'));
+console.log('Intelligence Ledger contracts, legal pages and job-based Skills integrity verified');

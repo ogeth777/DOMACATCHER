@@ -21,6 +21,13 @@ const checks = [
   ["/faq.html", "text/html"],
   ["/daily-challenge.html", "text/html"],
   ["/methodology.html", "text/html"],
+  ["/intelligence.html", "text/html"],
+  ["/privacy.html", "text/html"],
+  ["/terms.html", "text/html"],
+  ["/support.html", "text/html"],
+  ["/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
+  ["/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
+  ["/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
   ["/game.js", "javascript"],
   ["/style.css", "text/css"],
   ["/agent.json", "application/json"],
@@ -62,12 +69,16 @@ const aboutPage = result.get("/about.html").body;
 const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
 const methodologyPage = result.get("/methodology.html").body;
-const intelligencePage = result.get("/doma-intelligence.html").body;
+const intelligencePage = result.get("/intelligence.html").body;
+const privacyPage = result.get("/privacy.html").body;
+const termsPage = result.get("/terms.html").body;
+const supportPage = result.get("/support.html").body;
+const marketIntelligencePage = result.get("/doma-intelligence.html").body;
 const domainLabPage = result.get("/domain-intelligence.html").body;
 const domainSecurityPage = result.get("/domain-security.html").body;
 const domainWatchlistPage = result.get("/domain-watchlist.html").body;
 const intelligenceScript = result.get("/doma-intelligence.js").body;
-for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day market report", "Rolling 30-day research report", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
+for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day market report", "Rolling 30-day research report", "Self-reported mission ledger"]) if (!marketIntelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
 for (const endpoint of ["/api/pulse", "/api/pulse-history?days=30", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary", "/api/pulse-daily-report?days=2", "/api/pulse-weekly-report?days=7", "/api/pulse-monthly-report?days=30"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
 for (const [path, body, markers] of [
   ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
@@ -87,7 +98,15 @@ for (const [path, body, markers] of [
 for (const marker of ["Domain Intelligence Lab","/api/domain-intel","/domain-security.html","/domain-watchlist.html"]) if (!domainLabPage.includes(marker)) throw new Error("Production Domain Intelligence Lab missing " + marker);
 for (const marker of ["DNS Security Audit","/api/domain-security","SPF","DMARC"]) if (!domainSecurityPage.includes(marker)) throw new Error("Production DNS Security Audit missing " + marker);
 for (const marker of ["Domain Watchlist","exportBaselines","importBaselines","localStorage"]) if (!domainWatchlistPage.includes(marker)) throw new Error("Production Domain Watchlist missing " + marker);
-for (const marker of ["Evidence, not guesses.","Caller-managed baseline","Scheduled snapshots","D3 verified visits","A vanished marketplace listing is not proof of a sale"]) if (!methodologyPage.includes(marker)) throw new Error("Production evidence methodology is missing " + marker);
+for (const marker of ["Evidence, not guesses.","Explicitly stored observations","Shared scheduled tracking","D3 verified visits","A vanished marketplace listing is not proof of a sale"]) if (!methodologyPage.includes(marker)) throw new Error("Production evidence methodology is missing " + marker);
+for (const [path, body, markers] of [
+  ["/intelligence.html", intelligencePage, ["See what changed.","/api/domain-ledger/research","Not live yet","disabled","Stable IDs"]],
+  ["/privacy.html", privacyPage, ["Privacy","not enabled in Production","schema only","Market Pulse","local storage"]],
+  ["/terms.html", termsPage, ["Terms and service limitations","read-only","HTTP 402"]],
+  ["/support.html", supportPage, ["Support and technical issues","GitHub Issue"]]
+]) for (const marker of markers) if (!body.includes(marker)) throw new Error("Production " + path + " is missing " + marker);
+for (const path of ["/skills/vet-tokenized-domain/SKILL.md","/skills/weekly-doma-changes/SKILL.md","/skills/check-dns-drift/SKILL.md"]) if (!result.get(path).body.includes("## Workflow") && !result.get(path).body.includes("## Default stateless workflow")) throw new Error(path + " has no usable workflow instructions");
+console.log("Staged Intelligence landing page, privacy, terms, support and job-based Skills verified; public Ledger API remains disabled pending D3 policy review.");
 console.log("Production evidence methodology verified");
 console.log("Production Domain Intelligence, DNS Security and Watchlist pages verified");
 console.log("Production About, FAQ and Daily Challenge pages verified");
