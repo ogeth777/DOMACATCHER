@@ -79,7 +79,7 @@ const quickResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', a
 const quick = JSON.parse((quickResult?.content || []).find(item => item.type === 'text')?.text || 'null');
 if (quickResult?.isError || quick?.mcp?.endpoint !== endpoint ||
     quick?.browser?.stateEvent !== 'domacatcher:statechange' || !quick?.browser?.methods?.moveTo) {
-  throw new Error('Agent quickstart contract failed');
+  throw new Error('Agent quickstart contract failed: isError=' + Boolean(quickResult?.isError) + '; endpoint=' + String(quick?.mcp?.endpoint) + '; stateEvent=' + String(quick?.browser?.stateEvent) + '; moveTo=' + Boolean(quick?.browser?.methods?.moveTo) + '; keys=' + Object.keys(quick || {}).join(','));
 }
 function parseToolPayload(result, label) {
   if (result?.isError) throw new Error(label + ' returned a tool error');
