@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
-  "version": "1.7.0",
+  "version": "1.6.0",
   "title": "DOMA CATCHER",
   "description": "Eighteen advertised read-only tools for DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market is published as a separate MCP endpoint with nine additional read-only market tools.",
   "websiteUrl": "https://www.crytoedge.xyz/",
