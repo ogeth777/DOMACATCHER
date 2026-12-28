@@ -110,10 +110,10 @@ if (!Array.isArray(knowledgeSearch.articles) || !knowledgeSearch.articles.length
 }
 const articleResult = await rpc('tools/call', 10, {
   name: 'get_knowledge_article',
-  arguments: { id: 'mcp-discovery-and-tool-contracts' }
+  arguments: { id: 'mcp-architecture' }
 });
 const article = parseToolPayload(articleResult, 'get_knowledge_article');
-if (article.id !== 'mcp-discovery-and-tool-contracts' || !Array.isArray(article.sections) ||
+if (article.id !== 'mcp-architecture' || !Array.isArray(article.sections) ||
     !article.sections.length || !Array.isArray(article.sources) || !article.sources.some(source => source.url)) {
   throw new Error('Knowledge Vault article retrieval is invalid');
 }
