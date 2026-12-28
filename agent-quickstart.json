@@ -155,7 +155,8 @@
     "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
     "agentIdentityGuide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
     "mcpDiscoveryGuide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
-    "domainEvidenceGuide": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html"
+    "domainEvidenceGuide": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html",
+    "connectAiAgentsGuide": "https://www.crytoedge.xyz/docs/connect-ai-agents.md"
   },
   "safety": {
     "free": true,
