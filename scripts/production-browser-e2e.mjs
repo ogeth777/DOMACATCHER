@@ -92,6 +92,7 @@ try {
   // Run a complete natural game-over cycle. Intercept the save request so CI
   // verifies the real form/payload without repeatedly consuming the live IP write limit.
   const gameOverPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const syntheticHighScore = 999999999999;
   let submittedRecord = null;
   let gameOverApiGets = 0;
   let saveResponse = null;
@@ -102,11 +103,11 @@ try {
   await gameOverPage.route('**/api/leaderboard', async route => {
     if (route.request().method() === 'GET') {
       gameOverApiGets++;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ leaderboard: [{ nickname: 'gg', score: 999999999999 }] }) });
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ leaderboard: [{ nickname: 'gg', score: syntheticHighScore }] }) });
       return;
     }
     submittedRecord = route.request().postDataJSON();
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, leaderboard: [{ nickname: 'gg', score: 999999999999 }] }) });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, leaderboard: [{ nickname: 'gg', score: syntheticHighScore }] }) });
   });
   const gameOverResponse = await gameOverPage.goto(baseURL, { waitUntil: 'networkidle', timeout: 30000 });
   assert.equal(gameOverResponse.status(), 200, 'game-over test homepage must load');
@@ -121,7 +122,7 @@ try {
   const finalScoreText = await gameOverPage.locator('#finalScore').textContent();
   assert.match(finalScoreText || '', /^\$[\d,]+$/, 'game-over screen must show a formatted final score');
   await gameOverPage.locator('#recordNickname').fill('gg');
-  assert.ok(Number((finalScoreText || '').replace(/[^0-9]/g, '')) < 1042950, 'test score must remain below the isolated synthetic high score');
+  assert.ok(Number((finalScoreText || '').replace(/[^0-9]/g, '')) < syntheticHighScore, 'test score must remain below the isolated synthetic high score');
   assert.equal(await gameOverPage.locator('#recordForm').evaluate(form => form.checkValidity()), true, 'nickname form must pass native validation');
   const postResponsePromise = gameOverPage.waitForResponse(response => new URL(response.url()).pathname === '/api/leaderboard' && response.request().method() === 'POST', { timeout: 15000 });
   await gameOverPage.locator('#recordForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
