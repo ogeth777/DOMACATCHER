@@ -53,6 +53,9 @@ jobs:
           MCP_EXPECTED_VERSION: ${{ env.MCP_EXPECTED_VERSION }}
         run: node scripts/mcp-smoke-test.mjs
 
+      - name: Verify production market, Pulse report routing and read-only resources
+        run: node scripts/production-resource-smoke-test.mjs
+
       - name: Install official MCP Registry publisher
         run: |
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" -o mcp-publisher.tar.gz
