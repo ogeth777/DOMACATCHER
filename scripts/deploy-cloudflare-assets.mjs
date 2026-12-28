@@ -160,6 +160,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
     ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
     ["https://www.crytoedge.xyz/help.html", "<h1>Support</h1>"],
+    ["https://www.crytoedge.xyz/support.html", "<h1>Support</h1>"],
     ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
     ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
     ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"]
