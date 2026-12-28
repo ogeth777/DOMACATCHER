@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <title>Evidence Methodology | CrytoEdge Domain & Doma Intelligence</title>
+  <meta name="description" content="How CrytoEdge collects, timestamps, compares and reports public DNS, RDAP, Doma Market and agent activity evidence — including coverage gaps and limitations.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/methodology.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Evidence Methodology | CrytoEdge">
+  <meta property="og:description" content="Sources, observation times, history coverage and limitations behind CrytoEdge intelligence.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/methodology.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <style>
+    :root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#253750;--text:#edf4ff;--muted:#90a2ba;--cyan:#65e8f7;--green:#78e6b7;--gold:#f5d879}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -5%,#1b2851 0,transparent 34%),radial-gradient(ellipse at 100% 25%,#073541 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(980px,calc(100% - 32px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid #ffffff18}.brand{color:var(--text);font-weight:850;letter-spacing:.05em;text-decoration:none}.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.nav a{color:var(--muted);text-decoration:none}.hero{padding:52px 0 25px;max-width:820px}.eyebrow{color:var(--green);font:700 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,58px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}.hero p{color:var(--muted);font-size:17px}.panel{margin:14px 0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#111e32,#0b1423);padding:22px}.panel h2{margin:0 0 10px;font-size:20px}.panel h3{margin:18px 0 6px;font-size:15px;color:#cde9f1}.panel p,.panel li{color:#bdcada}.panel ul{padding-left:22px}.tag{display:inline-block;padding:3px 8px;border:1px solid #38516d;border-radius:999px;color:#c4d8ee;font-size:11px}.notice{padding:13px 15px;border:1px solid #5c5232;border-radius:11px;background:#211e16;color:#e5d39a;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:12px;background:#0b1525;padding:16px}.card strong{display:block;color:#e8f5ff}.card p{margin:6px 0 0;font-size:13px}.footer{border-top:1px solid #ffffff18;margin-top:30px;padding:22px 0 38px;color:#8192a9;font-size:12px}@media(max-width:680px){.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><a class="brand" href="/">CRYTOEDGE / EVIDENCE METHODOLOGY</a><nav class="nav" aria-label="Main navigation"><a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/doma-intelligence.html">Doma Market</a><a href="/docs/connect-ai-agents.md">Connect an agent</a><a href="/">DOMA CATCHER</a></nav></header>
+  <section class="hero">
+    <span class="eyebrow">Sources · Freshness · Coverage · Limitations</span>
+    <h1>Evidence, not guesses.</h1>
+    <p>This page explains what CrytoEdge actually observes, where observations come from, how comparisons work, and what the available history can and cannot prove. A timestamp describes when a source was queried or a snapshot was captured — not when an underlying change necessarily happened.</p>
+  </section>
+  <section class="panel">
+    <h2>Public DNS and registration evidence</h2>
+    <div class="grid">
+      <div class="card"><strong>DNS</strong><p>Public DNS-over-HTTPS queries are made through Cloudflare's resolver. Answers can reflect resolver location, caching and propagation. An empty answer is not proof that a name is available.</p></div>
+      <div class="card"><strong>RDAP</strong><p>The relevant registry endpoint is selected using the IANA RDAP bootstrap. Returned registration metadata is subject to registry coverage and redaction. It is not proof of legal ownership.</p></div>
+      <div class="card"><strong>DNS security</strong><p>Checks review selected MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting records. They do not test mail delivery, perform a penetration test or guarantee website safety.</p></div>
+      <div class="card"><strong>Source timestamps</strong><p>DNS and RDAP observations carry query times and source context. Different sources may be queried at slightly different times and can fail independently.</p></div>
+    </div>
+    <p>API contracts: <a href="/openapi.json">OpenAPI</a> · <a href="/domain-api.json">Domain API contract</a> · <a href="/skills/domain-intelligence/SKILL.md">Domain Intelligence Skill</a> · <a href="/skills/domain-security-audit/SKILL.md">DNS Security Skill</a>.</p>
+  </section>
+  <section class="panel">
+    <h2>What history exists today?</h2>
+    <h3>Domain DNS/RDAP comparisons</h3>
+    <p><span class="tag">Caller-managed baseline</span></p>
+    <p><code>monitor_domain_changes</code> compares a current query with a baseline supplied by the calling agent. The caller must retain and return <code>baselineForNextRun</code>. CrytoEdge does not currently run background DNS polling or retain a private server-side watchlist through this tool. The Domain Watchlist page stores its baselines in that browser's local storage.</p>
+    <h3>Doma Market history</h3>
+    <p><span class="tag">Scheduled snapshots</span></p>
+    <p>Market Pulse reports use successfully captured daily snapshots. Missing dates are disclosed; they are not estimated, silently interpolated or backfilled. A snapshot is an observed point in time, not proof of transaction volume, legal ownership or a completed sale.</p>
+    <h3>Evidence boundary</h3>
+    <p>Current live lookup, caller-retained comparison and scheduled Market Pulse history are different data modes. Do not describe a first-time DNS lookup as historical monitoring, and do not infer an event date more precise than the observation window supports.</p>
+  </section>
+  <section class="panel">
+    <h2>How agent activity is measured</h2>
+    <ul>
+      <li><strong>MCP tool calls:</strong> successful tool-call accounting events recorded by the production MCP handler.</li>
+      <li><strong>Identified sessions:</strong> deduplicated only where an opaque session hash is present.</li>
+      <li><strong>Stable client-ID signals:</strong> derived from caller-provided random IDs; self-declared and spoofable, not verified identities.</li>
+      <li><strong>Browser API actions:</strong> method-use events, not proof of a completed gameplay round.</li>
+      <li><strong>Page views:</strong> aggregate web analytics counters, kept separate from MCP and browser events.</li>
+      <li><strong>D3 verified visits:</strong> unavailable in this activity dataset. Only Doma/D3 can determine visit verification.</li>
+    </ul>
+    <p>These measures must never be added together and labelled unique agents. The public <a href="/agents.html#activity">Agent Activity dashboard</a> exposes separate measures and their definitions. The activity feed returns recent event names, sources, tool names and page fields; it does not need to publish tool arguments to explain aggregate usage.</p>
+  </section>
+  <section class="panel">
+    <h2>Interpretation rules</h2>
+    <ul>
+      <li>A failed lookup means unknown or unavailable evidence, not an absent record.</li>
+      <li>A missing DNS answer is not a domain-availability check.</li>
+      <li>RDAP data is not a legal ownership determination.</li>
+      <li>A vanished marketplace listing is not proof of a sale.</li>
+      <li>Asking prices, token prices, liquidity and completed transactions are different measures.</li>
+      <li>A security finding is a technical signal, not a composite trust or safety score.</li>
+      <li>A page view, crawler request, MCP request or tool call is not a D3-verified visit.</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Live sources and service status</h2>
+    <p>Use the live APIs and manifests rather than treating this explanatory page as a data feed.</p>
+    <ul>
+      <li><a href="/api/domain-intel?domain=example.com">Example DNS + RDAP query</a></li>
+      <li><a href="/api/domain-security?domain=example.com">Example DNS security audit</a></li>
+      <li><a href="/api/pulse">Latest Market Pulse</a></li>
+      <li><a href="/api/pulse-history?days=30">Captured Market Pulse history</a></li>
+      <li><a href="/api/market-mcp-health">Doma Market MCP health</a></li>
+      <li><a href="https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview">Agent Activity overview</a></li>
+      <li><a href="/docs/connect-ai-agents.md">Connect ChatGPT, Claude and MCP clients</a></li>
+    </ul>
+    <p class="notice">Doma Market data is informational and read-only through CrytoEdge's Market MCP. If another MCP service returns HTTP 402 or a payment handoff, stop and ask the human. Do not pay, sign, or follow payment URLs automatically.</p>
+  </section>
+  <footer class="footer">CrytoEdge evidence methodology · <a href="/agents.html">Agent Hub</a> · <a href="/llms.txt">Agent guide</a></footer>
+</main>
+</body>
+</html>
