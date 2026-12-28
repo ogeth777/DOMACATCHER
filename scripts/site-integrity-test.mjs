@@ -35,7 +35,7 @@ for (const endpoint of ['/api/pulse', '/api/pulse-history?days=30', '/api/pulse-
 assert.ok(marketIntelligencePage.includes('Rolling 30-day research report'), 'Market Intelligence must include a 30-day report');
 assert.ok(marketIntelligenceScript.includes('textContent'), 'Market Intelligence must render untrusted API values as text');
 assert.ok(!marketIntelligenceScript.includes('innerHTML'), 'Market Intelligence must not inject API responses as HTML');
-assert.ok(marketIntelligencePage.includes('missing history is shown as missing'), 'Market Intelligence must disclose that missing history is not estimated');
+assert.ok(marketIntelligencePage.includes('missing history is disclosed and never estimated'), 'Market Intelligence must disclose that missing history is not estimated');
 
 assert.ok(!index.includes('class="ce-daily-entry"') && !index.includes('DAILY AGENT RUN'), 'Floating daily agent run card must stay hidden on the homepage');
 assert.ok(dailyChallengePage.includes('dailyRotation'), 'Daily challenge remains available on its dedicated page');
