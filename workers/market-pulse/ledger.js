@@ -68,8 +68,29 @@ function stableJson(value) {
   return JSON.stringify(canonical(value));
 }
 
+function compareText(a, b) {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+export function normalizeDnsName(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/\.$/, "");
+}
+
+export function validateIsoTimestamp(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const trimmed = value.trim();
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toISOString();
+}
+
 function sortedStrings(values) {
-  return (Array.isArray(values) ? values : []).map(String).sort();
+  return (Array.isArray(values) ? values : []).map(String).sort(compareText);
+}
+
+function sortedNormalizedNames(values) {
+  return [...new Set((Array.isArray(values) ? values : []).map(normalizeDnsName).filter(Boolean))].sort(compareText);
 }
 
 export function buildDomainFacets(snapshot, securityAudit) {
@@ -82,14 +103,20 @@ export function buildDomainFacets(snapshot, securityAudit) {
       source: "dns",
       facet: "dns:" + type,
       payload: {
-        queryName: String(set.queryName || snapshot.domain || ""),
+        queryName: normalizeDnsName(set.queryName || snapshot.domain || ""),
         type,
         statusCode: Number.isInteger(set.statusCode) ? set.statusCode : null,
         status: String(set.status || "UNKNOWN"),
         dnssecValidated: typeof set.dnssecValidated === "boolean" ? set.dnssecValidated : null,
         records: (Array.isArray(set.records) ? set.records : [])
-          .map((record) => ({ name: String(record.name || ""), data: String(record.data || "") }))
-          .sort((a, b) => (a.name + a.data).localeCompare(b.name + b.data))
+          .map((record) => {
+            const rawData = String(record.data || "").trim();
+            const data = (type === "NS" || type === "CNAME" || type === "MX")
+              ? rawData.toLowerCase().replace(/\.$/, "")
+              : rawData;
+            return { name: normalizeDnsName(record.name || ""), data };
+          })
+          .sort((a, b) => compareText(a.name, b.name) || compareText(a.data, b.data))
       }
     });
   }
@@ -97,12 +124,12 @@ export function buildDomainFacets(snapshot, securityAudit) {
   const rdap = snapshot?.rdap;
   if (rdap && typeof rdap === "object") {
     const rdapFields = {
-      "rdap:registration": { found: typeof rdap.found === "boolean" ? rdap.found : null, registeredName: rdap.registeredName || null },
-      "rdap:statuses": sortedStrings(rdap.statuses),
+      "rdap:registration": { found: typeof rdap.found === "boolean" ? rdap.found : null, registeredName: rdap.registeredName ? normalizeDnsName(rdap.registeredName) : null },
+      "rdap:statuses": [...new Set((Array.isArray(rdap.statuses) ? rdap.statuses : []).map((s) => String(s || "").trim().toLowerCase()).filter(Boolean))].sort(compareText),
       "rdap:events": (Array.isArray(rdap.events) ? rdap.events : [])
-        .map((event) => ({ action: String(event.action || ""), date: event.date || null }))
-        .sort((a, b) => (a.action + String(a.date)).localeCompare(b.action + String(b.date))),
-      "rdap:nameservers": sortedStrings(rdap.nameservers),
+        .map((event) => ({ action: String(event.action || "").trim().toLowerCase(), date: validateIsoTimestamp(event.date) || event.date || null }))
+        .sort((a, b) => compareText(a.action, b.action) || compareText(String(a.date), String(b.date))),
+      "rdap:nameservers": sortedNormalizedNames(rdap.nameservers),
       "rdap:dnssec": typeof rdap.dnssec === "boolean" ? rdap.dnssec : null
     };
     for (const [facet, payload] of Object.entries(rdapFields)) facets.push({ source: "rdap", facet, payload });
@@ -117,7 +144,7 @@ export function buildDomainFacets(snapshot, securityAudit) {
         detail: String(item.detail || ""),
         evidence: sortedStrings(item.evidence)
       }))
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .sort((a, b) => compareText(a.id, b.id));
     facets.push({ source: "dns_security", facet: "dns_security:findings", payload: findings });
     facets.push({
       source: "dns_security",
@@ -179,7 +206,12 @@ function encodeCursor(value) {
 function decodeCursor(value) {
   try {
     const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-    return atob(base64);
+    const decoded = atob(base64);
+    const split = decoded.indexOf("|");
+    if (split <= 0 || split >= decoded.length - 1) throw new Error("malformed");
+    const ts = decoded.slice(0, split);
+    if (!Number.isFinite(Date.parse(ts))) throw new Error("invalid_timestamp");
+    return decoded;
   } catch { throw new TypeError("Invalid pagination cursor."); }
 }
 
@@ -224,13 +256,16 @@ async function collectDomain(domain) {
   const failedSources = [];
   if (snapshotResult.status === "rejected") failedSources.push({ source: "dns_rdap", error: String(snapshotResult.reason?.message || "upstream_unavailable").slice(0, 240) });
   if (securityResult.status === "rejected") failedSources.push({ source: "dns_security", error: String(securityResult.reason?.message || "upstream_unavailable").slice(0, 240) });
+  const observedAt = validateIsoTimestamp(snapshot?.queriedAt)
+    || validateIsoTimestamp(securityAudit?.checkedAt)
+    || nowIso();
   return {
     domain,
     snapshot,
     securityAudit,
     failedSources,
     status: snapshot && securityAudit ? "ok" : snapshot || securityAudit ? "partial" : "unavailable",
-    observedAt: snapshot?.queriedAt || securityAudit?.checkedAt || nowIso()
+    observedAt
   };
 }
 
@@ -447,7 +482,9 @@ async function research(request, env, url) {
     },
     freshness: {
       observed_at: result.observedAt,
-      age_seconds: Math.max(0, Math.floor((Date.now() - Date.parse(result.observedAt)) / 1000)),
+      age_seconds: Number.isFinite(Date.parse(result.observedAt))
+        ? Math.max(0, Math.floor((Date.now() - Date.parse(result.observedAt)) / 1000))
+        : null,
       stale: false
     },
     storage_disclosure: store
