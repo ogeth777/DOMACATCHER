@@ -58,7 +58,7 @@ const dailyPage = result.get("/daily-challenge.html").body;
 const intelligencePage = result.get("/doma-intelligence.html").body;
 const intelligenceScript = result.get("/doma-intelligence.js").body;
 for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day market report", "Rolling 30-day research report", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
-for (const endpoint of ["/api/pulse", "/api/pulse-history?days=7", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
+for (const endpoint of ["/api/pulse", "/api/pulse-history?days=30", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary", "/api/pulse-daily-report?days=2", "/api/pulse-weekly-report?days=7", "/api/pulse-monthly-report?days=30"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
 for (const [path, body, markers] of [
   ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
   ["/faq.html", faqPage, ["DOMA CATCHER FAQ", "Space Grotesk", "Inter", "/about.html", "/daily-challenge.html", "/api/domain-catalog"]],
