@@ -183,7 +183,7 @@
         "monitor_domain_changes"
       ],
       "checked_at": "2026-12-28",
-      "note": "Tool inventory verified against the active Cloudflare Worker bundle and source-controlled MCP implementation. This endpoint exposes 18 DOMA CATCHER, Knowledge Vault and Domain Intelligence tools. Doma Market is a separate MCP endpoint with 9 additional tools."
+      "note": "The active Cloudflare Production Worker exposes 18 read-only tools. The repository api/mcp.js file is a separate legacy Node handler with nine game-only tools and is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
     },
     "repository_source_version": "1.7.0",
     "repository_source_tools": [
@@ -195,18 +195,8 @@
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats",
-      "get_agent_missions",
-      "list_knowledge_categories",
-      "search_knowledge",
-      "get_knowledge_article",
-      "lookup_domain_dns",
-      "lookup_domain_rdap",
-      "get_domain_snapshot",
-      "audit_domain_dns_security",
-      "monitor_domain_changes"
-    ],
-    "repository_source_mcp_tool_count": 18
+      "get_domain_catalog_stats"
+    ]
   },
   "discovery": {
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
@@ -227,7 +217,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 18,
+  "repository_source_mcp_tool_count": 9,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",
