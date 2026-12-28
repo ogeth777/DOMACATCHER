@@ -20,6 +20,7 @@ const checks = [
   ["/about.html", "text/html"],
   ["/faq.html", "text/html"],
   ["/daily-challenge.html", "text/html"],
+  ["/methodology.html", "text/html"],
   ["/game.js", "javascript"],
   ["/style.css", "text/css"],
   ["/agent.json", "application/json"],
@@ -60,6 +61,7 @@ const homepage = result.get("/").body;
 const aboutPage = result.get("/about.html").body;
 const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
+const methodologyPage = result.get("/methodology.html").body;
 const intelligencePage = result.get("/doma-intelligence.html").body;
 const domainLabPage = result.get("/domain-intelligence.html").body;
 const domainSecurityPage = result.get("/domain-security.html").body;
@@ -85,6 +87,8 @@ for (const [path, body, markers] of [
 for (const marker of ["Domain Intelligence Lab","/api/domain-intel","/domain-security.html","/domain-watchlist.html"]) if (!domainLabPage.includes(marker)) throw new Error("Production Domain Intelligence Lab missing " + marker);
 for (const marker of ["DNS Security Audit","/api/domain-security","SPF","DMARC"]) if (!domainSecurityPage.includes(marker)) throw new Error("Production DNS Security Audit missing " + marker);
 for (const marker of ["Domain Watchlist","exportBaselines","importBaselines","localStorage"]) if (!domainWatchlistPage.includes(marker)) throw new Error("Production Domain Watchlist missing " + marker);
+for (const marker of ["Evidence, not guesses.","Caller-managed baseline","Scheduled snapshots","D3 verified visits","A vanished marketplace listing is not proof of a sale"]) if (!methodologyPage.includes(marker)) throw new Error("Production evidence methodology is missing " + marker);
+console.log("Production evidence methodology verified");
 console.log("Production Domain Intelligence, DNS Security and Watchlist pages verified");
 console.log("Production About, FAQ and Daily Challenge pages verified");
 const navigation = [
