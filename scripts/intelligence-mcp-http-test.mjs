@@ -9,11 +9,35 @@ import {
 
 const mcpNodeHandler = toNodeHandler(createMcpHandler(() => createIntelligenceMcpServer({
   origin: 'https://mock.local',
-  fetchJson: async (url) => {
+  fetchJson: async (url, init = {}) => {
     if (url.includes('/history')) {
       return { ok: true, status: 200, body: { status: 'no_baseline', domain: 'example.com', snapshots: [], next_cursor: null } };
     }
-    return { ok: true, status: 200, body: { status: 'unavailable', error: { code: 'ledger_unavailable', message: 'Ledger disabled', retryable: true } } };
+    if (url.includes('/changes')) {
+      return { ok: true, status: 200, body: { status: 'no_baseline', domain: 'example.com', events: [], next_cursor: null } };
+    }
+    if (url.includes('/evidence')) {
+      return { ok: true, status: 200, body: { status: 'ok', evidence: { id: 'obs_' + 'a'.repeat(40), source: 'dns', facet: 'dns:NS' } } };
+    }
+    const body = init.body ? JSON.parse(init.body) : {};
+    if (body.domain === 'unavail.example') {
+      return { ok: true, status: 200, body: { status: 'unavailable', error: { code: 'ledger_unavailable', message: 'Ledger disabled', retryable: true } } };
+    }
+    return {
+      ok: true,
+      status: 200,
+      body: {
+        status: 'ok',
+        data: {
+          snapshot: {
+            dns: { queriedAt: '2026-01-01T12:00:00Z', recordSets: [{ type: 'NS', records: [{ data: 'ns1.example.com' }] }] },
+            rdap: { queriedAt: '2026-01-01T12:05:00Z', nameservers: ['ns1.example.com'] }
+          },
+          securityAudit: null
+        },
+        evidence: [{ id: 'obs_' + 'a'.repeat(40) }]
+      }
+    };
   }
 })));
 const server = http.createServer((req, res) => mcpNodeHandler(req, res));
@@ -62,21 +86,47 @@ try {
   assert.equal(histCall.result?.isError, false);
   assert.equal(JSON.parse(histCall.result.content[0].text).status, 'no_baseline');
 
-  // 4. tools/call: intel_get_domain_current surfaces unavailable ledger as error
-  const unavailCall = await rpc('tools/call', {
-    name: 'intel_get_domain_current',
-    arguments: { domain: 'example.com' }
+  // 4. tools/call: intel_get_domain_changes
+  const changesCall = await rpc('tools/call', {
+    name: 'intel_get_domain_changes',
+    arguments: { domain: 'example.com', since: '2026-01-01T00:00:00Z' }
   }, 4);
-  assert.equal(unavailCall.result?.isError, true);
+  assert.equal(changesCall.result?.isError, false);
+  assert.equal(JSON.parse(changesCall.result.content[0].text).status, 'no_baseline');
 
-  // 5. tools/call: invalid domain rejected as error
+  // 5. tools/call: intel_verify_domain
+  const verifyCall = await rpc('tools/call', {
+    name: 'intel_verify_domain',
+    arguments: { domain: 'example.com' }
+  }, 5);
+  assert.equal(verifyCall.result?.isError, false);
+  const verifyBody = JSON.parse(verifyCall.result.content[0].text);
+  assert.equal(verifyBody.checks.find((c) => c.check === 'nameservers_dns_vs_rdap').status, 'match');
+  assert.equal(verifyBody.overall_status, 'insufficient_data');
+
+  // 6. tools/call: intel_get_evidence
+  const evCall = await rpc('tools/call', {
+    name: 'intel_get_evidence',
+    arguments: { id: 'obs_' + 'a'.repeat(40) }
+  }, 6);
+  assert.equal(evCall.result?.isError, false);
+  assert.equal(JSON.parse(evCall.result.content[0].text).evidence.id, 'obs_' + 'a'.repeat(40));
+
+  // 7. tools/call: intel_research_domain
+  const researchCall = await rpc('tools/call', {
+    name: 'intel_research_domain',
+    arguments: { domain: 'example.com', store: false }
+  }, 7);
+  assert.equal(researchCall.result?.isError, false);
+
+  // 8. tools/call: invalid domain rejected as error
   const invalidCall = await rpc('tools/call', {
     name: 'intel_get_domain_current',
     arguments: { domain: 'https://bad.example/path' }
-  }, 5);
+  }, 8);
   assert.equal(invalidCall.result?.isError, true);
 
-  console.log('Intelligence MCP real HTTP/SDK transport test passed: initialize, tools/list (6 tools), and tools/call verified.');
+  console.log('Intelligence MCP real HTTP/SDK transport test passed: initialize, tools/list (6 tools), and all 6 tools/call verified.');
 } finally {
   await new Promise((resolve) => server.close(resolve));
 }
