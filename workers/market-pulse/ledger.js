@@ -838,6 +838,93 @@ export async function runScheduledDomains(env) {
   }
 }
 
+async function marketCurrent(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at,last_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({
+      status: "no_baseline",
+      network,
+      metrics: {},
+      evidence: [],
+      coverage: { history_starts: null, last_seen_at: null }
+    });
+  }
+  const rows = await all(db,
+    "SELECT s.facet,s.last_checked_at,s.last_success_at,o.id AS observation_id,o.observed_at,o.source_updated_at,o.content_hash,o.payload_json FROM intel_current_state s JOIN intel_observations o ON o.id=s.observation_id WHERE s.entity_id=? AND s.source='doma_market' ORDER BY s.facet",
+    entity.id);
+  const metrics = {};
+  const evidence = [];
+  for (const row of rows) {
+    const payload = JSON.parse(row.payload_json || "{}");
+    const metricName = row.facet.replace(`market:${network}:`, "");
+    metrics[metricName] = {
+      value: payload.value ?? null,
+      observed_at: row.observed_at,
+      source_updated_at: row.source_updated_at,
+      evidence_id: row.observation_id,
+      content_hash: row.content_hash
+    };
+    evidence.push({ id: row.observation_id, facet: row.facet, observed_at: row.observed_at });
+  }
+  return response({
+    status: "ok",
+    network,
+    metrics,
+    evidence,
+    coverage: { history_starts: entity.first_seen_at, last_seen_at: entity.last_seen_at }
+  });
+}
+
+async function marketChanges(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({ status: "no_baseline", network, events: [], next_cursor: null, coverage: { history_starts: null } });
+  }
+  const limit = parseLimit(url.searchParams.get("limit"));
+  const cursor = url.searchParams.get("cursor");
+  let rows;
+  if (cursor) {
+    const decoded = decodeCursor(cursor);
+    const split = decoded.indexOf("|");
+    if (split < 0) throw new TypeError("Invalid pagination cursor.");
+    rows = await all(db,
+      "SELECT event_id,facet,event_type,previous_observation_id,current_observation_id,detected_at,rule_version,details_json FROM intel_change_events WHERE entity_id=? AND (detected_at<? OR (detected_at=? AND event_id<?)) ORDER BY detected_at DESC,event_id DESC LIMIT ?",
+      entity.id, decoded.slice(0, split), decoded.slice(0, split), decoded.slice(split + 1), limit + 1);
+  } else {
+    rows = await all(db,
+      "SELECT event_id,facet,event_type,previous_observation_id,current_observation_id,detected_at,rule_version,details_json FROM intel_change_events WHERE entity_id=? ORDER BY detected_at DESC,event_id DESC LIMIT ?",
+      entity.id, limit + 1);
+  }
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit).map((row) => ({
+    event_id: row.event_id,
+    facet: row.facet,
+    event_type: row.event_type,
+    previous_evidence_id: row.previous_observation_id,
+    current_evidence_id: row.current_observation_id,
+    detected_at: row.detected_at,
+    rule_version: row.rule_version,
+    details: JSON.parse(row.details_json || "{}")
+  }));
+  return response({
+    status: "ok",
+    network,
+    events: page,
+    next_cursor: hasMore && page.length ? encodeCursor(page.at(-1).detected_at + "|" + page.at(-1).event_id) : null,
+    coverage: { history_starts: entity.first_seen_at }
+  });
+}
+
 export async function handleLedger(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -868,5 +955,10 @@ export async function handleLedger(request, env) {
   }
   if (path === "/api/domain-ledger/evidence" && request.method === "GET") return getEvidence(url, env.INTEL_DB);
   if (path === "/api/domain-ledger/coverage" && request.method === "GET") return coverage(env.INTEL_DB);
+  if (path === "/api/domain-ledger/market" && request.method === "GET") return marketCurrent(url, env.INTEL_DB);
+  if (path === "/api/domain-ledger/market/changes" && request.method === "GET") {
+    try { return await marketChanges(url, env.INTEL_DB); }
+    catch (error) { return errorResponse("market_change_query_failed", String(error?.message || "Market change query failed."), 400); }
+  }
   return errorResponse("not_found", "Intelligence Ledger endpoint not found.", 404);
 }

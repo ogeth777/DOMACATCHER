@@ -266,5 +266,36 @@ const unknownNetRes = await recordMarketMetrics({ INTEL_DB: db }, {
 assert.equal(unknownNetRes.status, 'rejected');
 assert.equal(unknownNetRes.reason, 'unknown_network');
 
+// Market Intelligence read APIs against real SQLite records
+const mktMain = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market?network=mainnet', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(mktMain.status, 'ok');
+assert.equal(mktMain.network, 'mainnet');
+assert.equal(mktMain.metrics.domains_total.value, 1050);
+
+const mktTest = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market?network=testnet', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(mktTest.status, 'ok');
+assert.equal(mktTest.network, 'testnet');
+assert.equal(mktTest.metrics.domains_total.value, 12);
+
+const mktChanges = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market/changes?network=mainnet&limit=10', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(mktChanges.status, 'ok');
+assert.equal(mktChanges.events.length, 1);
+assert.equal(mktChanges.events[0].facet, 'market:mainnet:domains_total');
+
+const mktInvalid = await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market?network=devnet', { method: 'GET' }),
+  { INTEL_DB: db }
+);
+assert.equal(mktInvalid.status, 400);
+
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');
