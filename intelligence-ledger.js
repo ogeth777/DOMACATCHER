@@ -162,11 +162,87 @@
     await run();
   }
 
+  function renderSparklines(observations) {
+    const container = el('marketChart');
+    if (!container) return;
+    if (!Array.isArray(observations) || observations.length === 0) {
+      container.textContent = 'No historical observations available for this network.';
+      return;
+    }
+    const groups = {};
+    for (const obs of observations) {
+      if (typeof obs.value !== 'number' || !Number.isFinite(obs.value)) continue;
+      const key = obs.metric || obs.facet || 'metric';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(obs);
+    }
+    const parts = [];
+    for (const [metric, items] of Object.entries(groups)) {
+      const sorted = items.slice().sort((a, b) => String(a.observed_at).localeCompare(String(b.observed_at)));
+      const values = sorted.map((i) => i.value);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const width = 280;
+      const height = 44;
+      const pts = sorted.map((item, idx) => {
+        const x = sorted.length === 1 ? width / 2 : (idx / (sorted.length - 1)) * (width - 8) + 4;
+        const y = height - 4 - ((item.value - min) / span) * (height - 8);
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      parts.push(
+        '<div style="margin-bottom:0.65rem;">'
+        + '<div style="display:flex;justify-content:space-between;color:#e2e8f0;"><span>' + metric + '</span><span>min ' + min + ' / max ' + max + '</span></div>'
+        + '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" height="' + height + '" role="img" aria-label="' + metric + ' trend">'
+        + '<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="' + pts + '" />'
+        + '</svg></div>'
+      );
+    }
+    container.innerHTML = parts.length ? parts.join('') : 'No numeric observations available.';
+  }
+
+  function renderChangesFeed(events) {
+    const feed = el('marketChangesFeed');
+    if (!feed) return;
+    if (!Array.isArray(events) || events.length === 0) {
+      feed.textContent = 'No market change events recorded for this network.';
+      return;
+    }
+    feed.innerHTML = '';
+    for (const evt of events) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:0.45rem 0;border-bottom:1px solid rgba(148,163,184,0.18);';
+      const label = document.createElement('span');
+      label.textContent = (evt.detected_at || '') + ' — ' + (evt.facet || '') + ' ';
+      row.appendChild(label);
+      if (evt.current_evidence_id) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = evt.current_evidence_id;
+        btn.style.cssText = 'background:none;border:0;color:#7dd3fc;cursor:pointer;text-decoration:underline;font-family:monospace;padding:0;';
+        btn.addEventListener('click', () => {
+          const input = el('evidenceId');
+          const form = el('ledgerEvidenceForm');
+          if (input && form) {
+            input.value = evt.current_evidence_id;
+            form.dispatchEvent(new Event('submit', { cancelable: true }));
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        row.appendChild(btn);
+      }
+      feed.appendChild(row);
+    }
+  }
+
   function bindMarket() {
     const netSelect = el('marketNetwork');
     const refreshBtn = el('refreshMarket');
+    const prevBtn = el('marketPrevPage');
     const nextBtn = el('marketNextPage');
-    if (!netSelect || !refreshBtn || !nextBtn) return;
+    if (!netSelect || !refreshBtn || !prevBtn || !nextBtn) return;
+    let cursorStack = [];
+    let currentCursor = null;
     let nextCursor = null;
 
     const loadAll = async (cursor = null) => {
@@ -184,10 +260,12 @@
           el('metricDomainsTotal').textContent = '—';
           el('metricTokensTotal').textContent = '—';
           el('metricListingsTotal').textContent = '—';
+          renderSparklines([]);
           renderJson('marketHistoryOutput', histRes.body, 'error');
-          renderJson('marketChangesOutput', chgRes.body, 'error');
+          renderChangesFeed([]);
           nextCursor = null;
           nextBtn.disabled = true;
+          prevBtn.disabled = cursorStack.length === 0;
           return;
         }
 
@@ -195,19 +273,31 @@
         el('metricDomainsTotal').textContent = metrics.domains_total?.value ?? '—';
         el('metricTokensTotal').textContent = metrics.fractional_tokens_total?.value ?? '—';
         el('metricListingsTotal').textContent = metrics.active_listings_total?.value ?? '—';
-        renderJson('marketHistoryOutput', histRes.body, histRes.body?.observations?.length ? 'ok' : 'empty');
-        renderJson('marketChangesOutput', chgRes.body, chgRes.body?.events?.length ? 'ok' : 'empty');
+        const observations = histRes.body?.observations || [];
+        renderSparklines(observations);
+        renderJson('marketHistoryOutput', histRes.body, observations.length ? 'ok' : 'empty');
+        renderChangesFeed(chgRes.body?.events || []);
+        currentCursor = cursor;
         nextCursor = histRes.body?.next_cursor || null;
         nextBtn.disabled = !nextCursor;
+        prevBtn.disabled = cursorStack.length === 0;
         setStatus('marketStatus', curRes.body.status === 'no_baseline' ? ('No stored ' + network + ' market baseline yet.') : ('Loaded ' + network + ' market intelligence.'), curRes.body.status === 'ok' ? 'ok' : 'empty');
       } catch (err) {
         setStatus('marketStatus', String(err?.message || err), 'error');
       }
     };
 
-    netSelect.addEventListener('change', () => loadAll(null));
-    refreshBtn.addEventListener('click', () => loadAll(null));
-    nextBtn.addEventListener('click', () => { if (nextCursor) loadAll(nextCursor); });
+    netSelect.addEventListener('change', () => { cursorStack = []; loadAll(null); });
+    refreshBtn.addEventListener('click', () => { cursorStack = []; loadAll(null); });
+    nextBtn.addEventListener('click', () => {
+      if (!nextCursor) return;
+      cursorStack.push(currentCursor);
+      loadAll(nextCursor);
+    });
+    prevBtn.addEventListener('click', () => {
+      if (cursorStack.length === 0) return;
+      loadAll(cursorStack.pop() || null);
+    });
     loadAll(null);
   }
 

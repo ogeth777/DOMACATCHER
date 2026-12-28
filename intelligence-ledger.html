@@ -95,6 +95,7 @@
           <option value="testnet">Testnet</option>
         </select>
         <button id="refreshMarket" type="button" style="padding:0.5rem 0.9rem; border-radius:8px; border:0; background:#38bdf8; color:#0f172a; font-weight:700; cursor:pointer;">Refresh Market</button>
+        <button id="marketPrevPage" type="button" disabled style="padding:0.5rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.35); background:#0f172a; color:#e2e8f0; cursor:pointer;">Prev History Page</button>
         <button id="marketNextPage" type="button" disabled style="padding:0.5rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.35); background:#0f172a; color:#e2e8f0; cursor:pointer;">Next History Page</button>
       </div>
       <p id="marketStatus" class="intel-status">Idle.</p>
@@ -103,10 +104,12 @@
         <div class="intel-card"><h3>fractional_tokens_total</h3><p id="metricTokensTotal">—</p></div>
         <div class="intel-card"><h3>active_listings_total</h3><p id="metricListingsTotal">—</p></div>
       </div>
+      <h3 style="margin-top:1rem;">Historical Trend Chart (real API observations)</h3>
+      <div id="marketChart" style="min-height:110px; background:#020617; border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:0.75rem; color:#94a3b8; font-size:0.85rem;">No observations loaded.</div>
       <h3 style="margin-top:1rem;">Market History</h3>
       <pre id="marketHistoryOutput" class="intel-pre"></pre>
       <h3 style="margin-top:1rem;">Market Changes</h3>
-      <pre id="marketChangesOutput" class="intel-pre"></pre>
+      <div id="marketChangesFeed" class="intel-pre" style="white-space:normal;"></div>
     </section>
 
     <section class="intel-card" style="margin-top: 1.25rem;" aria-labelledby="coverageHeading">
