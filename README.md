@@ -113,3 +113,8 @@ An additive Domain Intelligence Ledger design is prepared in the repository and 
 - Live domain research remains available through `/api/domain-intel` and `/api/domain-security`; the current browser Domain Watchlist stores caller-managed baselines locally.
 - The future design is shared/public storage and requires explicit user consent; it is not a private watchlist.
 - Per-domain Doma listing history and completed sales remain excluded until source terms are confirmed.
+
+
+### Market Pulse history reads
+
+The Market Pulse Worker maintains a bounded `history:index` key in the existing `PULSE_HISTORY` KV namespace. Normal daily history reads use KV `get()` operations, not quota-sensitive `KV.list()`. Mission report keys are indexed after submission; a one-time bounded backfill builds the index when the KV list quota allows it. If backfill is temporarily blocked, report APIs disclose partial history and apply a cooldown rather than returning a generic 502. Test with `node scripts/market-pulse-history-index-test.mjs`.

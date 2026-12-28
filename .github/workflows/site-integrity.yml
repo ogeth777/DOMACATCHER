@@ -52,6 +52,8 @@ jobs:
         run: node scripts/domain-intelligence-source-test.mjs
       - name: Validate Intelligence Ledger logic and evidence fixtures
         run: node scripts/intelligence-ledger-test.mjs
+      - name: Validate Market Pulse KV history/report indexes
+        run: node scripts/market-pulse-history-index-test.mjs
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
       - name: Check JavaScript syntax
@@ -69,6 +71,8 @@ jobs:
           node --check scripts/domain-intelligence-source-test.mjs
           node --check workers/market-pulse/worker.js
           node --check workers/market-pulse/ledger.js
+          node --check workers/market-pulse/history-index.js
+          node --check scripts/market-pulse-history-index-test.mjs
           node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/intelligence-ledger-test.mjs
           node --check scripts/intelligence-ledger-production-smoke.mjs

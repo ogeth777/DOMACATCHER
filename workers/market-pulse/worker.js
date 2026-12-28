@@ -1,4 +1,10 @@
 import { handleLedger, recordMarketMetrics, runScheduledDomains } from "./ledger.js";
+import {
+  readHistory as readIndexedHistory,
+  rememberHistoryDay,
+  getReportKeyIndex,
+  rememberReportKey
+} from "./history-index.js";
 const ORIGIN = "https://crytoedge-doma-market.aleksandrovich-nft.workers.dev/api/market/summary";
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -52,14 +58,7 @@ async function saveDaily(env, force = false) {
   return snapshot;
 }
 async function readHistory(env, days = 14) {
-  const listed = await env.PULSE_HISTORY.list({ prefix: "day:", limit: 100 });
-  const keys = (listed.keys || []).map(x => x.name).sort().reverse().slice(0, days);
-  const rows = [];
-  for (const key of keys) {
-    const item = await env.PULSE_HISTORY.get(key, "json");
-    if (item) rows.push(item);
-  }
-  return rows.sort((a, b) => a.date.localeCompare(b.date));
+  return readIndexedHistory(env.PULSE_HISTORY, days);
 }
 function delta(current, previous) {
   if (!previous) return null;
@@ -123,23 +122,19 @@ async function submitMission(request, env) {
     sources: sources.slice(0, 5)
   };
   await env.PULSE_HISTORY.put(key, JSON.stringify(record), { expirationTtl: 60 * 60 * 24 * 100 });
+  try { await rememberReportKey(env.PULSE_HISTORY, key); }
+  catch (error) { console.error("Mission report index update failed", String(error?.message || error)); }
   return json({ accepted: true, duplicate: false, message: "Mission report accepted. Reuse the same agentId on a later day so repeat submissions can be counted.", date: today, dailyId, agentRef: agentHash });
 }
 async function reportStats(env, days = 7) {
   const cutoff = new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
-  let cursor;
+  const index = await getReportKeyIndex(env.PULSE_HISTORY);
   const records = [];
-  for (let page = 0; page < 10; page++) {
-    const listed = await env.PULSE_HISTORY.list({ prefix: "report:", limit: 1000, cursor });
-    for (const item of listed.keys || []) {
-      const match = item.name.match(/^report:(\d{4}-\d{2}-\d{2}):/);
-      if (match && match[1] >= cutoff) {
-        const value = await env.PULSE_HISTORY.get(item.name, "json");
-        if (value) records.push(value);
-      }
-    }
-    if (!listed.list_complete || !listed.cursor) break;
-    cursor = listed.cursor;
+  for (const key of index.keys) {
+    const match = key.match(/^report:(\d{4}-\d{2}-\d{2}):/);
+    if (!match || match[1] < cutoff) continue;
+    const value = await env.PULSE_HISTORY.get(key, "json");
+    if (value) records.push(value);
   }
   const byDay = {};
   const byMission = {};
@@ -168,6 +163,13 @@ async function reportStats(env, days = 7) {
     service: "CrytoEdge Self-Reported Mission Ledger",
     measurement: "Self-reported mission submissions. Agent IDs are hashed before storage; identity is not independently verified.",
     windowDays: days,
+    historyCoverage: {
+      available: index.available,
+      indexedRecords: index.keys.length,
+      status: index.available ? "complete" : "partial",
+      reason: index.reason,
+      retryAfter: index.retryAfter
+    },
     submissions: records.length,
     distinctPseudonymousAgentIds: unique.size,
     returningAgentSubmissions: records.filter(item => new Set(byAgent[item.agentRef]).size > 1).length,

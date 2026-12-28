@@ -73,3 +73,8 @@ An additive Domain Intelligence Ledger has been designed and its isolated EU D1 
 - Reproducible schema files: `migrations/0003_intelligence_ledger.sql`, `0004_intelligence_ledger_receipts.sql`, `0005_intelligence_ledger_snapshot_evidence.sql`.
 - Doma per-domain listing lifecycle, seller history and completed sales are excluded pending confirmation of upstream source terms and redistribution rights.
 - The game leaderboard D1, Doma World D1 and Agent Activity D1 were not modified.
+
+
+### Market Pulse KV read-index optimisation
+
+The Market Pulse Worker source uses a bounded `history:index` in the existing `PULSE_HISTORY` KV namespace and avoids daily-quota-sensitive `KV.list()` calls during normal daily history reads. The first request bootstraps the last 100 possible daily keys using `get()`; missing dates remain missing. Mission reports use a separate indexed key list with a single bounded backfill and a cooldown if KV list quota is exhausted. Existing KV binding and `15 0 * * *` cron do not change.
