@@ -94,7 +94,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
       check: "nameservers_dns_vs_rdap",
       status: VERIFICATION_STATUS.UNAVAILABLE,
       sources: ["dns", "rdap"],
-      sources_independent: true,
+      sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
       dns_nameservers: [],
       rdap_nameservers: [],
       only_in_dns: [],
@@ -109,7 +110,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
       check: "nameservers_dns_vs_rdap",
       status: VERIFICATION_STATUS.INSUFFICIENT_DATA,
       sources: ["dns", "rdap"],
-      sources_independent: true,
+      sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
       dns_nameservers: dns ? extractDnsNameservers(dns).values : [],
       rdap_nameservers: rdap ? normalizeNameserverList(rdap.nameservers) : [],
       only_in_dns: [],
@@ -128,7 +130,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
       check: "nameservers_dns_vs_rdap",
       status: VERIFICATION_STATUS.INCOMPLETE,
       sources: ["dns", "rdap"],
-      sources_independent: true,
+      sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
       dns_nameservers: dnsNs.values,
       rdap_nameservers: rdapNs,
       only_in_dns: [],
@@ -144,7 +147,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
       check: "nameservers_dns_vs_rdap",
       status: VERIFICATION_STATUS.INSUFFICIENT_DATA,
       sources: ["dns", "rdap"],
-      sources_independent: true,
+      sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
       dns_nameservers: dnsNs.values,
       rdap_nameservers: rdapNs,
       only_in_dns: [],
@@ -170,7 +174,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
     check: "nameservers_dns_vs_rdap",
     status,
     sources: ["dns", "rdap"],
-    sources_independent: true,
+    sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
     dns_nameservers: dnsNs.values,
     rdap_nameservers: rdapNs,
     only_in_dns: onlyInDns,
@@ -184,7 +189,8 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
 export function compareDnssec(dns, rdap, options = {}) {
   const evidenceRefs = Array.isArray(options.evidenceRefs) ? options.evidenceRefs : [];
   const caveats = [
-    "DNSSEC validation depends on both the authoritative zone and resolver chain; a mismatch requires manual verification."
+    "DNS dnssecValidated (resolver validation of a specific answer) and RDAP dnssec (registry delegation-signed flag) measure different layers and are not directly equivalent.",
+    "DNS and RDAP share registry/registrar delegation authority and are not assumed to be fully independent."
   ];
   const dnsNs = dns ? extractDnsNameservers(dns) : { dnssecValidated: null };
   const dnsFlag = dnsNs.dnssecValidated;
@@ -195,32 +201,24 @@ export function compareDnssec(dns, rdap, options = {}) {
       check: "dnssec_dns_vs_rdap",
       status: VERIFICATION_STATUS.UNAVAILABLE,
       sources: ["dns", "rdap"],
-      sources_independent: true,
+      sources_independent: null,
+      independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
       dns_dnssec_validated: null,
       rdap_dnssec_signed: null,
       evidence_refs: evidenceRefs,
       caveats
     };
   }
-  if (dnsFlag === null || rdapFlag === null) {
-    return {
-      check: "dnssec_dns_vs_rdap",
-      status: VERIFICATION_STATUS.INSUFFICIENT_DATA,
-      sources: ["dns", "rdap"],
-      sources_independent: true,
-      dns_dnssec_validated: dnsFlag,
-      rdap_dnssec_signed: rdapFlag,
-      evidence_refs: evidenceRefs,
-      caveats
-    };
-  }
   return {
     check: "dnssec_dns_vs_rdap",
-    status: dnsFlag === rdapFlag ? VERIFICATION_STATUS.MATCH : VERIFICATION_STATUS.MISMATCH,
+    status: VERIFICATION_STATUS.INSUFFICIENT_DATA,
     sources: ["dns", "rdap"],
-    sources_independent: true,
+    sources_independent: null,
+    independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
     dns_dnssec_validated: dnsFlag,
     rdap_dnssec_signed: rdapFlag,
+    dns_establishes: dnsFlag === null ? null : "Whether the resolver validated the DNS response signature (AD flag).",
+    rdap_establishes: rdapFlag === null ? null : "Whether the registry RDAP record indicates delegation signing.",
     evidence_refs: evidenceRefs,
     caveats
   };

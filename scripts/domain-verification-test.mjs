@@ -118,9 +118,11 @@ assert.equal(compareDnsAndRdapNameservers(null, null).status, VERIFICATION_STATU
 assert.equal(compareDnsAndRdapNameservers(dnsMatch, null).status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
 assert.equal(compareDnsAndRdapNameservers(dnsMatch, rdapMatch, { paginationComplete: false }).status, VERIFICATION_STATUS.INCOMPLETE);
 
-assert.equal(compareDnssec(dnsMatch, rdapMatch).status, VERIFICATION_STATUS.MATCH);
-assert.equal(compareDnssec(dnsMatch, { dnssec: false }).status, VERIFICATION_STATUS.MISMATCH);
+assert.equal(compareDnssec(dnsMatch, rdapMatch).status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+assert.equal(compareDnssec(dnsMatch, { dnssec: false }).status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
 assert.equal(compareDnssec(null, null).status, VERIFICATION_STATUS.UNAVAILABLE);
+assert.equal(compareDnssec(dnsMatch, rdapMatch).sources_independent, null);
+assert.equal(compareDnsAndRdapNameservers(dnsMatch, rdapMatch).sources_independent, null);
 
 // 5. Doma vs RDAP independence & schema caveats
 const domaUnavail = compareDomaToRdap(null, rdapMatch);
@@ -139,7 +141,8 @@ const report = verifyDomain({
   evidenceRefs: ['obs_' + 'a'.repeat(40)]
 });
 assert.equal(report.domain, 'example.com');
-assert.equal(report.overall_status, VERIFICATION_STATUS.MATCH);
+assert.equal(report.overall_status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+assert.equal(report.checks.find((c) => c.check === 'nameservers_dns_vs_rdap').status, VERIFICATION_STATUS.MATCH);
 assert.equal(report.evidence_refs.length, 1);
 
 const incompleteReport = verifyDomain({
@@ -190,7 +193,8 @@ assert.equal(badDomainRes.isError, true);
 const verifyRes = await mockHandlers.intel_verify_domain({ domain: 'example.com' });
 assert.equal(verifyRes.isError, false);
 const parsedVerify = JSON.parse(verifyRes.content[0].text);
-assert.equal(parsedVerify.overall_status, VERIFICATION_STATUS.MATCH);
+assert.equal(parsedVerify.overall_status, VERIFICATION_STATUS.INSUFFICIENT_DATA);
+assert.equal(parsedVerify.checks.find((c) => c.check === 'nameservers_dns_vs_rdap').status, VERIFICATION_STATUS.MATCH);
 
 const badEvRes = await mockHandlers.intel_get_evidence({ id: 'invalid' });
 assert.equal(badEvRes.isError, true);
@@ -243,11 +247,11 @@ const skewedReport = verifyDomain({
 });
 assert.equal(skewedReport.overall_status, VERIFICATION_STATUS.INCOMPLETE);
 
-// Conflicting statuses: match + mismatch => mismatch
+// Conflicting statuses: NS mismatch => mismatch
 const conflictReport = verifyDomain({
   domain: 'example.com',
   dns: dnsMatch,
-  rdap: { ...rdapMatch, dnssec: false },
+  rdap: { nameservers: ['ns9.example.com'], dnssec: true },
   dnsObservedAt: '2026-01-01T12:00:00Z',
   rdapObservedAt: '2026-01-01T12:05:00Z'
 });
@@ -290,5 +294,18 @@ const unavailHandlers = createIntelligenceToolHandlers({
   })
 });
 assert.equal((await unavailHandlers.intel_verify_domain({ domain: 'example.com' })).isError, true);
+
+// Strict ISO 8601 validation (requires timezone, rejects invalid calendar dates)
+assert.equal(validateIsoTimestamp('2026-01-01T12:00:00'), null);
+assert.equal(validateIsoTimestamp('2026-02-30T00:00:00Z'), null);
+assert.equal(validateIsoTimestamp('2026-01-01T12:00:00+02:00'), '2026-01-01T10:00:00.000Z');
+assert.equal(validateIsoTimestamp('2026-01-01T12:00:00+25:00'), null);
+
+// All MCP handlers must treat HTTP 200 with status: 'unavailable' or 'error' as errors
+assert.equal((await unavailHandlers.intel_get_domain_current({ domain: 'example.com' })).isError, true);
+assert.equal((await unavailHandlers.intel_get_domain_history({ domain: 'example.com' })).isError, true);
+assert.equal((await unavailHandlers.intel_get_domain_changes({ domain: 'example.com', since: '2026-01-01T00:00:00Z' })).isError, true);
+assert.equal((await unavailHandlers.intel_get_evidence({ id: 'obs_' + 'd'.repeat(40) })).isError, true);
+assert.equal((await unavailHandlers.intel_research_domain({ domain: 'example.com' })).isError, true);
 
 console.log('Domain verification & Intelligence MCP unit tests passed.');

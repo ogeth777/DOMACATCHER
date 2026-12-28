@@ -89,9 +89,36 @@ export function normalizeMxData(value) {
   return `${priority} ${exchange}`;
 }
 
+const STRICT_ISO_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/;
+
 export function validateIsoTimestamp(value) {
   if (typeof value !== "string" || !value.trim()) return null;
   const trimmed = value.trim();
+  const match = STRICT_ISO_PATTERN.exec(trimmed);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+    return null;
+  }
+  // Verify the calendar date does not roll over (e.g. 2026-02-30 -> 2026-03-02).
+  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  if (match[9]) {
+    const offH = Number(match[10]);
+    const offM = Number(match[11]);
+    if (offH > 23 || offM > 59) return null;
+  }
   const ms = Date.parse(trimmed);
   if (!Number.isFinite(ms)) return null;
   return new Date(ms).toISOString();

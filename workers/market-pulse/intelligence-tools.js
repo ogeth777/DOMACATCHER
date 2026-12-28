@@ -49,6 +49,18 @@ async function defaultFetchJson(url, init = {}) {
   }
 }
 
+function isBadUpstream(res) {
+  return !res.ok || res.body?.status === 'unavailable' || res.body?.status === 'error';
+}
+
+function upstreamError(res, fallbackCode = 'upstream_error') {
+  return errorResult(
+    res.body?.error?.code || (res.body?.status === 'unavailable' ? 'ledger_unavailable' : fallbackCode),
+    res.body?.error?.message || `HTTP ${res.status}`,
+    res.status >= 500 || Boolean(res.body?.error?.retryable)
+  );
+}
+
 export function createIntelligenceToolHandlers(options = {}) {
   const origin = options.origin || DEFAULT_ORIGIN;
   const fetchJson = options.fetchJson || defaultFetchJson;
@@ -64,7 +76,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ domain: normalized, store: false, track: false })
         });
-        if (!res.ok) return errorResult('upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({
           tool: 'intel_get_domain_current',
           domain: normalized,
@@ -83,7 +95,7 @@ export function createIntelligenceToolHandlers(options = {}) {
       if (cursor) params.set('cursor', cursor);
       try {
         const res = await fetchJson(`${origin}/api/domain-ledger/history?${params.toString()}`);
-        if (!res.ok) return errorResult('upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({
           tool: 'intel_get_domain_history',
           ...res.body
@@ -101,7 +113,7 @@ export function createIntelligenceToolHandlers(options = {}) {
       if (cursor) params.set('cursor', cursor);
       try {
         const res = await fetchJson(`${origin}/api/domain-ledger/changes?${params.toString()}`);
-        if (!res.ok) return errorResult('upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({
           tool: 'intel_get_domain_changes',
           ...res.body
@@ -121,13 +133,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ domain: normalized, store: false, track: false })
         });
-        if (!res.ok || res.body?.status === 'unavailable') {
-          return errorResult(
-            res.body?.error?.code || 'ledger_unavailable',
-            res.body?.error?.message || `HTTP ${res.status}`,
-            res.status >= 500 || Boolean(res.body?.error?.retryable)
-          );
-        }
+        if (isBadUpstream(res)) return upstreamError(res, 'ledger_unavailable');
         const snapshot = res.body?.data?.snapshot || null;
         const securityAudit = res.body?.data?.securityAudit || null;
         const evidenceRefs = Array.isArray(res.body?.evidence) ? res.body.evidence.map((e) => e.id).filter(Boolean) : [];
@@ -159,7 +165,7 @@ export function createIntelligenceToolHandlers(options = {}) {
       }
       try {
         const res = await fetchJson(`${origin}/api/domain-ledger/evidence?id=${encodeURIComponent(id)}`);
-        if (!res.ok) return errorResult(res.body?.error?.code || 'upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({
           tool: 'intel_get_evidence',
           ...res.body
@@ -179,7 +185,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ domain: normalized, store: Boolean(store), track: false })
         });
-        if (!res.ok) return errorResult(res.body?.error?.code || 'upstream_error', res.body?.error?.message || `HTTP ${res.status}`, res.status >= 500);
+        if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({
           tool: 'intel_research_domain',
           ...res.body
