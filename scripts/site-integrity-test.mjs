@@ -135,10 +135,12 @@ for (const toolName of repositorySourceTools) {
 assert.ok(skill.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools') && llms.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools'), 'Public agent documentation must distinguish live production descriptor from repository source');
 
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 5);
+assert.equal(agentRoot.records.length, 6);
+assert.ok(agentRoot.records.some(record => record.id === 'domain-intelligence' && record.skill_md.endsWith('/skills/domain-intelligence/SKILL.md')), 'AgentRoot must discover the Domain Intelligence Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market-mcp' && record.endpoint.endsWith('/api/market-mcp')), 'AgentRoot must discover the separate Doma Market MCP');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market' && record.skill_md.endsWith('/market-skill.md')), 'AgentRoot must discover the Doma Market Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-security-audit' && record.skill_md.endsWith('/skills/domain-security-audit/SKILL.md')), 'AgentRoot must discover the Domain Security Audit Skill');
+assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-intelligence' && entry.url.endsWith('/skills/domain-intelligence/SKILL.md')), 'AI Catalog must discover the Domain Intelligence Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-security-audit' && entry.url.endsWith('/skills/domain-security-audit/SKILL.md')), 'AI Catalog must discover the Domain Security Audit Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-market' && entry.url.endsWith('/market-server-card.json')), 'AI Catalog must discover the separate Doma Market MCP');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:doma-market' && entry.url.endsWith('/market-skill.md')), 'AI Catalog must discover the Doma Market Skill');
