@@ -23,6 +23,12 @@ assert.ok(dbIndexesMigration.includes('agent_activity_mission_evidence_idx'), 'D
 assert.ok(dbIndexesMigration.includes('agent_mission_reports_agent_updated_idx'), 'D1 migration must index per-agent mission report history');
 assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).length, 4, 'D1 index migration must remain idempotent and contain exactly four indexes');
 const agent = await json('../agent.json');
+const agentWorkflows = await json('../agent-workflows.json');
+assert.equal(agentWorkflows.schemaVersion, '1.0.0', 'Agent workflow catalog schema must be versioned');
+assert.equal(agentWorkflows.recipes.length, 5, 'Agent workflow catalog must provide five task recipes');
+assert.equal(new Set(agentWorkflows.recipes.map(recipe => recipe.id)).size, agentWorkflows.recipes.length, 'Agent workflow recipe IDs must be unique');
+assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === 'cross-visit-domain-monitoring' && recipe.steps.some(step => step.tool === 'monitor_domain_changes')), 'Workflow catalog must document caller-retained domain monitoring');
+assert.ok(agentWorkflows.globalGuardrails.some(rule => rule.includes('HTTP 402')), 'Workflow catalog must preserve the D3 payment-gate stop rule');
 const marketMcpTools = await json('../docs/cloudflare/doma-market-mcp-tools.json');
 assert.equal(marketMcpTools.version, '1.1.0', 'Doma Market MCP tool manifest must match deployed version');
 assert.equal(marketMcpTools.endpoint, 'https://www.crytoedge.xyz/api/market-mcp');
@@ -71,6 +77,9 @@ const readme = await read('../README.md');
 assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent Skill must link to the live daily challenge endpoint');
 assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
 const sitemap = await read('../sitemap.xml');
+assert.ok(sitemap.includes('https://www.crytoedge.xyz/agent-workflows.json'), 'Public sitemap must include the agent workflow catalog');
+assert.ok(agentHub.includes('/agent-workflows.json'), 'Agent Hub must link the machine-readable workflow catalog');
+assert.equal(agent.machine_readable_resources.agent_workflows, 'https://www.crytoedge.xyz/agent-workflows.json', 'Agent manifest must advertise workflow recipes');
 
 for (const id of ['gameCanvas','startBtn','leaderboardScreen','leaderboardList','gameMenuScreen']) {
   assert.ok(index.includes('id="' + id + '"'), 'Homepage must retain game element ' + id);
