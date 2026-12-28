@@ -144,3 +144,6 @@ assert.ok(robots.includes('User-agent: Claude-User\nAllow: /'), 'Claude user-ini
 assert.ok(robots.includes('User-agent: ChatGPT-User\nAllow: /'), 'ChatGPT user-initiated retrieval must remain allowed');
 assert.ok(robots.includes('User-agent: Googlebot\nAllow: /'), 'Googlebot may index public pages; D3 determines whether it counts as a verified visit');
 assert.ok(robots.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml'), 'Agent crawler sitemap must remain discoverable');
+assert.ok(robots.includes('User-agent: GPTBot\nAllow: /'), 'OpenAI training crawler must be explicitly permitted for D3 classification');
+assert.ok(robots.includes('User-agent: Google-Extended\nAllow: /'), 'Google-Extended training crawler must be explicitly permitted');
+assert.equal((robots.match(/User-agent: ClaudeBot/g) || []).length, 1, 'ClaudeBot robots policy must be declared exactly once');
