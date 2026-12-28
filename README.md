@@ -10,7 +10,7 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 - Weekly Doma report: https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
 - Rolling 30-day Doma report: https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
 - Market Pulse Worker source snapshot: `docs/cloudflare/market-pulse-worker.js`
-- Doma Market MCP tool manifest: https://www.crytoedge.xyz/market-mcp-tools.json
+- Doma Market MCP tool manifest: https://www.crytoedge.xyz/doma-market-mcp-tools.json
 - Doma Market MCP health check: https://www.crytoedge.xyz/api/market-mcp-health
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html

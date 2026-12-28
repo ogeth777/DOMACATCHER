@@ -34,7 +34,7 @@ const checks = [
   ["/api/agent-challenge", "application/json"],
   ["/doma-intelligence.html", "text/html"],
   ["/doma-intelligence.js", "javascript"],
-  ["/market-mcp-tools.json", "application/json"],
+  ["/doma-market-mcp-tools.json", "application/json"],
   ["/api/market-mcp-health", "application/json"]
 ];
 
@@ -196,7 +196,7 @@ for (const [path, key] of marketPaths) {
   marketData[key] = parseJson(path, response.body);
   console.log("HTTP " + response.response.status + " " + path);
 }
-const marketMcpManifest = parseJson("/market-mcp-tools.json", result.get("/market-mcp-tools.json").body);
+const marketMcpManifest = parseJson("/doma-market-mcp-tools.json", result.get("/doma-market-mcp-tools.json").body);
 if (marketMcpManifest.version !== "1.1.0" || marketMcpManifest.read_only !== true || marketMcpManifest.tools?.length !== 9) throw new Error("Doma Market MCP manifest is missing the current read-only tool inventory");
 const mcpHealth = parseJson("/api/market-mcp-health", result.get("/api/market-mcp-health").body);
 if (mcpHealth.server?.version !== "1.1.0" || mcpHealth.intelligenceHealth?.status !== "healthy") throw new Error("Doma Market MCP health endpoint reports an unhealthy upstream or outdated server version");
