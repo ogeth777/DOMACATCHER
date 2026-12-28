@@ -18,6 +18,10 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - Verify a connection by listing tools and calling a harmless read-only discovery tool. For DOMA CATCHER, start with `get_game_overview` or `get_agent_resources`; for Doma Market, start with `intelligence.health.v1` or the live tool-list. Do not report a client as connected until its own UI confirms the connection and a read-only tool call succeeds.
 - Important: MCP access is subject to D3 policy and may return HTTP 402/payment handoff. Stop and ask the human if that happens. Never pay, sign, or follow a payment URL automatically. A visible server listing is not proof of a successful client connection or agent usage.
 
+## Connect AI agents
+- Verified setup guide for ChatGPT, Claude, Cursor and other remote MCP clients: https://www.crytoedge.xyz/docs/connect-ai-agents.md
+- The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
+
 ## Agent discovery
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
 - Agent Activity measurement definitions: https://www.crytoedge.xyz/agent-activity.json
