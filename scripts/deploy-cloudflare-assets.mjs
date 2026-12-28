@@ -87,6 +87,7 @@ async function buildAssets() {
     "privacy.html",
     "terms.html",
     "help.html",
+    "support.html",
     "skills/vet-tokenized-domain/SKILL.md",
     "skills/weekly-doma-changes/SKILL.md",
     "skills/check-dns-drift/SKILL.md",

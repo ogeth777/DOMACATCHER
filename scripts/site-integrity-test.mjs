@@ -11,6 +11,7 @@ const intelligenceLanding = await read('../intelligence.html');
 const privacyPage = await read('../privacy.html');
 const termsPage = await read('../terms.html');
 const supportPage = await read('../help.html');
+const supportAlias = await read('../support.html');
 const vetSkill = await read('../skills/vet-tokenized-domain/SKILL.md');
 const weeklySkill = await read('../skills/weekly-doma-changes/SKILL.md');
 const driftSkill = await read('../skills/check-dns-drift/SKILL.md');
@@ -271,6 +272,7 @@ for (const marker of ['See what changed.','/api/domain-ledger/research','Not liv
 for (const marker of ['not enabled in Production','schema only','Market Pulse','local storage']) assert.ok(privacyPage.includes(marker), 'Privacy policy missing ' + marker);
 assert.ok(termsPage.includes('Terms and service limitations') && termsPage.includes('HTTP 402') && termsPage.includes('not been enabled in Production'), 'Terms page missing staging or safety terms');
 assert.ok(supportPage.includes('GitHub Issue') && supportPage.includes('Doma Market MCP health'), 'Support page missing operational help');
+assert.ok(supportAlias.includes('rel="canonical" href="https://www.crytoedge.xyz/help.html"') && supportAlias.includes('http-equiv="refresh"') && supportAlias.includes('content="0;url=/help.html"'), 'Legacy /support.html must redirect to the canonical /help.html support page');
 for (const [skill, name] of [[vetSkill,'vet-tokenized-domain'],[weeklySkill,'weekly-doma-changes'],[driftSkill,'check-dns-drift']]) {
   assert.ok(skill.includes('name: ' + name), 'Skill frontmatter name mismatch: ' + name);
   assert.ok(skill.includes('HTTP 402'), 'Skill must include a 402 stop condition: ' + name);
