@@ -6,6 +6,9 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 
 - Live game: https://www.crytoedge.xyz/
 - Doma Market Intelligence: https://www.crytoedge.xyz/doma-intelligence.html
+- Daily Doma report: https://www.crytoedge.xyz/api/pulse-daily-report?days=2
+- Weekly Doma report: https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
+- Rolling 30-day Doma report: https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt

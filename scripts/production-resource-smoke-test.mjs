@@ -57,7 +57,7 @@ const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
 const intelligencePage = result.get("/doma-intelligence.html").body;
 const intelligenceScript = result.get("/doma-intelligence.js").body;
-for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day comparison", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
+for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day market report", "Rolling 30-day research report", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
 for (const endpoint of ["/api/pulse", "/api/pulse-history?days=7", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
 for (const [path, body, markers] of [
   ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
@@ -257,6 +257,22 @@ if (reportStats.service !== "CrytoEdge Self-Reported Mission Ledger" ||
     !Number.isFinite(reportStats.distinctPseudonymousAgentIds)) throw new Error("/api/pulse-report stats returned an invalid success response");
 console.log("HTTP 200 /api/pulse-report aggregate stats verified");
 
+for (const [path, days, type] of [
+  ["/api/pulse-daily-report?days=2", 1, "daily"],
+  ["/api/pulse-weekly-report?days=7", 7, "weekly"],
+  ["/api/pulse-monthly-report?days=30", 30, "rolling_30_day"]
+]) {
+  const response = await get(path, "application/json");
+  const report = parseJson(path, response.body);
+  if (report.service !== "CrytoEdge Doma Market Intelligence" || report.reportType !== type ||
+      report.period?.days !== days || !report.source?.url || !report.source?.capturedAt ||
+      !Number.isFinite(Date.parse(report.generatedAt)) ||
+      !Number.isFinite(report.coverage?.availableDays) ||
+      !Number.isFinite(report.coverage?.expectedDays) || !Array.isArray(report.missingDates)) {
+    throw new Error(path + " returned an invalid provenance or coverage-aware report");
+  }
+  console.log("HTTP 200 " + path + " · " + report.status);
+}
 const knowledge = marketData.knowledge;
 if (knowledge.ok !== true || !Array.isArray(knowledge.articles) ||
     !Number.isFinite(knowledge.totalArticles)) {

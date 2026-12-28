@@ -95,3 +95,15 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - OpenAPI: https://www.crytoedge.xyz/openapi.json
 - AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
 - AgentRoot: https://www.crytoedge.xyz/.well-known/agentroot.json
+
+
+## Doma Market Intelligence Reports
+- Dashboard: https://www.crytoedge.xyz/doma-intelligence.html
+- Current source-backed snapshot: GET https://www.crytoedge.xyz/api/pulse
+- Daily report: GET https://www.crytoedge.xyz/api/pulse-daily-report?days=2
+- Weekly report: GET https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
+- Rolling 30-day report: GET https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
+- Daily history: GET https://www.crytoedge.xyz/api/pulse-history?days=30
+- Snapshot capture schedule: daily at 00:15 UTC. The first successful capture establishes the history baseline; missing days are returned explicitly and are never backfilled with invented values.
+- Each snapshot records its capture timestamp and upstream source timestamp when supplied. If the upstream timestamp is absent, source freshness is unknown rather than assumed.
+- Reports are read-only summaries of Doma registry, fractional-token and marketplace-listing totals. They are not ownership, transaction, investment or legal-status attestations.
