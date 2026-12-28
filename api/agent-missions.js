@@ -1,8 +1,12 @@
 import { readFile } from 'node:fs/promises';
 
-export async function getAgentMissions() {
+export async function getAgentChallenge() {
   const source = await readFile(new URL('../agent-challenge.json', import.meta.url), 'utf8');
-  const challenge = JSON.parse(source);
+  return JSON.parse(source);
+}
+
+export async function getAgentMissions() {
+  const challenge = await getAgentChallenge();
   const rotation = challenge.dailyRotation || {};
   const missions = Array.isArray(rotation.dailyTasks) ? rotation.dailyTasks : [];
   return {
