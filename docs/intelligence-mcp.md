@@ -27,6 +27,20 @@ This specialized read-only MCP endpoint complements the existing `/api/mcp` endp
 - Different nameservers are **not** proof of malicious activity.
 - Empty results are never declared complete unless pagination completeness is verified.
 
+## Client Configuration Example (Claude Desktop / MCP Clients)
+
+```json
+{
+  "mcpServers": {
+    "crytoedge-intelligence": {
+      "url": "https://www.crytoedge.xyz/api/intelligence-mcp"
+    }
+  }
+}
+```
+
+Note: The Intelligence Ledger routes and `/api/intelligence-mcp` endpoint are implemented in PR #19 and require `INTEL_DB` and `ENABLE_INTELLIGENCE_LEDGER` to be enabled in Production before serving live stored history.
+
 ## Blocked / Pending External Contracts
 
 - **Doma MCP field-level verification (`doma_vs_rdap`)**: No Doma MCP schema or field names are invented in this repository. Deeper comparison requires verifiable Doma MCP tool contracts or real response fixtures.
