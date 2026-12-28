@@ -3,6 +3,16 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac } from 'node:crypto';
+import { getAgentMissions } from './agent-missions.js';
+import { listKnowledgeCategories, searchKnowledge, getKnowledgeArticle } from './knowledge-vault.js';
+import {
+    DNS_RECORD_TYPES,
+    lookupDomainDns,
+    lookupDomainRdap,
+    getDomainSnapshot,
+    auditDomainDnsSecurity
+} from '../docs/cloudflare/domain-intelligence-source/domain-intelligence.js';
+import { monitorDomainChanges } from '../docs/cloudflare/domain-intelligence-source/domain-watchlist.js';
 import { getPublicDomainCatalog, searchPublicDomainCatalog, getPublicDomainCatalogSummary } from '../domain-catalog.js';
 
 const GAME_OVERVIEW = {
@@ -367,6 +377,127 @@ function buildServer() {
 
 
     
+
+
+    const dnsRecordType = z.enum([...DNS_RECORD_TYPES]);
+    const knowledgeCategory = z.enum([
+        'all',
+        'ai-agent-systems',
+        'web-apis-data',
+        'domains-and-infrastructure',
+        'web3-fundamentals',
+        'security-and-privacy',
+        'cloud-and-devtools'
+    ]);
+
+    server.registerTool(
+        'get_agent_missions',
+        {
+            title: 'Get DOMA CATCHER agent missions',
+            description: 'Return the catalog of distinct UTC-rotating mission IDs, objectives and expected evidence. Use to choose a research or gameplay task; report only genuine observed work.',
+            inputSchema: z.object({})
+        },
+        async () => { await trackMcpTool('get_agent_missions'); return textResult(await getAgentMissions()); }
+    );
+
+    server.registerTool(
+        'list_knowledge_categories',
+        {
+            title: 'List Agent Knowledge Vault topics',
+            description: 'List Knowledge Vault categories, article counts and descriptions.',
+            inputSchema: z.object({})
+        },
+        async () => { await trackMcpTool('list_knowledge_categories'); return textResult(listKnowledgeCategories()); }
+    );
+
+    server.registerTool(
+        'search_knowledge',
+        {
+            title: 'Search Agent Knowledge Vault',
+            description: 'Search source-linked educational articles by keyword and category. Returns summaries and canonical links; use get_knowledge_article for the full article.',
+            inputSchema: z.object({
+                query: z.string().trim().max(120).optional(),
+                category: knowledgeCategory.optional(),
+                limit: z.number().int().min(1).max(20).optional()
+            })
+        },
+        async (args) => { await trackMcpTool('search_knowledge'); return textResult(await searchKnowledge({
+            query: args.query || '',
+            category: args.category || 'all',
+            limit: args.limit || 10
+        })); }
+    );
+
+    server.registerTool(
+        'get_knowledge_article',
+        {
+            title: 'Read an Agent Knowledge Vault article',
+            description: 'Retrieve a complete Knowledge Vault article by ID, including sections, freshness notes and source URLs.',
+            inputSchema: z.object({ id: z.string().trim().min(1).max(80) })
+        },
+        async (args) => { await trackMcpTool('get_knowledge_article'); return textResult(await getKnowledgeArticle(args.id)); }
+    );
+
+    server.registerTool(
+        'lookup_domain_dns',
+        {
+            title: 'Look up public DNS records',
+            description: 'Query public DNS-over-HTTPS for a domain. Read-only and limited to five record types per call. This does not establish ownership or safety.',
+            inputSchema: z.object({
+                domain: z.string().trim().min(1).max(253),
+                recordTypes: z.array(dnsRecordType).min(1).max(5).optional()
+            })
+        },
+        async (args) => { await trackMcpTool('lookup_domain_dns'); return textResult(await lookupDomainDns(args.domain, args.recordTypes)); }
+    );
+
+    server.registerTool(
+        'lookup_domain_rdap',
+        {
+            title: 'Look up domain RDAP registration data',
+            description: 'Use the IANA RDAP bootstrap to query public registration metadata. Contact details are omitted; RDAP is not proof of legal ownership.',
+            inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+        },
+        async (args) => { await trackMcpTool('lookup_domain_rdap'); return textResult(await lookupDomainRdap(args.domain)); }
+    );
+
+    server.registerTool(
+        'get_domain_snapshot',
+        {
+            title: 'Get a domain DNS and RDAP snapshot',
+            description: 'Combine public DNS answers and IANA-bootstrapped RDAP registration metadata into one read-only domain research snapshot.',
+            inputSchema: z.object({
+                domain: z.string().trim().min(1).max(253),
+                recordTypes: z.array(dnsRecordType).min(1).max(5).optional()
+            })
+        },
+        async (args) => { await trackMcpTool('get_domain_snapshot'); return textResult(await getDomainSnapshot(args.domain, args.recordTypes)); }
+    );
+
+    server.registerTool(
+        'audit_domain_dns_security',
+        {
+            title: 'Audit public DNS security records',
+            description: 'Read-only evidence review of MX, SPF, DMARC, CAA, DNSSEC-related DS, MTA-STS and SMTP TLS reporting records. Not a security guarantee.',
+            inputSchema: z.object({ domain: z.string().trim().min(1).max(253) })
+        },
+        async (args) => { await trackMcpTool('audit_domain_dns_security'); return textResult(await auditDomainDnsSecurity(args.domain)); }
+    );
+
+    server.registerTool(
+        'monitor_domain_changes',
+        {
+            title: 'Monitor selected domains for changes',
+            description: 'Compare current public DNS and RDAP evidence with a caller-supplied previous baseline. The caller retains baselineForNextRun; this service does not store private watchlists or run background polling.',
+            inputSchema: z.object({
+                domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5),
+                baseline: z.array(z.unknown()).optional(),
+                recordTypes: z.array(dnsRecordType).min(1).max(5).optional(),
+                includeSecurityAudit: z.boolean().optional()
+            })
+        },
+        async (args) => { await trackMcpTool('monitor_domain_changes'); return textResult(await monitorDomainChanges(args)); }
+    );
 
     return server;
 }
