@@ -22,6 +22,10 @@ User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/analytics
 
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/analytics
+
 User-agent: Claude-User
 Allow: /
 Disallow: /api/analytics
