@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { handleLedger, persistResearch } from '../workers/market-pulse/ledger.js';
+import { handleLedger, persistResearch, recordMarketMetrics } from '../workers/market-pulse/ledger.js';
 import { createIntelligenceToolHandlers } from '../workers/market-pulse/intelligence-tools.js';
 
 function createLocalD1() {
@@ -232,6 +232,29 @@ const secOnly = await persistResearch(db, {
 assert.equal(secOnly.coverage.sources.dns, false);
 assert.equal(secOnly.coverage.sources.rdap, false);
 assert.equal(secOnly.coverage.sources.dns_security, true);
+
+// Doma aggregate market metrics: mainnet/testnet separation + change detection
+await recordMarketMetrics({ INTEL_DB: db }, {
+  capturedAt: '2026-01-01T10:00:00Z',
+  domains: { totalCount: 1000 },
+  tokens: { totalCount: 40 },
+  listings: { totalCount: 250 }
+}, { network: 'mainnet' });
+await recordMarketMetrics({ INTEL_DB: db }, {
+  capturedAt: '2026-01-01T11:00:00Z',
+  domains: { totalCount: 1050 },
+  tokens: { totalCount: 40 },
+  listings: { totalCount: 250 }
+}, { network: 'mainnet' });
+await recordMarketMetrics({ INTEL_DB: db }, {
+  capturedAt: '2026-01-01T11:00:00Z',
+  domains: { totalCount: 12 },
+  tokens: { totalCount: 3 },
+  listings: { totalCount: 5 }
+}, { network: 'testnet' });
+
+const marketEvents = db.sqlite.prepare("SELECT facet FROM intel_change_events WHERE facet LIKE 'market:%'").all();
+assert.deepEqual(marketEvents.map((e) => e.facet), ['market:mainnet:domains_total']);
 
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');

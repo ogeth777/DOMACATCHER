@@ -790,20 +790,32 @@ async function cleanup(db) {
   await run(db, "DELETE FROM intel_daily_limits WHERE day<date('now','-90 day')");
 }
 
-export async function recordMarketMetrics(env, snapshot) {
+export async function recordMarketMetrics(env, snapshot, options = {}) {
   if (!env.INTEL_DB || !snapshot?.domains || !snapshot?.tokens || !snapshot?.listings) return;
-  const at = snapshot.capturedAt || nowIso();
-  const entityId = "market_" + (await sha256("crytoedge:doma-market:aggregate")).slice(0, 32);
+  const network = String(options.network || snapshot.network || "mainnet").trim().toLowerCase() === "testnet"
+    ? "testnet"
+    : "mainnet";
+  const at = validateIsoTimestamp(snapshot.capturedAt) || nowIso();
+  const sourceUpdatedAt = validateIsoTimestamp(snapshot.sourceUpdatedAt) || null;
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entityId = "market_" + (await sha256(`crytoedge:doma-market:${network}:aggregate`)).slice(0, 32);
   await run(env.INTEL_DB,
-    "INSERT INTO intel_entities(id,kind,canonical_key,display_name,first_seen_at,last_seen_at) VALUES(?,'market_metric','market:doma:aggregate','Doma aggregate market metrics',?,?) ON CONFLICT(canonical_key) DO UPDATE SET last_seen_at=excluded.last_seen_at,updated_at=CURRENT_TIMESTAMP",
-    entityId, at, at);
-  const entity = await first(env.INTEL_DB, "SELECT id FROM intel_entities WHERE canonical_key='market:doma:aggregate'");
+    "INSERT INTO intel_entities(id,kind,canonical_key,display_name,first_seen_at,last_seen_at) VALUES(?,'market_metric',?,?,?,?) ON CONFLICT(canonical_key) DO UPDATE SET last_seen_at=excluded.last_seen_at,updated_at=CURRENT_TIMESTAMP",
+    entityId, canonicalKey, `Doma ${network} aggregate market metrics`, at, at);
+  const entity = await first(env.INTEL_DB, "SELECT id FROM intel_entities WHERE canonical_key=?", canonicalKey);
   for (const [metric, value] of [
     ["domains_total", snapshot.domains.totalCount],
     ["fractional_tokens_total", snapshot.tokens.totalCount],
     ["active_listings_total", snapshot.listings.totalCount]
   ]) {
-    const facet = { source: "doma_market", facet: "market:" + metric, sourceUpdatedAt: snapshot.sourceUpdatedAt || null, payload: { value: Number(value) } };
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) continue;
+    const facet = {
+      source: "doma_market",
+      facet: `market:${network}:${metric}`,
+      sourceUpdatedAt,
+      payload: { network, value: numeric }
+    };
     await saveObservation(env.INTEL_DB, entity.id, facet, at);
   }
 }
