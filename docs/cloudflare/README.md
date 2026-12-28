@@ -47,7 +47,7 @@ Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads curren
 ## MCP source/runtime inventory parity
 
 - DOMA CATCHER MCP: `/api/mcp` exposes 18 read-only tools covering game resources, UTC mission discovery, the Knowledge Vault and Domain Intelligence.
-- The source-controlled Node handler at `api/mcp.js` now registers the same 18 tool names as the Production Cloudflare Worker. Its Knowledge Vault helpers read the published `knowledge/*.html` articles; its Domain Intelligence handlers reuse the reviewed DNS/RDAP and stateless watchlist modules under this directory.
+- The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools. It is not the source bundle running in the Production Cloudflare Worker; do not deploy it over the Worker. Production runtime inventory is documented in `mcp-tools.json` and confirmed by live `tools/list`.
 - Doma Market MCP is a separate Worker and endpoint, `/api/market-mcp`, with nine additional read-only tools (three live registry/token/listing queries and six Market Pulse intelligence tools).
-- Therefore the product exposes 27 tools across two independent MCP endpoints; the 18-tool DOMA CATCHER manifest must not be conflated with the separate 9-tool Doma Market manifest.
+- Therefore the product exposes 27 tools across two independent MCP endpoints; the 18-tool DOMA CATCHER Production manifest must not be conflated with the legacy nine-tool Node handler or the separate nine-tool Doma Market manifest.
 - `mcp-tools.json` is the 18-tool DOMA CATCHER inventory. `doma-market-mcp-tools.json` is the 9-tool Doma Market inventory. Live `tools/list` responses remain authoritative.
