@@ -91,5 +91,5 @@ export function createIntelligenceMcpServer(options = {}) {
   return server;
 }
 
-const handler = toNodeHandler(createMcpHandler(createIntelligenceMcpServer()));
+const handler = toNodeHandler(createMcpHandler(() => createIntelligenceMcpServer()));
 export default handler;
