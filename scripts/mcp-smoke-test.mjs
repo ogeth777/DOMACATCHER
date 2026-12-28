@@ -81,6 +81,83 @@ if (quickResult?.isError || quick?.mcpEndpoint !== endpoint ||
     quick?.stateEvent !== 'domacatcher:statechange' || !quick?.methods?.includes('moveTo')) {
   throw new Error('Agent quickstart contract failed');
 }
+function parseToolPayload(result, label) {
+  if (result?.isError) throw new Error(label + ' returned a tool error');
+  const text = (result?.content || []).find(item => item.type === 'text')?.text;
+  if (!text) throw new Error(label + ' returned no text payload');
+  try { return JSON.parse(text); }
+  catch (error) { throw new Error(label + ' returned invalid JSON: ' + error.message); }
+}
+
+const missionsResult = await rpc('tools/call', 7, { name: 'get_agent_missions', arguments: {} });
+const missions = parseToolPayload(missionsResult, 'get_agent_missions');
+if (!Array.isArray(missions.missions) || missions.missionCount < 7 || missions.timezone !== 'UTC') {
+  throw new Error('Agent mission catalog is missing the current UTC rotation');
+}
+const categoriesResult = await rpc('tools/call', 8, { name: 'list_knowledge_categories', arguments: {} });
+const categories = parseToolPayload(categoriesResult, 'list_knowledge_categories');
+if (!Array.isArray(categories.categories) || categories.totalArticles < 10) {
+  throw new Error('Knowledge Vault category inventory is invalid');
+}
+const searchResultKnowledge = await rpc('tools/call', 9, {
+  name: 'search_knowledge',
+  arguments: { query: 'MCP', category: 'ai-agent-systems', limit: 3 }
+});
+const knowledgeSearch = parseToolPayload(searchResultKnowledge, 'search_knowledge');
+if (!Array.isArray(knowledgeSearch.articles) || !knowledgeSearch.articles.length) {
+  throw new Error('Knowledge Vault search returned no matching MCP articles');
+}
+const articleResult = await rpc('tools/call', 10, {
+  name: 'get_knowledge_article',
+  arguments: { id: 'mcp-discovery-and-tool-contracts' }
+});
+const article = parseToolPayload(articleResult, 'get_knowledge_article');
+if (article.id !== 'mcp-discovery-and-tool-contracts' || !article.content || !Array.isArray(article.sourceUrls)) {
+  throw new Error('Knowledge Vault article retrieval is invalid');
+}
+const dnsResult = await rpc('tools/call', 11, {
+  name: 'lookup_domain_dns',
+  arguments: { domain: 'example.com', recordTypes: ['A'] }
+});
+const dns = parseToolPayload(dnsResult, 'lookup_domain_dns');
+if (dns.domain !== 'example.com' || !Array.isArray(dns.recordSets) || dns.recordSets[0]?.type !== 'A') {
+  throw new Error('Public DNS lookup returned an invalid evidence structure');
+}
+const rdapResult = await rpc('tools/call', 12, {
+  name: 'lookup_domain_rdap',
+  arguments: { domain: 'example.com' }
+});
+const rdap = parseToolPayload(rdapResult, 'lookup_domain_rdap');
+if (rdap.domain !== 'example.com' || typeof rdap.found !== 'boolean') {
+  throw new Error('Public RDAP lookup returned an invalid evidence structure');
+}
+const snapshotResult = await rpc('tools/call', 13, {
+  name: 'get_domain_snapshot',
+  arguments: { domain: 'example.com', recordTypes: ['A'] }
+});
+const snapshot = parseToolPayload(snapshotResult, 'get_domain_snapshot');
+if (snapshot.domain !== 'example.com' || !snapshot.dns?.recordSets || !snapshot.rdap) {
+  throw new Error('Combined DNS/RDAP snapshot is invalid');
+}
+const auditResult = await rpc('tools/call', 14, {
+  name: 'audit_domain_dns_security',
+  arguments: { domain: 'example.com' }
+});
+const audit = parseToolPayload(auditResult, 'audit_domain_dns_security');
+if (audit.domain !== 'example.com' || !Array.isArray(audit.findings) || !audit.evidence) {
+  throw new Error('DNS security evidence audit is invalid');
+}
+const monitorResult = await rpc('tools/call', 15, {
+  name: 'monitor_domain_changes',
+  arguments: { domains: ['example.com'], baseline: [] }
+});
+const monitor = parseToolPayload(monitorResult, 'monitor_domain_changes');
+if (monitor.mode !== 'stateless_repeat_monitoring' || !Array.isArray(monitor.results) ||
+    !Array.isArray(monitor.baselineForNextRun)) {
+  throw new Error('Stateless domain monitoring did not return a reusable baseline');
+}
+console.log('Production mission, Knowledge Vault and Domain Intelligence tools passed read-only smoke checks');
+
 console.log(JSON.stringify({
   server: initialized.serverInfo,
   toolCount: names.length,
