@@ -128,5 +128,11 @@ export function createIntelligenceMcpServer(options = {}) {
   return server;
 }
 
-const handler = toNodeHandler(createMcpHandler(() => createIntelligenceMcpServer()));
+const handler = toNodeHandler(createMcpHandler(() => createIntelligenceMcpServer({
+  origin: process.env.INTELLIGENCE_ORIGIN || undefined,
+  analyticsEndpoint: process.env.INTELLIGENCE_ANALYTICS_ENDPOINT || undefined,
+  analyticsHeaders: process.env.INTELLIGENCE_ANALYTICS_TOKEN
+    ? { authorization: `Bearer ${process.env.INTELLIGENCE_ANALYTICS_TOKEN}` }
+    : undefined
+})));
 export default handler;

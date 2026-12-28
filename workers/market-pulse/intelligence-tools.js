@@ -70,6 +70,7 @@ export function createIntelligenceToolHandlers(options = {}) {
   const fetchJson = options.fetchJson || defaultFetchJson;
   const analyticsEndpoint = options.analyticsEndpoint || null;
   const analyticsFetch = options.analyticsFetch || undefined;
+  const analyticsHeaders = options.analyticsHeaders || undefined;
   const onEvent = typeof options.onEvent === 'function' ? options.onEvent : null;
 
   const rawHandlers = {
@@ -278,7 +279,8 @@ export function createIntelligenceToolHandlers(options = {}) {
         if (analyticsEndpoint) {
           await emitIntelligenceEvent(payload, {
             endpoint: analyticsEndpoint,
-            fetchImpl: analyticsFetch
+            fetchImpl: analyticsFetch,
+            headers: analyticsHeaders
           });
         }
       } catch {}
