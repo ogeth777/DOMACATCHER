@@ -135,7 +135,8 @@ for (const toolName of repositorySourceTools) {
 assert.ok(skill.includes('Production GET descriptor reports version 1.6.0 and 18 advertised read-only tools') && llms.includes('Production v1.6.0 exposes 18 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
 
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 6);
+assert.equal(agentRoot.records.length, 7, 'AgentRoot must include all six agent resources plus the AI connection guide');
+assert.ok(agentRoot.records.some(record => record.id === 'connect-ai-agents' && record.url.endsWith('/docs/connect-ai-agents.md')), 'AgentRoot must discover the ChatGPT, Claude and MCP connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-intelligence' && record.skill_md.endsWith('/skills/domain-intelligence/SKILL.md')), 'AgentRoot must discover the Domain Intelligence Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market-mcp' && record.endpoint.endsWith('/api/market-mcp')), 'AgentRoot must discover the separate Doma Market MCP');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market' && record.skill_md.endsWith('/market-skill.md')), 'AgentRoot must discover the Doma Market Skill');
