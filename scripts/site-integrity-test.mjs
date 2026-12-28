@@ -195,6 +195,6 @@ assert.ok(domainIntelligenceSkill.includes('baselineForNextRun') && domainIntell
 assert.ok(agentRootDiscovery.records.some(record => record.id === 'domain-intelligence'), 'AgentRoot must publish Domain Intelligence skill');
 assert.ok(aiCatalogDiscovery.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-intelligence'), 'AI Catalog must publish Domain Intelligence skill');
 assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md'), 'Agent sitemap must discover Domain Intelligence skill');
-assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/domain-intelligence.html'), 'Agent sitemap must discover Domain Intelligence Lab');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/domain-watchlist.html'), 'Agent sitemap must discover Domain Watchlist');
 assert.ok(agentLlms.includes('https://www.crytoedge.xyz/domain-api.json') && agentLlms.includes('https://www.crytoedge.xyz/openapi.json'), 'llms.txt must advertise both domain API contracts');
 console.log('Domain Intelligence contracts, AgentRoot, AI Catalog, sitemap and skill integrity verified');

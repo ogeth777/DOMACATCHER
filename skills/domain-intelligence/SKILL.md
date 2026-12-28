@@ -9,7 +9,7 @@ license: Proprietary
 Use this skill for read-only domain infrastructure research: public DNS, registry RDAP metadata, DNS email-security evidence and repeat-visit change detection.
 
 ## Production resources
-- Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - DNS/RDAP API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
 - DNS security API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html

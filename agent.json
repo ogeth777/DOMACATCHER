@@ -84,10 +84,10 @@
     "doma_weekly_report": "https://www.crytoedge.xyz/api/pulse-weekly-report?days=7",
     "doma_rolling_30_day_report": "https://www.crytoedge.xyz/api/pulse-monthly-report?days=30",
     "doma_market_history": "https://www.crytoedge.xyz/api/pulse-history?days=30",
-    "domain_intelligence_lab": "https://www.crytoedge.xyz/domain-intelligence.html",
     "domain_intelligence_skill": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md",
     "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
-    "domain_openapi": "https://www.crytoedge.xyz/openapi.json"
+    "domain_openapi": "https://www.crytoedge.xyz/openapi.json",
+    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
