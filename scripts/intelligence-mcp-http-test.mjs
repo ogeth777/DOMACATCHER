@@ -10,6 +10,15 @@ import {
 const mcpNodeHandler = toNodeHandler(createMcpHandler(() => createIntelligenceMcpServer({
   origin: 'https://mock.local',
   fetchJson: async (url, init = {}) => {
+    if (url.includes('/market/history')) {
+      return { ok: true, status: 200, body: { status: 'ok', network: 'mainnet', observations: [], next_cursor: null } };
+    }
+    if (url.includes('/market/changes')) {
+      return { ok: true, status: 200, body: { status: 'ok', network: 'mainnet', events: [], next_cursor: null } };
+    }
+    if (url.includes('/market?')) {
+      return { ok: true, status: 200, body: { status: 'ok', network: 'mainnet', metrics: {} } };
+    }
     if (url.includes('/history')) {
       return { ok: true, status: 200, body: { status: 'no_baseline', domain: 'example.com', snapshots: [], next_cursor: null } };
     }
@@ -126,7 +135,28 @@ try {
   }, 8);
   assert.equal(invalidCall.result?.isError, true);
 
-  console.log('Intelligence MCP real HTTP/SDK transport test passed: initialize, tools/list (6 tools), and all 6 tools/call verified.');
+  // 9. tools/call: intel_get_market_current
+  const mktCurCall = await rpc('tools/call', {
+    name: 'intel_get_market_current',
+    arguments: { network: 'mainnet' }
+  }, 9);
+  assert.equal(mktCurCall.result?.isError, false);
+
+  // 10. tools/call: intel_get_market_history
+  const mktHistCall = await rpc('tools/call', {
+    name: 'intel_get_market_history',
+    arguments: { network: 'mainnet', limit: 10 }
+  }, 10);
+  assert.equal(mktHistCall.result?.isError, false);
+
+  // 11. tools/call: intel_get_market_changes
+  const mktChgCall = await rpc('tools/call', {
+    name: 'intel_get_market_changes',
+    arguments: { network: 'mainnet', limit: 10 }
+  }, 11);
+  assert.equal(mktChgCall.result?.isError, false);
+
+  console.log('Intelligence MCP real HTTP/SDK transport test passed: initialize, tools/list (9 tools), and all 9 tools/call verified.');
 } finally {
   await new Promise((resolve) => server.close(resolve));
 }
