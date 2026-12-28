@@ -51,3 +51,11 @@ Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads curren
 - Doma Market MCP is a separate Worker and endpoint, `/api/market-mcp`, with nine additional read-only tools (three live registry/token/listing queries and six Market Pulse intelligence tools).
 - Therefore the product exposes 27 tools across two independent MCP endpoints; the 18-tool DOMA CATCHER Production manifest must not be conflated with the legacy nine-tool Node handler or the separate nine-tool Doma Market manifest.
 - `mcp-tools.json` is the 18-tool DOMA CATCHER inventory. `doma-market-mcp-tools.json` is the 9-tool Doma Market inventory. Live `tools/list` responses remain authoritative.
+
+
+### Production Worker v332 quickstart correction
+
+- The active `domacatcher-preview` Cloudflare Worker is the Production MCP runtime despite its historical script name.
+- Version 332 fixes a trailing comma in the embedded `AGENT_QUICKSTART_JSON` payload. The `get_agent_quickstart` tool now returns valid JSON matching the public quickstart schema.
+- The version is deployed at 100% traffic. Existing Workers Assets, D1, secret-text and plain-text bindings were preserved.
+- The Worker bundle is deployed independently from the legacy Node `api/mcp.js` handler. The `workers/commit_sha` annotation is the asset-only deployment baseline, not a claim that the compiled Worker bundle is generated from that Node handler.
