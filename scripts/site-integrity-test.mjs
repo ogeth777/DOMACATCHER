@@ -5,6 +5,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
+const agentHub = await read('../agents.html');
 const robots = await read('../robots.txt');
 const dailyChallengePage = await read('../daily-challenge.html');
 const game = await read('../game.js');
@@ -77,6 +78,10 @@ assert.ok(!about.includes('href="/theme.css"') && !about.includes('src="/theme.j
 assert.ok(!faq.includes('href="/theme.css"') && !faq.includes('src="/theme.js"'), 'FAQ page must not reference missing theme assets');
 assert.ok(!faq.includes('href="/agents.html') && !faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
+assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
+assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
+assert.ok(agentHub.includes('href="/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose the MCP endpoint and server card');
+assert.ok(agentHub.includes('GPTBot and ClaudeBot are training crawlers') && agentHub.includes('Only D3 can classify request identity'), 'Agent Hub must distinguish crawler permissions from D3 identity and purpose classification');
 assert.ok(index.includes('name="twitter:card" content="summary_large_image"'), 'Homepage must define a large social preview card');
 assert.ok(index.includes('property="og:site_name" content="DOMA CATCHER"'), 'Homepage must define its social site identity');
 assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
