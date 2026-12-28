@@ -29,6 +29,7 @@
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{padding:23px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(17,42,55,.92),rgba(9,25,35,.92));min-width:0}.card .tag{font-size:11px;color:var(--green);font-weight:700;letter-spacing:.12em;text-transform:uppercase}.card h3{font:600 21px "Space Grotesk",sans-serif;margin:9px 0}.card p{color:var(--muted);font-size:14px;margin:0 0 15px}.card a{color:#8cecff;font-size:13px;font-weight:600;text-decoration:none;overflow-wrap:anywhere}.card a:hover{text-decoration:underline}.links{display:flex;gap:14px;flex-wrap:wrap}
     .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{border:1px solid var(--line);border-radius:13px;padding:17px;background:rgba(255,255,255,.025)}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font:600 25px "Space Grotesk",sans-serif;color:var(--cyan);margin-top:5px}.metric small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.activity-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.activity-panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(255,255,255,.025)}.activity-panel h3{font:600 17px "Space Grotesk",sans-serif;margin:0 0 12px}.activity-panel ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}.activity-panel li{margin:7px 0}.activity-note{color:var(--muted);font-size:12px;margin-top:14px}.step{border:1px solid var(--line);border-radius:13px;padding:17px;background:rgba(255,255,255,.025)}.step b{display:block;color:var(--cyan);font:600 15px "Space Grotesk",sans-serif;margin-bottom:6px}.step p{margin:0;color:var(--muted);font-size:13px}
     .note{margin-top:22px;border-left:3px solid var(--violet);padding:13px 17px;background:rgba(155,140,255,.07);color:#c2cbd8;font-size:13px;border-radius:0 10px 10px 0}
+    .connect-panel{margin-top:30px;padding:22px;border:1px solid rgba(34,211,238,.28);border-radius:16px;background:linear-gradient(130deg,rgba(34,211,238,.08),rgba(155,140,255,.07))}.connect-panel h2{font:600 23px "Space Grotesk",sans-serif;margin:0 0 7px}.connect-panel>p{color:var(--muted);font-size:14px;margin:0 0 16px}.endpoint-list{display:grid;gap:10px}.endpoint{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:rgba(4,15,23,.55)}.endpoint strong{display:block;font-size:13px}.endpoint code{display:block;margin-top:4px;color:#a8c3ce;font-size:12px;overflow-wrap:anywhere}.copy-endpoint{border:1px solid rgba(34,211,238,.45);border-radius:8px;padding:9px 12px;background:rgba(34,211,238,.1);color:#eafaff;font:600 12px Inter, sans-serif;cursor:pointer}.copy-endpoint:hover{background:rgba(34,211,238,.2)}.copy-endpoint:focus-visible{outline:3px solid #facc15;outline-offset:3px}.connect-links{display:flex;gap:15px;flex-wrap:wrap;margin-top:15px}.connect-links a{color:#8cecff;font-size:13px;font-weight:600}.copy-status{min-height:18px;margin:10px 0 0!important;color:var(--green)!important;font-size:12px!important}
     footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}}
   </style>
@@ -51,6 +52,18 @@
       <a class="btn secondary" href="/.well-known/agentroot.json">Discover services</a>
       <a class="btn secondary" href="/mcp-tools.json">18-tool MCP manifest</a>
     </div>
+  </section>
+
+  <section class="connect-panel" aria-labelledby="connect-title">
+    <h2 id="connect-title">Connect your AI agent</h2>
+    <p>Add either remote Streamable HTTP server to a compatible MCP client. The game and market services are separate; both expose read-only tools. After connecting, refresh the live tool list and make a harmless discovery call.</p>
+    <div class="endpoint-list">
+      <div class="endpoint"><div><strong>DOMA CATCHER + Domain Intelligence</strong><code>https://www.crytoedge.xyz/api/mcp</code></div><button class="copy-endpoint" type="button" data-copy="https://www.crytoedge.xyz/api/mcp">Copy URL</button></div>
+      <div class="endpoint"><div><strong>Doma Market Intelligence</strong><code>https://www.crytoedge.xyz/api/market-mcp</code></div><button class="copy-endpoint" type="button" data-copy="https://www.crytoedge.xyz/api/market-mcp">Copy URL</button></div>
+    </div>
+    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    <div class="connect-links"><a href="/docs/connect-ai-agents.md">Step-by-step ChatGPT / Claude / Cursor guide ↗</a><a href="/.well-known/mcp/server-card.json">Game server card ↗</a><a href="/.well-known/mcp/market-server-card.json">Market server card ↗</a></div>
+    <p class="activity-note">MCP access is subject to D3 policy. If a client receives HTTP 402 or a payment handoff, stop and ask the account owner; do not pay, sign or follow payment URLs automatically.</p>
   </section>
 
   <div class="section-head"><h2>Choose a task</h2><p>Each path has public documentation and clear access boundaries.</p></div>
@@ -97,6 +110,19 @@
   const tools = document.getElementById("agent-top-tools");
   const returns = document.getElementById("agent-return-signals");
   const note = document.getElementById("agent-activity-note");
+  const copyStatus = document.getElementById("copy-status");
+  document.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy");
+      try {
+        await navigator.clipboard.writeText(value);
+        copyStatus.textContent = "Copied MCP endpoint: " + value;
+        button.textContent = "Copied";
+      } catch {
+        copyStatus.textContent = "Clipboard access is unavailable. Select and copy the endpoint shown beside the button.";
+      }
+    });
+  });
   const number = value => Number(value || 0).toLocaleString("en-US");
   async function get(path) {
     const response = await fetch(new URL(path, base), { headers: { Accept: "application/json" } });
