@@ -63,6 +63,8 @@ async function buildAssets() {
   const paths = tracked.filter(isPublicAsset).sort();
   const required = [
     "index.html",
+    "doma-intelligence.html",
+    "doma-intelligence.js",
     "llms.txt",
     "agent-quickstart.json",
     "skills/doma-catcher/SKILL.md",
@@ -113,6 +115,7 @@ async function cloudflareRaw(path) {
 async function verifyPublicPages() {
   const checks = [
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/doma-intelligence.html", "Market Intelligence"],
     ["https://www.crytoedge.xyz/llms.txt", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"]
@@ -246,11 +249,20 @@ async function deploy() {
   });
   if (!deployment.id) throw new Error("Cloudflare did not confirm the production deployment.");
 
-  const verification = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/deployments?per_page=1");
-  const live = verification.deployments?.[0];
-  const liveVersion = live?.versions?.find((item) => item.version_id === version.id);
+  let liveVersion = null;
+  let latestDeploymentId = null;
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    const verification = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/deployments?per_page=1");
+    const live = verification.deployments?.[0];
+    latestDeploymentId = live?.id || null;
+    liveVersion = live?.versions?.find((item) => item.version_id === version.id) || null;
+    if (liveVersion?.percentage === 100) break;
+    // Cloudflare can acknowledge deployment creation before the deployments
+    // listing reflects the new rollout. Retry instead of reporting a false failure.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
   if (!liveVersion || liveVersion.percentage !== 100) {
-    throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100%.");
+    throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100% after 10 checks. Latest deployment: " + (latestDeploymentId || "unknown"));
   }
   await verifyPublicPages();
   execFileSync("node", ["scripts/production-resource-smoke-test.mjs"], { stdio: "inherit" });
