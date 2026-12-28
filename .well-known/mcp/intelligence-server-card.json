@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.ogeth777/crytoedge-intelligence",
+  "version": "1.0.0",
+  "title": "CrytoEdge Intelligence Ledger",
+  "description": "Nine read-only domain-intelligence tools: current DNS/RDAP snapshots, paginated history and change events, cross-source verification, evidence receipts and Doma market metrics. STAGED: stored history requires the INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true in Production. Until enabled, ledger-backed calls return an explicit unavailable response and are never presented as live history. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
+  "websiteUrl": "https://www.crytoedge.xyz/intelligence.html",
+  "repository": {
+    "url": "https://github.com/ogeth777/DOMACATCHER",
+    "source": "github"
+  },
+  "tools": [
+    "intel_get_domain_current",
+    "intel_get_domain_history",
+    "intel_get_domain_changes",
+    "intel_verify_domain",
+    "intel_get_evidence",
+    "intel_research_domain",
+    "intel_get_market_current",
+    "intel_get_market_history",
+    "intel_get_market_changes"
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.crytoedge.xyz/api/intelligence-mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05",
+        "2024-10-07"
+      ]
+    }
+  ]
+}

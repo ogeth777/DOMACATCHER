@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.ogeth777/crytoedge-doma-market",
+  "version": "1.1.0",
+  "title": "CrytoEdge Doma Market Intelligence",
+  "description": "Nine read-only tools for searching the Doma tokenized-domain registry, inspecting fractional-token metrics and browsing marketplace listings. No wallet, purchase, swap, bridge, signing or transaction actions are exposed. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
+  "websiteUrl": "https://www.crytoedge.xyz/market",
+  "repository": {
+    "url": "https://github.com/ogeth777/DOMACATCHER",
+    "source": "github"
+  },
+  "tools": [
+    "domains.search.v1",
+    "tokens.fractional.v1",
+    "marketplace.listings.v1",
+    "intelligence.snapshot.v1",
+    "intelligence.history.v1",
+    "intelligence.daily-report.v1",
+    "intelligence.weekly-report.v1",
+    "intelligence.rolling-30-day-report.v1",
+    "intelligence.health.v1"
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.crytoedge.xyz/api/market-mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05",
+        "2024-10-07"
+      ]
+    }
+  ]
+}

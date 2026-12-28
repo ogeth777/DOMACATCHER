@@ -10,7 +10,17 @@
     {
       "type": "mcp",
       "url": "https://www.crytoedge.xyz/api/mcp",
-      "description": "Streamable HTTP MCP server with 17 read-only tools for game guidance, agent missions, the Knowledge Vault, domain catalog search, DNS/RDAP research and DNS security audits. Signed-out requests only: Poppy-Session is accepted but not verified or used for user identity or cross-channel session continuity. MCP calls remain subject to D3 policy and may return HTTP 402 or a payment handoff; do not pay or sign automatically."
+      "description": "Streamable HTTP MCP server with 18 read-only tools for game guidance, agent missions, the Knowledge Vault, domain catalog search, DNS/RDAP research and DNS security audits. Signed-out requests only: Poppy-Session is accepted but not verified or used for user identity or cross-channel session continuity. MCP calls remain subject to D3 policy and may return HTTP 402 or a payment handoff; do not pay or sign automatically."
+    },
+    {
+      "type": "mcp",
+      "url": "https://www.crytoedge.xyz/api/market-mcp",
+      "description": "Streamable HTTP MCP server with 9 read-only Doma Market tools: tokenized-domain catalogue search, fractional tokens, active marketplace listings and captured Market Pulse snapshots and reports. Read-only; no purchases or transactions."
+    },
+    {
+      "type": "mcp",
+      "url": "https://www.crytoedge.xyz/api/intelligence-mcp",
+      "description": "Streamable HTTP MCP server with 9 read-only Domain Intelligence tools for DNS/RDAP comparison, change detection, domain history, Evidence receipts and tokenized-domain verification. Stored history and Evidence run on the staged Intelligence Ledger (INTEL_DB, ENABLE_INTELLIGENCE_LEDGER) and may be unavailable. Subject to D3 policy; may return HTTP 402 or a payment handoff."
     },
     {
       "type": "openapi",
