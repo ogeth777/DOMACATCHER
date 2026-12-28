@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Domain Watchlist | CrytoEdge</title>
+  <meta name="description" content="Monitor DNS and RDAP changes across selected domains. Save a local baseline and compare later visits with read-only domain intelligence.">
+  <link rel="canonical" href="https://www.crytoedge.xyz/domain-watchlist.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Domain Watchlist | CrytoEdge">
+  <meta property="og:description" content="Save a domain snapshot and revisit to detect real DNS, DNSSEC, nameserver and RDAP changes.">
+  <meta property="og:updated_time" content="2026-12-26T00:00:00Z">
+  <link rel="alternate" type="application/json" href="/agent.json" title="CrytoEdge agent manifest">
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="AI agent overview">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111827;--line:#29344b;--text:#edf2ff;--muted:#a9b4ca;--cyan:#6deaff;--green:#73e6b2;--yellow:#f6d36b;--red:#ff9b9b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#102d40 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--cyan);text-underline-offset:3px}.wrap{width:min(920px,calc(100% - 32px));margin:0 auto}
+    header{padding:22px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .brand{color:var(--text);text-decoration:none;font-weight:850;letter-spacing:.08em}.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+    .hero{padding:48px 0 24px;max-width:760px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(36px,7vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}.lead{color:var(--muted);font-size:18px}
+    .panel{background:linear-gradient(145deg,#141f32,#0d1422);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+    label{display:block;font-weight:750;margin:0 0 8px}textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #3a4b67;border-radius:12px;background:#080e19;color:var(--text);padding:14px;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .hint,.muted{color:var(--muted);font-size:13px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+    button{border:1px solid #45617d;border-radius:10px;padding:11px 16px;background:#122d42;color:var(--text);font:inherit;font-weight:750;cursor:pointer}
+    button.primary{background:linear-gradient(110deg,#127c9f,#2365a5);border-color:#3ba7c7}button.secondary{background:#121b2a}
+    button:disabled{opacity:.55;cursor:wait}.check{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13px}.check input{accent-color:#6deaff}
+    #status{min-height:24px;color:var(--muted);font-size:13px;margin-top:12px}
+    .results{display:grid;gap:12px;margin:16px 0}.result{border:1px solid #2c4058;background:#0a1321;border-radius:14px;padding:16px}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    .domain{font-size:18px;font-weight:800;overflow-wrap:anywhere}.pill{font-size:11px;font-weight:800;border-radius:999px;padding:4px 9px;border:1px solid #3b5068;color:#c5d3e6}
+    .pill.good{color:var(--green);border-color:#27634e}.pill.changed{color:var(--yellow);border-color:#796139}.pill.error{color:var(--red);border-color:#72454c}
+    .changes{padding-left:19px;color:#c5d3e6;margin:10px 0 0;font-size:13px}.changes li{margin:4px 0}.empty{color:var(--muted);border:1px dashed #33445b;border-radius:12px;padding:18px;text-align:center}
+    .note{border-left:3px solid #3aa5b7;padding:8px 0 8px 14px;color:var(--muted);font-size:13px}
+    footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 0 40px;color:#8998af;font-size:13px}
+    @media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"CrytoEdge Domain Watchlist","url":"https://www.crytoedge.xyz/domain-watchlist.html","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"A read-only DNS and RDAP change comparison tool. Snapshots are saved in the current browser only."}
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">CRYPTOEDGE · DOMA CATCHER</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/agents.html">Agent Hub</a>
+        <a href="/domain-intelligence.html">Domain Intelligence</a>
+        <a href="/domain-security.html">Security Audit</a>
+        <a href="/">Play DOMA CATCHER</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Read-only · Repeatable domain research</div>
+        <h1>Domain Watchlist</h1>
+        <p class="lead">Check a few domains now, save their DNS/RDAP baseline in this browser, and revisit later to see what genuinely changed.</p>
+      </section>
+      <section class="panel" aria-labelledby="watchlist-title">
+        <h2 id="watchlist-title">Your domains</h2>
+        <label for="domains">Enter up to five hostnames, one per line</label>
+        <textarea id="domains" spellcheck="false" aria-describedby="domain-hint" placeholder="example.com&#10;example.org&#10;myproject.xyz"></textarea>
+        <p class="hint" id="domain-hint">Use hostnames only — no https://, paths or ports. Example domains are for demonstration. No account or wallet is needed.</p>
+        <label class="check"><input id="securityAudit" type="checkbox"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
+        <div class="toolbar">
+          <button class="primary" id="checkNow" type="button">Check domains</button>
+          <button class="secondary" id="loadSaved" type="button">Load saved domains</button>
+          <button class="secondary" id="exportSaved" type="button">Export baselines</button>
+          <button class="secondary" id="importSaved" type="button">Import baselines</button>
+          <button class="secondary" id="forget" type="button">Clear saved baselines</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div id="status" role="status" aria-live="polite">Snapshots are stored locally in this browser, not on the CrytoEdge server. Use Export/Import to move a baseline between browsers or devices.</div>
+      </section>
+      <section class="panel" aria-labelledby="results-title">
+        <h2 id="results-title">Latest comparison</h2>
+        <div class="results" id="results"><div class="empty">Add one or more domains and run the first check to create a baseline.</div></div>
+        <p class="note">The first successful check creates a baseline. Later checks compare DNS records, nameservers, DNSSEC and RDAP registration events. TTL and query timestamps are ignored to reduce false alerts. Security findings are compared only when that option is enabled. Results are observations, not proof of legal ownership, domain availability or website safety.</p>
+      </section>
+      <section class="panel">
+        <h2>For AI agents</h2>
+        <p class="muted">MCP clients can use <code>monitor_domain_changes</code>. On the first call, send domains without a baseline. Store the returned <code>baselineForNextRun</code> in your own memory and pass it as <code>baseline</code> on the next visit.</p>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#080e19;border:1px solid #293d55;border-radius:10px;padding:14px;color:#cfe5f4;font-size:12px">{
+  "domains": ["example.com", "example.org"],
+  "includeSecurityAudit": false
+}</pre>
+        <p class="muted">The MCP service is read-only and does not store private watchlists or run background polling. MCP access remains subject to the published D3 policy. When a client receives HTTP 402 or a payment handoff, it must stop and request human review.</p>
+        <a href="/agents.html#mcp">Open MCP connection instructions ↗</a>
+      </section>
+    </main>
+    <footer>
+      <p>CRYPTOEDGE · <a href="/">Play DOMA CATCHER</a> · <a href="/agents.html">Agent Hub</a> · <a href="/llms.txt">AI overview</a></p>
+      <p>Public DNS and RDAP lookups are read-only and may reflect resolver caching or registry update delays.</p>
+    </footer>
+  </div>
+<script>
+(() => {
+  const STORAGE_KEY = 'crytoedge.domainWatchlist.v1';
+  const domainsInput = document.getElementById('domains');
+  const securityInput = document.getElementById('securityAudit');
+  const checkButton = document.getElementById('checkNow');
+  const forgetButton = document.getElementById('forget');
+  const loadSavedButton = document.getElementById('loadSaved');
+  const exportSavedButton = document.getElementById('exportSaved');
+  const importSavedButton = document.getElementById('importSaved');
+  const importFile = document.getElementById('importFile');
+  const statusNode = document.getElementById('status');
+  const resultsNode = document.getElementById('results');
+
+  function loadSaved() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+
+  function updateSavedCount() {
+    return Object.keys(loadSaved()).length;
+  }
+
+  function exportBaselines() {
+    const baselines = loadSaved();
+    if (!Object.keys(baselines).length) { statusNode.textContent = 'There are no saved baselines to export yet.'; return; }
+    const payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), baselines };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'crytoedge-domain-baselines-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    statusNode.textContent = Object.keys(baselines).length + ' saved baseline(s) exported.';
+  }
+
+  async function importBaselines(file) {
+    if (!file) return;
+    if (file.size > 262144) { statusNode.textContent = 'Import file is too large (maximum 256 KB).'; return; }
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = parsed && parsed.schemaVersion === 1 ? parsed.baselines : parsed;
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('Expected a baseline JSON object.');
+      const entries = Object.entries(incoming);
+      if (!entries.length || entries.length > 100) throw new Error('Import must contain between 1 and 100 domain baselines.');
+      const next = { ...loadSaved() };
+      for (const [rawDomain, entry] of entries) {
+        const domain = String(rawDomain).trim().toLowerCase().replace(/\.$/, '');
+        if (!domain || domain.length > 253 || /[\s/:@?#\\]/.test(domain) || !domain.includes('.') ||
+            !entry || typeof entry !== 'object' || !entry.snapshot ||
+            !Array.isArray(entry.snapshot.dns?.recordSets) || !entry.snapshot.rdap || typeof entry.snapshot.rdap !== 'object') {
+          throw new Error('Invalid baseline entry for ' + rawDomain + '.');
+        }
+        next[domain] = { snapshot: entry.snapshot, checkedAt: typeof entry.checkedAt === 'string' ? entry.checkedAt : null };
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      statusNode.textContent = entries.length + ' baseline(s) imported and merged. Existing domains with the same name were replaced.';
+    } catch (error) {
+      statusNode.textContent = 'Import failed: ' + String(error?.message || error);
+    } finally { importFile.value = ''; }
+  }
+
+  function stableStrings(values) {
+    return (Array.isArray(values) ? values : []).map(String).sort();
+  }
+
+  function comparable(snapshot) {
+    const dns = snapshot?.dns || {};
+    const rdap = snapshot?.rdap || {};
+    const recordSets = (Array.isArray(dns.recordSets) ? dns.recordSets : []).map((set) => ({
+      type: String(set.type || ''),
+      status: String(set.status || ''),
+      statusCode: Number.isFinite(set.statusCode) ? set.statusCode : null,
+      dnssecValidated: typeof set.dnssecValidated === 'boolean' ? set.dnssecValidated : null,
+      records: (Array.isArray(set.records) ? set.records : []).map((record) => String(record?.data ?? '')).sort()
+    })).sort((a, b) => a.type.localeCompare(b.type));
+    const events = (Array.isArray(rdap.events) ? rdap.events : [])
+      .filter((event) => String(event?.action || '').toLowerCase() !== 'last update of rdap database')
+      .map((event) => ({ action: String(event.action || ''), date: String(event.date || '') }))
+      .sort((a, b) => (a.action + a.date).localeCompare(b.action + b.date));
+    const value = {
+      dns: { recordSets },
+      rdap: {
+        found: typeof rdap.found === 'boolean' ? rdap.found : null,
+        registeredName: typeof rdap.registeredName === 'string' ? rdap.registeredName : null,
+        statuses: stableStrings(rdap.statuses),
+        events,
+        nameservers: stableStrings(rdap.nameservers),
+        dnssec: typeof rdap.dnssec === 'boolean' ? rdap.dnssec : null
+      }
+    };
+    if (snapshot?.securityAudit) {
+      value.securityAudit = {
+        findings: (Array.isArray(snapshot.securityAudit.findings) ? snapshot.securityAudit.findings : []).map((finding) => ({
+          id: String(finding.id || ''),
+          severity: String(finding.severity || ''),
+          title: String(finding.title || ''),
+          detail: String(finding.detail || '')
+        })).sort((a, b) => a.id.localeCompare(b.id)),
+        summary: snapshot.securityAudit.summary || null
+      };
+    }
+    return value;
+  }
+
+  function changesBetween(previous, current) {
+    const changes = [];
+    const compare = (area, a, b) => {
+      if (JSON.stringify(a) !== JSON.stringify(b)) changes.push(area);
+    };
+    compare('DNS records', previous?.dns, current.dns);
+    for (const [area, key] of [
+      ['RDAP registration', 'found'],
+      ['RDAP statuses', 'statuses'],
+      ['Registration events', 'events'],
+      ['Nameservers', 'nameservers'],
+      ['DNSSEC', 'dnssec']
+    ]) compare(area, previous?.rdap?.[key], current.rdap[key]);
+    if (current.securityAudit) compare('DNS security findings', previous?.securityAudit, current.securityAudit);
+    return changes;
+  }
+
+  function normalizedHostname(value) {
+    return value.trim().toLowerCase().replace(/\.$/, '');
+  }
+
+  function renderResults(items) {
+    resultsNode.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No successful checks to display yet.';
+      resultsNode.append(empty);
+      return;
+    }
+    for (const item of items) {
+      const card = document.createElement('article');
+      card.className = 'result';
+      const head = document.createElement('div');
+      head.className = 'result-head';
+      const domain = document.createElement('div');
+      domain.className = 'domain';
+      domain.textContent = item.domain;
+      const badge = document.createElement('span');
+      badge.className = 'pill ' + (item.status === 'error' ? 'error' : item.changeStatus === 'changed' ? 'changed' : 'good');
+      badge.textContent = item.status === 'error' ? 'Check failed' :
+        item.changeStatus === 'baseline_created' ? 'Baseline saved' :
+        item.changeStatus === 'changed' ? item.changes.length + ' change(s)' : 'No changes';
+      head.append(domain, badge);
+      card.append(head);
+      const detail = document.createElement('p');
+      detail.className = 'muted';
+      detail.textContent = item.status === 'error' ? item.error :
+        item.changeStatus === 'baseline_created' ? 'First successful snapshot saved in this browser.' :
+        item.changeStatus === 'changed' ? 'Changed: ' + item.changes.join(', ') :
+        'Compared with the previous successful snapshot.';
+      card.append(detail);
+      if (item.checkedAt) {
+        const time = document.createElement('p');
+        time.className = 'hint';
+        time.textContent = 'Checked at ' + new Date(item.checkedAt).toLocaleString();
+        card.append(time);
+      }
+      resultsNode.append(card);
+    }
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || data.ok === false) {
+      throw new Error(data?.error || 'HTTP ' + response.status);
+    }
+    return data;
+  }
+
+  async function runChecks() {
+    const domains = [...new Set(domainsInput.value.split(/[\s,;]+/).map(normalizedHostname).filter(Boolean))];
+    if (!domains.length) {
+      statusNode.textContent = 'Enter at least one hostname.';
+      return;
+    }
+    if (domains.length > 5) {
+      statusNode.textContent = 'Please check no more than five domains at a time.';
+      return;
+    }
+    if (domains.some((domain) => domain.includes('/') || domain.includes(':') || domain.includes(' '))) {
+      statusNode.textContent = 'Use hostnames only — remove schemes, paths and ports.';
+      return;
+    }
+
+    checkButton.disabled = true;
+    statusNode.textContent = 'Checking public DNS and RDAP evidence…';
+    const saved = loadSaved();
+    const nextSaved = { ...saved };
+    const results = await Promise.all(domains.map(async (domain) => {
+      try {
+        const params = new URLSearchParams({ domain });
+        for (const type of ['A', 'AAAA', 'MX', 'NS', 'TXT']) params.append('type', type);
+        const snapshot = await fetchJson('/api/domain-intel?' + params.toString());
+        if (!snapshot.dns || !snapshot.rdap) throw new Error('The API returned an incomplete domain snapshot.');
+        if (securityInput.checked) {
+          snapshot.securityAudit = await fetchJson('/api/domain-security?domain=' + encodeURIComponent(domain));
+        }
+        const current = comparable(snapshot);
+        const previousEntry = saved[domain];
+        const changeList = previousEntry
+          ? changesBetween(previousEntry.snapshot, current)
+          : [];
+        const changeStatus = !previousEntry ? 'baseline_created' : changeList.length ? 'changed' : 'unchanged';
+        nextSaved[domain] = { snapshot: current, checkedAt: snapshot.queriedAt || new Date().toISOString() };
+        return {
+          domain: snapshot.domain || domain,
+          status: 'checked',
+          changeStatus,
+          changes: changeList,
+          checkedAt: snapshot.queriedAt || null
+        };
+      } catch (error) {
+        return { domain, status: 'error', changeStatus: 'not_compared', error: String(error?.message || 'Check failed') };
+      }
+    }));
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSaved));
+      renderResults(results);
+      const checked = results.filter((item) => item.status === 'checked').length;
+      const changed = results.filter((item) => item.changeStatus === 'changed').length;
+      statusNode.textContent = checked + ' domain(s) checked · ' + changed + ' with changes · ' + updateSavedCount() + ' baseline(s) stored only in this browser.';
+    } catch (error) {
+      renderResults(results);
+      statusNode.textContent = 'Checks completed, but local storage could not be updated: ' + String(error?.message || error);
+    }
+    checkButton.disabled = false;
+  }
+
+  loadSavedButton.addEventListener('click', () => { domainsInput.value = Object.keys(loadSaved()).join('\n'); statusNode.textContent = Object.keys(loadSaved()).length + ' saved domain(s) loaded into the input.'; });
+  exportSavedButton.addEventListener('click', exportBaselines);
+  importSavedButton.addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', () => importBaselines(importFile.files?.[0]));
+  checkButton.addEventListener('click', runChecks);
+  forgetButton.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    renderResults([]);
+    statusNode.textContent = 'Saved baselines cleared from this browser.';
+  });
+})();
+</script>
+</body>
+</html>

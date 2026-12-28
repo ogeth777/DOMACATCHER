@@ -33,6 +33,9 @@ const checks = [
   ["/api/domain-catalog", "application/json"],
   ["/api/agent-challenge", "application/json"],
   ["/doma-intelligence.html", "text/html"],
+  ["/domain-intelligence.html", "text/html"],
+  ["/domain-security.html", "text/html"],
+  ["/domain-watchlist.html", "text/html"],
   ["/doma-intelligence.js", "javascript"],
   ["/api/market-mcp-tools", "application/json"],
   ["/api/market-mcp-health", "application/json"]
@@ -58,6 +61,9 @@ const aboutPage = result.get("/about.html").body;
 const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
 const intelligencePage = result.get("/doma-intelligence.html").body;
+const domainLabPage = result.get("/domain-intelligence.html").body;
+const domainSecurityPage = result.get("/domain-security.html").body;
+const domainWatchlistPage = result.get("/domain-watchlist.html").body;
 const intelligenceScript = result.get("/doma-intelligence.js").body;
 for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day market report", "Rolling 30-day research report", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/doma-intelligence.html is missing " + marker);
 for (const endpoint of ["/api/pulse", "/api/pulse-history?days=30", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary", "/api/pulse-daily-report?days=2", "/api/pulse-weekly-report?days=7", "/api/pulse-monthly-report?days=30"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/doma-intelligence.js is missing " + endpoint);
@@ -76,6 +82,10 @@ for (const [path, body, markers] of [
     throw new Error(path + " references missing shared theme assets");
   }
 }
+for (const marker of ["Domain Intelligence Lab","/api/domain-intel","/domain-security.html","/domain-watchlist.html"]) if (!domainLabPage.includes(marker)) throw new Error("Production Domain Intelligence Lab missing " + marker);
+for (const marker of ["DNS Security Audit","/api/domain-security","SPF","DMARC"]) if (!domainSecurityPage.includes(marker)) throw new Error("Production DNS Security Audit missing " + marker);
+for (const marker of ["Domain Watchlist","exportBaselines","importBaselines","localStorage"]) if (!domainWatchlistPage.includes(marker)) throw new Error("Production Domain Watchlist missing " + marker);
+console.log("Production Domain Intelligence, DNS Security and Watchlist pages verified");
 console.log("Production About, FAQ and Daily Challenge pages verified");
 const navigation = [
   ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],

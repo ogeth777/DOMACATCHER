@@ -73,6 +73,9 @@ async function buildAssets() {
     "skills/domain-intelligence/SKILL.md",
     "domain-api.json",
     "openapi.json",
+    "domain-intelligence.html",
+    "domain-security.html",
+    "domain-watchlist.html",
     "game.js",
     "domain-catalog.js",
     ".well-known/agentroot.json"
@@ -127,7 +130,10 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
     ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
-    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"]
+    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"],
+    ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
+    ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
+    ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;

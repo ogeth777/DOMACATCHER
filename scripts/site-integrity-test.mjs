@@ -151,7 +151,8 @@ assert.ok(llms.includes('DOMA CATCHER') && llms.includes('DNS/RDAP') && llms.inc
 for (const file of ['domain-intelligence.html','domain-security.html','domain-watchlist.html','domain-explorer.html','market-charts.html','knowledge.html','agents.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
-assert.ok(!sitemap.includes('domain-intelligence.html') && !sitemap.includes('market-charts.html'));
+assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
+assert.ok(!sitemap.includes('market-charts.html'));
 for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
@@ -198,3 +199,12 @@ assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/skills/domain-intelli
 assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/domain-watchlist.html'), 'Agent sitemap must discover Domain Watchlist');
 assert.ok(agentLlms.includes('https://www.crytoedge.xyz/domain-api.json') && agentLlms.includes('https://www.crytoedge.xyz/openapi.json'), 'llms.txt must advertise both domain API contracts');
 console.log('Domain Intelligence contracts, AgentRoot, AI Catalog, sitemap and skill integrity verified');
+
+const domainIntelligencePage = await read('../domain-intelligence.html');
+const domainSecurityPage = await read('../domain-security.html');
+const domainWatchlistPage = await read('../domain-watchlist.html');
+for (const marker of ['Domain Intelligence Lab','lookupForm','/api/domain-intel','/domain-watchlist.html','/domain-security.html']) assert.ok(domainIntelligencePage.includes(marker), 'Domain Intelligence Lab missing ' + marker);
+for (const marker of ['DNS Security Audit','/api/domain-security','SPF','DMARC','CAA']) assert.ok(domainSecurityPage.includes(marker), 'DNS Security Audit missing ' + marker);
+for (const marker of ['Domain Watchlist','crytoedge.domainWatchlist.v1','exportBaselines','importBaselines','loadSaved','baseline_created','localStorage']) assert.ok(domainWatchlistPage.includes(marker), 'Domain Watchlist missing ' + marker);
+assert.ok(!domainIntelligencePage.includes('href="/knowledge.html"') && !domainSecurityPage.includes('href="/knowledge.html"'), 'Domain research pages must not link to a missing Knowledge landing page');
+console.log('Domain Intelligence Lab, DNS Security Audit and portable local Watchlist integrity verified');

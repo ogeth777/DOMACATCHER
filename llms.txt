@@ -27,6 +27,9 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - Doma Market: https://www.crytoedge.xyz/market-skill.md
 
 ## Domain research
+- Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
+- Repeat-visit Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI 3.1 contract: https://www.crytoedge.xyz/openapi.json
