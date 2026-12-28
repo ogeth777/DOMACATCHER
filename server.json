@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ogeth777/doma-catcher",
   "title": "DOMA CATCHER",
-  "description": "DOMA CATCHER Production MCP server with 18 advertised read-only tools for gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market is exposed through a separate nine-tool MCP endpoint.",
+  "description": "DOMA CATCHER Production MCP server v1.6.0 with 18 advertised read-only tools for gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market is exposed through a separate nine-tool MCP endpoint.",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
   },
-  "version": "1.7.0",
+  "version": "1.6.0",
   "remotes": [
     {
       "type": "streamable-http",
