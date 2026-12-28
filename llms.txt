@@ -23,6 +23,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
 ## Agent discovery
+- Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
 - Agent Activity measurement definitions: https://www.crytoedge.xyz/agent-activity.json
 - Agent Activity dashboard: https://www.crytoedge.xyz/agents.html#activity
