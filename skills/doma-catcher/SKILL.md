@@ -87,7 +87,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The deployed Production Worker currently advertises 18 read-only tools. The repository `api/mcp.js` file is a legacy Node handler with nine game-only tools and is not the source bundle running in Production. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. This source/runtime build separation is documented; a manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools. The deployed Production Worker currently advertises 18 read-only tools. The repository `api/mcp.js` file is a legacy Node handler with nine game-only tools and is not the source bundle running in Production. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. This source/runtime build separation is documented; a manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 

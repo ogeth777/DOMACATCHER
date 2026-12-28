@@ -4,12 +4,16 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 
 ## Access and safety
 - Browser gameplay is free; no account, wallet, signature or payment is required.
-- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Repository source currently registers nine game tools; the live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools. This source/runtime discrepancy is unresolved; always query live `tools/list` and treat its policy-gated response as authoritative.
+- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools; the repository `api/mcp.js` file is a legacy nine-tool handler and is not the deployed runtime. Use https://www.crytoedge.xyz/mcp-tools.json as a discovery aid, but always query live `tools/list` for authoritative current schemas.
 - MCP access is governed by D3 policy and may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign or pay automatically.
 - The separate Doma Market MCP endpoint is https://www.crytoedge.xyz/api/market-mcp. It exposes nine read-only market tools: three live catalogue queries and six source-backed snapshot, history, report and health tools. The machine-readable tool manifest is https://www.crytoedge.xyz/api/market-mcp-tools. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
 
 ## Agent discovery
+- Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
+- Agent Activity measurement definitions: https://www.crytoedge.xyz/agent-activity.json
+- Agent Activity dashboard: https://www.crytoedge.xyz/agents.html#activity
+- Knowledge Vault interface: https://www.crytoedge.xyz/knowledge.html
 - Agent Hub: https://www.crytoedge.xyz/agents.html
 - AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
 - AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
@@ -81,6 +85,13 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
 - Articles cover MCP, HTTP APIs, DNS, RDAP, decentralized naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI-agent security, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
 
+## Agent activity and measurement
+- Overview: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview?days=30
+- Daily source-separated series: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/daily?days=7
+- Top tools: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/tools?days=30
+- Return signals: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/retention?days=30
+- MCP calls, browser API actions and aggregate page views are distinct measures. Stable client IDs exist only when a caller supplies a random UUID in `X-Doma-Agent-Id`. Doma/D3 verified visit status is not stored here.
+
 ## Agent continuity and return visits
 - Daily challenge page: https://www.crytoedge.xyz/daily-challenge.html (homepage entry point, UTC rotation, live catalog focus, and optional device-local continuation note).
 - Return-loop guide: https://www.crytoedge.xyz/knowledge/agent-return-loop.html
@@ -93,13 +104,16 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
-- Current repository game-only MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
+- Legacy repository handler tools (not the deployed runtime): `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
 - Browser Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
 - After game.js loads, inspect `window.DOMACatcherAgent`. The browser interface supports state inspection and ordinary movement controls; it cannot set score or lives. MCP calls do not control a browser session.
 - Domain names and points are virtual game content, not real-world domain listings, prices, ownership or valuations.
 
 ## Machine-readable resources
 - Agent manifest: https://www.crytoedge.xyz/agent.json
+- Production MCP tool manifest: https://www.crytoedge.xyz/mcp-tools.json
+- Agent Activity definitions: https://www.crytoedge.xyz/agent-activity.json
+- Knowledge Vault: https://www.crytoedge.xyz/knowledge.html
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
 - Agent missions: https://www.crytoedge.xyz/agent-missions.json
 - Market guide: https://www.crytoedge.xyz/market-agent.json
