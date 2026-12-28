@@ -186,5 +186,22 @@ assert.equal(mcpChanges.events[0].facet, 'dns:NS');
 const mcpEv = JSON.parse((await sqliteMcpHandlers.intel_get_evidence({ id: nsObsId })).content[0].text);
 assert.equal(mcpEv.evidence.payload.records[0].data, 'ns2.example.com');
 
+// DNS-only snapshot must mark RDAP and dns_security as unavailable independently
+const dnsOnly = await persistResearch(db, {
+  domain: 'dns-only.example.com',
+  status: 'partial',
+  observedAt: '2026-01-01T14:00:00.000Z',
+  failedSources: [{ source: 'rdap', error: 'missing' }, { source: 'dns_security', error: 'missing' }],
+  snapshot: {
+    domain: 'dns-only.example.com',
+    dns: { recordSets: [{ queryName: 'dns-only.example.com', type: 'NS', statusCode: 0, status: 'NOERROR', dnssecValidated: true, records: [{ name: 'dns-only.example.com', data: 'ns1.example.com' }] }] },
+    rdap: null
+  },
+  securityAudit: null
+}, false);
+assert.equal(dnsOnly.coverage.sources.dns, true);
+assert.equal(dnsOnly.coverage.sources.rdap, false);
+assert.equal(dnsOnly.coverage.sources.dns_security, false);
+
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');

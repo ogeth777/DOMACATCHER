@@ -402,15 +402,20 @@ export async function persistResearch(db, result, tracked = false) {
     for (const facet of securityFacets) facet.sourceUpdatedAt = null;
     facets.push(...securityFacets);
   }
+  const dnsAvailable = Boolean(result.snapshot?.dns && Array.isArray(result.snapshot.dns.recordSets));
+  const rdapAvailable = Boolean(result.snapshot?.rdap && typeof result.snapshot.rdap === "object");
+  const securityAvailable = Boolean(result.securityAudit && Array.isArray(result.securityAudit.findings) && result.securityAudit.summary);
   const sourceExpected = ["dns", "rdap", "dns_security"];
   for (const facet of facets) {
     const item = await saveObservation(db, entity.id, facet, at);
     evidence.push(item);
   }
   for (const source of sourceExpected) {
-    const available = source === "dns" || source === "rdap"
-      ? Boolean(result.snapshot)
-      : Boolean(result.securityAudit);
+    const available = source === "dns"
+      ? dnsAvailable
+      : source === "rdap"
+        ? rdapAvailable
+        : securityAvailable;
     if (!available) await markUnavailable(db, entity.id, source, at);
   }
   const snapshotId = "snap_" + crypto.randomUUID().replace(/-/g, "");
@@ -420,9 +425,9 @@ export async function persistResearch(db, result, tracked = false) {
   const status = result.status;
   const coverage = {
     sources: {
-      dns: Boolean(result.snapshot?.dns),
-      rdap: Boolean(result.snapshot?.rdap),
-      dns_security: Boolean(result.securityAudit)
+      dns: dnsAvailable,
+      rdap: rdapAvailable,
+      dns_security: securityAvailable
     },
     failed_sources: result.failedSources
   };
