@@ -69,7 +69,6 @@ async function buildAssets() {
     "agent-sitemap.xml",
     "llms.txt",
     "agent-quickstart.json",
-    "doma-market-mcp-tools.json",
     "skills/doma-catcher/SKILL.md",
     "game.js",
     "domain-catalog.js",

@@ -26,6 +26,7 @@ const agent = await json('../agent.json');
 const marketMcpTools = await json('../doma-market-mcp-tools.json');
 assert.equal(marketMcpTools.version, '1.1.0', 'Doma Market MCP tool manifest must match deployed version');
 assert.equal(marketMcpTools.endpoint, 'https://www.crytoedge.xyz/api/market-mcp');
+assert.equal(marketMcpTools.manifest_url, 'https://www.crytoedge.xyz/api/market-mcp-tools');
 assert.equal(marketMcpTools.read_only, true, 'Doma Market MCP manifest must remain read-only');
 assert.equal(marketMcpTools.tools.length, 9, 'Doma Market MCP manifest must describe all nine tools');
 for (const name of ['intelligence.snapshot.v1','intelligence.history.v1','intelligence.daily-report.v1','intelligence.weekly-report.v1','intelligence.rolling-30-day-report.v1','intelligence.health.v1']) assert.ok(marketMcpTools.tools.some(tool => tool.name === name), 'Doma Market MCP manifest missing ' + name);

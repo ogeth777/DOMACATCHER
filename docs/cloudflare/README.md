@@ -27,7 +27,7 @@ Production Worker: `crytoedge-doma-market`.
 
 - Production version: 1.1.0.
 - Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP, protocol 2025-03-26).
-- Public tool manifest: `https://www.crytoedge.xyz/doma-market-mcp-tools.json`.
+- Public tool manifest endpoint: `https://www.crytoedge.xyz/api/market-mcp-tools` (generated from the live Worker tool definitions; schemas stay in sync with `tools/list`).
 - Health endpoint: `https://www.crytoedge.xyz/api/market-mcp-health`.
 - Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`, `intelligence.snapshot.v1`, `intelligence.history.v1`, `intelligence.daily-report.v1`, `intelligence.weekly-report.v1`, `intelligence.rolling-30-day-report.v1`, and `intelligence.health.v1`.
 - All tools are read-only and annotated as non-destructive/idempotent. Intelligence tools read the dedicated Market Pulse Worker via its workers.dev hostname to avoid same-zone route dispatch ambiguity.
