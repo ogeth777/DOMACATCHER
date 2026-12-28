@@ -5,7 +5,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "test:intelligence": "node scripts/intelligence-mcp-sqlite-http-test.mjs && node scripts/doma-adapter-test.mjs && node scripts/intelligence-ledger-sqlite-test.mjs && node scripts/intelligence-ledger-integration-test.mjs && node scripts/intelligence-discovery-test.mjs && node scripts/intelligence-mcp-http-test.mjs && node scripts/domain-verification-test.mjs && node scripts/intelligence-ledger-test.mjs && node scripts/market-pulse-history-index-test.mjs && node scripts/domain-intelligence-source-test.mjs && node scripts/agent-feed-test.mjs && node scripts/mcp-tool-selection-eval-test.mjs && node scripts/site-integrity-test.mjs"
+    "test:intelligence": "node scripts/intelligence-mcp-sqlite-http-test.mjs && node scripts/doma-adapter-test.mjs && node scripts/intelligence-ledger-sqlite-test.mjs && node scripts/intelligence-ledger-integration-test.mjs && node scripts/intelligence-discovery-test.mjs && node scripts/intelligence-mcp-http-test.mjs && node scripts/domain-verification-test.mjs && node scripts/intelligence-ledger-test.mjs && node scripts/market-pulse-history-index-test.mjs && node scripts/domain-intelligence-source-test.mjs && node scripts/agent-feed-test.mjs && node scripts/agent-analytics-integration-test.mjs && node scripts/intelligence-analytics-test.mjs && node scripts/mcp-tool-selection-eval-test.mjs && node scripts/site-integrity-test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "2.1.3",

@@ -184,6 +184,25 @@ for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-qui
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
 
+// Agent Analytics dashboard must consume the real feed and never fabricate values.
+const agentAnalyticsPage = await read('../agent-analytics.html');
+const agentAnalyticsScript = await read('../agent-analytics.js');
+assert.ok(agentAnalyticsPage.includes('<title>Agent Analytics | CrytoEdge</title>'), 'Agent Analytics page must have a descriptive title');
+assert.ok(agentAnalyticsPage.includes('src="/agent-analytics.js"'), 'Agent Analytics page must load its dedicated script');
+assert.ok(agentAnalyticsScript.includes('domacatcher-agent-feed.aleksandrovich-nft.workers.dev'), 'Agent Analytics must use the real read-only feed');
+assert.ok(agentAnalyticsScript.includes('/overview') && agentAnalyticsScript.includes('/daily') && agentAnalyticsScript.includes('/tools') && agentAnalyticsScript.includes('/activity'), 'Agent Analytics must consume the supported feed endpoints');
+for (const windowId of ['24h', '7d', '30d']) assert.ok(agentAnalyticsPage.includes('data-window="' + windowId + '"'), 'Agent Analytics must provide the ' + windowId + ' filter');
+assert.ok(agentAnalyticsPage.includes('id="metric-sessions"') && agentAnalyticsPage.includes('id="metric-unique-agents"') && agentAnalyticsPage.includes('id="metric-mcp-calls"'), 'Agent Analytics must expose sessions, unique agents and MCP calls');
+assert.ok(agentAnalyticsPage.includes('id="tool-bars"') && agentAnalyticsPage.includes('id="daily-chart"') && agentAnalyticsPage.includes('id="reliability"'), 'Agent Analytics must expose tool usage, daily activity and reliability sections');
+for (const toolName of ['intel_get_domain_current','intel_get_domain_history','intel_get_domain_changes','intel_verify_domain','intel_get_evidence','intel_research_domain','intel_get_market_current','intel_get_market_history','intel_get_market_changes']) assert.ok(agentAnalyticsScript.includes(toolName), 'Agent Analytics must render usage for ' + toolName);
+assert.ok(agentAnalyticsScript.includes('Only Doma/D3 can determine verified visits'), 'Agent Analytics must never claim D3 verified visits');
+assert.ok(!agentAnalyticsScript.includes('innerHTML'), 'Agent Analytics must not inject API responses as HTML');
+assert.ok(!agentAnalyticsPage.includes('href="/theme.css"') && !agentAnalyticsPage.includes('src="/theme.js"'), 'Agent Analytics must not reference missing theme assets');
+assert.ok(agentHub.includes('href="/agent-analytics.html"'), 'Agent Hub must link the Agent Analytics dashboard');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/agent-analytics.html'), 'Agent sitemap must discover the Agent Analytics dashboard');
+assert.ok(sitemap.includes('https://www.crytoedge.xyz/agent-analytics.html'), 'Public sitemap must include the Agent Analytics dashboard');
+console.log('Agent Analytics dashboard integrity checks passed.');
+
 assert.ok(index.includes('id="bestScoreHud"') && index.includes('id="bestScoreValue"'), 'Personal best must appear in HUD and start screen');
 assert.ok(index.includes('id="dailyStreakValue"'), 'Daily streak must appear on start screen');
 assert.ok(index.includes('DOMAIN RARITY') && index.includes('rarity-dot common') && index.includes('rarity-dot legendary') && index.includes('rarity-dot danger'), 'Rarity guide must explain all domain categories');

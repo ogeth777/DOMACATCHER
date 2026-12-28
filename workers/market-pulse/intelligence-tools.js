@@ -68,9 +68,14 @@ function upstreamError(res, fallbackCode = 'upstream_error') {
 export function createIntelligenceToolHandlers(options = {}) {
   const origin = options.origin || DEFAULT_ORIGIN;
   const fetchJson = options.fetchJson || defaultFetchJson;
-  const analyticsEndpoint = options.analyticsEndpoint || null;
-  const analyticsFetch = options.analyticsFetch || undefined;
-  const analyticsHeaders = options.analyticsHeaders || undefined;
+  const analyticsEndpoint = options.analyticsEndpoint || options.endpoint || null;
+  const analyticsSecret = options.analyticsSecret || options.secret || null;
+  const analyticsFetch = options.analyticsFetch || options.fetchImpl || undefined;
+  const analyticsHeaders = options.analyticsHeaders || options.headers || undefined;
+  const analyticsSessionId = options.sessionId || null;
+  const analyticsSkipTracking = Boolean(options.skipTracking);
+  const analyticsUserAgent = options.userAgent || null;
+  const analyticsProtocolVersion = options.protocolVersion || null;
   const onEvent = typeof options.onEvent === 'function' ? options.onEvent : null;
 
   const rawHandlers = {
@@ -279,8 +284,13 @@ export function createIntelligenceToolHandlers(options = {}) {
         if (analyticsEndpoint) {
           await emitIntelligenceEvent(payload, {
             endpoint: analyticsEndpoint,
+            secret: analyticsSecret,
             fetchImpl: analyticsFetch,
-            headers: analyticsHeaders
+            headers: analyticsHeaders,
+            sessionId: analyticsSessionId,
+            skipTracking: analyticsSkipTracking,
+            userAgent: analyticsUserAgent,
+            protocolVersion: analyticsProtocolVersion
           });
         }
       } catch {}

@@ -71,6 +71,14 @@ jobs:
           node --check api/domain-catalog.js
           node --check workers/agent-feed/worker.js
           node --check scripts/agent-feed-test.mjs
+          node --check workers/market-pulse/intelligence-analytics.js
+          node --check workers/market-pulse/agent-analytics.js
+          node --check workers/market-pulse/intelligence-tools.js
+          node --check api/intelligence-mcp.js
+          node --check scripts/agent-analytics-integration-test.mjs
+          node --check scripts/intelligence-analytics-test.mjs
+          node --check agent-analytics.js
+          node --check agent-analytics.html
           node --check scripts/agent-feed-production-smoke.mjs
           node --check scripts/deploy-agent-feed-worker.mjs
           node --check docs/cloudflare/domain-intelligence-source/domain-intelligence.js

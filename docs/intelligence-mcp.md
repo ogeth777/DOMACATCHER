@@ -50,3 +50,37 @@ Note: The Intelligence Ledger routes and `/api/intelligence-mcp` endpoint are im
 ## Blocked / Pending External Contracts
 
 - **Doma MCP field-level verification (`doma_vs_rdap`)**: No Doma MCP schema or field names are invented in this repository. Deeper comparison requires verifiable Doma MCP tool contracts or real response fixtures.
+
+## Agent Analytics Integration
+
+### Ingestion (real Doma/D3 MCP contract)
+
+All nine Intelligence MCP tools emit a `mcp_tool_called` event through the **same** Doma/D3 MCP analytics contract already used by `api/mcp.js`. No alternate endpoint, header or payload schema is invented.
+
+- Endpoint: `DOMA_ANALYTICS_URL` (environment variable, never hardcoded).
+- Authorization: `DOMA_ANALYTICS_SECRET` sent as the `X-Doma-MCP-Secret` header.
+- Payload: `{ event, source: "mcp", tool_name, distinct_id, properties }`.
+- Session identity: `distinct_id` is `HMAC-SHA256(secret, MCP-Session-Id)`. A request without a real `MCP-Session-Id` stays `null`; the code never assigns a synthetic UUID to a sessionless request.
+- Test-client traffic carrying `x-doma-test-client: 1` is **never** counted as production agent activity.
+
+Honest emission states: `accepted` (HTTP 2xx), `blocked` (HTTP `402` → `payment_required`, `401`/`403` → `authorization_required`), `skipped` (unconfigured or test client), `failed` (upstream rejection or network error). An HTTP `402` is never bypassed, retried as paid, or reported as accepted.
+
+### Retrieval (real read-only feed)
+
+Agent Analytics reads the existing DOMA CATCHER Agent Activity Feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`) and normalizes it. Nothing is estimated: when the feed is unavailable the dashboard renders an explicit unavailable state.
+
+Honest measurement boundaries:
+
+- **Agent sessions** = distinct non-null MCP session hashes.
+- **Unique agents** = distinct keyed `X-Doma-Agent-Id` hashes only; unattributed callers are not counted.
+- **Latency and failure reasons** = **not available** in the supported feed, so they are shown as unavailable rather than invented.
+- **Doma/D3 verified visits** = **not available**; only Doma/D3 can determine visit verification.
+
+### Dashboard
+
+`/agent-analytics.html` + `/agent-analytics.js` render 24-hour, 7-day and 30-day windows with sessions, unique agents, MCP calls, usage by all nine Intelligence tools, daily activity, capability usage (domain research, verification, evidence, market intelligence), reliability/unavailable notices and recent events. The page renders only values returned by the feed and never writes API responses as HTML.
+
+### Tests
+
+- `scripts/agent-analytics-integration-test.mjs` — spins up a real local HTTP server implementing the Doma ingestion contract and the Agent Activity Feed shape, runs all nine tools through a real `createIntelligenceMcpServer()` over real HTTP/SDK transport, and asserts: nine accepted events with correct HMAC `distinct_id`, retrieval of those same events, test-client exclusion, and HTTP `402` blocking.
+- `scripts/intelligence-analytics-test.mjs` — emitter contract unit tests (separate from the ingestion/retrieval loop).
