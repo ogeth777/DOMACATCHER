@@ -88,6 +88,43 @@ export function createIntelligenceMcpServer(options = {}) {
     handlers.intel_research_domain
   );
 
+  server.registerTool(
+    'intel_get_market_current',
+    {
+      description: 'Retrieve latest persisted Doma aggregate market metrics for mainnet or testnet from the Intelligence Ledger.',
+      inputSchema: {
+        network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet')
+      }
+    },
+    handlers.intel_get_market_current
+  );
+
+  server.registerTool(
+    'intel_get_market_history',
+    {
+      description: 'Retrieve paginated historical Doma aggregate market observations for mainnet or testnet.',
+      inputSchema: {
+        network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet'),
+        limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
+        cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      }
+    },
+    handlers.intel_get_market_history
+  );
+
+  server.registerTool(
+    'intel_get_market_changes',
+    {
+      description: 'Retrieve paginated Doma aggregate market change events for mainnet or testnet.',
+      inputSchema: {
+        network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet'),
+        limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
+        cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      }
+    },
+    handlers.intel_get_market_changes
+  );
+
   return server;
 }
 

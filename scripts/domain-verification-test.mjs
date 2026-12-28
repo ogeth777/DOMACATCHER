@@ -153,8 +153,8 @@ const incompleteReport = verifyDomain({
 });
 assert.equal(incompleteReport.overall_status, VERIFICATION_STATUS.INCOMPLETE);
 
-// 7. Intelligence MCP tool suite (6 tools)
-assert.equal(INTELLIGENCE_TOOL_NAMES.length, 6);
+// 7. Intelligence MCP tool suite (6 domain + 3 market = 9 tools)
+assert.equal(INTELLIGENCE_TOOL_NAMES.length, 9);
 
 const mockHandlers = createIntelligenceToolHandlers({
   origin: 'https://mock.test',

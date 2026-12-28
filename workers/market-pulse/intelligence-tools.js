@@ -10,7 +10,10 @@ export const INTELLIGENCE_TOOL_NAMES = Object.freeze([
   'intel_get_domain_changes',
   'intel_verify_domain',
   'intel_get_evidence',
-  'intel_research_domain'
+  'intel_research_domain',
+  'intel_get_market_current',
+  'intel_get_market_history',
+  'intel_get_market_changes'
 ]);
 
 function jsonResult(data, isError = false) {
@@ -190,6 +193,52 @@ export function createIntelligenceToolHandlers(options = {}) {
           tool: 'intel_research_domain',
           ...res.body
         });
+      } catch (err) {
+        return errorResult('upstream_unavailable', String(err?.message || err), true);
+      }
+    },
+
+    async intel_get_market_current({ network }) {
+      const net = String(network || '').trim().toLowerCase();
+      if (net !== 'mainnet' && net !== 'testnet') {
+        return errorResult('invalid_network', 'Provide network=mainnet or network=testnet.');
+      }
+      try {
+        const res = await fetchJson(`${origin}/api/domain-ledger/market?network=${encodeURIComponent(net)}`);
+        if (isBadUpstream(res)) return upstreamError(res);
+        return jsonResult({ tool: 'intel_get_market_current', ...res.body });
+      } catch (err) {
+        return errorResult('upstream_unavailable', String(err?.message || err), true);
+      }
+    },
+
+    async intel_get_market_history({ network, limit = 20, cursor }) {
+      const net = String(network || '').trim().toLowerCase();
+      if (net !== 'mainnet' && net !== 'testnet') {
+        return errorResult('invalid_network', 'Provide network=mainnet or network=testnet.');
+      }
+      const params = new URLSearchParams({ network: net, limit: String(limit) });
+      if (cursor) params.set('cursor', cursor);
+      try {
+        const res = await fetchJson(`${origin}/api/domain-ledger/market/history?${params.toString()}`);
+        if (isBadUpstream(res)) return upstreamError(res);
+        return jsonResult({ tool: 'intel_get_market_history', ...res.body });
+      } catch (err) {
+        return errorResult('upstream_unavailable', String(err?.message || err), true);
+      }
+    },
+
+    async intel_get_market_changes({ network, limit = 20, cursor }) {
+      const net = String(network || '').trim().toLowerCase();
+      if (net !== 'mainnet' && net !== 'testnet') {
+        return errorResult('invalid_network', 'Provide network=mainnet or network=testnet.');
+      }
+      const params = new URLSearchParams({ network: net, limit: String(limit) });
+      if (cursor) params.set('cursor', cursor);
+      try {
+        const res = await fetchJson(`${origin}/api/domain-ledger/market/changes?${params.toString()}`);
+        if (isBadUpstream(res)) return upstreamError(res);
+        return jsonResult({ tool: 'intel_get_market_changes', ...res.body });
       } catch (err) {
         return errorResult('upstream_unavailable', String(err?.message || err), true);
       }

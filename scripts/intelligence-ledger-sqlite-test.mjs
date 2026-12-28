@@ -310,5 +310,20 @@ const mktInvalid = await handleLedger(
 );
 assert.equal(mktInvalid.status, 400);
 
+// All 3 Market MCP tools against real persisted SQLite records
+const mcpMktCur = JSON.parse((await sqliteMcpHandlers.intel_get_market_current({ network: 'mainnet' })).content[0].text);
+assert.equal(mcpMktCur.metrics.domains_total.value, 1050);
+
+const mcpMktHist = JSON.parse((await sqliteMcpHandlers.intel_get_market_history({ network: 'mainnet', limit: 2 })).content[0].text);
+assert.equal(mcpMktHist.observations.length, 2);
+assert.ok(mcpMktHist.next_cursor);
+
+const mcpMktChg = JSON.parse((await sqliteMcpHandlers.intel_get_market_changes({ network: 'mainnet', limit: 10 })).content[0].text);
+assert.equal(mcpMktChg.events.length, 1);
+assert.equal(mcpMktChg.events[0].facet, 'market:mainnet:domains_total');
+
+const mcpMktBad = await sqliteMcpHandlers.intel_get_market_current({ network: 'devnet' });
+assert.equal(mcpMktBad.isError, true);
+
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');
