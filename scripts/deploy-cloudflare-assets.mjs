@@ -82,6 +82,7 @@ async function buildAssets() {
     "domain-intelligence.html",
     "domain-security.html",
     "domain-watchlist.html",
+    "methodology.html",
     "game.js",
     "domain-catalog.js",
     ".well-known/agentroot.json"
@@ -145,7 +146,8 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
-    ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"]
+    ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
+    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."]
   ];
   for (const [url, marker] of checks) {
     let verified = false;
