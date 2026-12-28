@@ -84,10 +84,19 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 - `get_domain_catalog` — shared in-game catalog.
 - `search_domain_catalog` — catalog search.
 - `get_domain_catalog_stats` — catalog summary.
+- `get_agent_missions` — current UTC-rotating mission catalog and evidence requirements.
+- `list_knowledge_categories` — Knowledge Vault topics and article counts.
+- `search_knowledge` — search source-linked educational articles by keyword and category.
+- `get_knowledge_article` — retrieve a complete article by ID with sections and source URLs.
+- `lookup_domain_dns` — read public DNS records through DNS-over-HTTPS.
+- `lookup_domain_rdap` — retrieve public RDAP registration metadata through the IANA bootstrap.
+- `get_domain_snapshot` — combine DNS and RDAP evidence into one read-only snapshot.
+- `audit_domain_dns_security` — review MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting evidence.
+- `monitor_domain_changes` — compare current DNS/RDAP evidence with a caller-retained baseline.
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools. The deployed Production Worker currently advertises 18 read-only tools. The repository `api/mcp.js` file is a legacy Node handler with nine game-only tools and is not the source bundle running in Production. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. This source/runtime build separation is documented; a manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor reports version 1.7.0 and 18 advertised read-only tools. The source-controlled `api/mcp.js` handler now registers the same 18 tools: nine game and mission tools, four Knowledge Vault tools, and five Domain Intelligence tools. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 
