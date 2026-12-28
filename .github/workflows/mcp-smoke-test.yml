@@ -27,6 +27,10 @@ jobs:
           fi
           echo "Production MCP descriptor is serving $EXPECTED_VERSION."
           echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
+      - name: Probe production MCP 2026-07-28 stateless protocol
+        run: node scripts/mcp-protocol-compat-test.mjs
+        env:
+          MCP_URL: https://www.crytoedge.xyz/api/mcp
       - name: Test live Cloudflare Worker MCP endpoint
         run: node scripts/mcp-smoke-test.mjs
         env:

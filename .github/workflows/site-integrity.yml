@@ -78,6 +78,7 @@ jobs:
           node --check scripts/intelligence-ledger-test.mjs
           node --check scripts/intelligence-ledger-production-smoke.mjs
           node --check scripts/mcp-smoke-test.mjs
+          node --check scripts/mcp-protocol-compat-test.mjs
           node --check scripts/mcp-tool-selection-eval-test.mjs
           node --check doma-intelligence.js
           node --check scripts/production-resource-smoke-test.mjs
