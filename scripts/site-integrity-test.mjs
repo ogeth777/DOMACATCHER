@@ -103,6 +103,10 @@ assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
 assert.ok(agentHub.includes('href="/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose the MCP endpoint and server card');
+assert.ok(agentHub.includes('id="connect-title"') && agentHub.includes('Connect your AI agent'), 'Agent Hub must provide a visible MCP onboarding section');
+assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('data-copy="https://www.crytoedge.xyz/api/market-mcp"'), 'Agent Hub must provide copyable canonical URLs for both MCP servers');
+assert.ok(agentHub.includes('/docs/connect-ai-agents.md') && agentHub.includes('role="status"'), 'Agent Hub must link the connection guide and announce copy feedback accessibly');
+assert.ok(agentHub.includes('navigator.clipboard.writeText'), 'Agent Hub endpoint copy controls must perform a clipboard action');
 assert.ok(agentHub.includes('GPTBot and ClaudeBot are training crawlers') && agentHub.includes('Only D3 can classify request identity'), 'Agent Hub must distinguish crawler permissions from D3 identity and purpose classification');
 assert.ok(index.includes('name="twitter:card" content="summary_large_image"'), 'Homepage must define a large social preview card');
 assert.ok(index.includes('property="og:site_name" content="DOMA CATCHER"'), 'Homepage must define its social site identity');
