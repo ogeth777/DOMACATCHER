@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { handleLedger, persistResearch } from '../workers/market-pulse/ledger.js';
+import { createIntelligenceToolHandlers } from '../workers/market-pulse/intelligence-tools.js';
 
 function createLocalD1() {
   const sqlite = new DatabaseSync(':memory:');
@@ -161,6 +162,29 @@ const evAfter = await (await handleLedger(
 )).json();
 assert.equal(evAfter.status, 'ok');
 assert.equal(evAfter.evidence.payload.records[0].data, 'ns2.example.com');
+
+// Verify Intelligence MCP tools read the real persisted SQLite records
+const sqliteMcpHandlers = createIntelligenceToolHandlers({
+  origin: 'https://www.crytoedge.xyz',
+  fetchJson: async (url, init = {}) => {
+    const res = await handleLedger(new Request(url, init), { INTEL_DB: db });
+    return { ok: res.ok, status: res.status, body: await res.json() };
+  }
+});
+
+// Paginate history across 4 snapshots (limit=2 -> 2 pages)
+const page1 = JSON.parse((await sqliteMcpHandlers.intel_get_domain_history({ domain: 'example.com', limit: 2 })).content[0].text);
+assert.equal(page1.snapshots.length, 2);
+assert.ok(page1.next_cursor);
+const page2 = JSON.parse((await sqliteMcpHandlers.intel_get_domain_history({ domain: 'example.com', limit: 2, cursor: page1.next_cursor })).content[0].text);
+assert.equal(page2.snapshots.length, 2);
+
+const mcpChanges = JSON.parse((await sqliteMcpHandlers.intel_get_domain_changes({ domain: 'example.com', since: '2026-01-01T00:00:00Z' })).content[0].text);
+assert.equal(mcpChanges.events.length, 1);
+assert.equal(mcpChanges.events[0].facet, 'dns:NS');
+
+const mcpEv = JSON.parse((await sqliteMcpHandlers.intel_get_evidence({ id: nsObsId })).content[0].text);
+assert.equal(mcpEv.evidence.payload.records[0].data, 'ns2.example.com');
 
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');
