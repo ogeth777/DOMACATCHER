@@ -118,3 +118,8 @@ An additive Domain Intelligence Ledger design is prepared in the repository and 
 ### Market Pulse history reads
 
 The Market Pulse Worker maintains a bounded `history:index` key in the existing `PULSE_HISTORY` KV namespace. Normal daily history reads use KV `get()` operations, not quota-sensitive `KV.list()`. Mission report keys are indexed after submission; a one-time bounded backfill builds the index when the KV list quota allows it. If backfill is temporarily blocked, report APIs disclose partial history and apply a cooldown rather than returning a generic 502. Test with `node scripts/market-pulse-history-index-test.mjs`.
+
+
+### Production Market Pulse Worker v14
+
+On 29 December 2026 the existing `crytoedge-market-pulse` Worker was updated to v14 with indexed KV history reads. The existing `PULSE_HISTORY` binding, 00:15 UTC cron and all Worker routes were preserved; no D1 binding or Ledger public route was added. See [the Cloudflare deployment notes](docs/cloudflare/README.md). Manual redeploy: `node scripts/deploy-market-pulse-worker.mjs` with Cloudflare account credentials in the environment.

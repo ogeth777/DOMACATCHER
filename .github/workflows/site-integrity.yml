@@ -73,6 +73,7 @@ jobs:
           node --check workers/market-pulse/ledger.js
           node --check workers/market-pulse/history-index.js
           node --check scripts/market-pulse-history-index-test.mjs
+          node --check scripts/deploy-market-pulse-worker.mjs
           node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/intelligence-ledger-test.mjs
           node --check scripts/intelligence-ledger-production-smoke.mjs

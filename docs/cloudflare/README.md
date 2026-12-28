@@ -78,3 +78,13 @@ An additive Domain Intelligence Ledger has been designed and its isolated EU D1 
 ### Market Pulse KV read-index optimisation
 
 The Market Pulse Worker source uses a bounded `history:index` in the existing `PULSE_HISTORY` KV namespace and avoids daily-quota-sensitive `KV.list()` calls during normal daily history reads. The first request bootstraps the last 100 possible daily keys using `get()`; missing dates remain missing. Mission reports use a separate indexed key list with a single bounded backfill and a cooldown if KV list quota is exhausted. Existing KV binding and `15 0 * * *` cron do not change.
+
+
+### Production Market Pulse Worker v14 — 29 December 2026
+
+- Deployed existing Worker `crytoedge-market-pulse` version `0348b8b2-25cb-44b2-9585-31c87f22d25f` at 100% traffic from source commit `ef5f68887552804a78e13e59726eb526b8a4cefb`.
+- Added `history-index.js` and replaced per-request daily `KV.list()` scans with a bounded 100-day `history:index` stored in the existing `PULSE_HISTORY` namespace.
+- Mission report history uses `report:index`, cursor-based one-page backfill and a cooldown when KV daily list quota is exceeded. APIs disclose partial report-history coverage until backfill completes rather than returning a generic 502.
+- Preserved exactly the existing `PULSE_HISTORY` KV binding, compatibility date `2026-12-27`, `15 0 * * *` scheduled trigger and all 14 Worker routes.
+- No D1 binding was added. The staged Intelligence Ledger remains disabled; no public D3-protected route was bypassed.
+- Reproducible manual deploy: `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… node scripts/deploy-market-pulse-worker.mjs`.
