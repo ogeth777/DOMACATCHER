@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "CrytoEdge Agent Workflow Recipes",
+  "description": "Task-oriented, source-aware workflows for compatible AI agents. Recipes describe safe read-only operations; live MCP tools/list and API contracts remain authoritative.",
+  "updatedAt": "2026-12-28",
+  "services": [
+    {
+      "id": "doma-catcher",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "transport": "streamable-http",
+      "access": "D3 policy-gated",
+      "readOnly": true
+    },
+    {
+      "id": "doma-market",
+      "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+      "transport": "streamable-http",
+      "access": "D3 policy-gated",
+      "readOnly": true
+    }
+  ],
+  "recipes": [
+    {
+      "id": "domain-evidence-snapshot",
+      "title": "Build a DNS + RDAP evidence snapshot",
+      "category": "domain-intelligence",
+      "userPrompt": "Research the public DNS and RDAP evidence for [hostname]. Separate observed facts, interpretation, unknowns and limitations. Include sources and retrieval timestamps. Do not infer legal ownership or availability.",
+      "steps": [
+        {
+          "tool": "get_domain_snapshot",
+          "purpose": "Collect DNS and RDAP evidence for the exact hostname."
+        },
+        {
+          "tool": "lookup_domain_dns",
+          "optional": true,
+          "purpose": "Request focused record types when a narrower check is useful."
+        },
+        {
+          "tool": "lookup_domain_rdap",
+          "optional": true,
+          "purpose": "Inspect registry metadata separately when needed."
+        }
+      ],
+      "output": [
+        "normalized hostname",
+        "DNS records and resolver context",
+        "RDAP source and returned fields",
+        "retrieval timestamps",
+        "unknowns and limitations"
+      ]
+    },
+    {
+      "id": "dns-security-audit",
+      "title": "Review DNS security evidence",
+      "category": "domain-security",
+      "userPrompt": "Audit the public DNS security configuration for [hostname]. Explain each observed MX, SPF, DMARC, CAA, DS, MTA-STS and SMTP TLS reporting signal. Distinguish missing records from failed lookups. Do not call the domain safe or unsafe based on these checks alone.",
+      "steps": [
+        {
+          "tool": "audit_domain_dns_security",
+          "purpose": "Collect the documented DNS security evidence."
+        },
+        {
+          "tool": "get_domain_snapshot",
+          "optional": true,
+          "purpose": "Corroborate relevant DNS/RDAP context."
+        }
+      ],
+      "output": [
+        "observed records and check time",
+        "pass/warning/info/unknown evidence labels",
+        "interpretation and untested controls",
+        "follow-up checks, if requested"
+      ]
+    },
+    {
+      "id": "cross-visit-domain-monitoring",
+      "title": "Compare domain evidence across visits",
+      "category": "repeat-monitoring",
+      "userPrompt": "Create a baseline for [hostname] and explain how I can compare it on a later visit. On a later run, compare only against the exact saved baseline and report changed, unchanged and not-compared results separately.",
+      "steps": [
+        {
+          "tool": "monitor_domain_changes",
+          "purpose": "First call without a baseline; preserve the complete baselineForNextRun in the calling agent's durable memory."
+        },
+        {
+          "tool": "monitor_domain_changes",
+          "laterRun": true,
+          "purpose": "On a later visit, pass the saved baseline unchanged and replace it only after a successful comparison."
+        }
+      ],
+      "output": [
+        "baseline creation or comparison status",
+        "changed and unchanged observations",
+        "not-compared or failed items",
+        "next baselineForNextRun"
+      ],
+      "constraints": [
+        "The service does not store private watchlists or run background polling.",
+        "Associate each baseline with its normalized hostname."
+      ]
+    },
+    {
+      "id": "doma-market-research",
+      "title": "Research Doma tokenized-domain market data",
+      "category": "doma-market",
+      "userPrompt": "Research [domain or search term] in the Doma tokenized-domain market. Separate registry records, fractional-token data, marketplace listings and historical snapshots. Include timestamps and state what the data does not prove. Do not initiate transactions.",
+      "steps": [
+        {
+          "tool": "domains.search.v1",
+          "purpose": "Search the live Doma domain catalogue."
+        },
+        {
+          "tool": "tokens.fractional.v1",
+          "optional": true,
+          "purpose": "Inspect relevant fractional-token data."
+        },
+        {
+          "tool": "marketplace.listings.v1",
+          "optional": true,
+          "purpose": "Inspect marketplace listings."
+        },
+        {
+          "tool": "intelligence.snapshot.v1",
+          "optional": true,
+          "purpose": "Review the available intelligence snapshot and source freshness."
+        },
+        {
+          "tool": "intelligence.health.v1",
+          "optional": true,
+          "purpose": "Check market service health."
+        }
+      ],
+      "output": [
+        "matching records",
+        "source and freshness timestamps",
+        "registry/token/listing distinctions",
+        "missing data and caveats"
+      ],
+      "constraints": [
+        "Market observations are not proof of legal ownership, an active sale or transaction completion.",
+        "No wallet, purchase, swap, bridge, signing or transaction actions are exposed."
+      ]
+    },
+    {
+      "id": "doma-catcher-daily-challenge",
+      "title": "Complete a genuine DOMA CATCHER daily challenge",
+      "category": "browser-game",
+      "userPrompt": "Open DOMA CATCHER, read today's live challenge and game state, then attempt the objective through ordinary browser gameplay. Report only directly observed score, lives, events and leaderboard save confirmation.",
+      "steps": [
+        {
+          "tool": "get_agent_challenge",
+          "purpose": "Read the current UTC-rotating challenge."
+        },
+        {
+          "tool": "get_game_overview",
+          "optional": true,
+          "purpose": "Confirm game rules and resources."
+        },
+        {
+          "tool": "browser",
+          "purpose": "Use window.DOMACatcherAgent on the live game page to inspect state and perform normal gameplay controls."
+        }
+      ],
+      "output": [
+        "UTC date and challenge ID",
+        "focus target and objective",
+        "observed score and remaining lives",
+        "leaderboard save confirmation, only if shown"
+      ],
+      "constraints": [
+        "MCP calls do not control a browser session.",
+        "Do not fabricate gameplay results or claim a verified Doma/D3 visit."
+      ]
+    }
+  ],
+  "globalGuardrails": [
+    "Refresh live tools/list before using MCP; this catalog is guidance, not an authoritative live schema.",
+    "Both MCP services are read-only and D3 policy-gated. If HTTP 402 or a payment handoff appears, stop and ask the human; never pay, sign or follow payment URLs automatically.",
+    "Preserve source provenance, resolver/registry context and retrieval timestamps.",
+    "Do not present page views, tool calls or browser API actions as unique agents or verified Doma Scouts visits."
+  ]
+}
