@@ -791,10 +791,14 @@ async function cleanup(db) {
 }
 
 export async function recordMarketMetrics(env, snapshot, options = {}) {
-  if (!env.INTEL_DB || !snapshot?.domains || !snapshot?.tokens || !snapshot?.listings) return;
-  const network = String(options.network || snapshot.network || "mainnet").trim().toLowerCase() === "testnet"
-    ? "testnet"
-    : "mainnet";
+  if (!env.INTEL_DB || !snapshot?.domains || !snapshot?.tokens || !snapshot?.listings) {
+    return { status: "skipped", reason: "missing_db_or_snapshot" };
+  }
+  const rawNetwork = String(options.network ?? snapshot.network ?? "").trim().toLowerCase();
+  if (rawNetwork !== "mainnet" && rawNetwork !== "testnet") {
+    return { status: "rejected", reason: "unknown_network", network: rawNetwork || null };
+  }
+  const network = rawNetwork;
   const at = validateIsoTimestamp(snapshot.capturedAt) || nowIso();
   const sourceUpdatedAt = validateIsoTimestamp(snapshot.sourceUpdatedAt) || null;
   const canonicalKey = `market:doma:${network}:aggregate`;
@@ -803,21 +807,23 @@ export async function recordMarketMetrics(env, snapshot, options = {}) {
     "INSERT INTO intel_entities(id,kind,canonical_key,display_name,first_seen_at,last_seen_at) VALUES(?,'market_metric',?,?,?,?) ON CONFLICT(canonical_key) DO UPDATE SET last_seen_at=excluded.last_seen_at,updated_at=CURRENT_TIMESTAMP",
     entityId, canonicalKey, `Doma ${network} aggregate market metrics`, at, at);
   const entity = await first(env.INTEL_DB, "SELECT id FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  let recorded = 0;
   for (const [metric, value] of [
     ["domains_total", snapshot.domains.totalCount],
     ["fractional_tokens_total", snapshot.tokens.totalCount],
     ["active_listings_total", snapshot.listings.totalCount]
   ]) {
-    const numeric = Number(value);
-    if (!Number.isFinite(numeric)) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) continue;
     const facet = {
       source: "doma_market",
       facet: `market:${network}:${metric}`,
       sourceUpdatedAt,
-      payload: { network, value: numeric }
+      payload: { network, value }
     };
     await saveObservation(env.INTEL_DB, entity.id, facet, at);
+    recorded++;
   }
+  return { status: recorded > 0 ? "ok" : "rejected", network, recorded };
 }
 
 export async function runScheduledDomains(env) {

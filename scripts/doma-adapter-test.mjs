@@ -52,4 +52,25 @@ assert.equal(domainObs.normalized, null);
 assert.equal(domainObs.sources_independent, false);
 assert.ok(domainObs.caveats.some((c) => /not proof of legal domain ownership transfer/i.test(c)));
 
+// 6. Reject null, empty strings, booleans, negative numbers, NaN, Infinity
+const invalidMetrics = normalizeDomaMarketSummary({
+  network: 'mainnet',
+  domains: { totalCount: null },
+  tokens: { totalCount: '' },
+  listings: { totalCount: true }
+});
+assert.equal(invalidMetrics.status, 'insufficient_data');
+assert.deepEqual(invalidMetrics.metrics, {
+  domains_total: null,
+  fractional_tokens_total: null,
+  active_listings_total: null
+});
+const negativeMetric = normalizeDomaMarketSummary({
+  network: 'mainnet',
+  domains: { totalCount: -5 },
+  tokens: { totalCount: NaN },
+  listings: { totalCount: Infinity }
+});
+assert.equal(negativeMetric.status, 'insufficient_data');
+
 console.log('Doma source adapter contract tests passed.');

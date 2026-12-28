@@ -256,5 +256,15 @@ await recordMarketMetrics({ INTEL_DB: db }, {
 const marketEvents = db.sqlite.prepare("SELECT facet FROM intel_change_events WHERE facet LIKE 'market:%'").all();
 assert.deepEqual(marketEvents.map((e) => e.facet), ['market:mainnet:domains_total']);
 
+// Unknown network must be rejected rather than defaulting to mainnet
+const unknownNetRes = await recordMarketMetrics({ INTEL_DB: db }, {
+  capturedAt: '2026-01-01T12:00:00Z',
+  domains: { totalCount: 999 },
+  tokens: { totalCount: 1 },
+  listings: { totalCount: 1 }
+}, { network: 'devnet' });
+assert.equal(unknownNetRes.status, 'rejected');
+assert.equal(unknownNetRes.reason, 'unknown_network');
+
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');

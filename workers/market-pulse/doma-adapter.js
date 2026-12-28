@@ -7,6 +7,11 @@ export function normalizeDomaNetwork(network) {
   return VALID_NETWORKS.has(value) ? value : "unknown";
 }
 
+function parseValidMetric(value) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
+  return value;
+}
+
 export function normalizeDomaMarketSummary(raw, options = {}) {
   const network = normalizeDomaNetwork(options.network || raw?.network);
   const observedAt = validateIsoTimestamp(options.observedAt)
@@ -28,9 +33,9 @@ export function normalizeDomaMarketSummary(raw, options = {}) {
     };
   }
 
-  const domainsTotal = Number.isFinite(Number(raw?.domains?.totalCount)) ? Number(raw.domains.totalCount) : null;
-  const tokensTotal = Number.isFinite(Number(raw?.tokens?.totalCount)) ? Number(raw.tokens.totalCount) : null;
-  const listingsTotal = Number.isFinite(Number(raw?.listings?.totalCount)) ? Number(raw.listings.totalCount) : null;
+  const domainsTotal = parseValidMetric(raw?.domains?.totalCount);
+  const tokensTotal = parseValidMetric(raw?.tokens?.totalCount);
+  const listingsTotal = parseValidMetric(raw?.listings?.totalCount);
 
   const available = domainsTotal !== null && tokensTotal !== null && listingsTotal !== null;
   const partial = !available && (domainsTotal !== null || tokensTotal !== null || listingsTotal !== null);
