@@ -84,7 +84,7 @@
         }
       }
     },
-    "serverVersion": "1.7.0",
+    "serverVersion": "1.6.0",
     "protocolVersion": "2025-11-25",
     "toolCount": 18,
     "accessStatus": {
@@ -100,10 +100,10 @@
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
     },
     "productionObservation": {
-      "version": "1.7.0",
+      "version": "1.6.0",
       "advertisedToolCount": 18,
       "checkedAt": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 18 read-only tools. The separate repository api/mcp.js Node handler is a legacy nine-tool game-only implementation and is not the deployed Worker bundle. Doma Market uses a separate nine-tool MCP endpoint."
+      "note": "The active Cloudflare Production Worker exposes 18 read-only tools and its live GET descriptor reports v1.6.0. The separate repository api/mcp.js Node handler is a legacy nine-tool game-only implementation at source version 1.7.0 and is not the deployed Worker bundle. Doma Market uses a separate nine-tool MCP endpoint."
     },
     "repositorySourceVersion": "1.7.0",
     "repositorySourceTools": [
@@ -119,10 +119,10 @@
     ],
     "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "productionInventory": {
-      "version": "1.7.0",
+      "version": "1.6.0",
       "toolCount": 18,
       "source": "deployed Cloudflare Worker bundle",
-      "note": "Production Worker bundle exposes 18 tools. The repository api/mcp.js is a separate legacy Node handler with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
+      "note": "Production Worker bundle v1.6.0 exposes 18 tools. The repository api/mcp.js is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
     }
   },
   "machineReadableResources": {
