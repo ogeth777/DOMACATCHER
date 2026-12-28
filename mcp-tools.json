@@ -3,18 +3,19 @@
   "name": "DOMA CATCHER Production MCP Tool Inventory",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "transport": "streamable-http",
     "protocolVersions": [
       "2025-11-25",
       "2026-07-28"
     ],
-    "endpoint": "https://www.crytoedge.xyz/api/mcp"
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "toolCount": 18
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production runtime tool definitions; clients must still call tools/list for the authoritative current schema."
+    "inventory": "Production runtime tool definitions for the DOMA CATCHER MCP endpoint. The separate Doma Market MCP endpoint publishes its own 9 tools; do not combine the two endpoint inventories when validating this server."
   },
   "access": {
     "policy": "D3 policy-gated",
