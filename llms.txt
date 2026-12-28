@@ -21,10 +21,14 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
   `npx skills add ogeth777/DOMACATCHER --skill doma-catcher`
 - Domain Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+- Domain Intelligence: https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md
   `npx skills add ogeth777/DOMACATCHER --skill domain-security-audit`
 - Doma Market: https://www.crytoedge.xyz/market-skill.md
 
 ## Domain research
+- Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
+- Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
+- OpenAPI 3.1 contract: https://www.crytoedge.xyz/openapi.json
 - DNS/RDAP snapshot: GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com
 - DNS security evidence: GET https://www.crytoedge.xyz/api/domain-security?domain=example.com
 - API contract: https://www.crytoedge.xyz/domain-api.json
@@ -33,6 +37,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - MCP tools, when present in live `tools/list`: `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
+- Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
 
 ## Doma Market
 - Market interface: https://www.crytoedge.xyz/market

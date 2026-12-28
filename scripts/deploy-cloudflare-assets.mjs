@@ -70,6 +70,9 @@ async function buildAssets() {
     "llms.txt",
     "agent-quickstart.json",
     "skills/doma-catcher/SKILL.md",
+    "skills/domain-intelligence/SKILL.md",
+    "domain-api.json",
+    "openapi.json",
     "game.js",
     "domain-catalog.js",
     ".well-known/agentroot.json"
@@ -121,7 +124,10 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"]
+    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
+    ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
+    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;

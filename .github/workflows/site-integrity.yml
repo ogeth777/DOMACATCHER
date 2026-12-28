@@ -32,6 +32,9 @@ jobs:
           npx --yes skills add ogeth777/DOMACATCHER --skill domain-security-audit --project --copy --yes --no-lockfile --no-gitignore
           test -s .agents/skills/domain-security-audit/SKILL.md
           grep -Fq "name: domain-security-audit" .agents/skills/domain-security-audit/SKILL.md
+          npx --yes skills add ogeth777/DOMACATCHER --skill domain-intelligence --project --copy --yes --no-lockfile --no-gitignore
+          test -s .agents/skills/domain-intelligence/SKILL.md
+          grep -Fq "name: domain-intelligence" .agents/skills/domain-intelligence/SKILL.md
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
       - name: Check JavaScript syntax

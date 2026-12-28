@@ -38,6 +38,13 @@
       "name": "CrytoEdge Doma Market Agent Skill",
       "description": "Discover and query the Doma tokenized-domain registry, fractional tokens and marketplace listings through read-only market APIs and MCP tools.",
       "skill_md": "https://www.crytoedge.xyz/market-skill.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-intelligence",
+      "name": "CrytoEdge Domain Intelligence Agent Skill",
+      "description": "Read-only DNS/RDAP evidence research, DNS security review, source and freshness interpretation, and caller-managed repeat monitoring.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md"
     }
   ]
 }

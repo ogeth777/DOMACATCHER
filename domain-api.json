@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service": "CrytoEdge Domain Intelligence",
+  "website": "https://www.crytoedge.xyz/",
+  "read_only": true,
+  "base_url": "https://www.crytoedge.xyz",
+  "endpoints": {
+    "dns_rdap_snapshot": {
+      "method": "GET",
+      "path": "/api/domain-intel",
+      "query": {
+        "domain": {
+          "required": true,
+          "type": "hostname",
+          "maxLength": 253
+        },
+        "type": {
+          "required": false,
+          "repeatable": true,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "enum": [
+            "A",
+            "AAAA",
+            "CAA",
+            "CNAME",
+            "MX",
+            "NS",
+            "SOA",
+            "SRV",
+            "TXT",
+            "HTTPS",
+            "SVCB"
+          ],
+          "default": [
+            "A",
+            "AAAA",
+            "MX",
+            "NS",
+            "TXT"
+          ]
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "domain": "normalized hostname",
+        "queriedAt": "ISO-8601 retrieval time",
+        "dns": {
+          "resolver": "Cloudflare DNS-over-HTTPS",
+          "recordSets": "per-type status and DNS records",
+          "notes": "interpretation limits"
+        },
+        "rdap": {
+          "source": "IANA bootstrap or selected registry URL",
+          "found": "boolean",
+          "registeredName": "string|null",
+          "statuses": "string[]",
+          "events": "registration and lifecycle events",
+          "nameservers": "string[]",
+          "dnssec": "boolean|null"
+        },
+        "disclaimer": "not proof of legal ownership, availability, trademark clearance or safety"
+      }
+    },
+    "dns_security_evidence": {
+      "method": "GET",
+      "path": "/api/domain-security",
+      "query": {
+        "domain": {
+          "required": true,
+          "type": "hostname",
+          "maxLength": 253
+        }
+      },
+      "checks": [
+        "MX",
+        "SPF",
+        "DMARC",
+        "CAA",
+        "DS",
+        "MTA-STS discovery",
+        "SMTP TLS reporting"
+      ],
+      "response": {
+        "ok": "boolean",
+        "domain": "normalized hostname",
+        "checkedAt": "ISO-8601 retrieval time",
+        "resolver": "DNS-over-HTTPS resolver URL",
+        "evidence": "per-check DNS query evidence",
+        "findings": "array with severity pass|warning|info|unknown and evidence references",
+        "summary": {
+          "pass": "number",
+          "warning": "number",
+          "info": "number",
+          "unknown": "number"
+        },
+        "sources": "RFC reference URLs",
+        "limitations": "array"
+      },
+      "privacy": "TXT values containing mailto destinations are redacted"
+    }
+  },
+  "mcp": {
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "transport": "Streamable HTTP",
+    "access": "D3 policy-gated; confirm live tools/list and stop on HTTP 402/payment handoff",
+    "tools": [
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
+    ],
+    "monitor": {
+      "maxDomains": 5,
+      "firstCall": "Call with domains and no baseline; save complete baselineForNextRun",
+      "laterCalls": "Pass saved baseline unchanged; replace only after successful comparison",
+      "persistence": "No server-side private watchlist or background polling",
+      "failedLookup": "Preserve previous successful baseline",
+      "securityComparison": "Enable includeSecurityAudit on both baseline creation and comparison"
+    }
+  },
+  "evidence_semantics": {
+    "dnsResolver": "https://cloudflare-dns.com/dns-query",
+    "rdapBootstrap": "https://data.iana.org/rdap/dns.json",
+    "timestamps": "Retrieval timestamps are not registry modification timestamps",
+    "missingData": "Distinguish NXDOMAIN, empty answers, unsupported RDAP TLD and upstream failures",
+    "confidence": "No composite safety score is provided",
+    "privacy": "Registrant contacts omitted; mailto destinations in TXT evidence redacted",
+    "limitations": [
+      "DNS may reflect caching and propagation delays.",
+      "RDAP does not prove ownership or availability.",
+      "MX does not prove mail delivery.",
+      "SPF includes and the complete lookup limit are not evaluated.",
+      "DMARC alignment and receiver enforcement are not tested.",
+      "CAA is optional; absence alone is not a vulnerability.",
+      "DS/AD evidence is not full DNSSEC-chain validation.",
+      "MTA-STS policy files and TLS-report delivery are not tested."
+    ]
+  },
+  "safety": {
+    "writes": false,
+    "dnsChanges": false,
+    "registrarChanges": false,
+    "mailConfigurationChanges": false,
+    "walletAccess": false,
+    "signing": false,
+    "purchases": false,
+    "transactions": false,
+    "automaticPayment": false
+  },
+  "sources": [
+    "https://data.iana.org/rdap/dns.json",
+    "https://cloudflare-dns.com/dns-query",
+    "https://www.rfc-editor.org/rfc/rfc7208",
+    "https://www.rfc-editor.org/rfc/rfc7489",
+    "https://www.rfc-editor.org/rfc/rfc8659",
+    "https://www.rfc-editor.org/rfc/rfc8461",
+    "https://www.rfc-editor.org/rfc/rfc8460",
+    "https://www.rfc-editor.org/rfc/rfc4034"
+  ]
+}

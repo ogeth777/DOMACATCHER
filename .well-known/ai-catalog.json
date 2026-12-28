@@ -241,6 +241,28 @@
         "Inspect the latest Doma market snapshot.",
         "Compare source-backed market totals across captured days."
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-intelligence",
+      "displayName": "CrytoEdge Domain Intelligence Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable workflow for source-backed DNS/RDAP research, DNS security evidence, freshness interpretation and cross-visit domain monitoring.",
+      "tags": [
+        "Agent-Skill",
+        "DNS",
+        "RDAP",
+        "DNSSEC",
+        "SPF",
+        "DMARC",
+        "Domain-Monitoring",
+        "Evidence-Provenance"
+      ],
+      "representativeQueries": [
+        "Research a domain's public DNS and RDAP evidence with clear source timestamps.",
+        "Compare saved domain baselines and report only observed changes."
+      ]
     }
   ]
 }

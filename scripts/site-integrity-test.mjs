@@ -174,3 +174,25 @@ assert.ok(robots.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml'
 assert.ok(robots.includes('User-agent: GPTBot\nAllow: /'), 'OpenAI training crawler must be explicitly permitted for D3 classification');
 assert.ok(robots.includes('User-agent: Google-Extended\nAllow: /'), 'Google-Extended training crawler must be explicitly permitted');
 assert.equal((robots.match(/User-agent: ClaudeBot/g) || []).length, 1, 'ClaudeBot robots policy must be declared exactly once');
+
+
+const domainApiContract = await json('../domain-api.json');
+const domainOpenApi = await json('../openapi.json');
+const domainIntelligenceSkill = await read('../skills/domain-intelligence/SKILL.md');
+const agentRootDiscovery = await json('../.well-known/agentroot.json');
+const aiCatalogDiscovery = await json('../.well-known/ai-catalog.json');
+const agentLlms = await read('../llms.txt');
+assert.equal(domainApiContract.service, 'CrytoEdge Domain Intelligence');
+assert.equal(domainApiContract.read_only, true, 'Domain Intelligence API contract must remain read-only');
+assert.ok(domainApiContract.endpoints.dns_rdap_snapshot && domainApiContract.endpoints.dns_security_evidence, 'Domain API contract must describe both production endpoints');
+assert.deepEqual(domainApiContract.mcp.tools, ['lookup_domain_dns','lookup_domain_rdap','get_domain_snapshot','audit_domain_dns_security','monitor_domain_changes']);
+assert.equal(domainOpenApi.openapi, '3.1.0', 'Domain OpenAPI contract must use OpenAPI 3.1');
+assert.ok(domainOpenApi.paths['/api/domain-intel']?.get, 'OpenAPI must describe DNS/RDAP snapshot endpoint');
+assert.ok(domainOpenApi.paths['/api/domain-security']?.get, 'OpenAPI must describe DNS security endpoint');
+assert.ok(domainIntelligenceSkill.includes('baselineForNextRun') && domainIntelligenceSkill.includes('D3 policy') && domainIntelligenceSkill.includes('queriedAt'), 'Domain Intelligence skill must document baseline continuity, policy gating and evidence timestamps');
+assert.ok(agentRootDiscovery.records.some(record => record.id === 'domain-intelligence'), 'AgentRoot must publish Domain Intelligence skill');
+assert.ok(aiCatalogDiscovery.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-intelligence'), 'AI Catalog must publish Domain Intelligence skill');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md'), 'Agent sitemap must discover Domain Intelligence skill');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/domain-intelligence.html'), 'Agent sitemap must discover Domain Intelligence Lab');
+assert.ok(agentLlms.includes('https://www.crytoedge.xyz/domain-api.json') && agentLlms.includes('https://www.crytoedge.xyz/openapi.json'), 'llms.txt must advertise both domain API contracts');
+console.log('Domain Intelligence contracts, AgentRoot, AI Catalog, sitemap and skill integrity verified');
