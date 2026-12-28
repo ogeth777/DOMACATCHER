@@ -16,12 +16,15 @@ description: Connect an MCP client (such as Claude Desktop) to the CrytoEdge Int
 }
 ```
 
-## Tools (6)
+## Tools (9)
 - `intel_get_domain_current`
 - `intel_get_domain_history`
 - `intel_get_domain_changes`
 - `intel_verify_domain`
 - `intel_get_evidence`
 - `intel_research_domain`
+- `intel_get_market_current`
+- `intel_get_market_history`
+- `intel_get_market_changes`
 
 Existing `/api/mcp` and its 18 original tools remain completely separate and unchanged.

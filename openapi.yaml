@@ -129,9 +129,61 @@ paths:
           description: Evidence ID not found
         '503':
           description: Ledger unavailable
+  /api/domain-ledger/market:
+    get:
+      summary: Latest persisted Doma aggregate market metrics for mainnet or testnet
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+      responses:
+        '200': { description: Market metrics or no_baseline }
+        '400': { description: Invalid network }
+        '503': { description: Ledger unavailable }
+  /api/domain-ledger/market/history:
+    get:
+      summary: Paginated historical Doma aggregate market observations
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200': { description: Market observations or no_baseline }
+        '400': { description: Invalid network or cursor }
+        '503': { description: Ledger unavailable }
+  /api/domain-ledger/market/changes:
+    get:
+      summary: Paginated Doma aggregate market change events
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200': { description: Market change events or no_baseline }
+        '400': { description: Invalid network or cursor }
+        '503': { description: Ledger unavailable }
   /api/intelligence-mcp:
     post:
-      summary: Intelligence MCP Streamable HTTP JSON-RPC 2.0 endpoint (6 tools)
+      summary: Intelligence MCP Streamable HTTP JSON-RPC 2.0 endpoint (9 tools)
       responses:
         '200':
           description: MCP JSON-RPC response
