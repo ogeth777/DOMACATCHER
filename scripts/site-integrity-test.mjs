@@ -6,6 +6,7 @@ const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
+const methodology = await read('../methodology.html');
 const robots = await read('../robots.txt');
 const agentSitemap = await read('../agent-sitemap.xml');
 const dailyChallengePage = await read('../daily-challenge.html');
@@ -78,7 +79,11 @@ assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agen
 assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
 const sitemap = await read('../sitemap.xml');
 assert.ok(sitemap.includes('https://www.crytoedge.xyz/agent-workflows.json'), 'Public sitemap must include the agent workflow catalog');
+assert.ok(sitemap.includes('https://www.crytoedge.xyz/methodology.html'), 'Public sitemap must include evidence methodology');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/methodology.html'), 'Agent sitemap must include evidence methodology');
 assert.ok(agentHub.includes('/agent-workflows.json'), 'Agent Hub must link the machine-readable workflow catalog');
+assert.ok(agentHub.includes('/methodology.html'), 'Agent Hub must link the evidence methodology');
+for (const marker of ['Evidence, not guesses.','Caller-managed baseline','Scheduled snapshots','D3 verified visits','A vanished marketplace listing is not proof of a sale']) assert.ok(methodology.includes(marker), 'Evidence methodology is missing: ' + marker);
 assert.equal(agent.machine_readable_resources.agent_workflows, 'https://www.crytoedge.xyz/agent-workflows.json', 'Agent manifest must advertise workflow recipes');
 
 for (const id of ['gameCanvas','startBtn','leaderboardScreen','leaderboardList','gameMenuScreen']) {
