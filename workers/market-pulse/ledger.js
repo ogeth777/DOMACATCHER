@@ -168,12 +168,29 @@ export function buildDomainFacets(snapshot, securityAudit) {
           .map((record) => {
             const rawData = String(record.data || "").trim();
             const rawName = String(record.name || "").trim();
-            const data = type === "MX"
-              ? normalizeMxData(rawData)
-              : (type === "NS" || type === "CNAME")
-                ? (normalizeDnsName(rawData) ?? rawData)
-                : rawData;
-            return { name: normalizeDnsName(rawName) ?? rawName, data };
+            const normalizedName = normalizeDnsName(rawName);
+            let data = rawData;
+            let normalizationFailed = normalizedName === null && rawName.length > 0;
+            if (type === "MX") {
+              const mx = normalizeMxData(rawData);
+              data = mx;
+              const mxMatch = rawData.match(/^(\d+)\s+(\S+)$/);
+              if (!mxMatch || normalizeDnsName(mxMatch[2], { allowRoot: true }) === null) {
+                normalizationFailed = true;
+              }
+            } else if (type === "NS" || type === "CNAME") {
+              const normTarget = normalizeDnsName(rawData);
+              if (normTarget === null) {
+                normalizationFailed = true;
+              } else {
+                data = normTarget;
+              }
+            }
+            return {
+              name: normalizedName ?? rawName,
+              data,
+              ...(normalizationFailed ? { rawData, normalizationFailed: true } : {})
+            };
           })
           .sort((a, b) => compareText(a.name, b.name) || compareText(a.data, b.data))
       }
