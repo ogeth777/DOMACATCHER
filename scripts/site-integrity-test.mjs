@@ -5,6 +5,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
+const robots = await read('../robots.txt');
 const dailyChallengePage = await read('../daily-challenge.html');
 const game = await read('../game.js');
 const css = await read('../style.css');
@@ -134,3 +135,12 @@ assert.ok(index.includes('id="comboValue"') && index.includes('id="comboMultipli
 assert.ok(game.includes('domaCatcherBestScore') && game.includes('domaCatcherDailyStreak'), 'Best score and daily streak must persist locally');
 assert.ok(game.includes('function updateCombo()') && game.includes('score += item.data.points * comboMultiplier'), 'Combo multiplier must change score');
 assert.ok(game.includes('function breakCombo()'), 'Combo must reset after a mistake or hazard');
+
+// Crawler access policy: discovery permissions are explicit, while D3 remains the
+// authority for verified identity and visit purpose. User-Agent alone is not proof.
+assert.ok(robots.includes('User-agent: ClaudeBot\nAllow: /\nDisallow: /api/analytics'), 'ClaudeBot must be explicitly allowed to crawl public pages');
+assert.ok(robots.includes('User-agent: Claude-SearchBot\nAllow: /'), 'Claude Search must remain allowed');
+assert.ok(robots.includes('User-agent: Claude-User\nAllow: /'), 'Claude user-initiated retrieval must remain allowed');
+assert.ok(robots.includes('User-agent: ChatGPT-User\nAllow: /'), 'ChatGPT user-initiated retrieval must remain allowed');
+assert.ok(robots.includes('User-agent: Googlebot\nAllow: /'), 'Googlebot may index public pages; D3 determines whether it counts as a verified visit');
+assert.ok(robots.includes('Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml'), 'Agent crawler sitemap must remain discoverable');
