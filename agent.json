@@ -227,7 +227,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 9,
+  "repository_source_mcp_tool_count": 18,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",
