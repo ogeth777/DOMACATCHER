@@ -113,7 +113,8 @@ const articleResult = await rpc('tools/call', 10, {
   arguments: { id: 'mcp-discovery-and-tool-contracts' }
 });
 const article = parseToolPayload(articleResult, 'get_knowledge_article');
-if (article.id !== 'mcp-discovery-and-tool-contracts' || !article.content || !Array.isArray(article.sourceUrls)) {
+if (article.id !== 'mcp-discovery-and-tool-contracts' || !Array.isArray(article.sections) ||
+    !article.sections.length || !Array.isArray(article.sources) || !article.sources.some(source => source.url)) {
   throw new Error('Knowledge Vault article retrieval is invalid');
 }
 const dnsResult = await rpc('tools/call', 11, {
