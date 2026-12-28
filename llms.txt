@@ -4,7 +4,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 
 ## Access and safety
 - Browser gameplay is free; no account, wallet, signature or payment is required.
-- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Production v1.7.0 exposes 18 read-only tools, and the source-controlled `api/mcp.js` handler now matches that inventory. The separate Doma Market MCP endpoint exposes nine additional read-only tools. Use https://www.crytoedge.xyz/mcp-tools.json as a discovery aid, but always query live `tools/list` for authoritative current schemas.
+- The DOMA CATCHER MCP endpoint is https://www.crytoedge.xyz/api/mcp. Production v1.7.0 exposes 18 read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools and is not the deployed Cloudflare Worker bundle. The separate Doma Market MCP endpoint exposes nine additional read-only tools. Use https://www.crytoedge.xyz/mcp-tools.json as a discovery aid, but always query live `tools/list` for authoritative current schemas.
 - MCP access is governed by D3 policy and may return HTTP 402/payment handoff. If this happens, stop and ask the human; never follow payment URLs, sign or pay automatically.
 - The separate Doma Market MCP endpoint is https://www.crytoedge.xyz/api/market-mcp. It exposes nine read-only market tools: three live catalogue queries and six source-backed snapshot, history, report and health tools. The machine-readable tool manifest is https://www.crytoedge.xyz/api/market-mcp-tools. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
