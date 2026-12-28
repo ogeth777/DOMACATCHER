@@ -62,7 +62,6 @@ const readme = await read('../README.md');
 assert.ok(skill.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent Skill must link to the live daily challenge endpoint');
 assert.ok(llms.includes('https://www.crytoedge.xyz/api/agent-challenge'), 'Agent overview must link to the live daily challenge endpoint');
 const sitemap = await read('../sitemap.xml');
-const agentSitemap = await read('../agent-sitemap.xml');
 
 for (const id of ['gameCanvas','startBtn','leaderboardScreen','leaderboardList','gameMenuScreen']) {
   assert.ok(index.includes('id="' + id + '"'), 'Homepage must retain game element ' + id);
