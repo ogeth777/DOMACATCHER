@@ -119,7 +119,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/doma-intelligence.html", "Market Intelligence"],
     ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
-    ["https://www.crytoedge.xyz/llms.txt", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"]
   ];

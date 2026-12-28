@@ -127,6 +127,11 @@ for (const path of ["/sitemap.xml", "/agent-sitemap.xml"]) {
 if (!result.get("/agent-sitemap.xml").body.includes("https://www.crytoedge.xyz/doma-intelligence.html")) {
   throw new Error("Production Agent Sitemap is missing the Doma Intelligence report page");
 }
+const productionLlms = result.get("/llms.txt").body;
+if (!productionLlms.includes("## Doma Intelligence Reports") || !productionLlms.includes("https://www.crytoedge.xyz/doma-intelligence.html")) {
+  throw new Error("Production llms.txt is missing the Doma Intelligence reports section");
+}
+
 
 
 const oversized = await fetch(new URL("/api/agent-progress", base), {
