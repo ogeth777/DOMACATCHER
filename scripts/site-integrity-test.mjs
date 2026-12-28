@@ -29,7 +29,6 @@ assert.equal(challenge.schemaVersion, 2, 'Daily challenge schema must be current
 assert.ok(marketIntelligencePage.includes('<title>Doma Market Intelligence | CrytoEdge</title>'), 'Market Intelligence page must have a descriptive title');
 assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/doma-intelligence.html'), 'Agent sitemap must discover the Doma Intelligence report page');
 assert.equal(agent.machine_readable_resources.doma_market_intelligence, 'https://www.crytoedge.xyz/doma-intelligence.html', 'Agent manifest must advertise Doma Intelligence');
-assert.ok(server.description.includes('DNS/RDAP research') && server.description.includes('Knowledge Vault'), 'MCP Registry metadata must describe the active production tool scope');
 
 assert.ok(marketIntelligencePage.includes('src="/doma-intelligence.js"'), 'Market Intelligence page must load its dedicated script');
 for (const endpoint of ['/api/pulse', '/api/pulse-history?days=7', '/api/pulse-mission', '/api/pulse-report?days=7', '/api/market/summary']) assert.ok(marketIntelligenceScript.includes(endpoint), 'Market Intelligence must consume ' + endpoint);
@@ -49,6 +48,7 @@ assert.ok(challenge.returnLoop?.persistence?.website?.includes('best score'), 'D
 assert.ok(challenge.returnLoop?.persistence?.agent?.includes('durable memory'), 'Daily challenge must define agent-side continuity');
 assert.ok(challenge.dailyRotation?.targetSelection?.source?.includes('/api/domain-catalog'), 'Daily focus target must come from the live game catalog');
 const server = await json('../server.json');
+assert.ok(server.description.includes('DNS/RDAP research') && server.description.includes('Knowledge Vault'), 'MCP Registry metadata must describe the active production tool scope');
 const serverCard = await json('../.well-known/mcp/server-card.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
