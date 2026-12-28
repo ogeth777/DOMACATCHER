@@ -73,8 +73,25 @@ function compareText(a, b) {
   return a < b ? -1 : 1;
 }
 
-export function normalizeDnsName(value) {
-  return String(value ?? "").trim().toLowerCase().replace(/\.$/, "");
+export function normalizeDnsName(value, { allowRoot = false } = {}) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (raw === ".") return allowRoot ? "." : null;
+  if (/[\s/@?#\\:]/.test(raw) || raw.includes("..") || raw.startsWith(".")) return null;
+  const withoutTrailingDot = raw.replace(/\.$/, "");
+  if (!withoutTrailingDot || withoutTrailingDot.length > 253) return null;
+  let ascii;
+  try {
+    ascii = new URL("https://" + withoutTrailingDot).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!ascii || ascii.length > 253 || !/^[a-z0-9.-]+$/.test(ascii)) return null;
+  const labels = ascii.split(".");
+  if (labels.some((label) => !label || label.length > 63 || label.startsWith("-") || label.endsWith("-"))) {
+    return null;
+  }
+  return ascii;
 }
 
 export function normalizeMxData(value) {
@@ -82,7 +99,7 @@ export function normalizeMxData(value) {
   const match = trimmed.match(/^(\d+)\s+(\S+)$/);
   if (!match) return trimmed;
   const priority = Number.parseInt(match[1], 10);
-  const exchange = normalizeDnsName(match[2]);
+  const exchange = normalizeDnsName(match[2], { allowRoot: true });
   if (!Number.isFinite(priority) || priority < 0 || priority > 65535 || !exchange) {
     return trimmed;
   }
@@ -142,7 +159,7 @@ export function buildDomainFacets(snapshot, securityAudit) {
       source: "dns",
       facet: "dns:" + type,
       payload: {
-        queryName: normalizeDnsName(set.queryName || snapshot.domain || ""),
+        queryName: normalizeDnsName(set.queryName || snapshot.domain || "") ?? String(set.queryName || snapshot.domain || "").trim(),
         type,
         statusCode: Number.isInteger(set.statusCode) ? set.statusCode : null,
         status: String(set.status || "UNKNOWN"),
@@ -150,12 +167,13 @@ export function buildDomainFacets(snapshot, securityAudit) {
         records: (Array.isArray(set.records) ? set.records : [])
           .map((record) => {
             const rawData = String(record.data || "").trim();
+            const rawName = String(record.name || "").trim();
             const data = type === "MX"
               ? normalizeMxData(rawData)
               : (type === "NS" || type === "CNAME")
-                ? normalizeDnsName(rawData)
+                ? (normalizeDnsName(rawData) ?? rawData)
                 : rawData;
-            return { name: normalizeDnsName(record.name || ""), data };
+            return { name: normalizeDnsName(rawName) ?? rawName, data };
           })
           .sort((a, b) => compareText(a.name, b.name) || compareText(a.data, b.data))
       }

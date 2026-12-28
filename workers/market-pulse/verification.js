@@ -9,7 +9,7 @@ export const VERIFICATION_STATUS = Object.freeze({
   INCOMPLETE: "incomplete"
 });
 
-const DEFAULT_MAX_SKEW_SECONDS = 86400; // 24 hours (balances daily collection cadence with propagation drift)
+const DEFAULT_MAX_SKEW_SECONDS = 86400; // Configurable policy default (24h); not a verified operational guarantee of upstream collection cadence.
 const MIN_MAX_SKEW_SECONDS = 60;
 const MAX_MAX_SKEW_SECONDS = 604800; // 7 days
 const EVIDENCE_ID_PATTERN = /^obs_[a-f0-9]{40}$/;
@@ -123,6 +123,14 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
   }
 
   const dnsNs = extractDnsNameservers(dns);
+  const rawDnsNs = Array.isArray((Array.isArray(dns?.recordSets) ? dns.recordSets.find((s) => String(s?.type || "").toUpperCase() === "NS")?.records : []))
+    ? dns.recordSets.find((s) => String(s?.type || "").toUpperCase() === "NS").records.map((r) => String(r?.data ?? "").trim()).filter(Boolean)
+    : [];
+  const rawRdapNs = Array.isArray(rdap?.nameservers)
+    ? rdap.nameservers.map((v) => String(v ?? "").trim()).filter(Boolean)
+    : [];
+  const invalidDnsNs = rawDnsNs.filter((v) => normalizeDnsName(v) === null);
+  const invalidRdapNs = rawRdapNs.filter((v) => normalizeDnsName(v) === null);
   const rdapNs = normalizeNameserverList(rdap.nameservers);
 
   if (!paginationComplete) {
@@ -178,6 +186,10 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
     independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
     dns_nameservers: dnsNs.values,
     rdap_nameservers: rdapNs,
+    raw_dns_nameservers: rawDnsNs,
+    raw_rdap_nameservers: rawRdapNs,
+    invalid_dns_nameservers: invalidDnsNs,
+    invalid_rdap_nameservers: invalidRdapNs,
     only_in_dns: onlyInDns,
     only_in_rdap: onlyInRdap,
     shared,

@@ -308,4 +308,28 @@ assert.equal((await unavailHandlers.intel_get_domain_changes({ domain: 'example.
 assert.equal((await unavailHandlers.intel_get_evidence({ id: 'obs_' + 'd'.repeat(40) })).isError, true);
 assert.equal((await unavailHandlers.intel_research_domain({ domain: 'example.com' })).isError, true);
 
+// Strict DNS hostname validation (empty labels, hyphens, lengths, IDNA, root, null MX)
+assert.equal(normalizeDnsName('a..b.com'), null);
+assert.equal(normalizeDnsName('-bad.example.com'), null);
+assert.equal(normalizeDnsName('bad-.example.com'), null);
+assert.equal(normalizeDnsName('bad name.example.com'), null);
+assert.equal(normalizeDnsName('bad_label.example.com'), null);
+assert.equal(normalizeDnsName('a'.repeat(64) + '.com'), null);
+assert.equal(normalizeDnsName(('a'.repeat(50) + '.').repeat(6) + 'com'), null);
+assert.equal(normalizeDnsName('.'), null);
+assert.equal(normalizeDnsName('.', { allowRoot: true }), '.');
+assert.equal(normalizeDnsName('bücher.de'), 'xn--bcher-kva.de');
+assert.equal(normalizeMxData('0 .'), '0 .');
+assert.equal(normalizeMxData('10 -invalid.example.com'), '10 -invalid.example.com');
+
+// Raw vs normalized nameserver preservation
+const rawCompare = compareDnsAndRdapNameservers(
+  { recordSets: [{ type: 'NS', records: [{ data: 'NS1.EXAMPLE.COM.' }, { data: 'bad..ns.example' }] }] },
+  { nameservers: ['ns1.example.com', 'invalid_ns'] }
+);
+assert.deepEqual(rawCompare.dns_nameservers, ['ns1.example.com']);
+assert.deepEqual(rawCompare.invalid_dns_nameservers, ['bad..ns.example']);
+assert.deepEqual(rawCompare.rdap_nameservers, ['ns1.example.com']);
+assert.deepEqual(rawCompare.invalid_rdap_nameservers, ['invalid_ns']);
+
 console.log('Domain verification & Intelligence MCP unit tests passed.');
