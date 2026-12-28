@@ -84,7 +84,7 @@
         }
       }
     },
-    "serverVersion": "1.6.0",
+    "serverVersion": "1.7.0",
     "protocolVersion": "2025-11-25",
     "toolCount": 18,
     "accessStatus": {
@@ -100,10 +100,10 @@
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
     },
     "productionObservation": {
-      "version": "1.6.0",
+      "version": "1.7.0",
       "advertisedToolCount": 18,
-      "checkedAt": "2026-12-27",
-      "note": "Tool inventory is from the active Cloudflare Worker runtime. Actual calls remain subject to D3 policy."
+      "checkedAt": "2026-12-28",
+      "note": "The 18-tool inventory is implemented in the source-controlled MCP handler and verified against the active Cloudflare Worker bundle. The separate Doma Market MCP endpoint exposes nine additional read-only tools."
     },
     "repositorySourceVersion": "1.7.0",
     "repositorySourceTools": [
@@ -115,14 +115,23 @@
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats"
+      "get_domain_catalog_stats",
+      "get_agent_missions",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ],
     "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "productionInventory": {
-      "version": "1.6.0",
+      "version": "1.7.0",
       "toolCount": 18,
       "source": "deployed Cloudflare Worker bundle",
-      "note": "Use live tools/list as authoritative. The repository api/mcp.js handler is legacy and is not the deployed 18-tool runtime."
+      "note": "The repository api/mcp.js handler and active Production Worker now share the same 18-tool inventory. Always use live tools/list as authoritative."
     }
   },
   "machineReadableResources": {
