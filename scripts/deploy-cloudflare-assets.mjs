@@ -86,7 +86,7 @@ async function buildAssets() {
     "intelligence.html",
     "privacy.html",
     "terms.html",
-    "support.html",
+    "help.html",
     "skills/vet-tokenized-domain/SKILL.md",
     "skills/weekly-doma-changes/SKILL.md",
     "skills/check-dns-drift/SKILL.md",
@@ -158,7 +158,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
     ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
     ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
-    ["https://www.crytoedge.xyz/support.html", "Support and technical issues"],
+    ["https://www.crytoedge.xyz/help.html", "Support and technical issues"],
     ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
     ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
     ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"]

@@ -24,7 +24,7 @@ const checks = [
   ["/intelligence.html", "text/html"],
   ["/privacy.html", "text/html"],
   ["/terms.html", "text/html"],
-  ["/support.html", "text/html"],
+  ["/help.html", "text/html"],
   ["/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
   ["/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
   ["/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
@@ -72,7 +72,7 @@ const methodologyPage = result.get("/methodology.html").body;
 const intelligencePage = result.get("/intelligence.html").body;
 const privacyPage = result.get("/privacy.html").body;
 const termsPage = result.get("/terms.html").body;
-const supportPage = result.get("/support.html").body;
+const supportPage = result.get("/help.html").body;
 const marketIntelligencePage = result.get("/doma-intelligence.html").body;
 const domainLabPage = result.get("/domain-intelligence.html").body;
 const domainSecurityPage = result.get("/domain-security.html").body;
@@ -103,7 +103,7 @@ for (const [path, body, markers] of [
   ["/intelligence.html", intelligencePage, ["See what changed.","/api/domain-ledger/research","Not live yet","disabled","Stable IDs"]],
   ["/privacy.html", privacyPage, ["Privacy","not enabled in Production","schema only","Market Pulse","local storage"]],
   ["/terms.html", termsPage, ["Terms and service limitations","read-only","HTTP 402"]],
-  ["/support.html", supportPage, ["Support and technical issues","GitHub Issue"]]
+  ["/help.html", supportPage, ["Support and technical issues","GitHub Issue"]]
 ]) for (const marker of markers) if (!body.includes(marker)) throw new Error("Production " + path + " is missing " + marker);
 for (const path of ["/skills/vet-tokenized-domain/SKILL.md","/skills/weekly-doma-changes/SKILL.md","/skills/check-dns-drift/SKILL.md"]) if (!result.get(path).body.includes("## Workflow") && !result.get(path).body.includes("## Default stateless workflow")) throw new Error(path + " has no usable workflow instructions");
 console.log("Staged Intelligence landing page, privacy, terms, support and job-based Skills verified; public Ledger API remains disabled pending D3 policy review.");

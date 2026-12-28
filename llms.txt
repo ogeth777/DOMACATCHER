@@ -171,7 +171,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Evidence methodology: https://www.crytoedge.xyz/methodology.html
 - Privacy: https://www.crytoedge.xyz/privacy.html
 - Terms: https://www.crytoedge.xyz/terms.html
-- Support: https://www.crytoedge.xyz/support.html
+- Support: https://www.crytoedge.xyz/help.html
 - The Intelligence Ledger D1 schema has been provisioned in the EU, but its public Worker routes and scheduled collector are not enabled in Production pending D3 policy-scope review. The database currently contains schema only and no domain observations.
 - Do not call reserved /api/domain-ledger/* routes, promise server-side history, or use store:true / track:true until a release announcement confirms that the Ledger is live.
 - Existing domain research remains available through /api/domain-intel and /api/domain-security. The existing browser Domain Watchlist remains caller-managed local storage.
