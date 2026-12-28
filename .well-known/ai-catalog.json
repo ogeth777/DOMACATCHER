@@ -263,6 +263,46 @@
         "Research a domain's public DNS and RDAP evidence with clear source timestamps.",
         "Compare saved domain baselines and report only observed changes."
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:mcp-tools",
+      "displayName": "DOMA CATCHER Production MCP Tool Inventory",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/mcp-tools.json",
+      "version": "1.0.0",
+      "description": "Machine-readable snapshot of the 18 read-only tools in the deployed DOMA CATCHER MCP Worker. The live tools/list response remains authoritative and access is D3-policy-gated.",
+      "tags": [
+        "MCP",
+        "Tool-Manifest",
+        "AI-Agents",
+        "DNS",
+        "RDAP",
+        "Knowledge-Vault",
+        "Read-Only"
+      ],
+      "representativeQueries": [
+        "Discover the exact input schemas for the production DOMA CATCHER MCP tools.",
+        "Find a read-only MCP tool for DNS/RDAP research and repeat domain monitoring."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:agent-activity",
+      "displayName": "CrytoEdge Agent Activity Measurement API",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/agent-activity.json",
+      "version": "1.0.0",
+      "description": "Read-only definitions for source-separated MCP tool calls, browser API actions, aggregate page views and repeat-session signals. Does not report Doma/D3 verified visits.",
+      "tags": [
+        "Agent-Analytics",
+        "MCP",
+        "Privacy",
+        "Measurement",
+        "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Inspect observed MCP tool usage without conflating page views and browser actions.",
+        "Review returning MCP session signals and measurement caveats."
+      ]
     }
   ]
 }

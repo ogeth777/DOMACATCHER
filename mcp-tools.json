@@ -1,0 +1,727 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "DOMA CATCHER Production MCP Tool Inventory",
+  "server": {
+    "name": "io.github.ogeth777/doma-catcher",
+    "version": "1.6.0",
+    "transport": "streamable-http",
+    "protocolVersions": [
+      "2025-11-25",
+      "2026-07-28"
+    ],
+    "endpoint": "https://www.crytoedge.xyz/api/mcp"
+  },
+  "source": {
+    "kind": "deployed Cloudflare Worker bundle",
+    "worker": "domacatcher-preview",
+    "inventory": "Production runtime tool definitions; clients must still call tools/list for the authoritative current schema."
+  },
+  "access": {
+    "policy": "D3 policy-gated",
+    "observedStatuses": [
+      200,
+      402
+    ],
+    "paymentRequired": "conditional",
+    "automaticPaymentAllowed": false,
+    "instruction": "If HTTP 402 or a payment handoff appears, stop and ask the human. Never follow payment URLs, sign or pay."
+  },
+  "readOnly": true,
+  "tools": [
+    {
+      "name": "get_game_overview",
+      "title": "Get DOMA CATCHER overview",
+      "description": "Project identity, scope, public features and canonical links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_game_rules",
+      "title": "Get game rules and controls",
+      "description": "Objective, lives, speed, controls, scoring, hazards and safety rules.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_agent_playbook",
+      "title": "Get browser-agent playbook",
+      "description": "Step-by-step genuine browser gameplay workflow and reporting boundaries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_agent_resources",
+      "title": "Get DOMA CATCHER agent resources",
+      "description": "Canonical machine-readable manifests, REST APIs, Skill files, Knowledge Vault, browser game and MCP endpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_agent_challenge",
+      "title": "Get DOMA CATCHER browser challenge",
+      "description": "Current rotating UTC daily challenge and genuine gameplay evidence workflow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_agent_quickstart",
+      "title": "Get DOMA CATCHER agent quickstart",
+      "description": "MCP endpoint, browser interface, schema and safety boundaries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_domain_catalog",
+      "title": "Get the DOMA CATCHER domain catalog",
+      "description": "Exact shared game catalog. Values are virtual game points, not real-world domain prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_domain_catalog",
+      "title": "Search the DOMA CATCHER game domain catalog",
+      "description": "Search by domain substring/category and sort virtual game point values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "all",
+              "common",
+              "rare",
+              "legendary",
+              "danger"
+            ]
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "points_desc",
+              "points_asc",
+              "name_asc"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_domain_catalog_stats",
+      "title": "Get DOMA CATCHER game catalog statistics",
+      "description": "Summarize the game catalog by category, rewards and hazards.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_agent_missions",
+      "title": "Get DOMA CATCHER agent missions",
+      "description": "Distinct mission IDs, objectives and expected evidence.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "list_knowledge_categories",
+      "title": "List Agent Knowledge Vault topics",
+      "description": "Knowledge categories and article counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_knowledge",
+      "title": "Search Agent Knowledge Vault",
+      "description": "Search source-linked educational articles by keyword and category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "all",
+              "ai-agent-systems",
+              "web-apis-data",
+              "domains-and-infrastructure",
+              "web3-fundamentals",
+              "security-and-privacy",
+              "cloud-and-devtools"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_knowledge_article",
+      "title": "Read an Agent Knowledge Vault article",
+      "description": "Retrieve a complete article by ID with sections and primary source URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "lookup_domain_dns",
+      "title": "Look up public DNS records",
+      "description": "Public DNS-over-HTTPS lookup, limited to five record types. Does not establish ownership or safety.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "description": "Hostname only; no URL scheme, path, port or credentials."
+          },
+          "recordTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "A",
+                "AAAA",
+                "CAA",
+                "CNAME",
+                "MX",
+                "NS",
+                "SOA",
+                "SRV",
+                "TXT",
+                "HTTPS",
+                "SVCB"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "lookup_domain_rdap",
+      "title": "Look up domain RDAP registration data",
+      "description": "IANA-bootstrapped registry metadata. Contact details are omitted; RDAP is not proof of legal ownership.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "description": "Hostname only; no URL scheme, path, port or credentials."
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_domain_snapshot",
+      "title": "Get a domain DNS and RDAP snapshot",
+      "description": "Combine public DNS answers and IANA-bootstrapped RDAP metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "description": "Hostname only; no URL scheme, path, port or credentials."
+          },
+          "recordTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "A",
+                "AAAA",
+                "CAA",
+                "CNAME",
+                "MX",
+                "NS",
+                "SOA",
+                "SRV",
+                "TXT",
+                "HTTPS",
+                "SVCB"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "audit_domain_dns_security",
+      "title": "Audit public DNS security records",
+      "description": "Review MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting evidence.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "description": "Hostname only; no URL scheme, path, port or credentials."
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "monitor_domain_changes",
+      "title": "Monitor selected domains for changes",
+      "description": "Compare up to five domains against caller-supplied baselines; preserve the previous successful baseline after lookup failures.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "description": "Hostname only; no URL scheme, path, port or credentials."
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "baseline": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253,
+                  "description": "Hostname only; no URL scheme, path, port or credentials."
+                },
+                "snapshot": {
+                  "type": "object",
+                  "properties": {
+                    "dns": {
+                      "type": "object",
+                      "properties": {
+                        "recordSets": {
+                          "type": "array",
+                          "maxItems": 5,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "A",
+                                  "AAAA",
+                                  "CAA",
+                                  "CNAME",
+                                  "MX",
+                                  "NS",
+                                  "SOA",
+                                  "SRV",
+                                  "TXT",
+                                  "HTTPS",
+                                  "SVCB"
+                                ]
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "statusCode": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "dnssecValidated": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "records": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "status",
+                              "statusCode",
+                              "dnssecValidated",
+                              "records"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "recordSets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rdap": {
+                      "type": "object",
+                      "properties": {
+                        "found": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "registeredName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "statuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "date"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "nameservers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "dnssec": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "found",
+                        "registeredName",
+                        "statuses",
+                        "events",
+                        "nameservers",
+                        "dnssec"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "securityAudit": {
+                      "type": "object",
+                      "properties": {
+                        "findings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "severity": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "severity",
+                              "title",
+                              "detail"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "summary": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "pass": {
+                              "type": "number"
+                            },
+                            "warning": {
+                              "type": "number"
+                            },
+                            "info": {
+                              "type": "number"
+                            },
+                            "unknown": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "pass",
+                            "warning",
+                            "info",
+                            "unknown"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "findings",
+                        "summary"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "dns",
+                    "rdap"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "domain",
+                "snapshot"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recordTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "A",
+                "AAAA",
+                "CAA",
+                "CNAME",
+                "MX",
+                "NS",
+                "SOA",
+                "SRV",
+                "TXT",
+                "HTTPS",
+                "SVCB"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "includeSecurityAudit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domains"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ],
+  "limitations": [
+    "Tool inventory metadata does not grant access; the D3 policy decision applies to each request.",
+    "MCP access is separate from free browser gameplay.",
+    "A tool call or page view is not proof of a Doma/D3 verified visit.",
+    "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
+    "The Doma Market MCP is a separate endpoint and is not included in this 18-tool inventory."
+  ]
+}

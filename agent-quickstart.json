@@ -116,7 +116,14 @@
       "get_domain_catalog",
       "search_domain_catalog",
       "get_domain_catalog_stats"
-    ]
+    ],
+    "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
+    "productionInventory": {
+      "version": "1.6.0",
+      "toolCount": 18,
+      "source": "deployed Cloudflare Worker bundle",
+      "note": "Use live tools/list as authoritative. The repository api/mcp.js handler is legacy and is not the deployed 18-tool runtime."
+    }
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
@@ -141,7 +148,14 @@
     "domainIntelligenceSkill": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md",
     "domainApiContract": "https://www.crytoedge.xyz/domain-api.json",
     "openapi": "https://www.crytoedge.xyz/openapi.json",
-    "domainWatchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
+    "domainWatchlist": "https://www.crytoedge.xyz/domain-watchlist.html",
+    "mcpToolsManifest": "https://www.crytoedge.xyz/mcp-tools.json",
+    "agentActivityManifest": "https://www.crytoedge.xyz/agent-activity.json",
+    "agentActivityDashboard": "https://www.crytoedge.xyz/agents.html#activity",
+    "knowledgeVault": "https://www.crytoedge.xyz/knowledge.html",
+    "agentIdentityGuide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
+    "mcpDiscoveryGuide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
+    "domainEvidenceGuide": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html"
   },
   "safety": {
     "free": true,

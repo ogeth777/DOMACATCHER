@@ -33,3 +33,12 @@ Production Worker: `crytoedge-doma-market`.
 - All tools are read-only and annotated as non-destructive/idempotent. Intelligence tools read the dedicated Market Pulse Worker via its workers.dev hostname to avoid same-zone route dispatch ambiguity.
 - No new bindings, databases, queues, paid services or transaction capabilities were introduced.
 - Health checks exercise the upstream Doma registry and the Pulse snapshot/report endpoints. The production smoke test calls the live MCP tool list and executes the intelligence tools read-only.
+
+
+## Agent activity Worker 2.0
+
+The separate `domacatcher-agent-feed` Worker now exposes read-only `/overview`, `/daily`, `/sources`, `/tools`, `/retention`, and `/activity` endpoints. It uses the existing D1 `DB` binding and existing `agent_activity` / `web_analytics_daily` tables; no new database, migration, binding or personal identifier is introduced.
+
+MCP tool calls, browser API method-use events and aggregate page views are deliberately reported separately. Repeat signals distinguish MCP session hashes from keyed stable-client hashes derived from caller-provided random `X-Doma-Agent-Id` UUIDs. Doma/D3 verified visit status is not stored here and is not inferred.
+
+Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads current Worker settings, verifies the exact existing D1 binding and preserves compatibility settings before upload. Production smoke test: `node scripts/agent-feed-production-smoke.mjs`.

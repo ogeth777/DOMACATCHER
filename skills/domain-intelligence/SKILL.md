@@ -9,13 +9,14 @@ license: Proprietary
 Use this skill for read-only domain infrastructure research: public DNS, registry RDAP metadata, DNS email-security evidence and repeat-visit change detection.
 
 ## Production resources
-- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - DNS/RDAP API: https://www.crytoedge.xyz/api/domain-intel?domain=example.com
 - DNS security API: https://www.crytoedge.xyz/api/domain-security?domain=example.com
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- Production MCP tool schemas: https://www.crytoedge.xyz/mcp-tools.json
+- Domain evidence guide: https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html
 - Focused security skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
 
 ## Read-only MCP tools

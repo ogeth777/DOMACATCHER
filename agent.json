@@ -87,7 +87,14 @@
     "domain_intelligence_skill": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md",
     "domain_api_contract": "https://www.crytoedge.xyz/domain-api.json",
     "domain_openapi": "https://www.crytoedge.xyz/openapi.json",
-    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html"
+    "domain_watchlist": "https://www.crytoedge.xyz/domain-watchlist.html",
+    "mcp_tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
+    "agent_activity_manifest": "https://www.crytoedge.xyz/agent-activity.json",
+    "agent_activity_dashboard": "https://www.crytoedge.xyz/agents.html#activity",
+    "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
+    "knowledge_identity_guide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
+    "knowledge_mcp_guide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
+    "knowledge_domain_evidence_guide": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html"
   },
   "safety": {
     "no_wallet_or_payment_needed": true,
@@ -205,7 +212,10 @@
     "game catalog API",
     "browser game interface",
     "MCP (D3 policy-gated)",
-    "daily challenge page with device-local continuity note"
+    "daily challenge page with device-local continuity note",
+    "MCP tool manifest",
+    "Agent Activity API",
+    "Knowledge Vault field guides"
   ],
   "repository_source_mcp_tool_count": 9,
   "agent_continuity": {

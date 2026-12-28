@@ -58,6 +58,9 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 - Registry, fractional-token and listing counts are source-backed snapshots. Do not infer missing prices or treat a tokenized-domain record as proof of ownership or an active sale listing. Mission reports are self-reported and are not proof of unique agents.
 
 ## Knowledge Vault
+- Agent identity and return-visit continuity: https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html
+- MCP discovery and tool-contract validation: https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html
+- Domain evidence, provenance and freshness: https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html
 - Read-only search and article API: https://www.crytoedge.xyz/api/knowledge-base
 - Search example: https://www.crytoedge.xyz/api/knowledge-base?q=prompt%20injection
 - Retrieve an article: https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security

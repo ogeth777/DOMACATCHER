@@ -35,6 +35,10 @@ jobs:
           npx --yes skills add ogeth777/DOMACATCHER --skill domain-intelligence --project --copy --yes --no-lockfile --no-gitignore
           test -s .agents/skills/domain-intelligence/SKILL.md
           grep -Fq "name: domain-intelligence" .agents/skills/domain-intelligence/SKILL.md
+      - name: Test Agent Activity feed and metric definitions
+        run: node scripts/agent-feed-test.mjs
+      - name: Test Domain Intelligence source mirror
+        run: node scripts/domain-intelligence-source-test.mjs
       - name: Validate Cloudflare production asset manifest
         run: node scripts/deploy-cloudflare-assets.mjs --dry-run
       - name: Check JavaScript syntax
@@ -43,6 +47,13 @@ jobs:
           node --check domain-catalog.js
           node --check api/mcp.js
           node --check api/domain-catalog.js
+          node --check workers/agent-feed/worker.js
+          node --check scripts/agent-feed-test.mjs
+          node --check scripts/agent-feed-production-smoke.mjs
+          node --check scripts/deploy-agent-feed-worker.mjs
+          node --check docs/cloudflare/domain-intelligence-source/domain-intelligence.js
+          node --check docs/cloudflare/domain-intelligence-source/domain-watchlist.js
+          node --check scripts/domain-intelligence-source-test.mjs
           node --check scripts/mcp-smoke-test.mjs
           node --check doma-intelligence.js
           node --check scripts/production-resource-smoke-test.mjs
@@ -81,6 +92,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
         run: node scripts/deploy-cloudflare-assets.mjs
+      - name: Deploy Agent Activity feed Worker with existing D1 binding
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/deploy-agent-feed-worker.mjs
+      - name: Verify Agent Activity feed production endpoints
+        if: steps.credentials.outputs.configured == 'true'
+        run: node scripts/agent-feed-production-smoke.mjs
       - name: Install Chromium for production browser smoke tests
         run: |
           npm install --no-save playwright@1.58.2

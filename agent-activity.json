@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "service": "DOMA CATCHER Agent Activity Feed",
+  "baseUrl": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev",
+  "readOnly": true,
+  "endpoints": [
+    {
+      "path": "/health",
+      "purpose": "Service and database readiness."
+    },
+    {
+      "path": "/overview?days=30",
+      "purpose": "Separate counts for MCP tool calls, identified sessions, stable client IDs, browser API actions and aggregate page views."
+    },
+    {
+      "path": "/daily?days=7",
+      "purpose": "Daily time series with separate columns for each measurement class."
+    },
+    {
+      "path": "/sources?days=30",
+      "purpose": "Events grouped by source and event name."
+    },
+    {
+      "path": "/tools?days=30",
+      "purpose": "MCP tool-call counts and last observed call by tool."
+    },
+    {
+      "path": "/retention?days=30",
+      "purpose": "Repeat-session and stable-client-ID signals across multiple UTC dates."
+    },
+    {
+      "path": "/activity",
+      "purpose": "Latest 20 activity events without raw identity values."
+    }
+  ],
+  "measurementDefinitions": {
+    "mcpToolCalls": "MCP tool-call accounting events; not a verified agent or visit count.",
+    "identifiedMcpSessions": "Distinct non-null MCP session hashes; sessions may not persist between visits.",
+    "stableClientIds": "Distinct keyed hashes derived from caller-provided random X-Doma-Agent-Id UUIDs; clients without the header are unattributed.",
+    "browserApiActions": "Client-side calls to documented browser game methods; not proof of a completed game round.",
+    "aggregatePageViews": "Daily aggregate $pageview counters from web_analytics_daily; not agent-specific.",
+    "d3VerifiedVisits": "Not available in this database. Only Doma/D3 can determine verified visits."
+  },
+  "privacy": {
+    "rawAgentIdsStored": false,
+    "rawSessionIdsExposed": false,
+    "personalIdentifiersRequired": false,
+    "retention": "Metrics use existing D1 aggregate/event tables; no new tracking identity or personal data is introduced."
+  }
+}

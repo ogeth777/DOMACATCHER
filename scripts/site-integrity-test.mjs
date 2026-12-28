@@ -208,3 +208,32 @@ for (const marker of ['DNS Security Audit','/api/domain-security','SPF','DMARC',
 for (const marker of ['Domain Watchlist','crytoedge.domainWatchlist.v1','exportBaselines','importBaselines','loadSaved','baseline_created','localStorage']) assert.ok(domainWatchlistPage.includes(marker), 'Domain Watchlist missing ' + marker);
 assert.ok(!domainIntelligencePage.includes('href="/knowledge.html"') && !domainSecurityPage.includes('href="/knowledge.html"'), 'Domain research pages must not link to a missing Knowledge landing page');
 console.log('Domain Intelligence Lab, DNS Security Audit and portable local Watchlist integrity verified');
+
+const productionMcpManifest = await json('../mcp-tools.json');
+const agentActivityManifest = await json('../agent-activity.json');
+const knowledgeVaultPage = await read('../knowledge.html');
+const newKnowledgeArticles = await Promise.all([
+  read('../knowledge/agent-identity-and-continuity.html'),
+  read('../knowledge/mcp-discovery-and-tool-contracts.html'),
+  read('../knowledge/domain-evidence-and-freshness.html')
+]);
+const agentFeedSource = await read('../workers/agent-feed/worker.js');
+const agentFeedTest = await read('../scripts/agent-feed-test.mjs');
+const agentActivityPage = await read('../agents.html');
+assert.equal(productionMcpManifest.server.version, '1.6.0');
+assert.equal(productionMcpManifest.tools.length, 18);
+assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 18, 'Production MCP manifest tool names must be unique');
+assert.ok(productionMcpManifest.tools.every(tool => tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false), 'Every published MCP tool must be explicitly read-only');
+assert.ok(productionMcpManifest.tools.some(tool => tool.name === 'monitor_domain_changes' && tool.inputSchema.properties.baseline), 'MCP manifest must include the caller-owned domain baseline schema');
+assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('Only Doma/D3'), 'Agent activity manifest must describe separate metrics and D3 verification limits');
+for (const marker of ['Agent operations guides','agent-identity-and-continuity.html','mcp-discovery-and-tool-contracts.html','domain-evidence-and-freshness.html']) assert.ok(knowledgeVaultPage.includes(marker), 'Knowledge Vault page missing ' + marker);
+for (const article of newKnowledgeArticles) {
+  assert.ok(article.includes('schema.org') && /https:\/\//.test(article), 'New knowledge article must include structured metadata and external primary-source links');
+  assert.ok(article.includes('https://www.crytoedge.xyz/knowledge/'), 'New knowledge article must have a canonical URL');
+}
+for (const endpoint of ['/overview','/daily','/sources','/tools','/retention']) assert.ok(agentFeedSource.includes('url.pathname === "' + endpoint + '"'), 'Agent feed missing ' + endpoint);
+assert.ok(agentFeedSource.includes('d3VerifiedVisits: { available: false') && agentFeedSource.includes('stable_client_ids'), 'Agent feed must keep D3 verification unavailable and stable-client counts separate');
+assert.ok(agentFeedTest.includes('source-separated metrics'), 'Agent feed tests must cover separate measurement classes');
+assert.ok(agentActivityPage.includes('id="activity"') && agentActivityPage.includes('agent-top-tools') && agentActivityPage.includes('/agent-activity.json'), 'Agent Hub must expose the live activity dashboard and metric definitions');
+assert.ok(agentActivityPage.includes('/mcp-tools.json'), 'Agent Hub must link the production MCP tool inventory');
+console.log('Production MCP inventory, Knowledge Vault guides and source-separated Agent Activity dashboard integrity verified');

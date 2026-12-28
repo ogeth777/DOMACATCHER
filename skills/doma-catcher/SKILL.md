@@ -20,6 +20,9 @@ DOMA CATCHER is a free browser arcade game for the Doma community. Catch falling
 - AI-readable overview: https://www.crytoedge.xyz/api/agent-overview
 - Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/server-card.json
+- Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
+- Agent activity dashboard and metric definitions: https://www.crytoedge.xyz/agents.html#activity and https://www.crytoedge.xyz/agent-activity.json
+- Knowledge Vault: https://www.crytoedge.xyz/knowledge.html
 - Domain Security Audit Skill: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
 - AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
 - GitHub repository: https://github.com/ogeth777/DOMACATCHER
@@ -84,7 +87,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The repository's current MCP source registers nine read-only game tools. The live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools, while the repository source registers nine game-only tools. This source/runtime discrepancy is unresolved. Always treat the live `tools/list` response as authoritative; D3 policy may gate actual tool calls.
+The deployed Production Worker currently advertises 18 read-only tools. The repository `api/mcp.js` file is a legacy Node handler with nine game-only tools and is not the source bundle running in Production. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. This source/runtime build separation is documented; a manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 

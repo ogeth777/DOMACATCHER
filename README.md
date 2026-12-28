@@ -87,3 +87,12 @@ npx skills add ogeth777/DOMACATCHER --skill doma-catcher
 - Production site: https://www.crytoedge.xyz/
 
 The production site is served by the Cloudflare Worker `domacatcher-preview` (historical Worker name; the crytoedge.xyz hostnames are production). GitHub Actions validates the repository and deploys allowlisted static assets to the existing Worker while preserving its module, bindings and routing configuration. Runtime/API changes require a separate Worker bundle update.
+
+
+## Agent platform resources
+
+- Production MCP inventory: [mcp-tools.json](https://www.crytoedge.xyz/mcp-tools.json) — 18 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
+- Agent activity definitions: [agent-activity.json](https://www.crytoedge.xyz/agent-activity.json).
+- Agent activity dashboard: [Agent Hub](https://www.crytoedge.xyz/agents.html#activity).
+- Knowledge Vault: [knowledge.html](https://www.crytoedge.xyz/knowledge.html), including field guides for identity continuity, MCP tool discovery and domain evidence.
+- Domain Intelligence source mirror: [docs/cloudflare/domain-intelligence-source](docs/cloudflare/domain-intelligence-source/README.md). It documents the current bundled runtime logic; mirror edits alone do not deploy Worker code.

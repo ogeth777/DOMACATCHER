@@ -7,7 +7,10 @@
       "name": "DOMA CATCHER MCP Server",
       "description": "Read-only Streamable HTTP MCP for DOMA CATCHER game information, browser gameplay guidance, agent missions, Knowledge Vault and public DNS/RDAP research. Production access is governed by D3 policy.",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
-      "transport": "streamable-http"
+      "transport": "streamable-http",
+      "tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
+      "tool_count": 18,
+      "server_version": "1.6.0"
     },
     {
       "type": "skill",
