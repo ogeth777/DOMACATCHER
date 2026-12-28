@@ -50,6 +50,7 @@ jobs:
         run: node scripts/mcp-tool-selection-eval-test.mjs
       - name: Test Intelligence Ledger, Verification Engine and Discovery
         run: |
+          node scripts/doma-adapter-test.mjs
           node scripts/domain-verification-test.mjs
           node scripts/intelligence-ledger-integration-test.mjs
           node scripts/intelligence-ledger-sqlite-test.mjs
