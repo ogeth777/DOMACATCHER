@@ -203,5 +203,35 @@ assert.equal(dnsOnly.coverage.sources.dns, true);
 assert.equal(dnsOnly.coverage.sources.rdap, false);
 assert.equal(dnsOnly.coverage.sources.dns_security, false);
 
+// RDAP-only snapshot must mark DNS and dns_security as unavailable independently
+const rdapOnly = await persistResearch(db, {
+  domain: 'rdap-only.example.com',
+  status: 'partial',
+  observedAt: '2026-01-01T15:00:00.000Z',
+  failedSources: [{ source: 'dns', error: 'missing' }, { source: 'dns_security', error: 'missing' }],
+  snapshot: {
+    domain: 'rdap-only.example.com',
+    dns: null,
+    rdap: { found: true, registeredName: 'rdap-only.example.com', statuses: ['active'], nameservers: ['ns1.example.com'], dnssec: false, events: [] }
+  },
+  securityAudit: null
+}, false);
+assert.equal(rdapOnly.coverage.sources.dns, false);
+assert.equal(rdapOnly.coverage.sources.rdap, true);
+assert.equal(rdapOnly.coverage.sources.dns_security, false);
+
+// Security-only snapshot must mark DNS and RDAP as unavailable independently
+const secOnly = await persistResearch(db, {
+  domain: 'sec-only.example.com',
+  status: 'partial',
+  observedAt: '2026-01-01T16:00:00.000Z',
+  failedSources: [{ source: 'dns_rdap', error: 'timeout' }],
+  snapshot: null,
+  securityAudit: { findings: [], summary: { pass: 1, warning: 0, info: 0, unknown: 0 } }
+}, false);
+assert.equal(secOnly.coverage.sources.dns, false);
+assert.equal(secOnly.coverage.sources.rdap, false);
+assert.equal(secOnly.coverage.sources.dns_security, true);
+
 db.sqlite.close();
 console.log('Local SQLite D1 integration test passed: full 4-cycle lifecycle (baseline, unchanged, changed, partial failure) verified against real SQL.');
