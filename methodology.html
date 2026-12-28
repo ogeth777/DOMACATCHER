@@ -38,6 +38,8 @@
   </section>
   <section class="panel">
     <h2>What history exists today?</h2>
+    <h3>Caller-managed baseline</h3>
+    <p>The existing Domain Watchlist remains available today. A calling agent supplies its own previous baseline to the comparison tool and retains the returned baseline for the next run. These caller-managed baselines are distinct from the proposed server-side Ledger and do not imply background polling.</p>
     <h3>Domain DNS/RDAP evidence ledger — staged, not live</h3>
     <p><span class="tag">Explicitly stored observations</span></p>
     <p>An isolated EU D1 database and additive schema have been prepared for public DNS, RDAP and DNS-security observations. The Ledger Worker route and public API are deliberately not enabled in Production pending D3 policy review. The database contains schema only and no domain observations. The intended future design is stateless by default; store:true will explicitly place a hostname and evidence in a shared public ledger, visible to other users, not a private watchlist.</p>
