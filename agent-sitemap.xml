@@ -7,6 +7,7 @@
   <url><loc>https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md</loc><priority>1.0</priority></url>
   <url><loc>https://www.crytoedge.xyz/market-skill.md</loc><priority>1.0</priority></url>
   <url><loc>https://www.crytoedge.xyz/llms.txt</loc><priority>1.0</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent-workflows.json</loc><priority>0.95</priority></url>
   <url><loc>https://www.crytoedge.xyz/agent.json</loc><priority>0.8</priority></url>
   <url><loc>https://www.crytoedge.xyz/agent-quickstart.json</loc><priority>0.8</priority></url>
   <url><loc>https://www.crytoedge.xyz/agent-missions.json</loc><priority>0.8</priority></url>
