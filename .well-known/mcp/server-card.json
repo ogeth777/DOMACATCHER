@@ -3,7 +3,7 @@
   "name": "io.github.ogeth777/doma-catcher",
   "version": "1.7.0",
   "title": "DOMA CATCHER",
-  "description": "Read-only DOMA CATCHER MCP server with 18 tools for gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market is published as a separate MCP endpoint.",
+  "description": "Eighteen advertised read-only tools for DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market is published as a separate MCP endpoint with nine additional read-only market tools.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
