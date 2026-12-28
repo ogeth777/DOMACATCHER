@@ -12,8 +12,9 @@ const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "DEPL
 
 function isPublicAsset(path) {
   const lower = path.toLowerCase();
-  // Preserve the richer production sitemaps until complete repository replacements are ready.
-  if (path === "sitemap.xml" || path === "agent-sitemap.xml") return false;
+  // Keep the main sitemap on its existing production source. The Agent Discovery Worker
+  // enriches this repository-owned agent sitemap with the separate Doma Market resources.
+  if (path === "sitemap.xml") return false;
   if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
   if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
   if (lower.startsWith("skills/")) return lower.endsWith(".md");
@@ -65,6 +66,7 @@ async function buildAssets() {
     "index.html",
     "doma-intelligence.html",
     "doma-intelligence.js",
+    "agent-sitemap.xml",
     "llms.txt",
     "agent-quickstart.json",
     "skills/doma-catcher/SKILL.md",
@@ -116,6 +118,7 @@ async function verifyPublicPages() {
   const checks = [
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/doma-intelligence.html", "Market Intelligence"],
+    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/llms.txt", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"]

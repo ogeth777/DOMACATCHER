@@ -2,6 +2,8 @@
 
 DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch falling domain names, avoid dangerous domains, collect virtual game points and compete on the leaderboard.
 
+CrytoEdge also provides separate read-only Domain Intelligence and Doma Market services: DNS/RDAP snapshots, DNS security evidence, source-linked Knowledge Vault articles, market snapshots and agent research missions. These live research services are distinct from the virtual game catalog and do not imply domain ownership or verified visits.
+
 - Live game: https://www.crytoedge.xyz/
 - Doma Market Intelligence: https://www.crytoedge.xyz/doma-intelligence.html
 - About: https://www.crytoedge.xyz/about.html

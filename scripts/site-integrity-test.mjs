@@ -7,6 +7,7 @@ const json = async (path) => JSON.parse(await read(path));
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
 const robots = await read('../robots.txt');
+const agentSitemap = await read('../agent-sitemap.xml');
 const dailyChallengePage = await read('../daily-challenge.html');
 const marketIntelligencePage = await read('../doma-intelligence.html');
 const marketIntelligenceScript = await read('../doma-intelligence.js');
@@ -26,6 +27,10 @@ const quickstart = await json('../agent-quickstart.json');
 const challenge = await json('../agent-challenge.json');
 assert.equal(challenge.schemaVersion, 2, 'Daily challenge schema must be current');
 assert.ok(marketIntelligencePage.includes('<title>Doma Market Intelligence | CrytoEdge</title>'), 'Market Intelligence page must have a descriptive title');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/doma-intelligence.html'), 'Agent sitemap must discover the Doma Intelligence report page');
+assert.equal(agent.machine_readable_resources.doma_market_intelligence, 'https://www.crytoedge.xyz/doma-intelligence.html', 'Agent manifest must advertise Doma Intelligence');
+assert.ok(server.description.includes('DNS/RDAP research') && server.description.includes('Knowledge Vault'), 'MCP Registry metadata must describe the active production tool scope');
+
 assert.ok(marketIntelligencePage.includes('src="/doma-intelligence.js"'), 'Market Intelligence page must load its dedicated script');
 for (const endpoint of ['/api/pulse', '/api/pulse-history?days=7', '/api/pulse-mission', '/api/pulse-report?days=7', '/api/market/summary']) assert.ok(marketIntelligenceScript.includes(endpoint), 'Market Intelligence must consume ' + endpoint);
 assert.ok(marketIntelligenceScript.includes('textContent'), 'Market Intelligence must render untrusted API values as text');

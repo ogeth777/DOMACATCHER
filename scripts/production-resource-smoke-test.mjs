@@ -124,6 +124,10 @@ if (!robots.includes("Sitemap: https://www.crytoedge.xyz/sitemap.xml") ||
 for (const path of ["/sitemap.xml", "/agent-sitemap.xml"]) {
   if (!result.get(path).body.includes("<urlset")) throw new Error(path + " is not a valid sitemap document");
 }
+if (!result.get("/agent-sitemap.xml").body.includes("https://www.crytoedge.xyz/doma-intelligence.html")) {
+  throw new Error("Production Agent Sitemap is missing the Doma Intelligence report page");
+}
+
 
 const oversized = await fetch(new URL("/api/agent-progress", base), {
   method: "POST",
