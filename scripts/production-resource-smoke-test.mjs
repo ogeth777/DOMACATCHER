@@ -155,4 +155,88 @@ if (progressReadJson.ok !== true || !Array.isArray(progressReadJson.missionRepor
 }
 console.log("HTTP 200 /api/agent-progress read verified without writing to D1");
 
-console.log("Production resource smoke test passed (" + checks.length + " endpoints/resources).");
+
+// Read-only production checks for the Doma Market, Market Pulse and Knowledge Vault.
+// These checks intentionally validate provenance and schema without writing reports,
+// creating synthetic agent identities, or assuming that separately captured totals match.
+const marketPaths = [
+  ["/api/market/summary", "summary"],
+  ["/api/market/domains", "domains"],
+  ["/api/market/tokens", "tokens"],
+  ["/api/market/listings", "listings"],
+  ["/api/pulse", "pulse"],
+  ["/api/pulse-history", "history"],
+  ["/api/pulse-mission", "missions"],
+  ["/api/pulse-report?days=7", "reportStats"],
+  ["/api/knowledge-base?q=agent", "knowledge"]
+];
+const marketData = {};
+for (const [path, key] of marketPaths) {
+  const response = await get(path, "application/json");
+  const type = response.response.headers.get("content-type") || "";
+  if (!type.includes("application/json")) throw new Error(path + ": expected JSON, received " + type);
+  marketData[key] = parseJson(path, response.body);
+  console.log("HTTP " + response.response.status + " " + path);
+}
+const summary = marketData.summary;
+for (const key of ["domains", "tokens", "listings"]) {
+  const section = summary[key];
+  if (!section || !Array.isArray(section.items) || !Number.isFinite(section.totalCount) ||
+      !Number.isFinite(section.currentPage) || !Number.isFinite(section.totalPages)) {
+    throw new Error("/api/market/summary has an invalid " + key + " section");
+  }
+  if (section.totalCount < 0 || section.currentPage < 1 || section.totalPages < 1) {
+    throw new Error("/api/market/summary has invalid " + key + " pagination values");
+  }
+  if (section.items.length && section.items.length > section.totalCount) {
+    throw new Error("/api/market/summary " + key + " page exceeds its total count");
+  }
+}
+if (summary.source !== "Doma MCP" || !summary.updatedAt || !Number.isFinite(Date.parse(summary.updatedAt))) {
+  throw new Error("/api/market/summary is missing Doma provenance or a valid update timestamp");
+}
+for (const key of ["domains", "tokens", "listings"]) {
+  const page = marketData[key];
+  if (!Array.isArray(page.items) || !Number.isFinite(page.totalCount) ||
+      !Number.isFinite(page.currentPage) || !Number.isFinite(page.totalPages)) {
+    throw new Error("/api/market/" + key + " has an invalid paginated response");
+  }
+}
+const pulse = marketData.pulse;
+if (pulse.service !== "CrytoEdge Market Pulse" || pulse.current?.source !== "Doma MCP" ||
+    !pulse.current?.capturedAt || !Number.isFinite(Date.parse(pulse.current.capturedAt))) {
+  throw new Error("/api/pulse is missing its source or capture timestamp");
+}
+for (const key of ["domains", "tokens", "listings"]) {
+  if (!Number.isFinite(pulse.current[key]?.totalCount) || pulse.current[key].totalCount < 0) {
+    throw new Error("/api/pulse has an invalid current " + key + " count");
+  }
+}
+const history = marketData.history;
+if (!Array.isArray(history.history) || !Number.isFinite(history.days) || history.days !== history.history.length) {
+  throw new Error("/api/pulse-history has an invalid history array or day count");
+}
+for (const snapshot of history.history) {
+  if (!snapshot.date || snapshot.source !== "Doma MCP" || !snapshot.capturedAt ||
+      !Number.isFinite(Date.parse(snapshot.capturedAt))) {
+    throw new Error("/api/pulse-history contains a snapshot without provenance or timestamp");
+  }
+}
+const missions = marketData.missions;
+if (!Array.isArray(missions.missions) || missions.missions.length < 1 ||
+    !missions.reportSubmission?.endpoint?.endsWith("/api/pulse-report")) {
+  throw new Error("/api/pulse-mission is missing missions or its report endpoint");
+}
+const stats = marketData.reportStats;
+if (stats.service !== "CrytoEdge Self-Reported Mission Ledger" ||
+    !Number.isFinite(stats.submissions) || !Number.isFinite(stats.distinctPseudonymousAgentIds)) {
+  throw new Error("/api/pulse-report stats response is invalid");
+}
+const knowledge = marketData.knowledge;
+if (knowledge.ok !== true || !Array.isArray(knowledge.articles) ||
+    !Number.isFinite(knowledge.totalArticles)) {
+  throw new Error("/api/knowledge-base returned an invalid article catalogue");
+}
+console.log("Production Doma Market, Pulse provenance/history, missions and Knowledge Vault schemas verified read-only");
+
+console.log("Production resource smoke test passed (" + checks.length + " endpoints/resources plus Doma Market/Pulse/Knowledge Vault APIs).");
