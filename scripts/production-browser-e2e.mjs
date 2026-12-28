@@ -92,7 +92,7 @@ try {
   // Run a complete natural game-over cycle. Intercept the save request so CI
   // verifies the real form/payload without repeatedly consuming the live IP write limit.
   const gameOverPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const syntheticHighScore = 999999999999;
+  const syntheticHighScore = Number.MAX_SAFE_INTEGER;
   let submittedRecord = null;
   let gameOverApiGets = 0;
   let saveResponse = null;
