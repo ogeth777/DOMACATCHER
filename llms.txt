@@ -44,6 +44,10 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
   `npx skills add ogeth777/DOMACATCHER --skill domain-intelligence`
 - Doma Market: https://www.crytoedge.xyz/market-skill.md
 
+## Evidence methodology
+
+CrytoEdge documents source provenance, timestamps, current history boundaries and measurement definitions at https://www.crytoedge.xyz/methodology.html. Distinguish live DNS/RDAP lookups, caller-managed domain baselines, scheduled Doma Market snapshots and aggregate agent-activity signals. Do not infer background polling, unique agent counts, legal ownership or D3-verified visits.
+
 ## Domain research
 - Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
 - DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
