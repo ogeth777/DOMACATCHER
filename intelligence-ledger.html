@@ -86,6 +86,29 @@
       </section>
     </div>
 
+    <section class="intel-card" style="margin-top: 1.25rem;" aria-labelledby="marketHeading">
+      <h2 id="marketHeading">Market Intelligence Dashboard</h2>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+        <label for="marketNetwork">Network</label>
+        <select id="marketNetwork" style="padding:0.5rem 0.75rem; border-radius:8px; border:1px solid rgba(148,163,184,0.35); background:#0f172a; color:#f8fafc;">
+          <option value="mainnet">Mainnet</option>
+          <option value="testnet">Testnet</option>
+        </select>
+        <button id="refreshMarket" type="button" style="padding:0.5rem 0.9rem; border-radius:8px; border:0; background:#38bdf8; color:#0f172a; font-weight:700; cursor:pointer;">Refresh Market</button>
+        <button id="marketNextPage" type="button" disabled style="padding:0.5rem 0.9rem; border-radius:8px; border:1px solid rgba(148,163,184,0.35); background:#0f172a; color:#e2e8f0; cursor:pointer;">Next History Page</button>
+      </div>
+      <p id="marketStatus" class="intel-status">Idle.</p>
+      <div class="intel-grid" style="margin-top:0.75rem;">
+        <div class="intel-card"><h3>domains_total</h3><p id="metricDomainsTotal">—</p></div>
+        <div class="intel-card"><h3>fractional_tokens_total</h3><p id="metricTokensTotal">—</p></div>
+        <div class="intel-card"><h3>active_listings_total</h3><p id="metricListingsTotal">—</p></div>
+      </div>
+      <h3 style="margin-top:1rem;">Market History</h3>
+      <pre id="marketHistoryOutput" class="intel-pre"></pre>
+      <h3 style="margin-top:1rem;">Market Changes</h3>
+      <pre id="marketChangesOutput" class="intel-pre"></pre>
+    </section>
+
     <section class="intel-card" style="margin-top: 1.25rem;" aria-labelledby="coverageHeading">
       <h2 id="coverageHeading">Ledger Coverage &amp; Source Availability</h2>
       <button id="refreshCoverage" type="button">Refresh Coverage</button>

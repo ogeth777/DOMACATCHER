@@ -162,11 +162,61 @@
     await run();
   }
 
+  function bindMarket() {
+    const netSelect = el('marketNetwork');
+    const refreshBtn = el('refreshMarket');
+    const nextBtn = el('marketNextPage');
+    if (!netSelect || !refreshBtn || !nextBtn) return;
+    let nextCursor = null;
+
+    const loadAll = async (cursor = null) => {
+      const network = netSelect.value === 'testnet' ? 'testnet' : 'mainnet';
+      setStatus('marketStatus', 'Loading ' + network + ' market intelligence...', 'loading');
+      try {
+        const curRes = await requestJson(LEDGER_BASE + '/market?network=' + encodeURIComponent(network));
+        const histParams = new URLSearchParams({ network, limit: '20' });
+        if (cursor) histParams.set('cursor', cursor);
+        const histRes = await requestJson(LEDGER_BASE + '/market/history?' + histParams.toString());
+        const chgRes = await requestJson(LEDGER_BASE + '/market/changes?network=' + encodeURIComponent(network) + '&limit=20');
+
+        if (!curRes.ok || curRes.body?.status === 'unavailable' || curRes.body?.status === 'error') {
+          setStatus('marketStatus', curRes.body?.error?.message || ('Market API unavailable (HTTP ' + curRes.status + ')'), 'error');
+          el('metricDomainsTotal').textContent = '—';
+          el('metricTokensTotal').textContent = '—';
+          el('metricListingsTotal').textContent = '—';
+          renderJson('marketHistoryOutput', histRes.body, 'error');
+          renderJson('marketChangesOutput', chgRes.body, 'error');
+          nextCursor = null;
+          nextBtn.disabled = true;
+          return;
+        }
+
+        const metrics = curRes.body?.metrics || {};
+        el('metricDomainsTotal').textContent = metrics.domains_total?.value ?? '—';
+        el('metricTokensTotal').textContent = metrics.fractional_tokens_total?.value ?? '—';
+        el('metricListingsTotal').textContent = metrics.active_listings_total?.value ?? '—';
+        renderJson('marketHistoryOutput', histRes.body, histRes.body?.observations?.length ? 'ok' : 'empty');
+        renderJson('marketChangesOutput', chgRes.body, chgRes.body?.events?.length ? 'ok' : 'empty');
+        nextCursor = histRes.body?.next_cursor || null;
+        nextBtn.disabled = !nextCursor;
+        setStatus('marketStatus', curRes.body.status === 'no_baseline' ? ('No stored ' + network + ' market baseline yet.') : ('Loaded ' + network + ' market intelligence.'), curRes.body.status === 'ok' ? 'ok' : 'empty');
+      } catch (err) {
+        setStatus('marketStatus', String(err?.message || err), 'error');
+      }
+    };
+
+    netSelect.addEventListener('change', () => loadAll(null));
+    refreshBtn.addEventListener('click', () => loadAll(null));
+    nextBtn.addEventListener('click', () => { if (nextCursor) loadAll(nextCursor); });
+    loadAll(null);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     bindResearch();
     bindHistory();
     bindChanges();
     bindEvidence();
+    bindMarket();
     loadCoverage();
   });
 })();
