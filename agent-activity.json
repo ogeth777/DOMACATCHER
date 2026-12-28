@@ -46,5 +46,6 @@
     "rawSessionIdsExposed": false,
     "personalIdentifiersRequired": false,
     "retention": "Metrics use existing D1 aggregate/event tables; no new tracking identity or personal data is introduced."
-  }
+  },
+  "title": "CrytoEdge Agent Activity Measurement API"
 }
