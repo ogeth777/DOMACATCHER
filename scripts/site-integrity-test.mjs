@@ -109,7 +109,7 @@ assert.ok(index.includes('property="og:site_name" content="DOMA CATCHER"'), 'Hom
 assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign links must have distinct responsive styling');
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
-const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats"];
+const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes"];
 const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes"];
 assert.equal(quickstart.mcp.toolCount, 18, 'Quickstart must describe all 18 advertised Production Worker tools');
 assert.equal(quickstart.toolCount, 18, 'Quickstart root toolCount must match the Production MCP inventory');
@@ -123,16 +123,16 @@ assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP hand
 assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must distinguish repository source tools');
 assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match the Production Worker inventory');
-assert.equal(agent.repository_source_mcp_tool_count, 9, 'Agent manifest must identify the separate repository handler tool count');
-assert.equal(agent.mcp_server.version, '1.6.0', 'Agent manifest must advertise the live Production Worker version');
-assert.equal(server.version, '1.6.0', 'MCP Registry manifest version must match the live Production Worker');
-assert.equal(serverCard.version, '1.6.0', 'MCP Server Card version must match the live Production Worker');
+assert.equal(agent.repository_source_mcp_tool_count, 18, 'Agent manifest source handler count must match the production MCP inventory');
+assert.equal(agent.mcp_server.version, '1.7.0', 'Agent manifest must advertise the live Production Worker version');
+assert.equal(server.version, '1.7.0', 'MCP Registry manifest version must match the live Production Worker');
+assert.equal(serverCard.version, '1.7.0', 'MCP Server Card version must match the live Production Worker');
 assert.ok(serverCard.description.includes('Eighteen advertised read-only tools'), 'MCP Server Card must describe the live Production Worker tool inventory');
 for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
-assert.ok(skill.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools') && llms.includes('live Production GET descriptor currently reports version 1.6.0 and 18 advertised tools'), 'Public agent documentation must distinguish live production descriptor from repository source');
+assert.ok(skill.includes('Production GET descriptor reports version 1.7.0 and 18 advertised read-only tools') && llms.includes('Production v1.7.0 exposes 18 read-only tools'), 'Public agent documentation must describe the synchronized 18-tool production source');
 
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
 assert.equal(agentRoot.records.length, 6);
