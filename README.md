@@ -14,6 +14,7 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 - Doma Market MCP health check: https://www.crytoedge.xyz/api/market-mcp-health
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html
+- Evidence methodology: https://www.crytoedge.xyz/methodology.html
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt
 - Agent manifest: https://www.crytoedge.xyz/agent.json
 - Agent quickstart: https://www.crytoedge.xyz/agent-quickstart.json
