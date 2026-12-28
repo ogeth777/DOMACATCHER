@@ -117,7 +117,7 @@ An additive Domain Intelligence Ledger design is prepared in the repository and 
 
 ### Market Pulse history reads
 
-The Market Pulse Worker maintains a bounded `history:index` key in the existing `PULSE_HISTORY` KV namespace. Normal daily history reads use KV `get()` operations, not quota-sensitive `KV.list()`. Mission report keys are indexed after submission; a one-time bounded backfill builds the index when the KV list quota allows it. If backfill is temporarily blocked, report APIs disclose partial history and apply a cooldown rather than returning a generic 502. Test with `node scripts/market-pulse-history-index-test.mjs`.
+The Market Pulse Worker maintains a bounded `history:index` key in the existing `PULSE_HISTORY` KV namespace. Normal daily history reads use KV `get()` operations, not quota-sensitive `KV.list()`. Mission report keys are indexed after submission; legacy keys are backfilled one page (up to 1,000 keys) per hour using a persisted cursor. If KV list quota is temporarily blocked, report APIs disclose partial history and apply a six-hour retry cooldown rather than returning a generic 502. Test with `node scripts/market-pulse-history-index-test.mjs`.
 
 
 ### Production Market Pulse Worker v14

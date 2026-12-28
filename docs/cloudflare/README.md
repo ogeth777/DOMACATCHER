@@ -77,7 +77,7 @@ An additive Domain Intelligence Ledger has been designed and its isolated EU D1 
 
 ### Market Pulse KV read-index optimisation
 
-The Market Pulse Worker source uses a bounded `history:index` in the existing `PULSE_HISTORY` KV namespace and avoids daily-quota-sensitive `KV.list()` calls during normal daily history reads. The first request bootstraps the last 100 possible daily keys using `get()`; missing dates remain missing. Mission reports use a separate indexed key list with a single bounded backfill and a cooldown if KV list quota is exhausted. Existing KV binding and `15 0 * * *` cron do not change.
+The Market Pulse Worker source uses a bounded `history:index` in the existing `PULSE_HISTORY` KV namespace and avoids daily-quota-sensitive `KV.list()` calls during normal daily history reads. The first request bootstraps the last 100 possible daily keys using `get()`; missing dates remain missing. Mission reports use a separate index with a one-page (up to 1,000 keys) KV.list backfill per hour, persisted cursor continuation and a six-hour retry after KV quota errors. Until the index is complete, reportStats returns historyCoverage: partial with the retry reason; it never converts missing reports into zeros or returns a generic 502. Existing KV binding and `15 0 * * *` cron do not change.
 
 
 ### Production Market Pulse Worker v14 — 29 December 2026
