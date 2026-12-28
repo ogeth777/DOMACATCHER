@@ -5,6 +5,7 @@
   <url><loc>https://www.crytoedge.xyz/faq.html</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/agents.html</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/market</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/market-intelligence.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/domain-watchlist.html</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/llms.txt</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/agent.json</loc><lastmod>2026-12-27</lastmod></url>
@@ -29,6 +30,9 @@
   <url><loc>https://www.crytoedge.xyz/api/market/tokens</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/market/listings</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/pulse</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/api/pulse-history</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/api/pulse-mission</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/api/pulse-report</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/market-skill.md</loc><lastmod>2026-12-27</lastmod></url>

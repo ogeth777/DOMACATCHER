@@ -3,6 +3,7 @@
 DOMA CATCHER is a free browser-based arcade game for the Doma community. Catch falling domain names, avoid dangerous domains, collect virtual game points and compete on the leaderboard.
 
 - Live game: https://www.crytoedge.xyz/
+- Doma Market Intelligence: https://www.crytoedge.xyz/market-intelligence.html
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt
@@ -42,8 +43,6 @@ The repository MCP source registers nine read-only game tools:
 - `get_domain_catalog`
 - `search_domain_catalog`
 - `get_domain_catalog_stats`
-
-A previous Production observation advertised 18 tools on an older server version. That observation does not describe the current repository source; query the live MCP `tools/list` response to verify the deployed tool set. Access remains subject to D3 policy.
 
 MCP endpoint: `https://www.crytoedge.xyz/api/mcp`
 

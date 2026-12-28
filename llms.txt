@@ -36,6 +36,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 
 ## Doma Market
 - Market interface: https://www.crytoedge.xyz/market
+- Daily and rolling weekly intelligence reports: https://www.crytoedge.xyz/market-intelligence.html
 - Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
 - MCP endpoint: https://www.crytoedge.xyz/api/market-mcp

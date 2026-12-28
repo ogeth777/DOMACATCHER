@@ -31,7 +31,9 @@ const checks = [
   ["/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
   ["/.well-known/agentroot.json", "application/json"],
   ["/api/domain-catalog", "application/json"],
-  ["/api/agent-challenge", "application/json"]
+  ["/api/agent-challenge", "application/json"],
+  ["/market-intelligence.html", "text/html"],
+  ["/market-intelligence.js", "javascript"]
 ];
 
 const result = new Map();
@@ -53,6 +55,10 @@ const homepage = result.get("/").body;
 const aboutPage = result.get("/about.html").body;
 const faqPage = result.get("/faq.html").body;
 const dailyPage = result.get("/daily-challenge.html").body;
+const intelligencePage = result.get("/market-intelligence.html").body;
+const intelligenceScript = result.get("/market-intelligence.js").body;
+for (const marker of ["Doma Market · Source-backed research", "Daily Doma snapshot", "Rolling 7-day comparison", "Self-reported mission ledger"]) if (!intelligencePage.includes(marker)) throw new Error("/market-intelligence.html is missing " + marker);
+for (const endpoint of ["/api/pulse", "/api/pulse-history?days=7", "/api/pulse-mission", "/api/pulse-report?days=7", "/api/market/summary"]) if (!intelligenceScript.includes(endpoint)) throw new Error("/market-intelligence.js is missing " + endpoint);
 for (const [path, body, markers] of [
   ["/about.html", aboutPage, ["About DOMA CATCHER", "Space Grotesk", "Inter", "/faq.html", "/api/domain-catalog"]],
   ["/faq.html", faqPage, ["DOMA CATCHER FAQ", "Space Grotesk", "Inter", "/about.html", "/daily-challenge.html", "/api/domain-catalog"]],
@@ -167,7 +173,9 @@ const marketPaths = [
   ["/api/pulse", "pulse"],
   ["/api/pulse-history", "history"],
   ["/api/pulse-mission", "missions"],
-  ["/api/knowledge-base?q=agent", "knowledge"]
+  ["/api/knowledge-base?q=agent", "knowledge"],
+  ["/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT", "domainIntel"],
+  ["/api/domain-security?domain=example.com", "domainSecurity"]
 ];
 const marketData = {};
 for (const [path, key] of marketPaths) {
@@ -230,25 +238,26 @@ if (!Array.isArray(missions.missions) || missions.missions.length < 1 ||
 const reportStatsResponse = await fetch(new URL("/api/pulse-report?days=7", base), {
   headers: { "accept": "application/json", "cache-control": "no-cache" }
 });
-if (reportStatsResponse.status === 200) {
-  const reportStats = parseJson("/api/pulse-report stats", await reportStatsResponse.text());
-  if (reportStats.service !== "CrytoEdge Self-Reported Mission Ledger" ||
-      !Number.isFinite(reportStats.submissions) ||
-      !Number.isFinite(reportStats.distinctPseudonymousAgentIds)) {
-    throw new Error("/api/pulse-report stats returned an invalid success response");
-  }
-  console.log("HTTP 200 /api/pulse-report aggregate stats verified");
-} else if (reportStatsResponse.status === 404) {
-  console.log("HTTP 404 /api/pulse-report aggregate stats unavailable on this production request path; mission GET remains healthy");
-} else {
-  throw new Error("/api/pulse-report unexpected HTTP " + reportStatsResponse.status);
+if (reportStatsResponse.status !== 200) {
+  const body = await reportStatsResponse.text();
+  throw new Error("/api/pulse-report must be routed to the Market Pulse Worker and return HTTP 200; received HTTP " + reportStatsResponse.status + " — " + body.slice(0, 240));
 }
+const reportStats = parseJson("/api/pulse-report stats", await reportStatsResponse.text());
+if (reportStats.service !== "CrytoEdge Self-Reported Mission Ledger" ||
+    !Number.isFinite(reportStats.submissions) ||
+    !Number.isFinite(reportStats.distinctPseudonymousAgentIds)) throw new Error("/api/pulse-report stats returned an invalid success response");
+console.log("HTTP 200 /api/pulse-report aggregate stats verified");
 
 const knowledge = marketData.knowledge;
 if (knowledge.ok !== true || !Array.isArray(knowledge.articles) ||
     !Number.isFinite(knowledge.totalArticles)) {
   throw new Error("/api/knowledge-base returned an invalid article catalogue");
 }
+const domainIntel = marketData.domainIntel;
+if (domainIntel.ok !== true || domainIntel.domain !== "example.com" || !Number.isFinite(Date.parse(domainIntel.queriedAt)) || !Array.isArray(domainIntel.dns?.recordSets) || !domainIntel.dns?.resolver || !domainIntel.rdap) throw new Error("/api/domain-intel returned an invalid DNS/RDAP snapshot or missing provenance");
+const domainSecurity = marketData.domainSecurity;
+if (domainSecurity.ok !== true || domainSecurity.domain !== "example.com" || !Number.isFinite(Date.parse(domainSecurity.checkedAt)) || !Array.isArray(domainSecurity.findings) || !domainSecurity.evidence || !Array.isArray(domainSecurity.sources) || !domainSecurity.sources.length) throw new Error("/api/domain-security returned incomplete security evidence or missing provenance");
+console.log("Production DNS/RDAP and DNS security evidence APIs verified with timestamps and sources");
 console.log("Production Doma Market, Pulse provenance/history, missions and Knowledge Vault schemas verified read-only");
 
 console.log("Production resource smoke test passed (" + checks.length + " endpoints/resources plus Doma Market/Pulse/Knowledge Vault APIs).");

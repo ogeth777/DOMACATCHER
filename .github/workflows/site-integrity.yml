@@ -41,6 +41,7 @@ jobs:
           node --check api/mcp.js
           node --check api/domain-catalog.js
           node --check scripts/mcp-smoke-test.mjs
+          node --check market-intelligence.js
           node --check scripts/production-resource-smoke-test.mjs
           node --check scripts/deploy-cloudflare-assets.mjs
   deploy-production-assets:
