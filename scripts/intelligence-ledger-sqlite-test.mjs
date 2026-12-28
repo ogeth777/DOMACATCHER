@@ -291,6 +291,19 @@ assert.equal(mktChanges.status, 'ok');
 assert.equal(mktChanges.events.length, 1);
 assert.equal(mktChanges.events[0].facet, 'market:mainnet:domains_total');
 
+const mktHist1 = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market/history?network=mainnet&limit=2', { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(mktHist1.status, 'ok');
+assert.equal(mktHist1.observations.length, 2);
+assert.ok(mktHist1.next_cursor);
+const mktHist2 = await (await handleLedger(
+  new Request('https://www.crytoedge.xyz/api/domain-ledger/market/history?network=mainnet&limit=2&cursor=' + encodeURIComponent(mktHist1.next_cursor), { method: 'GET' }),
+  { INTEL_DB: db }
+)).json();
+assert.equal(mktHist2.observations.length, 2);
+
 const mktInvalid = await handleLedger(
   new Request('https://www.crytoedge.xyz/api/domain-ledger/market?network=devnet', { method: 'GET' }),
   { INTEL_DB: db }

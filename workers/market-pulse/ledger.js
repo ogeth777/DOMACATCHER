@@ -880,6 +880,50 @@ async function marketCurrent(url, db) {
   });
 }
 
+async function marketHistory(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({ status: "no_baseline", network, observations: [], next_cursor: null, coverage: { history_starts: null } });
+  }
+  const limit = parseLimit(url.searchParams.get("limit"));
+  const cursor = url.searchParams.get("cursor");
+  let rows;
+  if (cursor) {
+    const decoded = decodeCursor(cursor);
+    const split = decoded.indexOf("|");
+    if (split < 0) throw new TypeError("Invalid pagination cursor.");
+    rows = await all(db,
+      "SELECT id,facet,observed_at,source_updated_at,content_hash,payload_json FROM intel_observations WHERE entity_id=? AND source='doma_market' AND (observed_at<? OR (observed_at=? AND id<?)) ORDER BY observed_at DESC,id DESC LIMIT ?",
+      entity.id, decoded.slice(0, split), decoded.slice(0, split), decoded.slice(split + 1), limit + 1);
+  } else {
+    rows = await all(db,
+      "SELECT id,facet,observed_at,source_updated_at,content_hash,payload_json FROM intel_observations WHERE entity_id=? AND source='doma_market' ORDER BY observed_at DESC,id DESC LIMIT ?",
+      entity.id, limit + 1);
+  }
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit).map((row) => ({
+    evidence_id: row.id,
+    facet: row.facet,
+    metric: row.facet.replace(`market:${network}:`, ""),
+    observed_at: row.observed_at,
+    source_updated_at: row.source_updated_at,
+    content_hash: row.content_hash,
+    value: JSON.parse(row.payload_json || "{}").value ?? null
+  }));
+  return response({
+    status: "ok",
+    network,
+    observations: page,
+    next_cursor: hasMore && page.length ? encodeCursor(page.at(-1).observed_at + "|" + page.at(-1).evidence_id) : null,
+    coverage: { history_starts: entity.first_seen_at }
+  });
+}
+
 async function marketChanges(url, db) {
   const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
   if (network !== "mainnet" && network !== "testnet") {
@@ -956,6 +1000,10 @@ export async function handleLedger(request, env) {
   if (path === "/api/domain-ledger/evidence" && request.method === "GET") return getEvidence(url, env.INTEL_DB);
   if (path === "/api/domain-ledger/coverage" && request.method === "GET") return coverage(env.INTEL_DB);
   if (path === "/api/domain-ledger/market" && request.method === "GET") return marketCurrent(url, env.INTEL_DB);
+  if (path === "/api/domain-ledger/market/history" && request.method === "GET") {
+    try { return await marketHistory(url, env.INTEL_DB); }
+    catch (error) { return errorResponse("market_history_query_failed", String(error?.message || "Market history query failed."), 400); }
+  }
   if (path === "/api/domain-ledger/market/changes" && request.method === "GET") {
     try { return await marketChanges(url, env.INTEL_DB); }
     catch (error) { return errorResponse("market_change_query_failed", String(error?.message || "Market change query failed."), 400); }
