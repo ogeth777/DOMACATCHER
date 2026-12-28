@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CrytoEdge Intelligence Ledger — Research, History, Changes &amp; Evidence</title>
+  <meta name="description" content="Query live public domain intelligence, stored snapshots, change events, evidence receipts and ledger coverage on CrytoEdge." />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .intel-wrap { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .intel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .intel-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 14px; padding: 1.25rem; }
+    .intel-card h2 { margin-top: 0; font-size: 1.15rem; }
+    .intel-form { display: flex; flex-direction: column; gap: 0.65rem; }
+    .intel-form input[type="text"], .intel-form input[type="number"] { padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.35); background: #0f172a; color: #f8fafc; }
+    .intel-form button, #refreshCoverage { padding: 0.6rem 1rem; border-radius: 8px; border: 0; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
+    .intel-status { font-size: 0.9rem; margin: 0.6rem 0 0.4rem; color: #cbd5e1; }
+    .intel-status[data-state="error"] { color: #fca5a5; }
+    .intel-status[data-state="ok"] { color: #86efac; }
+    .intel-pre { max-height: 260px; overflow: auto; background: #020617; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
+    .intel-nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .intel-nav a { color: #7dd3fc; text-decoration: none; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main class="intel-wrap">
+    <nav class="intel-nav" aria-label="CrytoEdge navigation">
+      <a href="/">← DOMA CATCHER</a>
+      <a href="/domain-intelligence.html">Domain Intelligence Lab</a>
+      <a href="/domain-security.html">DNS Security</a>
+      <a href="/agents.html">Agent Hub</a>
+      <a href="/docs/intelligence-mcp.md">Intelligence MCP Docs</a>
+    </nav>
+
+    <h1>CrytoEdge Intelligence Ledger</h1>
+    <p>Query real public DNS, RDAP and DNS-security evidence, stored snapshots, change events and immutable observation receipts. No metrics, agent counts or verification results are fabricated.</p>
+
+    <div class="intel-grid">
+      <section class="intel-card" aria-labelledby="researchHeading">
+        <h2 id="researchHeading">Domain Research</h2>
+        <form id="ledgerResearchForm" class="intel-form">
+          <label for="researchDomain">Public domain name</label>
+          <input id="researchDomain" type="text" placeholder="example.com" required />
+          <label><input id="researchStore" type="checkbox" /> Store in shared public ledger (default: read-only)</label>
+          <button type="submit">Run Research</button>
+        </form>
+        <p id="researchStatus" class="intel-status">Idle.</p>
+        <pre id="researchOutput" class="intel-pre"></pre>
+      </section>
+
+      <section class="intel-card" aria-labelledby="historyHeading">
+        <h2 id="historyHeading">Domain History</h2>
+        <form id="ledgerHistoryForm" class="intel-form">
+          <label for="historyDomain">Public domain name</label>
+          <input id="historyDomain" type="text" placeholder="example.com" required />
+          <label for="historyLimit">Limit (1–100)</label>
+          <input id="historyLimit" type="number" min="1" max="100" value="20" />
+          <button type="submit">Load History</button>
+        </form>
+        <p id="historyStatus" class="intel-status">Idle.</p>
+        <pre id="historyOutput" class="intel-pre"></pre>
+      </section>
+
+      <section class="intel-card" aria-labelledby="changesHeading">
+        <h2 id="changesHeading">Market &amp; Domain Changes</h2>
+        <form id="ledgerChangesForm" class="intel-form">
+          <label for="changesDomain">Public domain name</label>
+          <input id="changesDomain" type="text" placeholder="example.com" required />
+          <label for="changesSince">Since (snapshot_id or ISO 8601 UTC)</label>
+          <input id="changesSince" type="text" placeholder="2026-01-01T00:00:00Z" required />
+          <button type="submit">Load Changes</button>
+        </form>
+        <p id="changesStatus" class="intel-status">Idle.</p>
+        <pre id="changesOutput" class="intel-pre"></pre>
+      </section>
+
+      <section class="intel-card" aria-labelledby="evidenceHeading">
+        <h2 id="evidenceHeading">Evidence Explorer</h2>
+        <form id="ledgerEvidenceForm" class="intel-form">
+          <label for="evidenceId">Evidence ID</label>
+          <input id="evidenceId" type="text" placeholder="obs_..." required />
+          <button type="submit">Retrieve Receipt</button>
+        </form>
+        <p id="evidenceStatus" class="intel-status">Idle.</p>
+        <pre id="evidenceOutput" class="intel-pre"></pre>
+      </section>
+    </div>
+
+    <section class="intel-card" style="margin-top: 1.25rem;" aria-labelledby="coverageHeading">
+      <h2 id="coverageHeading">Ledger Coverage &amp; Source Availability</h2>
+      <button id="refreshCoverage" type="button">Refresh Coverage</button>
+      <p id="coverageStatus" class="intel-status">Loading...</p>
+      <pre id="coverageOutput" class="intel-pre"></pre>
+    </section>
+
+    <section class="intel-card" style="margin-top: 1.25rem;" aria-labelledby="mcpConnectHeading">
+      <h2 id="mcpConnectHeading">Intelligence MCP Connect (<code>/api/intelligence-mcp</code>)</h2>
+      <p>Six read-only tools separate from the existing 18 tools on <code>/api/mcp</code>:</p>
+      <ul>
+        <li><code>intel_get_domain_current</code></li>
+        <li><code>intel_get_domain_history</code></li>
+        <li><code>intel_get_domain_changes</code></li>
+        <li><code>intel_verify_domain</code></li>
+        <li><code>intel_get_evidence</code></li>
+        <li><code>intel_research_domain</code></li>
+      </ul>
+      <pre class="intel-pre">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "intel_verify_domain",
+    "arguments": { "domain": "example.com" }
+  }
+}</pre>
+    </section>
+  </main>
+  <script src="intelligence-ledger.js" defer></script>
+</body>
+</html>
