@@ -322,14 +322,25 @@ assert.equal(normalizeDnsName('bücher.de'), 'xn--bcher-kva.de');
 assert.equal(normalizeMxData('0 .'), '0 .');
 assert.equal(normalizeMxData('10 -invalid.example.com'), '10 -invalid.example.com');
 
-// Raw vs normalized nameserver preservation
+// Raw vs normalized nameserver preservation (malformed value MUST prevent match/partial_match)
 const rawCompare = compareDnsAndRdapNameservers(
   { recordSets: [{ type: 'NS', records: [{ data: 'NS1.EXAMPLE.COM.' }, { data: 'bad..ns.example' }] }] },
   { nameservers: ['ns1.example.com', 'invalid_ns'] }
 );
+assert.equal(rawCompare.status, VERIFICATION_STATUS.INCOMPLETE);
 assert.deepEqual(rawCompare.dns_nameservers, ['ns1.example.com']);
 assert.deepEqual(rawCompare.invalid_dns_nameservers, ['bad..ns.example']);
 assert.deepEqual(rawCompare.rdap_nameservers, ['ns1.example.com']);
 assert.deepEqual(rawCompare.invalid_rdap_nameservers, ['invalid_ns']);
+
+// Full verifyDomain with a malformed NS must never return overall match
+const malformedFullReport = verifyDomain({
+  domain: 'example.com',
+  dns: { recordSets: [{ type: 'NS', records: [{ data: 'ns1.example.com' }, { data: 'bad..ns.example' }] }] },
+  rdap: { nameservers: ['ns1.example.com'] },
+  dnsObservedAt: '2026-01-01T12:00:00Z',
+  rdapObservedAt: '2026-01-01T12:05:00Z'
+});
+assert.equal(malformedFullReport.overall_status, VERIFICATION_STATUS.INCOMPLETE);
 
 console.log('Domain verification & Intelligence MCP unit tests passed.');

@@ -167,6 +167,30 @@ export function compareDnsAndRdapNameservers(dns, rdap, options = {}) {
     };
   }
 
+  if (invalidDnsNs.length > 0 || invalidRdapNs.length > 0) {
+    return {
+      check: "nameservers_dns_vs_rdap",
+      status: VERIFICATION_STATUS.INCOMPLETE,
+      sources: ["dns", "rdap"],
+      sources_independent: null,
+      independence_note: "DNS delegation and RDAP share registry/registrar authority and are not fully independent.",
+      dns_nameservers: dnsNs.values,
+      rdap_nameservers: rdapNs,
+      raw_dns_nameservers: rawDnsNs,
+      raw_rdap_nameservers: rawRdapNs,
+      invalid_dns_nameservers: invalidDnsNs,
+      invalid_rdap_nameservers: invalidRdapNs,
+      only_in_dns: [],
+      only_in_rdap: [],
+      shared: [],
+      evidence_refs: evidenceRefs,
+      caveats: [
+        ...caveats,
+        "Malformed nameserver values were detected and excluded from normalized comparison; they are preserved in raw/invalid fields for audit. Comparison is incomplete."
+      ]
+    };
+  }
+
   const dnsSet = new Set(dnsNs.values);
   const rdapSet = new Set(rdapNs);
   const shared = dnsNs.values.filter((ns) => rdapSet.has(ns));
