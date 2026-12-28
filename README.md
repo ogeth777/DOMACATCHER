@@ -9,6 +9,7 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 - Daily Doma report: https://www.crytoedge.xyz/api/pulse-daily-report?days=2
 - Weekly Doma report: https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
 - Rolling 30-day Doma report: https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
+- Market Pulse Worker source snapshot: `docs/cloudflare/market-pulse-worker.js`
 - About: https://www.crytoedge.xyz/about.html
 - FAQ: https://www.crytoedge.xyz/faq.html
 - Agent-readable overview: https://www.crytoedge.xyz/llms.txt
