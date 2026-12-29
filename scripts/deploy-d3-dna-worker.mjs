@@ -17,6 +17,7 @@ import {
   planVersionBindings,
   missingBindingNames,
   findBinding,
+  plainTextBindingValue,
   assertNoDnaApiKeyInEnv
 } from "./cloudflare-bindings.mjs";
 
@@ -280,7 +281,7 @@ async function applyRoute() {
   // A present secret alone is insufficient: DNA_ENABLED=false explicitly
   // disables the adapter. Never attach a production route to a known no-op.
   const dnaEnabledBinding = findBinding(liveBindings, D3_DNA_ENV.ENABLED);
-  if (dnaEnabledBinding?.value === "false") {
+  if (plainTextBindingValue(dnaEnabledBinding) === "false") {
     throw new Error("Refusing route mutation: DNA_ENABLED=false on " + WORKER_NAME +
       " disables the D3 adapter. Enable DNA before attaching production routes.");
   }
@@ -423,8 +424,8 @@ async function applyDeploy(bundleSource, manifest) {
   const requiredBindings = [
     { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
     { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
-    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
-    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
+    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
+    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
   ];
   const plan = planVersionBindings(settings.bindings || [], requiredBindings);
   const preservedBindings = plan.bindings;
@@ -487,19 +488,21 @@ async function applyDeploy(bundleSource, manifest) {
 
   const deployedBindings = afterSettings.bindings || [];
   const deployedExcludeHeaders = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS");
-  if (!deployedExcludeHeaders || !deployedExcludeHeaders.value) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS env var not found on deployed Worker.");
+  const deployedExcludeHeadersText = plainTextBindingValue(deployedExcludeHeaders);
+  if (!deployedExcludeHeadersText) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS plain_text binding not found on deployed Worker.");
   }
   const deployedExcludeCookies = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES");
-  if (!deployedExcludeCookies || !deployedExcludeCookies.value) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES env var not found on deployed Worker.");
+  const deployedExcludeCookiesText = plainTextBindingValue(deployedExcludeCookies);
+  if (!deployedExcludeCookiesText) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES plain_text binding not found on deployed Worker.");
   }
-  // Verify the deployed values match the configured exclusions.
-  if (deployedExcludeHeaders.value !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS value mismatch. Expected " + D3_DNA_EXCLUDE_HEADERS.join(",") + ", got " + deployedExcludeHeaders.value);
+  // Verify the deployed text values match the configured exclusions.
+  if (deployedExcludeHeadersText !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS text mismatch. Expected " + D3_DNA_EXCLUDE_HEADERS.join(",") + ", got " + deployedExcludeHeadersText);
   }
-  if (deployedExcludeCookies.value !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES value mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookies.value);
+  if (deployedExcludeCookiesText !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES text mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookiesText);
   }
 
   // Post-deployment verification: both origin service bindings must target
@@ -534,9 +537,9 @@ async function applyDeploy(bundleSource, manifest) {
   // Honest activity reporting: DNA_ENABLED=false turns the adapter off even
   // with the key present — never report active then. Fail mode is reported
   // as configured (unset = adapter default "open", i.e. fail-open).
-  const dnaEnabledValue = findBinding(deployedBindings, D3_DNA_ENV.ENABLED)?.value;
+  const dnaEnabledValue = plainTextBindingValue(findBinding(deployedBindings, D3_DNA_ENV.ENABLED));
   const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
-  const dnaFailMode = findBinding(deployedBindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
+  const dnaFailMode = plainTextBindingValue(findBinding(deployedBindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
 
   // Deployment metadata verification: when Cloudflare returns the uploaded
   // version's annotations (always for versions uploaded by this script),
@@ -582,8 +585,8 @@ async function main() {
   // printed); non-secret values are plain config (e.g. exclusion lists).
   const dnaApiKeyPresentBefore =
     findBinding(settings?.bindings || [], D3_DNA_ENV.API_KEY)?.type === "secret_text";
-  const dnaEnabledBefore = findBinding(settings?.bindings || [], D3_DNA_ENV.ENABLED)?.value;
-  const dnaFailModeBefore = findBinding(settings?.bindings || [], D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
+  const dnaEnabledBefore = plainTextBindingValue(findBinding(settings?.bindings || [], D3_DNA_ENV.ENABLED));
+  const dnaFailModeBefore = plainTextBindingValue(findBinding(settings?.bindings || [], D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
   const preDeployState = {
     workerExists: !!settings,
     bindings: (settings?.bindings || []).map((b) =>

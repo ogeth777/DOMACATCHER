@@ -154,3 +154,12 @@ export function assertNoDnaApiKeyInEnv(env = process.env) {
       "script's environment, argv or logs). Unset DNA_API_KEY and re-run.");
   }
 }
+
+
+// Cloudflare Workers API uses "text" for plain_text bindings in Settings
+// responses and Version Upload metadata. "value" is accepted only as a
+// compatibility fallback for older local fixtures.
+export function plainTextBindingValue(binding) {
+  const value = binding?.text ?? binding?.value;
+  return typeof value === "string" ? value : null;
+}
