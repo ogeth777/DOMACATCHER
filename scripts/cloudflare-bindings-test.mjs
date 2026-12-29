@@ -30,8 +30,8 @@ const {
 
 const EXISTING = [
   { name: "ORIGIN", type: "service", service: "wrong-worker" },
-  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: "stale-value" },
-  { name: "PRE_EXISTING_PLAIN_TEXT", type: "plain_text", value: "keep-me" },
+  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "stale-value" },
+  { name: "PRE_EXISTING_PLAIN_TEXT", type: "plain_text", text: "keep-me" },
   { name: "KV_BINDING", type: "kv_namespace", namespace_id: "ns-1" },
   { name: "DNA_API_KEY", type: "secret_text" },
   { name: "ANALYTICS_SECRET", type: "secret_text" },
@@ -40,7 +40,7 @@ const EXISTING = [
 
 const REQUIRED = [
   { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
-  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: "x-doma-mcp-secret,cookie" }
+  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "x-doma-mcp-secret,cookie" }
 ];
 
 // 1+2+3: carry-forward, override, secret handling.
@@ -52,9 +52,9 @@ assert.deepEqual(
 );
 assert.equal(plan.bindings.find((b) => b.name === "ORIGIN").service, "domacatcher-preview",
   "required ORIGIN must override the stale service");
-assert.equal(plan.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").value, "x-doma-mcp-secret,cookie",
+assert.equal(plan.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").text, "x-doma-mcp-secret,cookie",
   "required DNA_EXCLUDE_HEADERS must override the stale value");
-assert.equal(plan.bindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT").value, "keep-me",
+assert.equal(plan.bindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT").text, "keep-me",
   "unrelated pre-existing bindings must be preserved verbatim");
 assert.ok(plan.bindings.every((b) => !isSecretBinding(b)), "explicit metadata bindings must never contain secrets");
 assert.deepEqual(plan.keepBindings, ["secret_text", "secret_key"],
@@ -65,9 +65,9 @@ assert.deepEqual(plan.preservedNames,
 console.log("PASS 1-3: carry-forward, required override, keep_bindings secret inheritance plan");
 
 // 3b: no secrets present -> keep_bindings empty (nothing to inherit).
-const noSecrets = planVersionBindings([{ name: "A", type: "plain_text", value: "1" }], []);
+const noSecrets = planVersionBindings([{ name: "A", type: "plain_text", text: "1" }], []);
 assert.deepEqual(noSecrets.keepBindings, [], "keep_bindings must be empty when the Worker has no secrets");
-assert.deepEqual(noSecrets.bindings, [{ name: "A", type: "plain_text", value: "1" }]);
+assert.deepEqual(noSecrets.bindings, [{ name: "A", type: "plain_text", text: "1" }]);
 
 // 3c: brand-new Worker (404 bootstrap, no existing bindings) -> required only.
 const fresh = planVersionBindings([], REQUIRED);
@@ -90,7 +90,7 @@ console.log("PASS 4: required secret bindings refused");
 // 5: post-deploy drop detection by name, secrets included.
 const afterDrop = [
   { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
-  { name: "PRE_EXISTING_PLAIN_TEXT", type: "plain_text", value: "keep-me" },
+  { name: "PRE_EXISTING_PLAIN_TEXT", type: "plain_text", text: "keep-me" },
   { name: "DNA_API_KEY", type: "secret_text" }
   // KV_BINDING, DNA_EXCLUDE_HEADERS, ANALYTICS_SECRET, SIGNING_KEY dropped
 ];
@@ -109,7 +109,7 @@ const assetBindings = [
   { name: "ASSETS", type: "assets" },
   { name: "DB", type: "d1", database_id: "db-1" },
   { name: "SESSION_SECRET", type: "secret_text" },
-  { name: "FEATURE_FLAG", type: "plain_text", value: "on" },
+  { name: "FEATURE_FLAG", type: "plain_text", text: "on" },
   { name: "CACHE", type: "kv_namespace", namespace_id: "kv-1" },
   { name: "DB_REPLICA", type: "d1", database_id: "db-2" }
 ];
@@ -122,12 +122,12 @@ console.log("PASS 6: deriveKeepBindings");
 
 // 7: duplicate names/types rejected.
 assert.throws(() => planVersionBindings([
-  { name: "A", type: "plain_text", value: "1" },
-  { name: "A", type: "plain_text", value: "2" }
+  { name: "A", type: "plain_text", text: "1" },
+  { name: "A", type: "plain_text", text: "2" }
 ]), /duplicate binding name A/);
 assert.throws(() => planVersionBindings([], [
-  { name: "A", type: "plain_text", value: "1" },
-  { name: "A", type: "plain_text", value: "2" }
+  { name: "A", type: "plain_text", text: "1" },
+  { name: "A", type: "plain_text", text: "2" }
 ]), /duplicate binding name A/);
 assert.throws(() => planVersionBindings([{ name: "A" }]), /non-empty name and type/);
 console.log("PASS 7: duplicate/malformed bindings rejected");

@@ -149,8 +149,8 @@ const DEFAULT_SETTINGS = {
     { name: "DNA_API_KEY", type: "secret_text" },
     { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
     { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
-    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: DNA_EXCLUDE_HEADERS_VALUE },
-    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: DNA_EXCLUDE_COOKIES_VALUE }
+    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: DNA_EXCLUDE_HEADERS_VALUE },
+    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: DNA_EXCLUDE_COOKIES_VALUE }
   ]
 };
 
@@ -265,7 +265,7 @@ const SCENARIOS = [
       setRoutes([]);
       setSettings({
         ...DEFAULT_SETTINGS,
-        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", value: "false" }]
+        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", text: "false" }]
       });
     },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
@@ -320,7 +320,7 @@ const SCENARIOS = [
       setRoutes([]);
       setSettings({
         ...DEFAULT_SETTINGS,
-        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", value: "false" }]
+        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", text: "false" }]
       });
     },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
