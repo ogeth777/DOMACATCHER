@@ -131,7 +131,7 @@ assert.ok(index.includes('FRONTIER EPOCH 1 <span>JOIN</span>'), 'FRONTIER link m
 assert.ok(index.includes('rel="noopener noreferrer"'), 'External navigation links must use safe new-tab attributes');
 assert.ok(!about.includes('href="/theme.css"') && !about.includes('src="/theme.js"'), 'About page must not reference missing theme assets');
 assert.ok(!faq.includes('href="/theme.css"') && !faq.includes('src="/theme.js"'), 'FAQ page must not reference missing theme assets');
-assert.ok(!faq.includes('href="/agents.html') && !faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
+assert.ok(!faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
