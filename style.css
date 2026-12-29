@@ -1060,3 +1060,47 @@ button, a, input, [tabindex] {
 .label, .stat-box .label, .start-kicker, .game-menu-footer, .eyebrow {
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
 }
+
+
+
+
+
+/* AI-agent discovery entry point — additive header enhancement. */
+.ce-home-socials .ce-agent-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 7px;
+    padding: 8px 12px;
+    border: 1px solid rgba(34, 211, 238, .48);
+    border-radius: 999px;
+    color: #e8fbff;
+    background: linear-gradient(110deg, rgba(34, 211, 238, .14), rgba(139, 92, 246, .13));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 18px rgba(34,211,238,.08);
+    letter-spacing: .09em;
+}
+.ce-home-socials .ce-agent-entry::after { content: none; }
+.ce-home-socials .ce-agent-entry span {
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #05010f;
+    background: var(--grad);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+.ce-home-socials .ce-agent-entry:hover {
+    color: #fff;
+    border-color: rgba(34,211,238,.8);
+    background: linear-gradient(110deg, rgba(34,211,238,.23), rgba(139,92,246,.2));
+    box-shadow: 0 8px 24px rgba(34,211,238,.16);
+}
+@media (max-width: 860px) {
+    .ce-home-socials { display: flex; margin-left: auto; }
+    .ce-home-socials a:not(.ce-agent-entry) { display: none; }
+    .ce-home-socials .ce-agent-entry { margin-right: 0; padding: 8px 10px; font-size: 9px; }
+}
+@media (max-width: 640px) {
+    .ce-home-socials .ce-agent-entry { padding: 7px 9px; font-size: 8px; letter-spacing: .04em; }
+    .ce-home-socials .ce-agent-entry span { display: none; }
+}
