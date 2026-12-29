@@ -14,7 +14,7 @@
 #
 # PRODUCTION SAFETY
 #   This workflow runs ONLY on pull_request events and ONLY deploys a PREVIEW
-#   (wrangler preview), never production (wrangler deploy). The wrangler.jsonc
+#   (wrangler preview), never the production deploy command. The wrangler.jsonc
 #   config is assets-only with no bindings, routes, or secrets, so a Preview
 #   cannot touch Production data, routes, or bindings.
 name: Cloudflare Preview
@@ -67,7 +67,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_PREVIEW_NAME: ${{ github.head_ref }}
           WRANGLER_PREVIEW_MESSAGE: "Preview for ${{ github.head_ref }} @ ${{ github.sha }}"
-        run: npx wrangler preview --name "$WRANGLER_PREVIEW_NAME" --message "$WRANGLER_PREVIEW_MESSAGE"
+        # --ignore-base-config: the preview deployment uses ONLY the wrangler.jsonc
+        # previews block (vars: ENVIRONMENT=preview, no bindings). Without this flag,
+        # wrangler preview inherits the dashboard "Preview base config", which may
+        # carry production-level bindings (D1, service bindings, etc.) — breaking
+        # Preview/Production isolation. With this flag, the preview is guaranteed
+        # to have zero bindings and cannot touch production data or routes.
+        run: npx wrangler preview --ignore-base-config --name "$WRANGLER_PREVIEW_NAME" --message "$WRANGLER_PREVIEW_MESSAGE"
 
       - name: Report Preview status
         if: always()
