@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+const { INTELLIGENCE_TOOL_NAMES } = await import('../api/intelligence-mcp.js');
+
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 
@@ -34,9 +36,18 @@ assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).len
 const agent = await json('../agent.json');
 const agentWorkflows = await json('../agent-workflows.json');
 assert.equal(agentWorkflows.schemaVersion, '1.0.0', 'Agent workflow catalog schema must be versioned');
-assert.equal(agentWorkflows.recipes.length, 5, 'Agent workflow catalog must provide five task recipes');
+assert.equal(agentWorkflows.recipes.length, 10, 'Agent workflow catalog must provide ten task recipes');
 assert.equal(new Set(agentWorkflows.recipes.map(recipe => recipe.id)).size, agentWorkflows.recipes.length, 'Agent workflow recipe IDs must be unique');
 assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === 'cross-visit-domain-monitoring' && recipe.steps.some(step => step.tool === 'monitor_domain_changes')), 'Workflow catalog must document caller-retained domain monitoring');
+assert.ok(agentWorkflows.services.some(service => service.id === 'crytoedge-intelligence' && service.endpoint.endsWith('/api/intelligence-mcp')), 'Workflow catalog must document the Intelligence MCP service');
+for (const recipeId of ['dns-rdap-comparison', 'tokenized-domain-verification', 'historical-evidence-retrieval', 'market-change-investigation', 'cited-research-report']) {
+  assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === recipeId), 'Workflow catalog must document the ' + recipeId + ' recipe');
+}
+for (const recipe of agentWorkflows.recipes) {
+  assert.ok(recipe.steps.length > 0, recipe.id + ' must define steps');
+  assert.ok(recipe.output && recipe.output.length > 0, recipe.id + ' must define expected output');
+  for (const step of recipe.steps) assert.equal(typeof step.tool, 'string', recipe.id + ' step must name a tool');
+}
 assert.ok(agentWorkflows.globalGuardrails.some(rule => rule.includes('HTTP 402')), 'Workflow catalog must preserve the D3 payment-gate stop rule');
 const marketMcpTools = await json('../docs/cloudflare/doma-market-mcp-tools.json');
 assert.equal(marketMcpTools.version, '1.1.0', 'Doma Market MCP tool manifest must match deployed version');
@@ -160,13 +171,28 @@ for (const toolName of repositorySourceTools) {
 }
 assert.ok(skill.includes('Production GET descriptor reports version 1.6.0 and 18 advertised read-only tools') && llms.includes('Production v1.6.0 exposes 18 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
 
+// Every recipe step must reference a real published tool across all three services.
+// "browser" is a documented non-MCP action (window.DOMACatcherAgent), not a tool.
+const knownRecipeTools = new Set([
+  ...productionMcpTools,
+  ...INTELLIGENCE_TOOL_NAMES,
+  ...marketMcpTools.tools.map((tool) => tool.name),
+  'browser'
+]);
+for (const recipe of agentWorkflows.recipes) {
+  for (const step of recipe.steps) {
+    assert.ok(knownRecipeTools.has(step.tool), recipe.id + ' references unknown tool ' + step.tool);
+  }
+}
+
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 7, 'AgentRoot must include all six agent resources plus the AI connection guide');
+assert.equal(agentRoot.records.length, 8, 'AgentRoot must include every published agent resource plus the AI connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'connect-ai-agents' && record.url.endsWith('/docs/connect-ai-agents.md')), 'AgentRoot must discover the ChatGPT, Claude and MCP connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-intelligence' && record.skill_md.endsWith('/skills/domain-intelligence/SKILL.md')), 'AgentRoot must discover the Domain Intelligence Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market-mcp' && record.endpoint.endsWith('/api/market-mcp')), 'AgentRoot must discover the separate Doma Market MCP');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market' && record.skill_md.endsWith('/market-skill.md')), 'AgentRoot must discover the Doma Market Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-security-audit' && record.skill_md.endsWith('/skills/domain-security-audit/SKILL.md')), 'AgentRoot must discover the Domain Security Audit Skill');
+assert.ok(agentRoot.records.some(record => record.id === 'domain-research-report' && record.skill_md.endsWith('/skills/domain-research-report/SKILL.md')), 'AgentRoot must discover the Domain Research Report Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-intelligence' && entry.url.endsWith('/skills/domain-intelligence/SKILL.md')), 'AI Catalog must discover the Domain Intelligence Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-security-audit' && entry.url.endsWith('/skills/domain-security-audit/SKILL.md')), 'AI Catalog must discover the Domain Security Audit Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-market' && entry.url.endsWith('/market-server-card.json')), 'AI Catalog must discover the separate Doma Market MCP');
