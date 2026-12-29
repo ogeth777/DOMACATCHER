@@ -56,6 +56,8 @@ jobs:
         run: node scripts/mcp-inventory-test.mjs
       - name: MCP error-contract and analytics-attribution test
         run: node scripts/mcp-error-contract-test.mjs
+      - name: Discovery links resolution test
+        run: node scripts/discovery-links-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -131,6 +133,8 @@ jobs:
           node --check scripts/cloudflare-bindings-test.mjs
           node --check scripts/mcp-inventory-test.mjs
           node --check scripts/mcp-error-contract-test.mjs
+          node --check scripts/discovery-links-test.mjs
+          node --check scripts/generate-knowledge-index.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
           node --check scripts/d3-dna-edge-runtime-test.mjs
           node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs

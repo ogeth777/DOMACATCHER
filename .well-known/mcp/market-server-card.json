@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "title": "CrytoEdge Doma Market Intelligence",
   "description": "Nine read-only tools for searching the Doma tokenized-domain registry, inspecting fractional-token metrics and browsing marketplace listings. No wallet, purchase, swap, bridge, signing or transaction actions are exposed. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
-  "websiteUrl": "https://www.crytoedge.xyz/market",
+  "websiteUrl": "https://www.crytoedge.xyz/market.html",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"

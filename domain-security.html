@@ -75,6 +75,6 @@
     document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const el=document.getElementById(button.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1400);}catch{button.textContent='Select and copy';}}));
     runAudit();
   </script>
-  <script defer src="/analytics.js"></script>
+  
 </body>
 </html>

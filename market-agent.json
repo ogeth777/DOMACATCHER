@@ -44,7 +44,7 @@
     { "path": "/api/market-mcp-health", "purpose": "Live market source availability." }
   ],
   "resources": {
-    "marketPage": "https://www.crytoedge.xyz/market",
+    "marketPage": "https://www.crytoedge.xyz/market.html",
     "marketIntelligencePage": "https://www.crytoedge.xyz/doma-intelligence.html",
     "skill": "https://www.crytoedge.xyz/market-skill.md",
     "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"

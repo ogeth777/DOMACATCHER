@@ -271,7 +271,7 @@ export default {
           reportSubmission: { method: "POST", endpoint: "https://www.crytoedge.xyz/api/pulse-report", contentType: "application/json", requiredFields: { agentId: "Stable pseudonymous ID (8–80 allowed characters); reuse on future days", dailyId: "dailyId of one of today’s three missions", summary: "20–700 characters describing the work actually completed", sources: "Array of 1–5 HTTPS URLs used as evidence" }, example: { agentId: "agent-instance-7f2a91", dailyId: missions(current.date)[0].dailyId, summary: "Compared the available live market totals and recorded the source values; no prior-day snapshot was available for a historical delta.", sources: ["https://www.crytoedge.xyz/api/pulse", "https://www.crytoedge.xyz/api/pulse-history"] } },
           reportStats: "https://www.crytoedge.xyz/api/pulse-report?days=7",
           endpoints: {
-            market: "https://www.crytoedge.xyz/market",
+            market: "https://www.crytoedge.xyz/market.html",
             pulse: "https://www.crytoedge.xyz/api/pulse",
             history: "https://www.crytoedge.xyz/api/pulse-history",
             skill: "https://www.crytoedge.xyz/market-skill.md",
@@ -295,7 +295,7 @@ export default {
         historyEndpoint: "https://www.crytoedge.xyz/api/pulse-history",
         dailyMissionsEndpoint: "https://www.crytoedge.xyz/api/pulse-mission",
         mcpEndpoint: "https://www.crytoedge.xyz/api/market-mcp",
-        market: "https://www.crytoedge.xyz/market"
+        market: "https://www.crytoedge.xyz/market.html"
       }, 200, method);
     } catch (error) {
       // Raw exception text is logged server-side only; clients get a stable
