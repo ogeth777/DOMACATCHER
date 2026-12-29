@@ -47,6 +47,14 @@ async function startServer(server) {
   return server.address().port;
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
+  ]);
+}
+
+
 async function closeServer(server) {
   if (server.closed) return;
   await new Promise((resolve, reject) => {
@@ -93,18 +101,21 @@ try {
       }
     }]
   });
-  await mf.ready;
+  await withTimeout(mf.ready, 15000, "Miniflare.ready");
 
   async function rpc(method, params, id = 1) {
-    const res = await mf.dispatchFetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json, text/event-stream",
-        "mcp-protocol-version": "2025-03-26"
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
-    });
+    const res = await withTimeout(
+      mf.dispatchFetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2025-03-26"
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
+      }),
+      15000, "dispatchFetch (rpc " + method + ")"
+    );
     const text = await res.text();
     return { status: res.status, edge: res.headers.get("x-d3-edge"), json: parseSseOrJson(text) };
   }
@@ -138,10 +149,13 @@ try {
 
   // 5. CORS preflight (OPTIONS) passes through when policy allows.
   policyMode = "pass";
-  const optionsRes = await mf.dispatchFetch(ENDPOINT, { method: "OPTIONS" });
+  const optionsRes = await withTimeout(
+    mf.dispatchFetch(ENDPOINT, { method: "OPTIONS" }),
+    15000, "dispatchFetch (options)"
+  );
   assert.equal(optionsRes.status, 204, "OPTIONS preflight must pass through to MCP handler (204)");
 
-  await mf.dispose();
+  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
   await closeServer(policyServer);
 
   console.log(

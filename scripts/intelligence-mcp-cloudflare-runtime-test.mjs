@@ -66,6 +66,17 @@ function startAnalyticsCapture() {
   });
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
+  ]);
+}
+
+function timeoutFetch(mf, ...args) {
+  return withTimeout(mf.dispatchFetch(...args), 15000, "dispatchFetch");
+}
+
 try {
   // 1. Run the real esbuild build so the bundle is the actual deploy artifact.
   execFileSync("node", ["scripts/build-intelligence-mcp-worker.mjs"], {
@@ -103,11 +114,11 @@ try {
       }
     }]
   });
-  await mf.ready;
+  await withTimeout(mf.ready, 15000, "Miniflare.ready");
 
   try {
     // 4. initialize over real HTTP on the exact endpoint path (no trailing slash).
-    const initRes = await mf.dispatchFetch(ENDPOINT, {
+    const initRes = await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
@@ -120,7 +131,7 @@ try {
     assert.equal(initBody.result?.serverInfo?.name, "crytoedge-intelligence-mcp", "initialize must return server name in real runtime");
 
     // 5. tools/list returns 9 tools.
-    const listRes = await mf.dispatchFetch(ENDPOINT, {
+    const listRes = await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })
@@ -141,7 +152,7 @@ try {
       { name: "intel_get_market_changes", arguments: { network: "mainnet", limit: 5 } }
     ];
     for (let i = 0; i < toolCalls.length; i++) {
-      const res = await mf.dispatchFetch(ENDPOINT, {
+      const res = await timeoutFetch(mf, ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
         body: JSON.stringify({ jsonrpc: "2.0", id: i + 10, method: "tools/call", params: toolCalls[i] })
@@ -154,7 +165,7 @@ try {
     }
 
     // 7. CORS on real POST responses.
-    const postRes = await mf.dispatchFetch(ENDPOINT, {
+    const postRes = await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "tools/list", params: {} })
@@ -164,11 +175,11 @@ try {
     assert.equal(postRes.headers.get("cache-control"), "no-store", "POST response must be no-store");
 
     // 8. Streamable HTTP method handling.
-    const optionsRes = await mf.dispatchFetch(ENDPOINT, { method: "OPTIONS" });
+    const optionsRes = await timeoutFetch(mf, ENDPOINT, { method: "OPTIONS" });
     assert.equal(optionsRes.status, 204, "OPTIONS must return 204");
     assert.equal(optionsRes.headers.get("access-control-allow-origin"), "*", "OPTIONS must set CORS");
 
-    const deleteRes = await mf.dispatchFetch(ENDPOINT, { method: "DELETE" });
+    const deleteRes = await timeoutFetch(mf, ENDPOINT, { method: "DELETE" });
     assert.equal(deleteRes.status, 405, "DELETE must return 405");
     assert.equal(deleteRes.headers.get("allow"), "GET, POST, OPTIONS", "405 must advertise Allow");
 
@@ -176,7 +187,7 @@ try {
     //    network (workerd fetches the local analytics server). Use a session
     //    header to exercise the HMAC distinct_id path.
     const beforeCount = analytics.captured.length;
-    await mf.dispatchFetch(ENDPOINT, {
+    await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -200,7 +211,7 @@ try {
 
     // 10. Test-client tracking suppression: no analytics POST for test clients.
     const beforeCount2 = analytics.captured.length;
-    await mf.dispatchFetch(ENDPOINT, {
+    await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -214,7 +225,7 @@ try {
     assert.equal(analytics.captured.length, beforeCount2, "test-client traffic must never be transmitted to analytics");
 
     // 11. Stateless: works with no D1/KV bindings (the config has none).
-    const statelessRes = await mf.dispatchFetch(ENDPOINT, {
+    const statelessRes = await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 400, method: "tools/list", params: {} })
@@ -222,14 +233,14 @@ try {
     assert.equal(statelessRes.status, 200, "Worker must work stateless in real runtime");
 
     // 12. Nested path also reaches the Worker (route wildcard path).
-    const nestedRes = await mf.dispatchFetch(ENDPOINT + "/nested", {
+    const nestedRes = await timeoutFetch(mf, ENDPOINT + "/nested", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 500, method: "tools/list", params: {} })
     });
     assert.equal(nestedRes.status, 200, "nested path must reach the Worker in real runtime");
   } finally {
-    await mf.dispose();
+    await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
     analytics.server.close();
   }
 

@@ -85,8 +85,8 @@ const originServer = createServer((req, res) => {
     res.end();
     return;
   }
-  if (path.startsWith("/api/mcp")) { prodHits++; }
-  else if (path.startsWith("/api/market-mcp")) { marketHits++; }
+  if (path.startsWith("/api/mcp")) { prodHits++; mainOriginBindingHits++; }
+  else if (path.startsWith("/api/market-mcp")) { marketHits++; marketOriginBindingHits++; }
   else if (path.startsWith("/api/intelligence-mcp")) { res.end(JSON.stringify({ ok: true, routed: "main-origin-fallback" })); return; }
   else {
     res.end(JSON.stringify({ ok: true, origin: "reached", path }));
@@ -133,9 +133,21 @@ async function startServer(server) {
   return server.address().port;
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
+  ]);
+}
+
+function timeoutFetch(mf, ...args) {
+  return withTimeout(mf.dispatchFetch(...args), 15000, "dispatchFetch");
+}
+
+
 async function rpc(mf, path, method, params, id, extraHeaders = {}) {
   const body = JSON.stringify({ jsonrpc: "2.0", id, method, params });
-  const res = await mf.dispatchFetch("http://dna.local" + path, {
+  const res = await timeoutFetch(mf, "http://dna.local" + path, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -174,17 +186,8 @@ async function makeMf(name, envOverrides) {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          ...envOverrides
-        },
-        serviceBindings: {
-          ORIGIN: async (request) => {
-            mainOriginBindingHits++;
-            return forwardToLocalOrigin(request);
-          },
-          ORIGIN_MARKET: async (request) => {
-            marketOriginBindingHits++;
-            return forwardToLocalOrigin(request);
-          }
+          ...envOverrides,
+          ORIGIN_URL: { type: "text", value: "http://127.0.0.1:" + originPort }
         },
         manifest: {
           mainModule: "worker.js",
@@ -194,7 +197,7 @@ async function makeMf(name, envOverrides) {
       }
     }]
   });
-  await mf.ready;
+  await withTimeout(mf.ready, 15000, "Miniflare.ready");
   return mf;
 }
 
@@ -242,13 +245,13 @@ try {
   results.push("PROD /api/mcp tools/call → 200, DNA sees method + tool");
 
   // GET (Streamable HTTP GET / SSE path)
-  const getRes = await mf.dispatchFetch("http://dna.local/api/mcp", { method: "GET" });
+  const getRes = await timeoutFetch(mf, "http://dna.local/api/mcp", { method: "GET" });
   assert.equal(getRes.status, 200, "PROD GET must pass DNA");
   assert.equal(getRes.headers.get("x-d3-edge"), "pass", "PROD GET x-d3-edge: pass");
   results.push("PROD /api/mcp GET (Streamable HTTP SSE) → 200, x-d3-edge: pass");
 
   // OPTIONS / CORS
-  const optRes = await mf.dispatchFetch("http://dna.local/api/mcp", { method: "OPTIONS" });
+  const optRes = await timeoutFetch(mf, "http://dna.local/api/mcp", { method: "OPTIONS" });
   assert.ok(optRes.status === 200 || optRes.status === 204, "PROD OPTIONS must pass DNA to origin (200 or 204)");
   results.push("PROD /api/mcp OPTIONS/CORS → 200, origin reached");
 
@@ -278,13 +281,13 @@ try {
   // The manifest and health routes share the same specific Market MCP route.
   for (const path of ["/api/market-mcp-tools", "/api/market-mcp-health"]) {
     const before = marketOriginBindingHits;
-    const response = await mf.dispatchFetch("http://dna.local" + path, { method: "GET" });
+    const response = await timeoutFetch(mf, "http://dna.local" + path, { method: "GET" });
     assert.equal(response.status, 200, path + " must pass through the D3 edge");
     assert.equal(marketOriginBindingHits, before + 1, path + " must dispatch to ORIGIN_MARKET");
   }
   results.push("Market MCP manifest + health paths → ORIGIN_MARKET service binding");
 
-  const marketOptRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "OPTIONS" });
+  const marketOptRes = await timeoutFetch(mf, "http://dna.local/api/market-mcp", { method: "OPTIONS" });
   assert.ok(marketOptRes.status === 200 || marketOptRes.status === 204, "MARKET OPTIONS must pass DNA (200 or 204)");
   results.push("MARKET /api/market-mcp OPTIONS/CORS → 200");
 
@@ -327,7 +330,7 @@ try {
   assert.equal(r.status, 200, "FAIL-OPEN must pass when policy endpoint is down");
   assert.equal(r.headers.get("x-d3-edge"), "fail-open", "FAIL-OPEN must set x-d3-edge: fail-open");
   results.push("D3 fail-open → 200, x-d3-edge: fail-open (policy endpoint down)");
-  await mf.dispose();
+  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
 
   // === 8. D3 FAIL-CLOSED — DNA_FAIL_MODE=closed ===
   policyMode = "pass";

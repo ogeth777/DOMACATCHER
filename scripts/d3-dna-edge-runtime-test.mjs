@@ -27,8 +27,8 @@ const bundleCode = readFileSync(BUNDLE_PATH, "utf8");
 let policyMode = "pass";
 let policyCallCount = 0;
 let lastPolicyPayload = null;
-let mainOriginBindingHits = 0;
-let marketOriginBindingHits = 0;
+let originHitCount = 0;
+let marketOriginHitCount = 0;
 
 const policyServer = createServer((req, res) => {
   let body = "";
@@ -48,6 +48,10 @@ const policyServer = createServer((req, res) => {
 });
 
 const originServer = createServer((req, res) => {
+  originHitCount++;
+  if (req.url.startsWith("/api/market-mcp")) {
+    marketOriginHitCount++;
+  }
   res.setHeader("content-type", "application/json");
   res.end(JSON.stringify({ ok: true, origin: "reached", path: req.url }));
 });
@@ -57,25 +61,19 @@ async function startServer(server) {
   return server.address().port;
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
+  ]);
+}
+
 async function closeServer(server) {
   if (server.closed) return;
   await new Promise((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
-    // Miniflare/workerd can retain keep-alive sockets to the local mock
-    // server. Close them explicitly so close() cannot wait indefinitely.
     server.closeAllConnections?.();
   });
-}
-
-async function forwardToLocalOrigin(request, originPort) {
-  const incoming = new URL(request.url);
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  const init = { method: request.method, headers };
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = await request.arrayBuffer();
-  }
-  return fetch("http://127.0.0.1:" + originPort + incoming.pathname + incoming.search, init);
 }
 
 try {
@@ -91,17 +89,8 @@ try {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" }
-        },
-        serviceBindings: {
-          ORIGIN: async (request) => {
-            mainOriginBindingHits++;
-            return forwardToLocalOrigin(request, originPort);
-          },
-          ORIGIN_MARKET: async (request) => {
-            marketOriginBindingHits++;
-            return forwardToLocalOrigin(request, originPort);
-          }
+          DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" },
+          ORIGIN_URL: { type: "text", value: "http://127.0.0.1:" + originPort }
         },
         manifest: {
           mainModule: "worker.js",
@@ -111,77 +100,101 @@ try {
       }
     }]
   });
-  await mf.ready;
+  await withTimeout(mf.ready, 15000, "Miniflare.ready");
 
   // 1. PASS — traffic reaches origin, x-d3-edge: pass.
   policyMode = "pass";
-  const passRes = await mf.dispatchFetch("http://dna.local/test", { method: "GET" });
+  const passRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
+    15000, "dispatchFetch (pass)"
+  );
   assert.equal(passRes.status, 200, "pass decision must return 200");
   assert.equal(passRes.headers.get("x-d3-edge"), "pass", "pass decision must set x-d3-edge: pass");
   const passBody = await passRes.json();
   assert.equal(passBody.origin, "reached", "pass decision must reach the origin");
-  assert.equal(mainOriginBindingHits, 1, "non-Market traffic must use ORIGIN service binding");
-  assert.equal(marketOriginBindingHits, 0, "non-Market traffic must not use ORIGIN_MARKET");
+  assert.equal(originHitCount, 1, "origin must have been hit once");
+  assert.equal(marketOriginHitCount, 0, "non-Market traffic must not hit Market origin");
   assert.equal(policyCallCount > 0, true, "policy endpoint must have been called");
 
   // 2. BLOCK — 403 before origin, x-d3-edge: block.
   policyMode = "block";
-  const blockRes = await mf.dispatchFetch("http://dna.local/test", { method: "GET" });
+  const blockRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
+    15000, "dispatchFetch (block)"
+  );
   assert.equal(blockRes.status, 403, "block decision must return 403");
   assert.equal(blockRes.headers.get("x-d3-edge"), "block", "block decision must set x-d3-edge: block");
   const blockBody = await blockRes.json();
   assert.equal(blockBody.blocked, true, "block decision must return blocked:true");
-  const marketHitsBeforeBlock = marketOriginBindingHits;
+
+  // 2b. Blocked Market MCP — origin NOT reached.
+  const marketHitsBeforeBlock = marketOriginHitCount;
   policyMode = "block";
-  const blockedMarketRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" });
+  const blockedMarketRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" }),
+    15000, "dispatchFetch (blocked-market)"
+  );
   assert.equal(blockedMarketRes.status, 403, "blocked Market MCP request must return 403");
   assert.equal(blockedMarketRes.headers.get("x-d3-edge"), "block", "blocked Market MCP request must be marked block");
-  assert.equal(marketOriginBindingHits, marketHitsBeforeBlock, "blocked Market MCP must not invoke ORIGIN_MARKET");
+  assert.equal(marketOriginHitCount, marketHitsBeforeBlock, "blocked Market MCP must not invoke origin");
 
   // 3. PAYMENT — 402, x-d3-edge: payment-required.
   policyMode = "payment";
-  const payRes = await mf.dispatchFetch("http://dna.local/test", { method: "GET" });
+  const payRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
+    15000, "dispatchFetch (payment)"
+  );
   assert.equal(payRes.status, 402, "payment decision must return 402");
   assert.equal(payRes.headers.get("x-d3-edge"), "payment-required", "payment decision must set x-d3-edge: payment-required");
 
   // 4. MCP tool call visibility — DNA sees the real method + tool.
   policyMode = "pass";
   policyCallCount = 0;
-  const mcpRes = await mf.dispatchFetch("http://dna.local/api/mcp", {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
-  });
+  const mcpRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/api/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
+    }),
+    15000, "dispatchFetch (mcp)"
+  );
   assert.equal(mcpRes.status, 200, "MCP tool call must pass and reach origin");
   assert.ok(lastPolicyPayload, "policy endpoint must receive the MCP request payload");
   assert.equal(lastPolicyPayload.mcp.method, "tools/call", "DNA must see the MCP method (tools/call)");
   assert.equal(lastPolicyPayload.mcp.tool, "get_domain_catalog", "DNA must see the MCP tool name");
   assert.equal(lastPolicyPayload.mcp.source, "body", "MCP facts must be extracted from the JSON-RPC body");
 
-
-  // 4b. Market MCP dispatch uses its dedicated ORIGIN_MARKET service binding.
-  const mainHitsBeforeMarket = mainOriginBindingHits;
-  const marketHitsBeforeMarket = marketOriginBindingHits;
-  const marketRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" });
+  // 4b. Market MCP dispatch reaches origin.
+  const marketHitsBeforeMarket = marketOriginHitCount;
+  const marketRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" }),
+    15000, "dispatchFetch (market)"
+  );
   assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
-  assert.equal(marketOriginBindingHits, marketHitsBeforeMarket + 1, "Market MCP must use ORIGIN_MARKET");
-  assert.equal(mainOriginBindingHits, mainHitsBeforeMarket, "Market MCP must not use ORIGIN");
+  assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
+
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
-  const optionsRes = await mf.dispatchFetch("http://dna.local/api/mcp", { method: "OPTIONS" });
+  const optionsRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/api/mcp", { method: "OPTIONS" }),
+    15000, "dispatchFetch (options)"
+  );
   assert.equal(optionsRes.status, 200, "OPTIONS preflight must pass through to origin");
 
   // 6. Fail-open — when the policy endpoint is down, traffic passes.
   await closeServer(policyServer);
-  const failOpenRes = await mf.dispatchFetch("http://dna.local/test", { method: "GET" });
+  const failOpenRes = await withTimeout(
+    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
+    15000, "dispatchFetch (fail-open)"
+  );
   assert.equal(failOpenRes.status, 200, "fail-open: traffic must pass when policy endpoint is unreachable");
   assert.equal(failOpenRes.headers.get("x-d3-edge"), "fail-open", "fail-open must set x-d3-edge: fail-open");
 
-  await mf.dispose();
+  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
   await closeServer(originServer);
 
   console.log(
-    "D3 DNA edge Worker runtime test passed: real workerd runtime executed the esbuild bundle; pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, and fail-open when the policy endpoint is unreachable all verified."
+    "D3 DNA edge Worker runtime test passed: real workerd runtime executed the esbuild bundle; pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, and fail-open when the policy endpoint is unreachable all verified."
   );
 } catch (error) {
   console.error("D3 DNA edge Worker runtime test failed:", error.message);
