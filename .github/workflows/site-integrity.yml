@@ -5,6 +5,12 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: 'Explicitly allow production deployment (never auto-runs on push/PR merge)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +60,8 @@ jobs:
         run: node scripts/build-intelligence-mcp-worker.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
+      - name: Build and validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
+        run: node scripts/build-d3-dna-workers.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
@@ -112,9 +120,21 @@ jobs:
           node --check scripts/intelligence-mcp-worker-bundle-node-test.mjs
           node --check scripts/intelligence-mcp-cloudflare-runtime-test.mjs
           node --check scripts/intelligence-mcp-deploy-route-test.mjs
+          node --check scripts/build-d3-dna-workers.mjs
+          node --check scripts/deploy-d3-dna-worker.mjs
+          node --check scripts/d3-dna-edge-runtime-test.mjs
+          node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs
+          node --check scripts/d3-dna-deploy-route-test.mjs
+          node --check workers/d3-dna/config.js
+          node --check workers/d3-dna/worker.js
+          node --check workers/intelligence-mcp/worker-dna.js
   deploy-production-assets:
     needs: site-integrity
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Production deployment is NEVER automatic. It runs ONLY when this workflow is
+    # dispatched manually with deploy_production=true, AND only against the main
+    # branch. Merging a PR or pushing to main runs the site-integrity checks but
+    # does NOT deploy production assets.
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

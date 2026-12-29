@@ -18,18 +18,29 @@ import {
 // proxies pass-traffic to the main domacatcher-preview Worker via a SERVICE
 // binding (ORIGIN). DNS records do not change; the route is a zone route.
 //
-// SAFETY GATING — this script NEVER creates or modifies a Cloudflare route,
-// service binding, or secret without an explicit APPLY_ROUTE=1 opt-in.
-//   - Default (no APPLY_ROUTE): read-only. Validates the bundle, verifies the
-//     Worker exists and is healthy, and confirms the route pattern is correct.
-//     It does NOT create/update the route or the ORIGIN service binding.
-//   - APPLY_ROUTE=1: explicitly opts in to creating the Worker, the route, and
-//     the ORIGIN service binding. This is the "separate permission" required
-//     before touching production Cloudflare resources.
+// THREE SEPARATE MODES — permissions are NOT combined:
 //
-// REQUIRED before APPLY_ROUTE=1:
+//   1. validate (default, read-only):
+//      Only GET calls to the Cloudflare API + local bundle validation.
+//      No POST/PUT/DELETE. No Worker upload, no version, no deployment,
+//      no service binding change, no route mutation.
+//
+//   2. deploy (APPLY_DEPLOY=1):
+//      Uploads the Worker bundle, creates a version, switches the deployment
+//      to 100% traffic, and writes the ORIGIN service binding. Does NOT touch
+//      routes. This permission alone does NOT create or modify a route.
+//
+//   3. route mutation (APPLY_ROUTE=1):
+//      Creates or updates the zone route www.crytoedge.xyz/* pointing at the
+//      DNA edge Worker. Does NOT deploy or re-deploy the Worker. Requires the
+//      Worker to already exist and be healthy.
+//
+// Neither APPLY_DEPLOY nor APPLY_ROUTE implies the other. Both are required
+// (in any order) for the full production rollout.
+//
+// REQUIRED before deploy mode:
 //   - CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (Cloudflare API credentials)
-//   - CLOUDFLARE_ZONE_ID (the crytoedge.xyz zone ID)
+//   - CLOUDFLARE_ZONE_ID (the crytoedge.xyz zone ID, for route validation)
 //   - DNA_API_KEY (the D3 org API key — set as a Worker secret, NOT passed here)
 //
 // This script does NOT:
@@ -37,7 +48,7 @@ import {
 //   - enable ENABLE_INTELLIGENCE_LEDGER
 //   - deploy migrations or change D1/KV data
 //   - bypass any D3 policy or HTTP 402/401/403
-//   - create or change any production route unless APPLY_ROUTE=1 is set
+//   - perform any Cloudflare mutation without the matching explicit flag
 //
 // The Worker is stateless: it needs no D1/KV bindings. The ORIGIN service
 // binding points at domacatcher-preview (worker-to-worker, no public hop).
@@ -46,16 +57,27 @@ const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ZONE_ID = process.env.CLOUDFLARE_ZONE_ID;
 const WORKER_NAME = D3_DNA_WORKER_NAME;
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
 const APPLY_ROUTE = process.env.APPLY_ROUTE === "1";
 const BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
 const BUNDLE_PATH = new URL("../dist/d3-dna-edge-worker.bundle.mjs", import.meta.url);
 const BUNDLE_MANIFEST_PATH = new URL("../dist/d3-dna-edge-worker.bundle.manifest.json", import.meta.url);
 
+// Cloudflare API call counters, used by tests to prove no mutation without flags.
+const API_LOG = [];
+
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
 }
 
+function recordApiCall(method, path, mutating) {
+  API_LOG.push({ method, path, mutating });
+}
+
 async function request(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const isMutating = !["GET", "HEAD", "OPTIONS"].includes(method);
+  recordApiCall(method, path, isMutating);
   const headers = { Authorization: "Bearer " + API_TOKEN, ...(options.headers || {}) };
   let body = options.body;
   if (body && !(body instanceof FormData)) {
@@ -63,7 +85,7 @@ async function request(path, options = {}) {
     body = JSON.stringify(body);
   }
   const response = await fetch(BASE + path, {
-    method: options.method || "GET",
+    method,
     headers,
     body,
     signal: AbortSignal.timeout(30000)
@@ -73,7 +95,7 @@ async function request(path, options = {}) {
   try { payload = raw ? JSON.parse(raw) : {}; }
   catch { throw new Error("Cloudflare returned non-JSON from " + path + ": " + raw.slice(0, 600)); }
   if (!response.ok || payload.success === false) {
-    throw new Error("Cloudflare API " + (options.method || "GET") + " " + path +
+    throw new Error("Cloudflare API " + method + " " + path +
       " failed (" + response.status + "): " + JSON.stringify(payload.errors || payload).slice(0, 1800));
   }
   return payload.result;
@@ -109,63 +131,135 @@ async function zoneRoutes() {
   return payload.result || [];
 }
 
-async function ensureRoute() {
+// Read-only route validation. Never mutates.
+async function validateRoute() {
   const routes = await zoneRoutes();
   const existing = (routes || []).find((route) => route.pattern === D3_DNA_ROUTE_PATTERN);
 
   if (existing && existing.script === WORKER_NAME) {
-    return { pattern: D3_DNA_ROUTE_PATTERN, action: "validated", routeId: existing.id, script: existing.script, changed: false };
+    return {
+      pattern: D3_DNA_ROUTE_PATTERN,
+      action: "validated",
+      routeId: existing.id,
+      script: existing.script,
+      changed: false,
+      verified: true,
+      routesAfter: routes.filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN).map((r) => ({ pattern: r.pattern, script: r.script }))
+    };
   }
+  if (existing && existing.script !== WORKER_NAME) {
+    return {
+      pattern: D3_DNA_ROUTE_PATTERN,
+      action: "mismatch",
+      routeId: existing.id,
+      script: existing.script,
+      expectedScript: WORKER_NAME,
+      changed: false,
+      verified: false,
+      note: "A route for " + D3_DNA_ROUTE_PATTERN + " exists but points to " + existing.script + " (expected " + WORKER_NAME + "). Set APPLY_ROUTE=1 to update it."
+    };
+  }
+  return {
+    pattern: D3_DNA_ROUTE_PATTERN,
+    action: "missing",
+    script: WORKER_NAME,
+    changed: false,
+    verified: false,
+    routesAfter: [],
+    note: "No route exists for " + D3_DNA_ROUTE_PATTERN + ". Set APPLY_ROUTE=1 to create it."
+  };
+}
 
+// Route mutation — gated by APPLY_ROUTE=1 only. Does NOT deploy.
+async function applyRoute() {
   if (!APPLY_ROUTE) {
-    if (existing && existing.script !== WORKER_NAME) {
-      throw new Error(
-        "A D3 DNA route (" + D3_DNA_ROUTE_PATTERN + ") exists but points to " + existing.script +
-        " (expected " + WORKER_NAME + "). Re-run with APPLY_ROUTE=1 to update it."
-      );
-    }
-    return { pattern: D3_DNA_ROUTE_PATTERN, action: "missing", script: WORKER_NAME, changed: false,
-      note: "No route exists for " + D3_DNA_ROUTE_PATTERN + ". Set APPLY_ROUTE=1 to create it." };
+    throw new Error("Refusing route mutation: APPLY_ROUTE=1 is required to create or update a Cloudflare route.");
   }
+  const routes = await zoneRoutes();
+  const existing = (routes || []).find((route) => route.pattern === D3_DNA_ROUTE_PATTERN);
 
   if (existing) {
     const updated = await request(
       "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
       { method: "PUT", body: { pattern: D3_DNA_ROUTE_PATTERN, script: WORKER_NAME } }
     );
-    return { pattern: D3_DNA_ROUTE_PATTERN, action: "updated", routeId: updated.id || existing.id, script: updated.script, changed: true };
+    // Post-mutation verification.
+    const afterRoutes = await zoneRoutes();
+    const dnaRoutes = (afterRoutes || []).filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN);
+    if (dnaRoutes.length !== 1) {
+      throw new Error("Post-route verification failed: expected 1 D3 DNA route, found " + dnaRoutes.length + ".");
+    }
+    if (dnaRoutes[0].script !== WORKER_NAME) {
+      throw new Error("Post-route verification failed: route points to " + dnaRoutes[0].script + ", expected " + WORKER_NAME + ".");
+    }
+    return {
+      pattern: D3_DNA_ROUTE_PATTERN,
+      action: "updated",
+      routeId: updated.id || existing.id,
+      script: dnaRoutes[0].script,
+      changed: true,
+      verified: true,
+      routesAfter: dnaRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
+    };
   }
   const created = await request(
     "/zones/" + ZONE_ID + "/workers/routes",
     { method: "POST", body: { pattern: D3_DNA_ROUTE_PATTERN, script: WORKER_NAME } }
   );
-  return { pattern: D3_DNA_ROUTE_PATTERN, action: "created", routeId: created.id, pattern: created.pattern, script: created.script, changed: true };
+  const afterRoutes = await zoneRoutes();
+  const dnaRoutes = (afterRoutes || []).filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN);
+  if (dnaRoutes.length !== 1 || dnaRoutes[0].script !== WORKER_NAME) {
+    throw new Error("Post-route verification failed after create: route not correctly applied.");
+  }
+  return {
+    pattern: D3_DNA_ROUTE_PATTERN,
+    action: "created",
+    routeId: created.id,
+    pattern: created.pattern,
+    script: dnaRoutes[0].script,
+    changed: true,
+    verified: true,
+    routesAfter: dnaRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
+  };
 }
 
-async function main() {
-  // 1. Load and validate the bundle.
+async function validateBundle() {
   const bundleSource = await readFile(BUNDLE_PATH, "utf8");
   const manifest = JSON.parse(await readFile(BUNDLE_MANIFEST_PATH, "utf8"));
 
-  // Safety guard: the bundle must be the real D3 DNA adapter, not a stub.
   if (!bundleSource.includes("withD3Edge") && !bundleSource.includes("d3-dna-cloudflare-adapter")) {
     throw new Error("Refusing deployment: D3 DNA edge Worker bundle missing the adapter.");
   }
-  // Safety guard: no Node-only imports except node:crypto/node:process.
   const forbiddenImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net", "node:stream", "node:buffer"];
   for (const importName of forbiddenImports) {
     if (bundleSource.includes(`from "${importName}"`)) {
       throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
     }
   }
-  // Safety guard: no unresolved relative imports.
   const relativeImportPattern = /^import\s+.*\s+from\s+["']\.\.?\/.*["'];?\s*$/gm;
   const unresolved = bundleSource.match(relativeImportPattern) || [];
   if (unresolved.length > 0) {
     throw new Error("Refusing deployment: Worker bundle has unresolved relative imports:\n" + unresolved.join("\n"));
   }
+  return { bundleSource, manifest };
+}
 
-  // 2. Read existing Worker settings (preserve compatibility flags, bindings).
+function assertStateless(bindings) {
+  const list = Array.isArray(bindings) ? bindings : [];
+  if (list.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
+    throw new Error("Refusing deployment: D3 DNA edge Worker must remain stateless (no D1/KV bindings).");
+  }
+  if (list.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
+    throw new Error("Refusing deployment: Intelligence Ledger binding or toggle detected on D3 DNA Worker.");
+  }
+}
+
+// Deploy mode — gated by APPLY_DEPLOY=1 only. Does NOT touch routes.
+async function applyDeploy(bundleSource, manifest) {
+  if (!APPLY_DEPLOY) {
+    throw new Error("Refusing deployment: APPLY_DEPLOY=1 is required to upload a Worker, create a version, or switch a deployment.");
+  }
+
   let settings;
   try {
     settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
@@ -182,15 +276,8 @@ async function main() {
   }
 
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
-  const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
-  if (bindings.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
-    throw new Error("Refusing deployment: D3 DNA edge Worker must remain stateless (no D1/KV bindings).");
-  }
-  if (bindings.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
-    throw new Error("Refusing deployment: Intelligence Ledger binding or toggle detected on D3 DNA Worker.");
-  }
+  assertStateless(settings.bindings);
 
-  // 3. Deploy the bundle with nodejs_compat flag.
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
   if (!compatibilityFlags.includes("nodejs_compat")) {
     compatibilityFlags.push("nodejs_compat");
@@ -202,7 +289,6 @@ async function main() {
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
     // ORIGIN service binding: worker-to-worker proxy to domacatcher-preview.
-    // This is a SERVICE binding (not a route); it requires APPLY_ROUTE=1 to create.
     bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
@@ -240,38 +326,53 @@ async function main() {
 
   // Post-deployment verification: stateless, no Ledger.
   const afterSettings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
-  const afterBindings = afterSettings.bindings || [];
-  if (afterBindings.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
-    throw new Error("Post-deployment verification failed: Intelligence Ledger was unexpectedly enabled.");
-  }
-  if (afterBindings.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
-    throw new Error("Post-deployment verification failed: Worker acquired unexpected D1/KV bindings.");
+  assertStateless(afterSettings.bindings);
+
+  return {
+    version: version.id,
+    versionNumber: version.number,
+    deployment: deployment.id,
+    trafficPercent: liveVersion.percentage,
+    compatibilityFlags,
+    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }]
+  };
+}
+
+async function main() {
+  // 1. Load and validate the bundle (local, always — no Cloudflare calls).
+  const { bundleSource, manifest } = await validateBundle();
+
+  // 2. Read existing Worker settings (GET only, always).
+  let settings = await workerSettings();
+
+  const preDeployState = {
+    workerExists: !!settings,
+    bindings: settings?.bindings || [],
+    compatibilityFlags: settings?.compatibility_flags || []
+  };
+
+  // Safety guard: even in read-only mode, verify stateless if Worker exists.
+  if (settings) {
+    assertStateless(settings.bindings);
   }
 
-  // 4. Route (gated).
+  // 3. Deploy mode (APPLY_DEPLOY=1 only) — or skip in validate mode.
+  let deployResult = null;
+  let deployAction = "skipped";
+  if (APPLY_DEPLOY) {
+    deployResult = await applyDeploy(bundleSource, manifest);
+    deployAction = "deployed";
+  } else {
+    deployAction = "skipped";
+  }
+
+  // 4. Route (read-only validate by default; mutate only with APPLY_ROUTE=1).
   let routeResult;
   if (ZONE_ID) {
-    routeResult = await ensureRoute();
-    // Post-route verification only when routes are present.
-    const afterRoutes = await zoneRoutes();
-    const dnaRoutes = (afterRoutes || []).filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN);
-    if (routeResult.action === "missing") {
-      routeResult = Object.assign(routeResult, {
-        verified: false,
-        routesAfter: dnaRoutes
-      });
+    if (APPLY_ROUTE) {
+      routeResult = await applyRoute();
     } else {
-      if (dnaRoutes.length !== 1) {
-        throw new Error("Post-route verification failed: expected 1 D3 DNA route, found " + dnaRoutes.length + ".");
-      }
-      const route = dnaRoutes[0];
-      if (route.script !== WORKER_NAME) {
-        throw new Error("Post-route verification failed: route points to " + route.script + ", expected " + WORKER_NAME + ".");
-      }
-      routeResult = Object.assign(routeResult, {
-        verified: true,
-        routesAfter: dnaRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
-      });
+      routeResult = await validateRoute();
     }
   } else {
     routeResult = {
@@ -279,6 +380,7 @@ async function main() {
       pattern: D3_DNA_ROUTE_PATTERN,
       script: WORKER_NAME,
       changed: false,
+      verified: false,
       note: "CLOUDFLARE_ZONE_ID not set — route not checked. The endpoint will be reachable only after a route is created (APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID)."
     };
   }
@@ -288,24 +390,33 @@ async function main() {
     originWorker: D3_DNA_ORIGIN_WORKER_NAME,
     host: D3_DNA_HOST,
     zone: D3_DNA_ZONE_NAME,
-    version: version.id,
-    versionNumber: version.number,
-    deployment: deployment.id,
-    trafficPercent: liveVersion.percentage,
-    sourceCommit: process.env.GITHUB_SHA || "manual",
-    bundle: manifest.bundle,
-    bundleSizeBytes: manifest.sizeBytes,
-    compatibilityFlags: compatibilityFlags,
-    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
+    mode: {
+      applyDeploy: APPLY_DEPLOY,
+      applyRoute: APPLY_ROUTE,
+      readOnly: !APPLY_DEPLOY && !APPLY_ROUTE
+    },
+    deploy: deployAction,
+    version: deployResult?.version || null,
+    versionNumber: deployResult?.versionNumber || null,
+    deployment: deployResult?.deployment || null,
+    trafficPercent: deployResult?.trafficPercent || null,
+    compatibilityFlags: deployResult?.compatibilityFlags || preDeployState.compatibilityFlags,
+    bindings: deployResult?.bindings || [],
+    preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,
     d3Dna: true,
+    sourceCommit: process.env.GITHUB_SHA || "manual",
+    bundle: manifest.bundle,
+    bundleSizeBytes: manifest.sizeBytes,
     envRequired: [D3_DNA_ENV.API_KEY],
     envOptional: [],
     excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
-    note: "D3 DNA edge Worker deployed in front of the CrytoEdge origin. The domacatcher-preview Worker, its routes, and the Intelligence Ledger are unchanged. Set DNA_API_KEY as a Worker secret to activate DNA."
+    note: APPLY_DEPLOY
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). Set DNA_API_KEY as a Worker secret to activate DNA. Route was NOT modified by this deploy."
+      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update the route."
   }, null, 2));
 }
 

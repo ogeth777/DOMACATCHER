@@ -3,23 +3,26 @@ import { writeFileSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-// D3 DNA edge Worker deploy route-gating test.
+// D3 DNA edge Worker deploy safety-gating test.
 //
-// Verifies that scripts/deploy-d3-dna-worker.mjs NEVER creates or modifies a
-// Cloudflare route without an explicit APPLY_ROUTE=1 opt-in, mirroring the
-// Intelligence MCP deploy script's safety gating.
+// Proves the deploy script (scripts/deploy-d3-dna-worker.mjs) performs NO
+// Cloudflare API mutation without the matching explicit flag:
 //
-// The deploy script's ensureRoute() is read-only by default: it validates that
-// a correct route already exists, reports missing, or refuses a wrong-script
-// route. Only APPLY_ROUTE=1 opts in to creating/updating the route.
+//   - validate (default, no flags): only GET calls. No POST/PUT/DELETE.
+//   - deploy (APPLY_DEPLOY=1): Worker version + deployment + ORIGIN binding.
+//     Does NOT touch routes.
+//   - route mutation (APPLY_ROUTE=1): route create/update. Does NOT deploy.
 //
-// This test spawns the deploy script as a child process with a mock Cloudflare
-// API module injected via a temp file, and checks stdout/stderr/exit code.
+// Scenarios cover: no mutation without flags, no version creation, no
+// deployment switch, no service-binding change, deploy-without-route does
+// not mutate routes, route-without-deploy does not deploy, wrong config
+// stops before any mutation, and both flags together do both.
 
 const MOCK_DIR = new URL("./.mock-d3-dna/", import.meta.url);
 const MOCK_MODULE = new URL("./.mock-d3-dna/.mock-cloudflare.mjs", import.meta.url);
 const MOCK_ROUTES = new URL("./.mock-d3-dna/.mock-routes.json", import.meta.url);
 const MOCK_CALLS = new URL("./.mock-d3-dna/.mock-cloudflare-calls.json", import.meta.url);
+const MOCK_SETTINGS = new URL("./.mock-d3-dna/.mock-settings.json", import.meta.url);
 
 function cleanup() {
   try { rmSync(fileURLToPath(MOCK_DIR), { recursive: true, force: true }); } catch {}
@@ -29,9 +32,11 @@ function writeMock() {
   mkdirSync(fileURLToPath(MOCK_DIR), { recursive: true });
   const routesPath = fileURLToPath(MOCK_ROUTES);
   const callsPath = fileURLToPath(MOCK_CALLS);
+  const settingsPath = fileURLToPath(MOCK_SETTINGS);
   writeFileSync(MOCK_MODULE, `
 import { readFileSync, writeFileSync } from "node:fs";
 let routes = JSON.parse(readFileSync(${JSON.stringify(routesPath)}, "utf8"));
+let settings = JSON.parse(readFileSync(${JSON.stringify(settingsPath)}, "utf8"));
 let calls = [];
 function record(method, path, body) {
   const recordBody = body && typeof body === "string" ? JSON.parse(body) : (body ? "[formdata]" : null);
@@ -40,23 +45,37 @@ function record(method, path, body) {
 }
 function jsonResponse(body, status = 200) {
   const envelope = { success: true, result: body, errors: [], messages: [] };
-  return new Response(JSON.stringify(envelope), {
-    status,
-    headers: { "content-type": "application/json" }
-  });
+  return new Response(JSON.stringify(envelope), { status, headers: { "content-type": "application/json" } });
 }
 export async function fetch(url, options = {}) {
   const u = new URL(url);
   const method = (options.method || "GET").toUpperCase();
   const path = u.pathname;
   record(method, path, options.body);
-  if (path.includes("/workers/scripts/domacatcher-d3-dna/settings")) {
-    return jsonResponse({ compatibility_date: "2026-12-20", compatibility_flags: ["nodejs_compat"], bindings: [], usage_model: "standard", tags: [], logpush: false, placement: {} });
+  if (path.includes("/workers/scripts/domacatcher-d3-dna/settings") && method === "GET") {
+    if (!settings.exists) return jsonResponse({ errors: [{ code: 10000, message: "Worker not found" }] }, 404);
+    return jsonResponse({
+      compatibility_date: settings.compatibility_date || "2026-12-20",
+      compatibility_flags: settings.compatibility_flags || [],
+      bindings: settings.bindings || [],
+      usage_model: "standard",
+      tags: [],
+      logpush: false,
+      placement: {}
+    });
   }
-  if (path.includes("/workers/scripts/domacatcher-d3-dna/versions") && method === "POST") return jsonResponse({ id: "ver-1", number: 1 });
-  if (path.includes("/workers/scripts/domacatcher-d3-dna/deployments") && method === "POST") return jsonResponse({ id: "dep-1" });
-  if (path.includes("/workers/scripts/domacatcher-d3-dna/deployments") && method === "GET") return jsonResponse({ deployments: [{ versions: [{ version_id: "ver-1", percentage: 100 }] }] });
-  if (path.includes("/zones/") && path.includes("/workers/routes") && method === "GET") return jsonResponse(routes);
+  if (path.includes("/workers/scripts/domacatcher-d3-dna/versions") && method === "POST") {
+    return jsonResponse({ id: "ver-1", number: 1 });
+  }
+  if (path.includes("/workers/scripts/domacatcher-d3-dna/deployments") && method === "POST") {
+    return jsonResponse({ id: "dep-1" });
+  }
+  if (path.includes("/workers/scripts/domacatcher-d3-dna/deployments") && method === "GET") {
+    return jsonResponse({ deployments: [{ versions: [{ version_id: "ver-1", percentage: 100 }] }] });
+  }
+  if (path.includes("/zones/") && path.includes("/workers/routes") && method === "GET") {
+    return jsonResponse(routes);
+  }
   if (path.includes("/zones/") && path.includes("/workers/routes") && method === "POST") {
     const body = JSON.parse(options.body);
     routes.push({ id: "route-" + (routes.length + 1), pattern: body.pattern, script: body.script });
@@ -64,7 +83,6 @@ export async function fetch(url, options = {}) {
     return jsonResponse({ id: "route-" + (routes.length), pattern: body.pattern, script: body.script });
   }
   if (path.includes("/zones/") && path.includes("/workers/routes/") && method === "PUT") {
-    // Find the route id in the path and update it.
     const routeId = u.pathname.split("/workers/routes/")[1];
     const idx = routes.findIndex((r) => r.id === routeId);
     if (idx >= 0) {
@@ -82,16 +100,23 @@ function setRoutes(routes) {
   writeFileSync(fileURLToPath(MOCK_ROUTES), JSON.stringify(routes));
 }
 
+function setSettings(settings) {
+  writeFileSync(fileURLToPath(MOCK_SETTINGS), JSON.stringify(settings));
+}
+
 function readCalls() {
   try { return JSON.parse(readFileSync(fileURLToPath(MOCK_CALLS), "utf8")); } catch { return []; }
 }
 
+function isMutating(call) {
+  return !["GET", "HEAD", "OPTIONS"].includes(call.method);
+}
+
+function mutatingCalls(calls) {
+  return calls.filter(isMutating);
+}
+
 function runDeploy(env) {
-  // The deploy script reads fetch from globalThis. We inject the mock module
-  // by setting NODE_OPTIONS to preload it, or by using a wrapper. The simplest
-  // reliable approach: set an env var the deploy script checks, OR use a
-  // wrapper that sets globalThis.fetch before importing. Since the deploy
-  // script is ESM, we spawn it with a small preload.
   const preload = new URL("./.mock-d3-dna/.preload.mjs", import.meta.url);
   writeFileSync(preload, `
 import { fetch as mockFetch } from "./.mock-cloudflare.mjs";
@@ -107,41 +132,134 @@ globalThis.fetch = mockFetch;
   return { stdout: result.stdout, stderr: result.stderr, status: result.status, calls: readCalls() };
 }
 
+const DEFAULT_SETTINGS = {
+  exists: true,
+  compatibility_date: "2026-12-20",
+  compatibility_flags: ["nodejs_compat"],
+  bindings: []
+};
+
 const SCENARIOS = [
   {
-    name: "no APPLY_ROUTE + missing routes → reported missing, no route mutations",
-    setup: () => setRoutes([]),
+    name: "read-only (no flags) + Worker missing → no mutations at all",
+    setup: () => { setRoutes([]); setSettings({ exists: false }); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
-    expectNoRouteMutation: true,
-    expectSuccess: true
+    expectMutating: 0,
+    expectSuccess: true,
+    expectRouteAction: "missing"
   },
   {
-    name: "no APPLY_ROUTE + correct route → validated read-only",
-    setup: () => setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" }]),
+    name: "read-only (no flags) + Worker present stateless → only GET, no mutations",
+    setup: () => { setRoutes([]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
-    expectNoRouteMutation: true,
-    expectSuccess: true
+    expectMutating: 0,
+    expectSuccess: true,
+    expectRouteAction: "missing"
   },
   {
-    name: "no APPLY_ROUTE + wrong-script route → refused, no mutation",
-    setup: () => setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "wrong-worker" }]),
+    name: "read-only (no flags) + correct route → validated, no mutations",
+    setup: () => { setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" }]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
-    expectNoRouteMutation: true,
-    expectSuccess: false
+    expectMutating: 0,
+    expectSuccess: true,
+    expectRouteAction: "validated"
   },
   {
-    name: "APPLY_ROUTE=1 + missing routes → route created",
-    setup: () => setRoutes([]),
+    name: "read-only (no flags) + wrong-script route → reported mismatch, no mutations",
+    setup: () => { setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "wrong-worker" }]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: true,
+    expectRouteAction: "mismatch"
+  },
+  {
+    name: "read-only + Worker has D1 binding → refused before any mutation",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: [{ type: "d1", name: "X" }] }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /stateless/i
+  },
+  {
+    name: "read-only + Worker has Intelligence Ledger binding → refused before any mutation",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: [{ name: "INTEL_DB", type: "service" }] }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /Intelligence Ledger/i
+  },
+  {
+    name: "APPLY_DEPLOY=1 + no APPLY_ROUTE → version+deployment, NO route mutation",
+    setup: () => { setRoutes([]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      // Must have version POST + deployment POST, but NO route POST/PUT.
+      assert.ok(mutations.some((c) => c.path.includes("/versions") && c.method === "POST"), "expected POST /versions");
+      assert.ok(mutations.some((c) => c.path.includes("/deployments") && c.method === "POST"), "expected POST /deployments");
+      assert.ok(!mutations.some((c) => c.path.includes("/workers/routes")), "APPLY_DEPLOY must NOT mutate routes");
+    },
+    expectSuccess: true,
+    expectRouteAction: "missing"
+  },
+  {
+    name: "APPLY_ROUTE=1 + no APPLY_DEPLOY → route mutated, NO Worker upload/deployment",
+    setup: () => { setRoutes([]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
-    expectRouteMutation: true,
-    expectSuccess: true
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((c) => c.path.includes("/workers/routes") && c.method === "POST"), "expected POST /workers/routes");
+      assert.ok(!mutations.some((c) => c.path.includes("/versions")), "APPLY_ROUTE must NOT create Worker version");
+      assert.ok(!mutations.some((c) => c.path.includes("/deployments") && c.method === "POST"), "APPLY_ROUTE must NOT switch deployment");
+    },
+    expectSuccess: true,
+    expectRouteAction: "created"
   },
   {
-    name: "APPLY_ROUTE=1 + wrong-script route → route updated",
-    setup: () => setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "wrong-worker" }]),
+    name: "APPLY_ROUTE=1 + wrong-script route → updated, no Worker deploy",
+    setup: () => { setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "wrong-worker" }]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
-    expectRouteMutation: true,
-    expectSuccess: true
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((c) => c.path.includes("/workers/routes/") && c.method === "PUT"), "expected PUT /workers/routes/{id}");
+      assert.ok(!mutations.some((c) => c.path.includes("/versions")), "APPLY_ROUTE must NOT create Worker version");
+    },
+    expectSuccess: true,
+    expectRouteAction: "updated"
+  },
+  {
+    name: "APPLY_DEPLOY=1 + Worker has D1 binding → refused before any mutation",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: [{ type: "d1", name: "X" }] }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /stateless/i
+  },
+  {
+    name: "both APPLY_DEPLOY=1 + APPLY_ROUTE=1 → both deploy and route mutate",
+    setup: () => { setRoutes([]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1", APPLY_ROUTE: "1" },
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((c) => c.path.includes("/versions") && c.method === "POST"), "expected POST /versions");
+      assert.ok(mutations.some((c) => c.path.includes("/deployments") && c.method === "POST"), "expected POST /deployments");
+      assert.ok(mutations.some((c) => c.path.includes("/workers/routes") && c.method === "POST"), "expected POST /workers/routes");
+    },
+    expectSuccess: true,
+    expectRouteAction: "created"
+  },
+  {
+    name: "APPLY_DEPLOY=1 without APPLY_ROUTE + existing correct route → route stays validated, not re-mutated",
+    setup: () => { setRoutes([{ id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" }]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((c) => c.path.includes("/versions") && c.method === "POST"), "expected POST /versions");
+      // Correct route must NOT be re-mutated (no POST/PUT to /workers/routes).
+      assert.ok(!mutations.some((c) => c.path.includes("/workers/routes")), "correct route must not be re-mutated by APPLY_DEPLOY");
+    },
+    expectSuccess: true,
+    expectRouteAction: "validated"
   }
 ];
 
@@ -154,27 +272,33 @@ try {
     writeFileSync(fileURLToPath(MOCK_CALLS), "[]");
     const result = runDeploy(scenario.env);
     const calls = result.calls;
-    const routeCalls = calls.filter((c) => c.path.includes("/workers/routes") && (c.method === "POST" || c.method === "PUT"));
+    const mutations = mutatingCalls(calls);
 
-    if (scenario.expectNoRouteMutation) {
-      assert.equal(routeCalls.length, 0, scenario.name + ": no route mutations expected, got " + routeCalls.length);
+    if (scenario.expectMutating !== undefined) {
+      assert.equal(mutations.length, scenario.expectMutating,
+        scenario.name + ": expected " + scenario.expectMutating + " mutating calls, got " + mutations.length +
+        " (" + mutations.map((m) => m.method + " " + m.path).join(", ") + ")");
     }
-    if (scenario.expectRouteMutation) {
-      assert.ok(routeCalls.length > 0, scenario.name + ": route mutation expected");
+    if (scenario.expectMutatingCalls) {
+      scenario.expectMutatingCalls(calls);
     }
     if (scenario.expectSuccess) {
-      assert.equal(result.status, 0, scenario.name + ": deploy must succeed (exit 0), got " + result.status + " stderr: " + result.stderr.slice(0, 200));
+      assert.equal(result.status, 0, scenario.name + ": deploy must succeed (exit 0), got " + result.status + " stderr: " + result.stderr.slice(0, 300));
     } else {
       assert.notEqual(result.status, 0, scenario.name + ": deploy must fail (non-zero exit)");
-      assert.match(result.stderr, /APPLY_ROUTE=1/, scenario.name + ": error must mention APPLY_ROUTE=1, got: " + result.stderr.slice(0, 200));
+      assert.match(result.stderr, scenario.expectError, scenario.name + ": error must match " + scenario.expectError + ", got: " + result.stderr.slice(0, 300));
+    }
+    if (scenario.expectRouteAction) {
+      assert.ok(result.stdout.includes(scenario.expectRouteAction),
+        scenario.name + ": stdout must contain route action " + scenario.expectRouteAction + ", got: " + result.stdout.slice(0, 300));
     }
     console.log("Scenario PASS: " + scenario.name);
   }
 
   cleanup();
-  console.log("D3 DNA deploy route-gating test passed: 5 scenarios verified — no route mutation without APPLY_ROUTE=1, wrong-script routes refused without APPLY_ROUTE=1, route created/updated with APPLY_ROUTE=1.");
+  console.log("D3 DNA deploy safety-gating test passed: 12 scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, wrong config stops before any mutation.");
 } catch (error) {
-  console.error("D3 DNA deploy route-gating test failed:", error.message);
+  console.error("D3 DNA deploy safety-gating test failed:", error.message);
   process.exitCode = 1;
 } finally {
   cleanup();

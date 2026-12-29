@@ -1,11 +1,77 @@
-# Sprint Notes — Agent Acquisition Release Readiness
+# Sprint Notes — D3 DNA Integration (PR #21)
 
-PR #19 (`arena/69a7214f-domacatcher`, base `main`), head `739cb91`, OPEN.
-6 commits this sprint: `3afa516` (CI fix), `f0edf34` (discovery consistency),
-`d466cb1` (market MCP + annotations + compat tests), `279749d` (Agent Hub),
-`16d62d1` (skills/discovery test wiring), `739cb91` (deploy allowlist).
-`package-lock.json` intentionally untracked.
-Full `npm run test:intelligence` = 19/19 PASS, exit 0.
-Protected files `game.js`, `mcp-tools.json`, `llms-install.md` unchanged vs base `10a71ba`.
-Live URL verification blocked by sandbox egress (SL_ERROR_SYSCALL); delegated to CI job.
-MCP Registry publisher binary unreachable (release-assets host blocked); server.json structurally valid.
+## Current state
+
+Branch `arena/69a7214f-domacatcher-d3-dna-integration`, based on `main` `7480638`.
+PR #21 OPEN: https://github.com/ogeth777/DOMACATCHER/pull/21
+PR #20 OPEN (independent, NOT merged): production deploy gating fix.
+
+`package-lock.json` intentionally untracked (standing constraint).
+`dist/` intentionally untracked (.gitignore).
+
+## What this PR adds
+
+Real D3 DNA integration for CrytoEdge via `@d3-inc/d3-dna-cloudflare-adapter` 0.13.0.
+NOT the internal DOMA Analytics contract (`DOMA_ANALYTICS_URL` / `X-Doma-MCP-Secret`
+in `workers/market-pulse/intelligence-analytics.js`) — that stays separate.
+
+## Architecture
+
+1. Standalone DNA edge Worker `domacatcher-d3-dna` (`workers/d3-dna/worker.js`)
+   — default adapter export, route `www.crytoedge.xyz/*`, ORIGIN service
+   binding → `domacatcher-preview`. Protects 18 Production MCP tools + 9 Market
+   MCP tools + all site traffic. Blocked → 403, payment → 402 before origin.
+2. Intelligence MCP DNA-wrapped entry (`workers/intelligence-mcp/worker-dna.js`)
+   — `withD3Edge(baseWorker)` for the 9 Intelligence MCP tools at their own
+   (more specific) routes.
+
+## Deploy script: three separate modes (fixed this sprint)
+
+`scripts/deploy-d3-dna-worker.mjs` — permissions are NOT combined:
+- validate (default, read-only): only GET + local bundle check. No POST/PUT/DELETE.
+- deploy (`APPLY_DEPLOY=1`): upload Worker, create version, switch deployment to
+  100%, write ORIGIN service binding. Does NOT touch routes.
+- route mutation (`APPLY_ROUTE=1`): create/update zone route. Does NOT deploy.
+
+Neither flag implies the other. Both required for full rollout.
+Refuses D1/KV/Intelligence-Ledger bindings before any mutation.
+
+## Tests (all PASS, wired into CI + package.json)
+
+- `npm run test:d3-dna` → build + 3 runtime/gating tests
+- `scripts/build-d3-dna-workers.mjs` — esbuild builder (forbidden-import guards)
+- `scripts/d3-dna-edge-runtime-test.mjs` — real workerd: pass/block/payment,
+  MCP visibility, CORS OPTIONS, fail-open
+- `scripts/d3-dna-intelligence-mcp-runtime-test.mjs` — real workerd:
+  withD3Edge()-wrapped Intelligence MCP, initialize/tools/list/tools/call
+- `scripts/d3-dna-deploy-route-test.mjs` — 12 scenarios: no mutation without
+  flags, deploy and route mutation independent, wrong config stops before mutation
+
+## PR #20 / PR #21 reconciliation
+
+PR #20 (production deploy gating) was NOT merged. PR #21's workflow now
+includes the same gate (`workflow_dispatch` + `deploy_production=true` +
+`github.ref == 'refs/heads/main'`) so merging PR #21 does NOT re-enable
+automatic production deployment.
+
+## Adapter 0.13.0 verification (from real source, not comments)
+
+- Env: `DNA_API_KEY`, `DNA_ENABLED`, `DNA_ENDPOINT`, `DNA_FAIL_MODE`,
+  `DNA_TIMEOUT_MS`, `DNA_PAYMENT_TIMEOUT_MS`, `DNA_EXCLUDE_HEADERS`,
+  `DNA_EXCLUDE_COOKIES`, `DNA_SAMPLE_RATE`, `POLICY_WORKER` (Fleet),
+  `ORIGIN`, `ORIGIN_URL`
+- default export: `{ fetch: createEnforcedFetch(proxyToOrigin) }`
+- ORIGIN binding: `env.ORIGIN.fetch(request)` (service binding, precedence)
+  → `ORIGIN_URL` (path/query rewrite) → bare `fetch` (zone routing)
+- DNA_API_KEY unset → `policyTransport` returns null → transparent no-op
+- MCP: `mcpCarriageOf` reads JSON-RPC body for `method`/`tool`;
+  `liftMcpPayment` lifts `x402/payment`/`Dna-Key`; `withMcpResult` rewrites
+  JSON-RPC result. DNA sees real MCP tool calls.
+- D3 unavailable: policy call fails → paying → fail-closed `payment_unavailable`;
+  `DNA_FAIL_MODE=closed` → block; default → fail-open.
+
+## Not done (per hard prohibitions)
+
+No Cloudflare Production deploy, routes, bindings, secrets or DNS changes.
+No D1/KV/game.js/gameplay/leaderboard changes. No ENABLE_INTELLIGENCE_LEDGER.
+No MCP Registry publish. No payments/402/401/403 bypass. PRs not merged.
