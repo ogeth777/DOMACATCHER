@@ -78,6 +78,7 @@ node scripts/preview-isolation-test.mjs
 node scripts/no-vercel-ci-test.mjs
 node scripts/mcp-inventory-test.mjs
 node scripts/deploy-safety-gates-test.mjs
+node scripts/navigation-consistency-test.mjs
 node --check game.js
 node --check domain-catalog.js
 node --check api/mcp.js

@@ -41,7 +41,7 @@
     </section>
     <section class="panel">
       <h2>Audit a domain</h2>
-      <form id="auditForm" class="form"><input id="domainInput" class="field" value="example.com" placeholder="example.com" required autocomplete="url"><button class="btn" id="auditButton" type="submit">Run DNS audit</button></form>
+      <form id="auditForm" class="form"><input id="domainInput" class="field" value="example.com" placeholder="example.com" aria-label="Domain to audit" required autocomplete="url"><button class="btn" id="auditButton" type="submit">Run DNS audit</button></form>
       <p class="small muted">Checks: MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting. No changes are made to the domain.</p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div id="summary" class="summary" hidden></div>
