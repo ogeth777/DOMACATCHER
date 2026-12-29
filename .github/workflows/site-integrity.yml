@@ -72,6 +72,8 @@ jobs:
         run: node scripts/preview-config-test.mjs
       - name: Preview/Production isolation regression test
         run: node scripts/preview-isolation-test.mjs
+      - name: Vercel-free CI/CD enforcement test
+        run: node scripts/no-vercel-ci-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -149,6 +151,7 @@ jobs:
           node --check scripts/mcp-error-contract-test.mjs
           node --check scripts/public-verification-regression-test.mjs
           node --check scripts/preview-isolation-test.mjs
+          node --check scripts/no-vercel-ci-test.mjs
           node --check scripts/discovery-links-test.mjs
           node --check scripts/generate-knowledge-index.mjs
           node --check scripts/deploy-safety-gates-test.mjs
