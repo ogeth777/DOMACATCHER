@@ -84,13 +84,13 @@ try {
           const style = getComputedStyle(element);
           return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
         };
-        const textOf = (element) => (element?.textContent || '').replace(/\\s+/g, ' ').trim();
+        const textOf = (element) => (element?.textContent || '').replace(/\s+/g, ' ').trim();
         const accessibleName = (element) => {
           const aria = element.getAttribute('aria-label')?.trim();
           if (aria) return aria;
           const labelledBy = element.getAttribute('aria-labelledby');
           if (labelledBy) {
-            const value = labelledBy.split(/\\s+/).map((id) => textOf(document.getElementById(id))).filter(Boolean).join(' ');
+            const value = labelledBy.split(/\s+/).map((id) => textOf(document.getElementById(id))).filter(Boolean).join(' ');
             if (value) return value;
           }
           if (element.labels?.length) {
@@ -106,7 +106,7 @@ try {
         for (const element of document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"]')) {
           if (!isVisible(element)) continue;
           if (!accessibleName(element)) {
-            const identity = element.id ? '#' + element.id : element.tagName.toLowerCase() + (element.className && typeof element.className === 'string' ? '.' + element.className.trim().replace(/\\s+/g, '.') : '');
+            const identity = element.id ? '#' + element.id : element.tagName.toLowerCase() + (element.className && typeof element.className === 'string' ? '.' + element.className.trim().replace(/\s+/g, '.') : '');
             failures.push('interactive element has no accessible name: ' + identity);
           }
         }
