@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// Real Cloudflare Workers runtime test for the D3 DNA edge Worker.
+// D3 DNA edge Worker runtime test — Node.js (no workerd).
 //
-// This loads the esbuild-built D3 DNA edge Worker bundle into the REAL workerd
-// runtime via Miniflare and drives it with `dispatchFetch`.
-// It is NOT a Node.js module-level test — it executes the actual Worker runtime.
+// This loads the esbuild-built D3 DNA edge Worker bundle and calls its `fetch()`
+// handler directly in Node.js 22 (native Request/Response/fetch/crypto). The
+// policy endpoint is mocked via the global `fetch` override; the origin service
+// bindings are mocked via the `env.ORIGIN` / `env.ORIGIN_MARKET` objects.
 //
-// The origin and policy endpoint are handled inline via Miniflare's
-// `dev.outboundService` fetcher handler, which intercepts fetch() calls inside
-// workerd and returns responses directly. This avoids HTTP fetches to 127.0.0.1,
-// which hang in CI workerd environments.
+// This replaces the previous Miniflare/workerd runtime test, which hung for
+// 10+ minutes in CI workerd sandboxes. The Worker bundle is pure ESM with no
+// Cloudflare-only globals beyond Request/Response/Headers/fetch/crypto (all
+// native in Node 22) and ctx.waitUntil (mocked here).
 //
 // Verified behaviours (https://ai.d3.com/docs/sdks/cloudflare):
 //   - Policy decision "pass": traffic proxied to origin (200), x-d3-edge: pass.
@@ -21,12 +22,17 @@ import { readFileSync } from "node:fs";
 //   - CORS preflight (OPTIONS) and JSON-RPC POST pass through when allowed.
 //   - Fail-open: when the policy endpoint is unreachable, traffic passes.
 //   - The adapter is a transparent no-op when DNA_API_KEY is unset.
-//
-// This is the REAL D3 DNA integration. It is DISTINCT from the internal DOMA
-// analytics contract (DOMA_ANALYTICS_URL / X-Doma-MCP-Secret).
 
 const BUNDLE_PATH = new URL("../dist/d3-dna-edge-worker.bundle.mjs", import.meta.url);
 const bundleCode = readFileSync(BUNDLE_PATH, "utf8");
+
+// Write bundle to a temp file and import it (ESM dynamic import needs a file URL)
+const { pathToFileURL } = await import("node:url");
+const { writeFileSync, unlinkSync } = await import("node:fs");
+const { tmpdir } = await import("node:os");
+const { join } = await import("node:path");
+const tmpBundlePath = join(tmpdir(), `d3-dna-edge-bundle-${Date.now()}.mjs`);
+writeFileSync(tmpBundlePath, bundleCode);
 
 let policyMode = "pass";
 let policyCallCount = 0;
@@ -34,88 +40,80 @@ let lastPolicyPayload = null;
 let mainOriginHitCount = 0;
 let marketOriginHitCount = 0;
 
-function withTimeout(promise, ms, label) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
-  ]);
+// Override global fetch to intercept policy endpoint and report calls
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  const urlStr = String(url);
+  if (urlStr.includes("policy.local")) {
+    policyCallCount++;
+    const body = init && init.body ? String(init.body) : "";
+    let payload;
+    try { payload = JSON.parse(body); } catch { payload = null; }
+    // Report calls have a `ts` field; decision calls don't
+    if (payload && payload.host && payload.method && !payload.ts) {
+      lastPolicyPayload = payload;
+    }
+    // Report calls: just acknowledge 204
+    if (payload && payload.ts) {
+      return new Response(null, { status: 204 });
+    }
+    if (policyMode === "payment") {
+      return new Response(JSON.stringify({
+        action: "pass",
+        payment: { status: 402, body: JSON.stringify({ error: "payment_required" }) }
+      }), { headers: { "content-type": "application/json" } });
+    }
+    const action = policyMode === "block" ? "block" : "pass";
+    return new Response(JSON.stringify({ action }), {
+      headers: { "content-type": "application/json" }
+    });
+  }
+  // Should not reach here in normal flow — policy endpoint is the only fetch
+  return new Response(JSON.stringify({ error: "unexpected fetch" }), { status: 500 });
+};
+
+function makeEnv() {
+  return {
+    DNA_API_KEY: "test-key",
+    DNA_ENDPOINT: "http://policy.local/v1/decision",
+    ORIGIN: {
+      fetch: async (request) => {
+        mainOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "reached", path: new URL(request.url).pathname }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    },
+    ORIGIN_MARKET: {
+      fetch: async (request) => {
+        marketOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "market-reached", path: new URL(request.url).pathname }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    }
+  };
+}
+
+function makeCtx() {
+  return { waitUntil: (promise) => {
+    // Swallow report-send rejections — reporting is best-effort and must
+    // never fail the request. Await so we don't leave dangling promises.
+    promise.then(() => {}, () => {});
+  } };
 }
 
 try {
-  const { Miniflare } = await import("miniflare");
-
-  const mf = new Miniflare({
-    workers: [{
-      config: {
-        name: "domacatcher-d3-dna-test",
-        compatibilityDate: "2026-12-20",
-        compatibilityFlags: ["nodejs_compat"],
-        env: {
-          DNA_API_KEY: { type: "text", value: "test-key" },
-          DNA_ENDPOINT: { type: "text", value: "http://policy.local/v1/decision" },
-          ORIGIN_URL: { type: "text", value: "http://origin.local" }
-        },
-        manifest: {
-          mainModule: "worker.js",
-          modulesRoot: "/",
-          modules: { "worker.js": { type: "esm", contents: bundleCode } }
-        }
-      },
-      dev: {
-        outboundService: {
-          type: "fetcher",
-          handler: async (request) => {
-            const url = new URL(request.url);
-
-            // Policy endpoint — return DNA decision based on current policyMode
-            if (url.hostname === "policy.local") {
-              policyCallCount++;
-              const body = await request.text();
-              let payload;
-              try { payload = JSON.parse(body); } catch { payload = null; }
-              // Only capture decision payloads (have host + method, not report payloads with ts)
-              if (payload && payload.host && payload.method && !payload.ts) {
-                lastPolicyPayload = payload;
-              }
-              let action;
-              if (policyMode === "block") {
-                action = "block";
-              } else if (policyMode === "payment") {
-                action = "pass";
-              } else {
-                action = "pass";
-              }
-              if (policyMode === "payment") {
-                return new Response(JSON.stringify({
-                  action: "pass",
-                  payment: { status: 402, body: JSON.stringify({ error: "payment_required" }) }
-                }), { headers: { "content-type": "application/json" } });
-              }
-              return new Response(JSON.stringify({ action }), {
-                headers: { "content-type": "application/json" }
-              });
-            }
-
-            // Origin endpoint — respond to all requests, track hit counts
-            mainOriginHitCount++;
-            if (url.pathname.startsWith("/api/market-mcp")) {
-              marketOriginHitCount++;
-            }
-            return new Response(JSON.stringify({ ok: true, origin: "reached", path: url.pathname }), {
-              headers: { "content-type": "application/json" }
-            });
-          }
-        }
-      }
-    }]
-  });
-  await withTimeout(mf.ready, 15000, "Miniflare.ready");
+  const workerModule = await import(pathToFileURL(tmpBundlePath).href);
+  const worker = workerModule.default;
+  assert.equal(typeof worker.fetch, "function", "worker must export a fetch function");
 
   // 1. PASS — traffic reaches origin, x-d3-edge: pass.
   policyMode = "pass";
-  const passRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
-    15000, "dispatchFetch (pass)"
+  const passRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(passRes.status, 200, "pass decision must return 200");
   assert.equal(passRes.headers.get("x-d3-edge"), "pass", "pass decision must set x-d3-edge: pass");
@@ -127,9 +125,10 @@ try {
 
   // 2. BLOCK — 403 before origin, x-d3-edge: block.
   policyMode = "block";
-  const blockRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
-    15000, "dispatchFetch (block)"
+  const blockRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(blockRes.status, 403, "block decision must return 403");
   assert.equal(blockRes.headers.get("x-d3-edge"), "block", "block decision must set x-d3-edge: block");
@@ -139,9 +138,10 @@ try {
   // 2b. Blocked Market MCP — origin NOT reached.
   const marketHitsBeforeBlock = marketOriginHitCount;
   policyMode = "block";
-  const blockedMarketRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" }),
-    15000, "dispatchFetch (blocked-market)"
+  const blockedMarketRes = await worker.fetch(
+    new Request("http://dna.local/api/market-mcp", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(blockedMarketRes.status, 403, "blocked Market MCP request must return 403");
   assert.equal(blockedMarketRes.headers.get("x-d3-edge"), "block", "blocked Market MCP request must be marked block");
@@ -149,9 +149,10 @@ try {
 
   // 3. PAYMENT — 402, x-d3-edge: payment-required.
   policyMode = "payment";
-  const payRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/test", { method: "GET" }),
-    15000, "dispatchFetch (payment)"
+  const payRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(payRes.status, 402, "payment decision must return 402");
   assert.equal(payRes.headers.get("x-d3-edge"), "payment-required", "payment decision must set x-d3-edge: payment-required");
@@ -159,13 +160,14 @@ try {
   // 4. MCP tool call visibility — DNA sees the real method + tool.
   policyMode = "pass";
   policyCallCount = 0;
-  const mcpRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/api/mcp", {
+  const mcpRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
     }),
-    15000, "dispatchFetch (mcp)"
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(mcpRes.status, 200, "MCP tool call must pass and reach origin");
   assert.ok(lastPolicyPayload, "policy endpoint must receive the MCP request payload");
@@ -176,74 +178,99 @@ try {
   // 4b. Market MCP dispatch reaches origin.
   const marketHitsBeforeMarket = marketOriginHitCount;
   policyMode = "pass";
-  const marketRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" }),
-    15000, "dispatchFetch (market)"
+  const marketRes = await worker.fetch(
+    new Request("http://dna.local/api/market-mcp", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
   assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
 
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
-  const optionsRes = await withTimeout(
-    mf.dispatchFetch("http://dna.local/api/mcp", { method: "OPTIONS" }),
-    15000, "dispatchFetch (options)"
+  const optionsRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", { method: "OPTIONS" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(optionsRes.status, 200, "OPTIONS preflight must pass through to origin");
 
   // 6. Fail-open — when the policy endpoint is unreachable, traffic passes.
-  // Simulate by making the policy endpoint throw (unreachable).
-  // We use a second Miniflare instance with a broken policy URL.
-  const mf2 = new Miniflare({
-    workers: [{
-      config: {
-        name: "domacatcher-d3-dna-failopen",
-        compatibilityDate: "2026-12-20",
-        compatibilityFlags: ["nodejs_compat"],
-        env: {
-          DNA_API_KEY: { type: "text", value: "test-key" },
-          DNA_ENDPOINT: { type: "text", value: "http://nonexistent-policy.local/v1/decision" },
-          ORIGIN_URL: { type: "text", value: "http://origin.local" }
-        },
-        manifest: {
-          mainModule: "worker.js",
-          modulesRoot: "/",
-          modules: { "worker.js": { type: "esm", contents: bundleCode } }
-        }
-      },
-      dev: {
-        outboundService: {
-          type: "fetcher",
-          handler: async (request) => {
-            const url = new URL(request.url);
-            // Only handle origin requests — let policy requests fail
-            if (url.hostname === "nonexistent-policy.local") {
-              throw new Error("Policy endpoint unreachable");
-            }
-            mainOriginHitCount++;
-            return new Response(JSON.stringify({ ok: true, origin: "reached", path: url.pathname }), {
-              headers: { "content-type": "application/json" }
-            });
-          }
-        }
+  // Make the policy fetch throw. Report calls also go to policy.local — handle them.
+  globalThis.fetch = async (url, init) => {
+    const urlStr = String(url);
+    if (urlStr.includes("policy.local")) {
+      const body = init && init.body ? String(init.body) : "";
+      let payload;
+      try { payload = JSON.parse(body); } catch { payload = null; }
+      // Report calls: acknowledge 204
+      if (payload && payload.ts) {
+        return new Response(null, { status: 204 });
       }
-    }]
-  });
-  await withTimeout(mf2.ready, 15000, "Miniflare2.ready");
-  const failOpenRes = await withTimeout(
-    mf2.dispatchFetch("http://dna.local/test", { method: "GET" }),
-    15000, "dispatchFetch (fail-open)"
+      throw new Error("Policy endpoint unreachable");
+    }
+    return new Response(JSON.stringify({ error: "unexpected" }), { status: 500 });
+  };
+  policyMode = "pass";
+  const failOpenRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    makeEnv(),
+    makeCtx()
   );
   assert.equal(failOpenRes.status, 200, "fail-open: traffic must pass when policy endpoint is unreachable");
   assert.equal(failOpenRes.headers.get("x-d3-edge"), "fail-open", "fail-open must set x-d3-edge: fail-open");
-  await withTimeout(mf2.dispose(), 15000, "Miniflare2.dispose");
 
-  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
+  // 7. Fail-closed — when DNA_FAIL_MODE=closed and policy unreachable, traffic is blocked.
+  const failClosedEnv = makeEnv();
+  failClosedEnv.DNA_FAIL_MODE = "closed";
+  const failClosedRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    failClosedEnv,
+    makeCtx()
+  );
+  assert.equal(failClosedRes.status, 403, "fail-closed: traffic must be blocked when policy endpoint is unreachable");
+  assert.equal(failClosedRes.headers.get("x-d3-edge"), "fail-closed", "fail-closed must set x-d3-edge: fail-closed");
+
+  // 8. No-op — without DNA_API_KEY (and without DNA_ENDPOINT), the adapter is transparent.
+  globalThis.fetch = originalFetch;
+  policyCallCount = 0;
+  const noKeyEnv = {
+    ORIGIN: {
+      fetch: async (request) => {
+        mainOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "reached" }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    },
+    ORIGIN_MARKET: {
+      fetch: async (request) => {
+        marketOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "market-reached" }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    }
+  };
+  const noKeyRes = await worker.fetch(
+    new Request("http://dna.local/test", { method: "GET" }),
+    noKeyEnv,
+    makeCtx()
+  );
+  assert.equal(noKeyRes.status, 200, "no-op: traffic must pass when DNA_API_KEY is unset");
+  assert.equal(noKeyRes.headers.get("x-d3-edge"), "disabled", "no-op must set x-d3-edge: disabled");
+  assert.equal(policyCallCount, 0, "no-op must not call the policy endpoint");
+
+  // Restore global fetch
+  globalThis.fetch = originalFetch;
+  unlinkSync(tmpBundlePath);
 
   console.log(
-    "D3 DNA edge Worker runtime test passed: real workerd runtime executed the esbuild bundle; pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, and fail-open when the policy endpoint is unreachable all verified."
+    "D3 DNA edge Worker runtime test passed (Node.js): pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, fail-open, fail-closed, and no-op (DNA_API_KEY unset) all verified."
   );
+  process.exit(0);
 } catch (error) {
+  try { unlinkSync(tmpBundlePath); } catch {}
   console.error("D3 DNA edge Worker runtime test failed:", error.message);
-  process.exitCode = 1;
+  process.exit(1);
 }

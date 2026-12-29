@@ -124,19 +124,19 @@ jobs:
       - name: Build the Intelligence MCP Worker bundle and D3 DNA wrapper bundles
         run: node scripts/build-intelligence-mcp-worker.mjs && node scripts/build-d3-dna-workers.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
-        run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && timeout -k 30 900 node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
+        run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
       # Bundles are built once in the earlier build step (same job workspace);
       # this step validates them without a redundant rebuild.
       - name: Verify D3 DNA Cloudflare binding contract
         run: node scripts/cloudflare-bindings-test.mjs
       - name: Test D3 DNA edge Worker runtime behavior
-        run: timeout -k 30 900 node scripts/d3-dna-edge-runtime-test.mjs
+        run: node scripts/d3-dna-edge-runtime-test.mjs
       - name: Test D3 DNA Intelligence MCP wrapper runtime behavior
-        run: timeout -k 30 900 node scripts/d3-dna-intelligence-mcp-runtime-test.mjs
+        run: node scripts/d3-dna-intelligence-mcp-runtime-test.mjs
       - name: Test D3 DNA deploy and route mutation safety gates
         run: node scripts/d3-dna-deploy-route-test.mjs
       - name: Test D3 DNA Market MCP end-to-end routing and policy outcomes
-        run: timeout -k 30 900 node scripts/d3-dna-mcp-e2e-test.mjs
+        run: node scripts/d3-dna-mcp-e2e-test.mjs
       - name: Verify D3 DNA Intelligence MCP deployment bundle safety
         run: node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs
       - name: Verify D3 DNA most-specific route precedence
