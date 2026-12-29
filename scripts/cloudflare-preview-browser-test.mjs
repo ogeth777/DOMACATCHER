@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const baseURL = process.env.PREVIEW_URL;
 assert.ok(baseURL, 'PREVIEW_URL must be supplied by the deployed-runtime isolation check');
@@ -10,22 +13,15 @@ assert.ok(
   'Browser tests must run only against the isolated Cloudflare Preview hostname'
 );
 
-const routes = [
-  '/',
-  '/agents.html',
-  '/mcp-tools.html',
-  '/knowledge.html',
-  '/domain-intelligence.html',
-  '/domain-security.html',
-  '/domain-watchlist.html',
-  '/doma-intelligence.html',
-  '/intelligence.html',
-  '/intelligence-ledger.html',
-  '/faq.html',
-  '/help.html',
-  '/daily-challenge.html',
-  '/methodology.html'
-];
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+const rootHtmlRoutes = readdirSync(repoRoot, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+  .map((entry) => '/' + entry.name);
+const knowledgeHtmlRoutes = readdirSync(join(repoRoot, 'knowledge'), { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+  .map((entry) => '/knowledge/' + entry.name);
+const routes = [...new Set(['/', ...rootHtmlRoutes, ...knowledgeHtmlRoutes])].sort();
+assert.ok(routes.length >= 39, 'Browser coverage must include every published root and Knowledge Vault HTML page');
 const viewports = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'tablet', width: 1024, height: 768 },
@@ -123,7 +119,7 @@ try {
   assert.deepEqual(pageErrors, [], 'No uncaught JavaScript page errors are allowed');
 
   console.log(
-    `PASS Preview browser E2E: ${checkedPages} page/view combinations across desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ${preview.href}`
+    `PASS Preview browser E2E: ${checkedPages} page/view combinations across ' + routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ${preview.href}`
   );
 } finally {
   await browser.close();
