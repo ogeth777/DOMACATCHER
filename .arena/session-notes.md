@@ -70,6 +70,44 @@ automatic production deployment.
 - D3 unavailable: policy call fails → paying → fail-closed `payment_unavailable`;
   `DNA_FAIL_MODE=closed` → block; default → fail-open.
 
+## Accelerated batch on top of PR #21 (2026-12-29)
+
+Stacked commits on session branch `arena/019299e3-domacatcher` (based exactly
+on PR #21 head `71d6ac8`; PR #21 and PR #20 themselves untouched/unmerged):
+
+- **keep_bindings / secret preservation (correction):** a version upload
+  gets its explicit bindings PLUS types named in metadata.keep_bindings
+  inherited from the previous upload. The earlier "secrets persist via the
+  Secrets API" assumption was wrong for version uploads — without
+  keep_bindings, DNA_API_KEY would be dropped and DNA would no-op. All
+  deploy scripts now use scripts/cloudflare-bindings.mjs: carry forward
+  non-secret bindings, required bindings override stale same-name values,
+  keep_bindings derived from present secret types, post-deploy verification
+  by binding name (secrets included). Asset-sync keep_bindings is derived
+  from the deployed version's actual types (was a hardcoded subset).
+  DNA_API_KEY in a deploy script's env is refused; presence is by name only.
+- **Route attach preconditions:** APPLY_ROUTE on the edge script refuses
+  (zero mutations) without an existing stateless Worker carrying
+  DNA_API_KEY secret_text + ORIGIN→domacatcher-preview.
+- **Intelligence deploy gate:** APPLY_DEPLOY=1 required to upload (was:
+  running the script always deployed); DNA_EXCLUDE_* now required on the
+  Intelligence Worker too; dnaApiKeyPresent/dnaActive reported.
+- **Route audit:** structured www/apex coverage matrix; apex is
+  NOT_VERIFIED unless a real apex route points at the DNA Worker (never
+  claimed, never mutated). Needs only token+zone.
+- **MCP inventory:** fixed ARD (1.5.1/17→1.6.0/18) and AI Catalog
+  (1.7.0→1.6.0, market 1.0.0→1.1.0) drift; AgentRoot market parity fields;
+  new behavioral mcp-inventory-test.mjs (runtime handlers vs cards).
+- **Tests:** misleading source-string tests replaced with behavioral ones
+  (stateful mock drop detection, bundle-swap refusal, mock-live GET-only
+  audit, real matcher semantics). CI dedupes the D3 bundle build.
+
+Production dependencies still requiring explicit approval (unchanged
+prohibitions): merge PR #21; set DNA_API_KEY secrets on both DNA Workers
+via dashboard/Secrets API; provide CLOUDFLARE_ZONE_ID; APPLY_DEPLOY (edge +
+Intelligence); APPLY_ROUTE (edge + Intelligence if needed); post-checks
+via audit script + D3 API. No production mutation was performed.
+
 ## Not done (per hard prohibitions)
 
 No Cloudflare Production deploy, routes, bindings, secrets or DNS changes.

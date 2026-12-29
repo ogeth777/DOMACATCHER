@@ -52,6 +52,8 @@ jobs:
         run: |
           node scripts/mcp-client-compat-test.mjs
           node scripts/agent-connect-test.mjs
+      - name: Validate MCP endpoint and tool inventory contracts (runtime handlers vs cards, manifests and catalogs)
+        run: node scripts/mcp-inventory-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -60,8 +62,10 @@ jobs:
         run: node scripts/build-intelligence-mcp-worker.mjs && node scripts/build-d3-dna-workers.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
-      - name: Build and validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
-        run: node scripts/build-d3-dna-workers.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs && node scripts/d3-dna-mcp-e2e-test.mjs && node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs && node scripts/d3-dna-routing-test.mjs && node scripts/d3-dna-route-audit-test.mjs && node scripts/d3-dna-bindings-preservation-test.mjs
+      # Bundles are built once in the earlier build step (same job workspace);
+      # this step validates them without a redundant rebuild.
+      - name: Validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
+        run: node scripts/cloudflare-bindings-test.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs && node scripts/d3-dna-mcp-e2e-test.mjs && node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs && node scripts/d3-dna-routing-test.mjs && node scripts/d3-dna-route-audit-test.mjs && node scripts/d3-dna-bindings-preservation-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
@@ -121,6 +125,9 @@ jobs:
           node --check scripts/intelligence-mcp-cloudflare-runtime-test.mjs
           node --check scripts/intelligence-mcp-deploy-route-test.mjs
           node --check scripts/build-d3-dna-workers.mjs
+          node --check scripts/cloudflare-bindings.mjs
+          node --check scripts/cloudflare-bindings-test.mjs
+          node --check scripts/mcp-inventory-test.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
           node --check scripts/d3-dna-edge-runtime-test.mjs
           node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs
