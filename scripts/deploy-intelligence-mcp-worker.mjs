@@ -26,6 +26,7 @@ import {
   planVersionBindings,
   missingBindingNames,
   findBinding,
+  plainTextBindingValue,
   assertNoDnaApiKeyInEnv
 } from "./cloudflare-bindings.mjs";
 
@@ -403,15 +404,15 @@ async function main() {
   // what preserves them. Omitting it would silently drop every secret.
   // Secret values are never read, printed or logged (names only).
   const requiredBindings = [
-    { name: D3_DNA_ENV.EXCLUDE_HEADERS, type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
-    { name: D3_DNA_ENV.EXCLUDE_COOKIES, type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
+    { name: D3_DNA_ENV.EXCLUDE_HEADERS, type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
+    { name: D3_DNA_ENV.EXCLUDE_COOKIES, type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
   ];
   const plan = planVersionBindings(bindings, requiredBindings);
   const preservedBindings = plan.bindings;
   const existingBindingNames = new Set(plan.preservedNames);
   const dnaApiKeyPresentBefore = findBinding(bindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
-  const dnaEnabledBefore = findBinding(bindings, D3_DNA_ENV.ENABLED)?.value;
-  const dnaFailModeBefore = findBinding(bindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
+  const dnaEnabledBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.ENABLED));
+  const dnaFailModeBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
 
   // --- End of settings read / bindings preservation ---
 
@@ -494,12 +495,12 @@ async function main() {
   // Post-deployment verification: required DNA exclusions present with the
   // configured values (the wrapped bundle reads them from env).
   const deployedExcludeHeaders = findBinding(afterBindings, D3_DNA_ENV.EXCLUDE_HEADERS);
-  if (!deployedExcludeHeaders || deployedExcludeHeaders.value !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
+  if (!deployedExcludeHeaders || plainTextBindingValue(deployedExcludeHeaders) !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
     throw new Error("Post-deployment verification failed: " + D3_DNA_ENV.EXCLUDE_HEADERS +
       " must be present with value " + D3_DNA_EXCLUDE_HEADERS.join(",") + ".");
   }
   const deployedExcludeCookies = findBinding(afterBindings, D3_DNA_ENV.EXCLUDE_COOKIES);
-  if (!deployedExcludeCookies || deployedExcludeCookies.value !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
+  if (!deployedExcludeCookies || plainTextBindingValue(deployedExcludeCookies) !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
     throw new Error("Post-deployment verification failed: " + D3_DNA_ENV.EXCLUDE_COOKIES +
       " must be present with value " + D3_DNA_EXCLUDE_COOKIES.join(",") + ".");
   }
@@ -510,9 +511,9 @@ async function main() {
   const dnaApiKeyPresent = findBinding(afterBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
   // Honest activity reporting (see deploy-d3-dna-worker.mjs): DNA_ENABLED=false
   // means the wrapper is off even with the key present.
-  const dnaEnabledValue = findBinding(afterBindings, D3_DNA_ENV.ENABLED)?.value;
+  const dnaEnabledValue = plainTextBindingValue(findBinding(afterBindings, D3_DNA_ENV.ENABLED));
   const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
-  const dnaFailMode = findBinding(afterBindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
+  const dnaFailMode = plainTextBindingValue(findBinding(afterBindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
 
   // Deployment metadata verification: when Cloudflare returns the uploaded
   // version's annotations (always for versions uploaded by this script), the
