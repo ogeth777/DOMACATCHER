@@ -1,61 +1,172 @@
 # Connect CrytoEdge to ChatGPT, Claude and MCP clients
 
+Machine-readable connection catalog: [agent-connect.json](../agent-connect.json). Always refresh live `tools/list` after connecting; static manifests are discovery aids, not authoritative live schemas.
+
 ## Services
-- DOMA CATCHER + Domain Intelligence: https://www.crytoedge.xyz/api/mcp (Streamable HTTP; read-only; production inventory advertises 18 tools).
-- Doma Market Intelligence: https://www.crytoedge.xyz/api/market-mcp (Streamable HTTP; read-only; nine tools).
-Always refresh live tools/list; static manifests are discovery aids, not authoritative live schemas.
 
-Discovery resources:
-- https://www.crytoedge.xyz/llms.txt
-- https://www.crytoedge.xyz/agent.json
-- https://www.crytoedge.xyz/agent-quickstart.json
-- https://www.crytoedge.xyz/mcp-tools.json
-- https://www.crytoedge.xyz/.well-known/mcp/server-card.json
-- https://www.crytoedge.xyz/api/market-mcp-tools
-- https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
+| Service | Endpoint | Transport | Tools | Status |
+| --- | --- | --- | --- | --- |
+| DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 18 advertised in Production | D3 policy-gated |
+| Doma Market Intelligence | https://www.crytoedge.xyz/api/market-mcp | Streamable HTTP | 9 | D3 policy-gated |
+| CrytoEdge Intelligence Ledger | https://www.crytoedge.xyz/api/intelligence-mcp | Streamable HTTP | 9 | Staged: requires `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true` |
 
-## ChatGPT
-OpenAI currently documents custom MCP connections on ChatGPT web for Business and Enterprise/Edu workspaces. Workspace roles and admin policy control who may create, test and publish a connection; availability can vary.
-1. Open ChatGPT on the web and go to Plugins.
-2. Select +, then Add custom MCP server.
-3. Enter a descriptive name and one of the exact HTTPS endpoints above.
-4. Configure authentication only if the server/client explicitly requires it; do not invent credentials.
-5. Review the risk notice and create the connection.
-6. Review discovered tools. If workspace approval is required, an administrator/owner must test and publish it.
-7. Select the connected app/plugin in a chat and invoke a relevant read-only tool.
-Official instructions: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+All three are read-only. None requires CrytoEdge-issued credentials. Do not invent an API key, bearer token or authorization header: the CrytoEdge endpoints do not define one.
 
-## Claude
-Anthropic documents remote MCP custom connectors for Claude, Cowork and Claude Desktop. The remote endpoint must be publicly reachable from Anthropic's cloud over HTTPS on port 443.
-Individual account:
-1. Open Claude's connectors page.
-2. Select + Add, then Add custom connector.
-3. Enter the exact remote MCP URL, including its path, and continue.
-4. Review the detected name and sign-in method. Do not provide credentials unless the server explicitly requests them.
-5. Add the connector; enable it for a conversation from the + menu under Connectors.
-Team/Enterprise: an Owner/Primary Owner or appropriately authorized role may first need to add it under Organization settings → Connectors; members then connect individually.
+## Copy-ready client configurations
+
+The exact configs below are also published in `agent-connect.json` and embedded in the [Agent Hub](https://www.crytoedge.xyz/agents.html#connect). Confirm the current syntax in the client's own documentation before saving.
+
+### Claude Desktop
+File: `~/Library/Application Support/Claude/claude_desktop_config.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" },
+    "crytoedge-intelligence": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+  }
+}
+```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
 Official instructions: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
 
-## Cursor and other MCP clients
-Add a remote server using the client's supported HTTP/Streamable HTTP transport and the exact endpoint URL. Refresh/reload the tool list after saving. Consult that client's current documentation for settings and syntax; do not paste a local stdio example into a remote HTTP configuration.
+### Claude Code
+File: `.mcp.json` (project) or `claude mcp add` (user)
+```bash
+claude mcp add --transport http crytoedge-doma-catcher https://www.crytoedge.xyz/api/mcp
+claude mcp add --transport http crytoedge-intelligence https://www.crytoedge.xyz/api/intelligence-mcp
+```
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" },
+    "crytoedge-intelligence": { "type": "http", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+  }
+}
+```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
+Official instructions: https://docs.claude.com/en/docs/claude-code/mcp
+
+### Cursor
+File: `.cursor/mcp.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "url": "https://www.crytoedge.xyz/api/market-mcp" },
+    "crytoedge-intelligence": { "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+  }
+}
+```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
+Official instructions: https://docs.cursor.com/context/mcp
+
+### Cline
+File: `cline_mcp_settings.json`
+```bash
+cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes
+```
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp", "disabled": false, "autoApprove": [] },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp", "disabled": false, "autoApprove": [] }
+  }
+}
+```
+Official instructions: https://docs.cline.bot/mcp/configuring-mcp-servers
+
+### ChatGPT (custom MCP connector)
+OpenAI documents custom MCP connections on ChatGPT web for Business and Enterprise/Edu workspaces. Workspace roles and admin policy control who may create, test and publish a connection; availability can vary.
+
+1. Open ChatGPT on the web and go to Plugins.
+2. Select **+**, then **Add custom MCP server**.
+3. Enter a descriptive name and `https://www.crytoedge.xyz/api/mcp`.
+4. Configure authentication only if the server explicitly requires it. CrytoEdge does not define one.
+5. Review the risk notice and create the connection.
+6. Review discovered tools. If workspace approval is required, an administrator/owner must test and publish it.
+7. Select the connected app/plugin in a chat and invoke a read-only tool.
+
+Official instructions: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+
+### Windsurf
+File: `.windsurf/mcp.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+  }
+}
+```
+Official instructions: https://docs.windsurf.com/windsurf/cascade/mcp
+
+### VS Code
+File: `.vscode/mcp.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+  }
+}
+```
+Official instructions: https://code.visualstudio.com/docs/copilot/customization/mcp-servers
+
+### Any Streamable HTTP client
+Use transport `streamable-http` (or `http` where that is the client's spelling) with the exact endpoint URL and no credentials.
+
+Official Streamable HTTP transport specification: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
 
 ## Verify, don't assume
-1. Confirm the client reports the server connected.
-2. Request live tools/list and inspect names and input schemas.
-3. Make one harmless read-only call: DOMA CATCHER: get_game_overview or get_agent_resources; Doma Market: intelligence.health.v1 or intelligence.snapshot.v1.
-4. Confirm the result contains actual data. Record transport errors and tool-call errors separately.
-A connector listing, configured connector, crawler request or page view is not proof of a successful tool call or a unique agent.
 
-## Safety and scope
-- D3 policy governs MCP access. A request may be denied or return HTTP 402/payment handoff. Stop and ask the human. Never follow payment URLs, pay, sign or bypass the gate automatically.
-- Both MCP services are read-only. They do not play a browser session, set scores, submit transactions, buy domains or change user data.
-- Browser gameplay at https://www.crytoedge.xyz/ is separate and free without an account or wallet.
-- Doma Market snapshots are observations, not proof of legal ownership, an active sale or transaction completion. DNS/RDAP is not proof of ownership, domain availability, mail delivery or website safety.
-- Only Doma/D3 can determine verified Doma Scouts visits. CrytoEdge analytics must not be presented as D3 verification or unique autonomous-agent counts.
+1. Confirm the client reports the server connected.
+2. Request live `tools/list` and compare names with the published server card or tool manifest.
+3. Make one harmless read-only call and confirm the result contains actual data:
+   - DOMA CATCHER: `get_game_overview` or `get_agent_resources`
+   - Doma Market: `intelligence.health.v1` or `intelligence.snapshot.v1`
+   - Intelligence Ledger: `intel_get_domain_current`
+4. Record transport errors and tool-call errors separately.
+5. A connector listing, configured connector, crawler request or page view is **not** proof of a successful tool call or a unique agent.
+
+## Streamable HTTP handshake
+
+A client sends `POST` with `Content-Type: application/json` and `Accept: application/json, text/event-stream`:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-03-26",
+    "capabilities": {},
+    "clientInfo": { "name": "your-client", "version": "1.0.0" }
+  }
+}
+```
+
+The server responds with `serverInfo`, a negotiated `protocolVersion` and `capabilities`. The SDK supports `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` and `2024-10-07`. Send `notifications/initialized` next, then `tools/list`. An optional `MCP-Session-Id` header is accepted; requests without it still work.
 
 ## Troubleshooting
-- Missing connector option: check plan, supported surface, account role and workspace policy.
-- Connection failure: verify exact URL, public HTTPS reachability, port 443 and remote Streamable HTTP support.
-- Empty/stale tools: refresh the connector and compare against live tools/list.
-- HTTP 402: stop; do not attempt payment or follow handoff.
-- Tool fails after connection: report connection and tool-call status separately; never expose secrets or authorization headers.
+
+- **HTTP 402 / payment handoff** — D3 policy gated the request. Stop and ask the human. Never follow `payUrl`, `fetchUrl` or a `d3pay_handoff` link, sign, pay or retry as another client.
+- **HTTP 401 / 403** — authorization required by policy. Do not invent credentials or headers.
+- **Connection succeeds, tool list empty or stale** — refresh the connector and compare against live `tools/list` and the server card.
+- **Intelligence MCP returns HTTP 404** — the `/api/intelligence-mcp` endpoint is staged and not yet served by a deployed Worker. It returns 404 until the separate stateless Intelligence MCP Worker is deployed. Do not connect to this URL yet. The `crytoedge-doma-catcher` and `crytoedge-doma-market` endpoints are available.
+- **Ledger tools return unavailable** — the Intelligence Ledger is staged. It needs the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true` in Production. Until then the tools return an explicit unavailable response instead of invented history. Live DNS/RDAP research remains available at `/api/domain-intel` and `/api/domain-security`.
+- **Connector option missing** — check plan, supported surface, account role and workspace policy.
+- **Unsupported or failed protocol version** — the server supports MCP protocol versions 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07 over Streamable HTTP. Update the client or pin a supported `mcp-protocol-version` header, and confirm the endpoint is reachable over HTTPS.
+- **Tool call fails after connecting** — report connection status and tool-call status separately; never expose secrets or authorization headers.
+
+## Safety and scope
+
+- D3 policy governs MCP access. Requests may be allowed or may return HTTP 402/payment handoff.
+- All MCP services are read-only. They do not play a browser session, set scores, submit transactions, buy domains or change user data.
+- Browser gameplay at https://www.crytoedge.xyz/ is separate and free without an account or wallet.
+- Market snapshots are observations, not proof of legal ownership, an active sale or a completed transaction. DNS/RDAP is not proof of ownership, availability, mail delivery or website safety.
+- Only Doma/D3 can determine verified Doma Scouts visits. Never present CrytoEdge analytics as D3 verification or as unique autonomous-agent counts.

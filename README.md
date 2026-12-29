@@ -95,6 +95,7 @@ The production site is served by the Cloudflare Worker `domacatcher-preview` (hi
 - Production MCP inventory: [mcp-tools.json](https://www.crytoedge.xyz/mcp-tools.json) — 18 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
 - Agent activity definitions: [agent-activity.json](https://www.crytoedge.xyz/agent-activity.json).
 - Agent activity dashboard: [Agent Hub](https://www.crytoedge.xyz/agents.html#activity).
+- Agent analytics dashboard: [agent-analytics.html](https://www.crytoedge.xyz/agent-analytics.html) — real 24-hour, 7-day and 30-day windows with agent sessions, unique agents, MCP calls, usage by all nine Intelligence tools, daily activity, capability usage, reliability/unavailable notices and recent events. It renders only values returned by the read-only Agent Activity Feed and never estimates missing data.
 - Knowledge Vault: [knowledge.html](https://www.crytoedge.xyz/knowledge.html), including field guides for identity continuity, MCP tool discovery and domain evidence.
 - Domain Intelligence source mirror: [docs/cloudflare/domain-intelligence-source](docs/cloudflare/domain-intelligence-source/README.md). It documents the current bundled runtime logic; mirror edits alone do not deploy Worker code.
 
@@ -123,3 +124,9 @@ The Market Pulse Worker maintains a bounded `history:index` key in the existing 
 ### Production Market Pulse Worker v14
 
 On 29 December 2026 the existing `crytoedge-market-pulse` Worker was updated to v14 with indexed KV history reads. The existing `PULSE_HISTORY` binding, 00:15 UTC cron and all Worker routes were preserved; no D1 binding or Ledger public route was added. See [the Cloudflare deployment notes](docs/cloudflare/README.md). Manual redeploy: `node scripts/deploy-market-pulse-worker.mjs` with Cloudflare account credentials in the environment.
+
+### Intelligence MCP analytics loop (staged)
+
+The nine Intelligence MCP tools emit `mcp_tool_called` events through the **same** Doma/D3 MCP analytics contract already used by `api/mcp.js`: `DOMA_ANALYTICS_URL` plus `DOMA_ANALYTICS_SECRET` sent as `X-Doma-MCP-Secret`, with `{ event, source: "mcp", tool_name, distinct_id, properties }`. `distinct_id` is `HMAC-SHA256(secret, MCP-Session-Id)`; sessionless requests stay `null` and `x-doma-test-client: 1` traffic is excluded. HTTP `402`/`401`/`403` are reported as blocked and are never bypassed or counted as accepted.
+
+Retrieval uses the existing read-only Agent Activity Feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`). Honest boundaries: per-call latency and failure reasons are **not available** in that feed, and Doma/D3 verified visits are **not available** — both are shown as unavailable rather than invented. Tests: `node scripts/agent-analytics-integration-test.mjs` (real HTTP MCP server -> real ingestion contract -> real retrieval) and `node scripts/intelligence-analytics-test.mjs` (emitter contract).

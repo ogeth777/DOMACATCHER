@@ -50,6 +50,76 @@
       "skill_md": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md"
     },
     {
+      "type": "skill",
+      "id": "domain-research-report",
+      "name": "CrytoEdge Domain Research Report Agent Skill",
+      "description": "Assemble a cited, source-separated domain research report from DNS/RDAP evidence, cross-source verification, change history and Evidence receipts.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-verification",
+      "name": "CrytoEdge Domain Verification Agent Skill",
+      "description": "Cross-check normalized DNS, RDAP, DNSSEC (reported separately) and optional Doma observations with explicit classifications and provenance.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-verification/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "evidence-retrieval",
+      "name": "CrytoEdge Evidence Retrieval Agent Skill",
+      "description": "Retrieve stored historical observations and Evidence receipts for a domain, citing only observations that actually exist.",
+      "skill_md": "https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-history",
+      "name": "CrytoEdge Domain History Agent Skill",
+      "description": "Read stored domain history and change events with explicit coverage, missing dates and evidence provenance.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-history/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "intelligence-mcp",
+      "name": "CrytoEdge Intelligence MCP Agent Skill",
+      "description": "Use the nine read-only Intelligence MCP tools for current snapshots, change detection, history, verification, evidence and market metrics.",
+      "skill_md": "https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "intelligence-ledger",
+      "name": "CrytoEdge Intelligence Ledger Agent Skill",
+      "description": "Staged stored history and Evidence on INTEL_DB behind ENABLE_INTELLIGENCE_LEDGER; read-only and explicitly unavailable until enabled.",
+      "skill_md": "https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "domain-research",
+      "name": "CrytoEdge Domain Research Agent Skill",
+      "description": "Research a domain's public DNS/RDAP evidence with live lookups, source separation and explicit unknowns.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-research/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "vet-tokenized-domain",
+      "name": "CrytoEdge Vet a Tokenized Domain Agent Skill",
+      "description": "Vet a tokenized domain by separating on-chain token records from public DNS/RDAP evidence and stating what each source does not prove.",
+      "skill_md": "https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "weekly-doma-changes",
+      "name": "CrytoEdge Weekly Doma Changes Agent Skill",
+      "description": "Review weekly Doma market changes from captured snapshots and reports with explicit coverage and missing dates.",
+      "skill_md": "https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md"
+    },
+    {
+      "type": "skill",
+      "id": "check-dns-drift",
+      "name": "CrytoEdge Check DNS Drift Agent Skill",
+      "description": "Check DNS drift by comparing current DNS observations against a stored baseline and reporting only observed changes.",
+      "skill_md": "https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md"
+    },
+    {
       "type": "guide",
       "id": "connect-ai-agents",
       "name": "Connect CrytoEdge to ChatGPT, Claude and MCP clients",

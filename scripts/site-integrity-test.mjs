@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+const { INTELLIGENCE_TOOL_NAMES } = await import('../api/intelligence-mcp.js');
+
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 
@@ -34,9 +36,18 @@ assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).len
 const agent = await json('../agent.json');
 const agentWorkflows = await json('../agent-workflows.json');
 assert.equal(agentWorkflows.schemaVersion, '1.0.0', 'Agent workflow catalog schema must be versioned');
-assert.equal(agentWorkflows.recipes.length, 5, 'Agent workflow catalog must provide five task recipes');
+assert.equal(agentWorkflows.recipes.length, 10, 'Agent workflow catalog must provide ten task recipes');
 assert.equal(new Set(agentWorkflows.recipes.map(recipe => recipe.id)).size, agentWorkflows.recipes.length, 'Agent workflow recipe IDs must be unique');
 assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === 'cross-visit-domain-monitoring' && recipe.steps.some(step => step.tool === 'monitor_domain_changes')), 'Workflow catalog must document caller-retained domain monitoring');
+assert.ok(agentWorkflows.services.some(service => service.id === 'crytoedge-intelligence' && service.endpoint.endsWith('/api/intelligence-mcp')), 'Workflow catalog must document the Intelligence MCP service');
+for (const recipeId of ['dns-rdap-comparison', 'tokenized-domain-verification', 'historical-evidence-retrieval', 'market-change-investigation', 'cited-research-report']) {
+  assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === recipeId), 'Workflow catalog must document the ' + recipeId + ' recipe');
+}
+for (const recipe of agentWorkflows.recipes) {
+  assert.ok(recipe.steps.length > 0, recipe.id + ' must define steps');
+  assert.ok(recipe.output && recipe.output.length > 0, recipe.id + ' must define expected output');
+  for (const step of recipe.steps) assert.equal(typeof step.tool, 'string', recipe.id + ' step must name a tool');
+}
 assert.ok(agentWorkflows.globalGuardrails.some(rule => rule.includes('HTTP 402')), 'Workflow catalog must preserve the D3 payment-gate stop rule');
 const marketMcpTools = await json('../docs/cloudflare/doma-market-mcp-tools.json');
 assert.equal(marketMcpTools.version, '1.1.0', 'Doma Market MCP tool manifest must match deployed version');
@@ -160,13 +171,28 @@ for (const toolName of repositorySourceTools) {
 }
 assert.ok(skill.includes('Production GET descriptor reports version 1.6.0 and 18 advertised read-only tools') && llms.includes('Production v1.6.0 exposes 18 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
 
+// Every recipe step must reference a real published tool across all three services.
+// "browser" is a documented non-MCP action (window.DOMACatcherAgent), not a tool.
+const knownRecipeTools = new Set([
+  ...productionMcpTools,
+  ...INTELLIGENCE_TOOL_NAMES,
+  ...marketMcpTools.tools.map((tool) => tool.name),
+  'browser'
+]);
+for (const recipe of agentWorkflows.recipes) {
+  for (const step of recipe.steps) {
+    assert.ok(knownRecipeTools.has(step.tool), recipe.id + ' references unknown tool ' + step.tool);
+  }
+}
+
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 7, 'AgentRoot must include all six agent resources plus the AI connection guide');
+assert.equal(agentRoot.records.length, 17, 'AgentRoot must include every published agent resource plus the AI connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'connect-ai-agents' && record.url.endsWith('/docs/connect-ai-agents.md')), 'AgentRoot must discover the ChatGPT, Claude and MCP connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-intelligence' && record.skill_md.endsWith('/skills/domain-intelligence/SKILL.md')), 'AgentRoot must discover the Domain Intelligence Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market-mcp' && record.endpoint.endsWith('/api/market-mcp')), 'AgentRoot must discover the separate Doma Market MCP');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market' && record.skill_md.endsWith('/market-skill.md')), 'AgentRoot must discover the Doma Market Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-security-audit' && record.skill_md.endsWith('/skills/domain-security-audit/SKILL.md')), 'AgentRoot must discover the Domain Security Audit Skill');
+assert.ok(agentRoot.records.some(record => record.id === 'domain-research-report' && record.skill_md.endsWith('/skills/domain-research-report/SKILL.md')), 'AgentRoot must discover the Domain Research Report Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-intelligence' && entry.url.endsWith('/skills/domain-intelligence/SKILL.md')), 'AI Catalog must discover the Domain Intelligence Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:skill:domain-security-audit' && entry.url.endsWith('/skills/domain-security-audit/SKILL.md')), 'AI Catalog must discover the Domain Security Audit Skill');
 assert.ok(aiCatalog.entries.some(entry => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-market' && entry.url.endsWith('/market-server-card.json')), 'AI Catalog must discover the separate Doma Market MCP');
@@ -180,9 +206,28 @@ for (const file of ['domain-intelligence.html','domain-security.html','domain-wa
 }
 assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
 assert.ok(!sitemap.includes('market-charts.html'));
-for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
+for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json','/market.html']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
+
+// Agent Analytics dashboard must consume the real feed and never fabricate values.
+const agentAnalyticsPage = await read('../agent-analytics.html');
+const agentAnalyticsScript = await read('../agent-analytics.js');
+assert.ok(agentAnalyticsPage.includes('<title>Agent Analytics | CrytoEdge</title>'), 'Agent Analytics page must have a descriptive title');
+assert.ok(agentAnalyticsPage.includes('src="/agent-analytics.js"'), 'Agent Analytics page must load its dedicated script');
+assert.ok(agentAnalyticsScript.includes('domacatcher-agent-feed.aleksandrovich-nft.workers.dev'), 'Agent Analytics must use the real read-only feed');
+assert.ok(agentAnalyticsScript.includes('/overview') && agentAnalyticsScript.includes('/daily') && agentAnalyticsScript.includes('/tools') && agentAnalyticsScript.includes('/activity'), 'Agent Analytics must consume the supported feed endpoints');
+for (const windowId of ['24h', '7d', '30d']) assert.ok(agentAnalyticsPage.includes('data-window="' + windowId + '"'), 'Agent Analytics must provide the ' + windowId + ' filter');
+assert.ok(agentAnalyticsPage.includes('id="metric-sessions"') && agentAnalyticsPage.includes('id="metric-unique-agents"') && agentAnalyticsPage.includes('id="metric-mcp-calls"'), 'Agent Analytics must expose sessions, unique agents and MCP calls');
+assert.ok(agentAnalyticsPage.includes('id="tool-bars"') && agentAnalyticsPage.includes('id="daily-chart"') && agentAnalyticsPage.includes('id="reliability"'), 'Agent Analytics must expose tool usage, daily activity and reliability sections');
+for (const toolName of ['intel_get_domain_current','intel_get_domain_history','intel_get_domain_changes','intel_verify_domain','intel_get_evidence','intel_research_domain','intel_get_market_current','intel_get_market_history','intel_get_market_changes']) assert.ok(agentAnalyticsScript.includes(toolName), 'Agent Analytics must render usage for ' + toolName);
+assert.ok(agentAnalyticsScript.includes('Only Doma/D3 can determine verified visits'), 'Agent Analytics must never claim D3 verified visits');
+assert.ok(!agentAnalyticsScript.includes('innerHTML'), 'Agent Analytics must not inject API responses as HTML');
+assert.ok(!agentAnalyticsPage.includes('href="/theme.css"') && !agentAnalyticsPage.includes('src="/theme.js"'), 'Agent Analytics must not reference missing theme assets');
+assert.ok(agentHub.includes('href="/agent-analytics.html"'), 'Agent Hub must link the Agent Analytics dashboard');
+assert.ok(agentSitemap.includes('https://www.crytoedge.xyz/agent-analytics.html'), 'Agent sitemap must discover the Agent Analytics dashboard');
+assert.ok(sitemap.includes('https://www.crytoedge.xyz/agent-analytics.html'), 'Public sitemap must include the Agent Analytics dashboard');
+console.log('Agent Analytics dashboard integrity checks passed.');
 
 assert.ok(index.includes('id="bestScoreHud"') && index.includes('id="bestScoreValue"'), 'Personal best must appear in HUD and start screen');
 assert.ok(index.includes('id="dailyStreakValue"'), 'Daily streak must appear on start screen');

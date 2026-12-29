@@ -16,7 +16,7 @@ Produce a source-separated, evidence-led review of a domain. Do not treat Doma r
 4. Query Doma's read-only market service for the matching domain using domains.search.v1. Record the exact returned fields, source and timestamp. Do not infer ownership or market history from a search result.
 5. Compare only claims that can be meaningfully cross-checked: tokenized domain name vs DNS hostname; current nameserver/delegation evidence vs Doma-supplied nameserver/registration fields if present; registry registration state vs Doma metadata if present.
 6. Report one of match, mismatch or unknown for each comparison. Use unknown whenever either source omits the required field, the source fails, or the fields are not semantically comparable.
-7. Cite the source URL, observed timestamp and exact field/value for each conclusion. Preserve failed-source details; never treat a timeout as an absent record.
+7. Cite the source URL, observed timestamp and exact field/value for each conclusion. Preserve failed-source details; never treat a timeout as an absent record. Never fabricate, estimate or interpolate a value that a source did not return — record it as unavailable with the reason.
 
 ## Future server-side history — not yet available
 The CrytoEdge Intelligence Ledger is staged but its public routes are disabled pending D3 policy review. Do not call its reserved routes, store domains, or promise server-side history. Use the existing caller-managed monitor_domain_changes baseline instead. When a future release enables shared storage, explicitly disclose that saved hostnames/evidence will be public to other users and obtain consent first.

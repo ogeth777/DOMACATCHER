@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ogeth777/crytoedge-intelligence",
+  "title": "CrytoEdge Intelligence",
+  "description": "Nine read-only DNS, RDAP, DNSSEC and Doma market intelligence tools. Ledger staged.",
+  "repository": {
+    "url": "https://github.com/ogeth777/DOMACATCHER",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.crytoedge.xyz/api/intelligence-mcp"
+    }
+  ],
+  "websiteUrl": "https://www.crytoedge.xyz/intelligence.html",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ogeth777/DOMACATCHER/main/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ]
+}

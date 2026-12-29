@@ -68,8 +68,85 @@ function stableJson(value) {
   return JSON.stringify(canonical(value));
 }
 
+function compareText(a, b) {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+export function normalizeDnsName(value, { allowRoot = false } = {}) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (raw === ".") return allowRoot ? "." : null;
+  if (/[\s/@?#\\:]/.test(raw) || raw.includes("..") || raw.startsWith(".")) return null;
+  const withoutTrailingDot = raw.replace(/\.$/, "");
+  if (!withoutTrailingDot || withoutTrailingDot.length > 253) return null;
+  let ascii;
+  try {
+    ascii = new URL("https://" + withoutTrailingDot).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!ascii || ascii.length > 253 || !/^[a-z0-9.-]+$/.test(ascii)) return null;
+  const labels = ascii.split(".");
+  if (labels.some((label) => !label || label.length > 63 || label.startsWith("-") || label.endsWith("-"))) {
+    return null;
+  }
+  return ascii;
+}
+
+export function normalizeMxData(value) {
+  const trimmed = String(value ?? "").trim();
+  const match = trimmed.match(/^(\d+)\s+(\S+)$/);
+  if (!match) return trimmed;
+  const priority = Number.parseInt(match[1], 10);
+  const exchange = normalizeDnsName(match[2], { allowRoot: true });
+  if (!Number.isFinite(priority) || priority < 0 || priority > 65535 || !exchange) {
+    return trimmed;
+  }
+  return `${priority} ${exchange}`;
+}
+
+const STRICT_ISO_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/;
+
+export function validateIsoTimestamp(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const trimmed = value.trim();
+  const match = STRICT_ISO_PATTERN.exec(trimmed);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+    return null;
+  }
+  // Verify the calendar date does not roll over (e.g. 2026-02-30 -> 2026-03-02).
+  const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  if (match[9]) {
+    const offH = Number(match[10]);
+    const offM = Number(match[11]);
+    if (offH > 23 || offM > 59) return null;
+  }
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toISOString();
+}
+
 function sortedStrings(values) {
-  return (Array.isArray(values) ? values : []).map(String).sort();
+  return (Array.isArray(values) ? values : []).map(String).sort(compareText);
+}
+
+function sortedNormalizedNames(values) {
+  return [...new Set((Array.isArray(values) ? values : []).map(normalizeDnsName).filter(Boolean))].sort(compareText);
 }
 
 export function buildDomainFacets(snapshot, securityAudit) {
@@ -82,14 +159,40 @@ export function buildDomainFacets(snapshot, securityAudit) {
       source: "dns",
       facet: "dns:" + type,
       payload: {
-        queryName: String(set.queryName || snapshot.domain || ""),
+        queryName: normalizeDnsName(set.queryName || snapshot.domain || "") ?? String(set.queryName || snapshot.domain || "").trim(),
         type,
         statusCode: Number.isInteger(set.statusCode) ? set.statusCode : null,
         status: String(set.status || "UNKNOWN"),
         dnssecValidated: typeof set.dnssecValidated === "boolean" ? set.dnssecValidated : null,
         records: (Array.isArray(set.records) ? set.records : [])
-          .map((record) => ({ name: String(record.name || ""), data: String(record.data || "") }))
-          .sort((a, b) => (a.name + a.data).localeCompare(b.name + b.data))
+          .map((record) => {
+            const rawData = String(record.data || "").trim();
+            const rawName = String(record.name || "").trim();
+            const normalizedName = normalizeDnsName(rawName);
+            let data = rawData;
+            let normalizationFailed = normalizedName === null && rawName.length > 0;
+            if (type === "MX") {
+              const mx = normalizeMxData(rawData);
+              data = mx;
+              const mxMatch = rawData.match(/^(\d+)\s+(\S+)$/);
+              if (!mxMatch || normalizeDnsName(mxMatch[2], { allowRoot: true }) === null) {
+                normalizationFailed = true;
+              }
+            } else if (type === "NS" || type === "CNAME") {
+              const normTarget = normalizeDnsName(rawData);
+              if (normTarget === null) {
+                normalizationFailed = true;
+              } else {
+                data = normTarget;
+              }
+            }
+            return {
+              name: normalizedName ?? rawName,
+              data,
+              ...(normalizationFailed ? { rawData, normalizationFailed: true } : {})
+            };
+          })
+          .sort((a, b) => compareText(a.name, b.name) || compareText(a.data, b.data))
       }
     });
   }
@@ -97,12 +200,12 @@ export function buildDomainFacets(snapshot, securityAudit) {
   const rdap = snapshot?.rdap;
   if (rdap && typeof rdap === "object") {
     const rdapFields = {
-      "rdap:registration": { found: typeof rdap.found === "boolean" ? rdap.found : null, registeredName: rdap.registeredName || null },
-      "rdap:statuses": sortedStrings(rdap.statuses),
+      "rdap:registration": { found: typeof rdap.found === "boolean" ? rdap.found : null, registeredName: rdap.registeredName ? normalizeDnsName(rdap.registeredName) : null },
+      "rdap:statuses": [...new Set((Array.isArray(rdap.statuses) ? rdap.statuses : []).map((s) => String(s || "").trim().toLowerCase()).filter(Boolean))].sort(compareText),
       "rdap:events": (Array.isArray(rdap.events) ? rdap.events : [])
-        .map((event) => ({ action: String(event.action || ""), date: event.date || null }))
-        .sort((a, b) => (a.action + String(a.date)).localeCompare(b.action + String(b.date))),
-      "rdap:nameservers": sortedStrings(rdap.nameservers),
+        .map((event) => ({ action: String(event.action || "").trim().toLowerCase(), date: validateIsoTimestamp(event.date) || event.date || null }))
+        .sort((a, b) => compareText(a.action, b.action) || compareText(String(a.date), String(b.date))),
+      "rdap:nameservers": sortedNormalizedNames(rdap.nameservers),
       "rdap:dnssec": typeof rdap.dnssec === "boolean" ? rdap.dnssec : null
     };
     for (const [facet, payload] of Object.entries(rdapFields)) facets.push({ source: "rdap", facet, payload });
@@ -117,7 +220,7 @@ export function buildDomainFacets(snapshot, securityAudit) {
         detail: String(item.detail || ""),
         evidence: sortedStrings(item.evidence)
       }))
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .sort((a, b) => compareText(a.id, b.id));
     facets.push({ source: "dns_security", facet: "dns_security:findings", payload: findings });
     facets.push({
       source: "dns_security",
@@ -179,7 +282,12 @@ function encodeCursor(value) {
 function decodeCursor(value) {
   try {
     const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-    return atob(base64);
+    const decoded = atob(base64);
+    const split = decoded.indexOf("|");
+    if (split <= 0 || split >= decoded.length - 1) throw new Error("malformed");
+    const ts = decoded.slice(0, split);
+    if (!Number.isFinite(Date.parse(ts))) throw new Error("invalid_timestamp");
+    return decoded;
   } catch { throw new TypeError("Invalid pagination cursor."); }
 }
 
@@ -224,13 +332,16 @@ async function collectDomain(domain) {
   const failedSources = [];
   if (snapshotResult.status === "rejected") failedSources.push({ source: "dns_rdap", error: String(snapshotResult.reason?.message || "upstream_unavailable").slice(0, 240) });
   if (securityResult.status === "rejected") failedSources.push({ source: "dns_security", error: String(securityResult.reason?.message || "upstream_unavailable").slice(0, 240) });
+  const observedAt = validateIsoTimestamp(snapshot?.queriedAt)
+    || validateIsoTimestamp(securityAudit?.checkedAt)
+    || nowIso();
   return {
     domain,
     snapshot,
     securityAudit,
     failedSources,
     status: snapshot && securityAudit ? "ok" : snapshot || securityAudit ? "partial" : "unavailable",
-    observedAt: snapshot?.queriedAt || securityAudit?.checkedAt || nowIso()
+    observedAt
   };
 }
 
@@ -274,7 +385,7 @@ async function markUnavailable(db, entityId, source, at) {
     entityId, source, at);
 }
 
-async function persistResearch(db, result, tracked = false) {
+export async function persistResearch(db, result, tracked = false) {
   const at = result.observedAt || nowIso();
   const entity = await ensureEntity(db, result.domain, at);
   const evidence = [];
@@ -291,15 +402,20 @@ async function persistResearch(db, result, tracked = false) {
     for (const facet of securityFacets) facet.sourceUpdatedAt = null;
     facets.push(...securityFacets);
   }
+  const dnsAvailable = Boolean(result.snapshot?.dns && Array.isArray(result.snapshot.dns.recordSets));
+  const rdapAvailable = Boolean(result.snapshot?.rdap && typeof result.snapshot.rdap === "object");
+  const securityAvailable = Boolean(result.securityAudit && Array.isArray(result.securityAudit.findings) && result.securityAudit.summary);
   const sourceExpected = ["dns", "rdap", "dns_security"];
   for (const facet of facets) {
     const item = await saveObservation(db, entity.id, facet, at);
     evidence.push(item);
   }
   for (const source of sourceExpected) {
-    const available = source === "dns" || source === "rdap"
-      ? Boolean(result.snapshot)
-      : Boolean(result.securityAudit);
+    const available = source === "dns"
+      ? dnsAvailable
+      : source === "rdap"
+        ? rdapAvailable
+        : securityAvailable;
     if (!available) await markUnavailable(db, entity.id, source, at);
   }
   const snapshotId = "snap_" + crypto.randomUUID().replace(/-/g, "");
@@ -309,9 +425,9 @@ async function persistResearch(db, result, tracked = false) {
   const status = result.status;
   const coverage = {
     sources: {
-      dns: Boolean(result.snapshot?.dns),
-      rdap: Boolean(result.snapshot?.rdap),
-      dns_security: Boolean(result.securityAudit)
+      dns: dnsAvailable,
+      rdap: rdapAvailable,
+      dns_security: securityAvailable
     },
     failed_sources: result.failedSources
   };
@@ -447,7 +563,9 @@ async function research(request, env, url) {
     },
     freshness: {
       observed_at: result.observedAt,
-      age_seconds: Math.max(0, Math.floor((Date.now() - Date.parse(result.observedAt)) / 1000)),
+      age_seconds: Number.isFinite(Date.parse(result.observedAt))
+        ? Math.max(0, Math.floor((Date.now() - Date.parse(result.observedAt)) / 1000))
+        : null,
       stale: false
     },
     storage_disclosure: store
@@ -672,22 +790,40 @@ async function cleanup(db) {
   await run(db, "DELETE FROM intel_daily_limits WHERE day<date('now','-90 day')");
 }
 
-export async function recordMarketMetrics(env, snapshot) {
-  if (!env.INTEL_DB || !snapshot?.domains || !snapshot?.tokens || !snapshot?.listings) return;
-  const at = snapshot.capturedAt || nowIso();
-  const entityId = "market_" + (await sha256("crytoedge:doma-market:aggregate")).slice(0, 32);
+export async function recordMarketMetrics(env, snapshot, options = {}) {
+  if (!env.INTEL_DB || !snapshot?.domains || !snapshot?.tokens || !snapshot?.listings) {
+    return { status: "skipped", reason: "missing_db_or_snapshot" };
+  }
+  const rawNetwork = String(options.network ?? snapshot.network ?? "").trim().toLowerCase();
+  if (rawNetwork !== "mainnet" && rawNetwork !== "testnet") {
+    return { status: "rejected", reason: "unknown_network", network: rawNetwork || null };
+  }
+  const network = rawNetwork;
+  const at = validateIsoTimestamp(snapshot.capturedAt) || nowIso();
+  const sourceUpdatedAt = validateIsoTimestamp(snapshot.sourceUpdatedAt) || null;
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entityId = "market_" + (await sha256(`crytoedge:doma-market:${network}:aggregate`)).slice(0, 32);
   await run(env.INTEL_DB,
-    "INSERT INTO intel_entities(id,kind,canonical_key,display_name,first_seen_at,last_seen_at) VALUES(?,'market_metric','market:doma:aggregate','Doma aggregate market metrics',?,?) ON CONFLICT(canonical_key) DO UPDATE SET last_seen_at=excluded.last_seen_at,updated_at=CURRENT_TIMESTAMP",
-    entityId, at, at);
-  const entity = await first(env.INTEL_DB, "SELECT id FROM intel_entities WHERE canonical_key='market:doma:aggregate'");
+    "INSERT INTO intel_entities(id,kind,canonical_key,display_name,first_seen_at,last_seen_at) VALUES(?,'market_metric',?,?,?,?) ON CONFLICT(canonical_key) DO UPDATE SET last_seen_at=excluded.last_seen_at,updated_at=CURRENT_TIMESTAMP",
+    entityId, canonicalKey, `Doma ${network} aggregate market metrics`, at, at);
+  const entity = await first(env.INTEL_DB, "SELECT id FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  let recorded = 0;
   for (const [metric, value] of [
     ["domains_total", snapshot.domains.totalCount],
     ["fractional_tokens_total", snapshot.tokens.totalCount],
     ["active_listings_total", snapshot.listings.totalCount]
   ]) {
-    const facet = { source: "doma_market", facet: "market:" + metric, sourceUpdatedAt: snapshot.sourceUpdatedAt || null, payload: { value: Number(value) } };
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) continue;
+    const facet = {
+      source: "doma_market",
+      facet: `market:${network}:${metric}`,
+      sourceUpdatedAt,
+      payload: { network, value }
+    };
     await saveObservation(env.INTEL_DB, entity.id, facet, at);
+    recorded++;
   }
+  return { status: recorded > 0 ? "ok" : "rejected", network, recorded };
 }
 
 export async function runScheduledDomains(env) {
@@ -700,6 +836,137 @@ export async function runScheduledDomains(env) {
     console.error("Intelligence Ledger scheduled collection failed", String(error?.message || error));
     return { status: "failed", error: String(error?.message || error).slice(0, 240) };
   }
+}
+
+async function marketCurrent(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at,last_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({
+      status: "no_baseline",
+      network,
+      metrics: {},
+      evidence: [],
+      coverage: { history_starts: null, last_seen_at: null }
+    });
+  }
+  const rows = await all(db,
+    "SELECT s.facet,s.last_checked_at,s.last_success_at,o.id AS observation_id,o.observed_at,o.source_updated_at,o.content_hash,o.payload_json FROM intel_current_state s JOIN intel_observations o ON o.id=s.observation_id WHERE s.entity_id=? AND s.source='doma_market' ORDER BY s.facet",
+    entity.id);
+  const metrics = {};
+  const evidence = [];
+  for (const row of rows) {
+    const payload = JSON.parse(row.payload_json || "{}");
+    const metricName = row.facet.replace(`market:${network}:`, "");
+    metrics[metricName] = {
+      value: payload.value ?? null,
+      observed_at: row.observed_at,
+      source_updated_at: row.source_updated_at,
+      evidence_id: row.observation_id,
+      content_hash: row.content_hash
+    };
+    evidence.push({ id: row.observation_id, facet: row.facet, observed_at: row.observed_at });
+  }
+  return response({
+    status: "ok",
+    network,
+    metrics,
+    evidence,
+    coverage: { history_starts: entity.first_seen_at, last_seen_at: entity.last_seen_at }
+  });
+}
+
+async function marketHistory(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({ status: "no_baseline", network, observations: [], next_cursor: null, coverage: { history_starts: null } });
+  }
+  const limit = parseLimit(url.searchParams.get("limit"));
+  const cursor = url.searchParams.get("cursor");
+  let rows;
+  if (cursor) {
+    const decoded = decodeCursor(cursor);
+    const split = decoded.indexOf("|");
+    if (split < 0) throw new TypeError("Invalid pagination cursor.");
+    rows = await all(db,
+      "SELECT id,facet,observed_at,source_updated_at,content_hash,payload_json FROM intel_observations WHERE entity_id=? AND source='doma_market' AND (observed_at<? OR (observed_at=? AND id<?)) ORDER BY observed_at DESC,id DESC LIMIT ?",
+      entity.id, decoded.slice(0, split), decoded.slice(0, split), decoded.slice(split + 1), limit + 1);
+  } else {
+    rows = await all(db,
+      "SELECT id,facet,observed_at,source_updated_at,content_hash,payload_json FROM intel_observations WHERE entity_id=? AND source='doma_market' ORDER BY observed_at DESC,id DESC LIMIT ?",
+      entity.id, limit + 1);
+  }
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit).map((row) => ({
+    evidence_id: row.id,
+    facet: row.facet,
+    metric: row.facet.replace(`market:${network}:`, ""),
+    observed_at: row.observed_at,
+    source_updated_at: row.source_updated_at,
+    content_hash: row.content_hash,
+    value: JSON.parse(row.payload_json || "{}").value ?? null
+  }));
+  return response({
+    status: "ok",
+    network,
+    observations: page,
+    next_cursor: hasMore && page.length ? encodeCursor(page.at(-1).observed_at + "|" + page.at(-1).evidence_id) : null,
+    coverage: { history_starts: entity.first_seen_at }
+  });
+}
+
+async function marketChanges(url, db) {
+  const network = String(url.searchParams.get("network") || "").trim().toLowerCase();
+  if (network !== "mainnet" && network !== "testnet") {
+    return errorResponse("invalid_network", "Provide network=mainnet or network=testnet.");
+  }
+  const canonicalKey = `market:doma:${network}:aggregate`;
+  const entity = await first(db, "SELECT id,first_seen_at FROM intel_entities WHERE canonical_key=?", canonicalKey);
+  if (!entity) {
+    return response({ status: "no_baseline", network, events: [], next_cursor: null, coverage: { history_starts: null } });
+  }
+  const limit = parseLimit(url.searchParams.get("limit"));
+  const cursor = url.searchParams.get("cursor");
+  let rows;
+  if (cursor) {
+    const decoded = decodeCursor(cursor);
+    const split = decoded.indexOf("|");
+    if (split < 0) throw new TypeError("Invalid pagination cursor.");
+    rows = await all(db,
+      "SELECT event_id,facet,event_type,previous_observation_id,current_observation_id,detected_at,rule_version,details_json FROM intel_change_events WHERE entity_id=? AND (detected_at<? OR (detected_at=? AND event_id<?)) ORDER BY detected_at DESC,event_id DESC LIMIT ?",
+      entity.id, decoded.slice(0, split), decoded.slice(0, split), decoded.slice(split + 1), limit + 1);
+  } else {
+    rows = await all(db,
+      "SELECT event_id,facet,event_type,previous_observation_id,current_observation_id,detected_at,rule_version,details_json FROM intel_change_events WHERE entity_id=? ORDER BY detected_at DESC,event_id DESC LIMIT ?",
+      entity.id, limit + 1);
+  }
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit).map((row) => ({
+    event_id: row.event_id,
+    facet: row.facet,
+    event_type: row.event_type,
+    previous_evidence_id: row.previous_observation_id,
+    current_evidence_id: row.current_observation_id,
+    detected_at: row.detected_at,
+    rule_version: row.rule_version,
+    details: JSON.parse(row.details_json || "{}")
+  }));
+  return response({
+    status: "ok",
+    network,
+    events: page,
+    next_cursor: hasMore && page.length ? encodeCursor(page.at(-1).detected_at + "|" + page.at(-1).event_id) : null,
+    coverage: { history_starts: entity.first_seen_at }
+  });
 }
 
 export async function handleLedger(request, env) {
@@ -732,5 +999,14 @@ export async function handleLedger(request, env) {
   }
   if (path === "/api/domain-ledger/evidence" && request.method === "GET") return getEvidence(url, env.INTEL_DB);
   if (path === "/api/domain-ledger/coverage" && request.method === "GET") return coverage(env.INTEL_DB);
+  if (path === "/api/domain-ledger/market" && request.method === "GET") return marketCurrent(url, env.INTEL_DB);
+  if (path === "/api/domain-ledger/market/history" && request.method === "GET") {
+    try { return await marketHistory(url, env.INTEL_DB); }
+    catch (error) { return errorResponse("market_history_query_failed", String(error?.message || "Market history query failed."), 400); }
+  }
+  if (path === "/api/domain-ledger/market/changes" && request.method === "GET") {
+    try { return await marketChanges(url, env.INTEL_DB); }
+    catch (error) { return errorResponse("market_change_query_failed", String(error?.message || "Market change query failed."), 400); }
+  }
   return errorResponse("not_found", "Intelligence Ledger endpoint not found.", 404);
 }

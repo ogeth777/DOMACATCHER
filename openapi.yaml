@@ -1,0 +1,189 @@
+openapi: 3.1.0
+info:
+  title: CrytoEdge Intelligence Ledger API
+  version: 1.0.0
+  description: >
+    Public read-only-by-default domain intelligence, history, change events,
+    evidence receipt retrieval, and Intelligence MCP endpoint implemented in
+    CrytoEdge. Production Ledger routes require the INTEL_DB binding and
+    ENABLE_INTELLIGENCE_LEDGER to be enabled.
+servers:
+  - url: https://www.crytoedge.xyz
+paths:
+  /api/domain-ledger/health:
+    get:
+      summary: Ledger health and coverage summary
+      responses:
+        '200':
+          description: Ledger coverage summary
+        '503':
+          description: Ledger database binding is unavailable
+  /api/domain-ledger/coverage:
+    get:
+      summary: Ledger coverage, counts and tracked domain status
+      responses:
+        '200':
+          description: Coverage summary
+        '503':
+          description: Ledger database binding is unavailable
+  /api/domain-ledger/research:
+    post:
+      summary: Run domain research (read-only when store is false)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [domain]
+              additionalProperties: false
+              properties:
+                domain:
+                  type: string
+                  description: Public hostname only, e.g. example.com
+                store:
+                  type: boolean
+                  default: false
+                track:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Research observation payload
+        '400':
+          description: Invalid request or domain
+        '429':
+          description: Rate limit or cooldown exceeded
+        '502':
+          description: Upstream sources unavailable
+        '503':
+          description: Ledger unavailable
+  /api/domain-ledger/history:
+    get:
+      summary: Retrieve paginated historical snapshots for a domain
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Historical snapshots or no_baseline
+        '400':
+          description: Invalid domain or cursor
+        '503':
+          description: Ledger unavailable
+  /api/domain-ledger/changes:
+    get:
+      summary: Retrieve paginated change events for a domain since a snapshot or timestamp
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          schema: { type: string }
+        - name: since
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Change events or no_baseline
+        '400':
+          description: Missing or invalid since/domain/cursor
+        '404':
+          description: Unknown snapshot_id
+        '503':
+          description: Ledger unavailable
+  /api/domain-ledger/evidence:
+    get:
+      summary: Retrieve an immutable observation receipt by Evidence ID
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^obs_[a-f0-9]{40}$'
+      responses:
+        '200':
+          description: Observation receipt
+        '400':
+          description: Invalid Evidence ID
+        '404':
+          description: Evidence ID not found
+        '503':
+          description: Ledger unavailable
+  /api/domain-ledger/market:
+    get:
+      summary: Latest persisted Doma aggregate market metrics for mainnet or testnet
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+      responses:
+        '200': { description: Market metrics or no_baseline }
+        '400': { description: Invalid network }
+        '503': { description: Ledger unavailable }
+  /api/domain-ledger/market/history:
+    get:
+      summary: Paginated historical Doma aggregate market observations
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200': { description: Market observations or no_baseline }
+        '400': { description: Invalid network or cursor }
+        '503': { description: Ledger unavailable }
+  /api/domain-ledger/market/changes:
+    get:
+      summary: Paginated Doma aggregate market change events
+      parameters:
+        - name: network
+          in: query
+          required: true
+          schema: { type: string, enum: [mainnet, testnet] }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200': { description: Market change events or no_baseline }
+        '400': { description: Invalid network or cursor }
+        '503': { description: Ledger unavailable }
+  /api/intelligence-mcp:
+    post:
+      summary: Intelligence MCP Streamable HTTP JSON-RPC 2.0 endpoint (9 tools)
+      responses:
+        '200':
+          description: MCP JSON-RPC response

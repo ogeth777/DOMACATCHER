@@ -265,6 +265,26 @@
       ]
     },
     {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-research-report",
+      "displayName": "CrytoEdge Domain Research Report Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable workflow for assembling a cited, source-separated domain research report from DNS/RDAP evidence, cross-source verification, change history and Evidence receipts.",
+      "tags": [
+        "Agent-Skill",
+        "Domain-Research",
+        "DNS",
+        "RDAP",
+        "Evidence-Provenance",
+        "Citation"
+      ],
+      "representativeQueries": [
+        "Produce a cited, independently checkable report on a domain's public records.",
+        "Combine DNS evidence, verification results and Evidence receipts into one document."
+      ]
+    },
+    {
       "identifier": "urn:air:crytoedge.xyz:data:mcp-tools",
       "displayName": "DOMA CATCHER Production MCP Tool Inventory",
       "type": "application/json",
@@ -302,6 +322,194 @@
       "representativeQueries": [
         "Inspect observed MCP tool usage without conflating page views and browser actions.",
         "Review returning MCP session signals and measurement caveats."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-research",
+      "displayName": "CrytoEdge Domain Research Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-research/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable workflow for researching a domain's public DNS/RDAP evidence with live lookups, source separation and explicit unknowns.",
+      "tags": [
+        "Agent-Skill",
+        "Domain-Research",
+        "DNS",
+        "RDAP",
+        "Evidence-Provenance"
+      ],
+      "representativeQueries": [
+        "Research a domain's public DNS and RDAP evidence with live lookups.",
+        "Separate observed facts, interpretation, unknowns and limitations."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-verification",
+      "displayName": "CrytoEdge Domain Verification Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-verification/SKILL.md",
+      "version": "1.0.0",
+      "description": "Cross-check normalized DNS, RDAP, DNSSEC (reported separately) and optional Doma observations with explicit classifications and provenance.",
+      "tags": [
+        "Agent-Skill",
+        "DNS",
+        "RDAP",
+        "DNSSEC",
+        "Verification",
+        "Evidence-Provenance"
+      ],
+      "representativeQueries": [
+        "Cross-check DNS and RDAP evidence for a domain.",
+        "Verify whether independent public sources agree about a domain."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-history",
+      "displayName": "CrytoEdge Domain History Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-history/SKILL.md",
+      "version": "1.0.0",
+      "description": "Read stored domain history and change events with explicit coverage, missing dates and evidence provenance.",
+      "tags": [
+        "Agent-Skill",
+        "Domain-History",
+        "DNS",
+        "Change-Detection",
+        "Evidence-Provenance"
+      ],
+      "representativeQueries": [
+        "Retrieve stored historical observations for a domain.",
+        "Report only observed changes with evidence provenance."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:evidence-retrieval",
+      "displayName": "CrytoEdge Evidence Retrieval Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md",
+      "version": "1.0.0",
+      "description": "Retrieve stored historical observations and Evidence receipts for a domain, citing only observations that actually exist.",
+      "tags": [
+        "Agent-Skill",
+        "Evidence",
+        "Evidence-Provenance",
+        "Domain-History"
+      ],
+      "representativeQueries": [
+        "Fetch Evidence receipts backing stored domain observations.",
+        "Cite only observations that actually exist."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:intelligence-mcp",
+      "displayName": "CrytoEdge Intelligence MCP Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md",
+      "version": "1.0.0",
+      "description": "Use the nine read-only Intelligence MCP tools for current snapshots, change detection, history, verification, evidence and market metrics.",
+      "tags": [
+        "Agent-Skill",
+        "MCP",
+        "Domain-Intelligence",
+        "DNS",
+        "RDAP",
+        "Verification"
+      ],
+      "representativeQueries": [
+        "Use the CrytoEdge Intelligence MCP tools for a domain.",
+        "Compare DNS/RDAP observations and verify domain records."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:intelligence-ledger",
+      "displayName": "CrytoEdge Intelligence Ledger Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md",
+      "version": "1.0.0",
+      "description": "Staged stored history and Evidence on INTEL_DB behind ENABLE_INTELLIGENCE_LEDGER; read-only and explicitly unavailable until enabled.",
+      "tags": [
+        "Agent-Skill",
+        "MCP",
+        "Domain-History",
+        "Evidence",
+        "Staging"
+      ],
+      "representativeQueries": [
+        "Understand the staged Intelligence Ledger storage model.",
+        "Retrieve stored domain history when the Ledger is enabled."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:vet-tokenized-domain",
+      "displayName": "Vet a Tokenized Domain Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md",
+      "version": "1.0.0",
+      "description": "Vet a tokenized domain by separating on-chain token records from public DNS/RDAP evidence and stating what each source does not prove.",
+      "tags": [
+        "Agent-Skill",
+        "Tokenized-Domains",
+        "DNS",
+        "RDAP",
+        "Verification"
+      ],
+      "representativeQueries": [
+        "Vet a tokenized domain's on-chain and public records.",
+        "Separate token-holder data from public DNS/RDAP evidence."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:weekly-doma-changes",
+      "displayName": "Review Weekly Doma Changes Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md",
+      "version": "1.0.0",
+      "description": "Review weekly Doma market changes from captured snapshots and reports with explicit coverage and missing dates.",
+      "tags": [
+        "Agent-Skill",
+        "Doma",
+        "Market-Intelligence",
+        "Reporting"
+      ],
+      "representativeQueries": [
+        "Review the latest weekly Doma market changes.",
+        "Compare captured market snapshots week over week."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:check-dns-drift",
+      "displayName": "Check DNS Drift Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md",
+      "version": "1.0.0",
+      "description": "Check DNS drift by comparing current DNS observations against a stored baseline and reporting only observed changes.",
+      "tags": [
+        "Agent-Skill",
+        "DNS",
+        "Change-Detection",
+        "Monitoring"
+      ],
+      "representativeQueries": [
+        "Check whether a domain's DNS has drifted from a baseline.",
+        "Report only observed DNS changes."
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:agent-connect",
+      "displayName": "CrytoEdge Agent Connection Catalog",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/agent-connect.json",
+      "version": "1.0.0",
+      "description": "Machine-readable catalog of the three CrytoEdge MCP services and six supported client connection profiles with copy-ready configurations.",
+      "tags": [
+        "AI-Agents",
+        "MCP",
+        "Connection",
+        "Onboarding"
+      ],
+      "representativeQueries": [
+        "Find the connection configuration for ChatGPT, Claude or Cursor.",
+        "Look up the canonical MCP endpoints and client profiles."
       ]
     }
   ]

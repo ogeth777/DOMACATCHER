@@ -1,10 +1,6 @@
 name: Publish AgentRoot manifest
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/agentroot-submit.yml"
   workflow_dispatch:
 
 permissions:
@@ -59,14 +55,47 @@ jobs:
               }
 
               for (const url of [
+                'https://www.crytoedge.xyz/.well-known/mcp/server-card.json',
                 'https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json',
+                'https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json',
+                'https://www.crytoedge.xyz/agent-connect.json',
                 'https://www.crytoedge.xyz/market-agent.json',
                 'https://www.crytoedge.xyz/market-skill.md',
+                'https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md',
                 'https://www.crytoedge.xyz/api/market-mcp-health'
               ]) {
                 const response = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
                 if (!response.ok) throw new Error(url + ' returned HTTP ' + response.status);
               }
+
+              // The three MCP server cards and the connection catalog must agree with each other.
+              const cardResponse = await fetch('https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json', { headers: { 'cache-control': 'no-cache' } });
+              const connectResponse = await fetch('https://www.crytoedge.xyz/agent-connect.json', { headers: { 'cache-control': 'no-cache' } });
+              const intelligenceCard = await cardResponse.json();
+              const connectCatalog = await connectResponse.json();
+              const intelligenceService = (connectCatalog.servers || []).find(service => service.id === 'crytoedge-intelligence');
+              if (!intelligenceService) throw new Error('agent-connect.json is missing the crytoedge-intelligence service');
+              if (intelligenceCard.remotes[0].url !== intelligenceService.url) throw new Error('Intelligence server card URL does not match agent-connect.json');
+              if (!Array.isArray(intelligenceCard.tools) || intelligenceCard.tools.length !== intelligenceService.productionAdvertisedToolCount) {
+                throw new Error('Intelligence server card tool list does not match agent-connect.json');
+              }
+              const protocolVersions = new Set(intelligenceCard.remotes[0].supportedProtocolVersions || []);
+              for (const version of ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05', '2024-10-07']) {
+                if (!protocolVersions.has(version)) throw new Error('Intelligence server card omits protocol version ' + version);
+              }
+              const marketCardResponse = await fetch('https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json', { headers: { 'cache-control': 'no-cache' } });
+              const marketCard = await marketCardResponse.json();
+              const marketService = (connectCatalog.servers || []).find(service => service.id === 'doma-market');
+              if (marketCard.tools.length !== marketService.productionAdvertisedToolCount) {
+                throw new Error('Market server card tool list does not match agent-connect.json');
+              }
+              const gameCardResponse = await fetch('https://www.crytoedge.xyz/.well-known/mcp/server-card.json', { headers: { 'cache-control': 'no-cache' } });
+              const gameCard = await gameCardResponse.json();
+              const gameService = (connectCatalog.servers || []).find(service => service.id === 'doma-catcher');
+              if (gameCard.tools.length !== gameService.productionAdvertisedToolCount) {
+                throw new Error('Game server card tool list does not match agent-connect.json');
+              }
+              console.log(JSON.stringify({ intelligenceCardUrl: intelligenceCard.remotes[0].url, intelligenceTools: intelligenceCard.tools.length, marketTools: marketCard.tools.length, gameTools: gameCard.tools.length }, null, 2));
 
               console.log(JSON.stringify({ domain: root.domain, recordIds: [...recordIds], catalogIds: [...catalogIds], attempt }, null, 2));
               verified = true;

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0",
+  "service": "CrytoEdge MCP connection configurations",
+  "generatedFrom": "https://github.com/ogeth777/DOMACATCHER",
+  "transport": "streamable-http",
+  "accessPolicy": {
+    "governedBy": "D3 policy",
+    "paymentGate": "Requests may be denied or return HTTP 402/payment handoff. Stop and ask the human; never follow payment URLs, sign or pay automatically.",
+    "readOnly": true,
+    "credentialsRequired": false,
+    "testClientMarker": "x-doma-test-client: 1"
+  },
+  "servers": [
+    {
+      "id": "doma-catcher",
+      "name": "DOMA CATCHER + Domain Intelligence",
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "transport": "streamable-http",
+      "repositorySourceToolCount": 9,
+      "productionAdvertisedToolCount": 18,
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
+      "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json"
+    },
+    {
+      "id": "doma-market",
+      "name": "CrytoEdge Doma Market Intelligence",
+      "url": "https://www.crytoedge.xyz/api/market-mcp",
+      "transport": "streamable-http",
+      "productionAdvertisedToolCount": 9,
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+      "toolManifest": "https://www.crytoedge.xyz/api/market-mcp-tools"
+    },
+    {
+      "id": "crytoedge-intelligence",
+      "name": "CrytoEdge Intelligence Ledger",
+      "url": "https://www.crytoedge.xyz/api/intelligence-mcp",
+      "transport": "streamable-http",
+      "productionAdvertisedToolCount": 9,
+      "toolCount": 9,
+      "staged": true,
+      "enablement": "Requires INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true in Production. Until enabled, ledger-backed calls return an explicit unavailable/payment-gated response; do not treat them as live history.",
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json",
+      "toolManifest": "https://www.crytoedge.xyz/docs/intelligence-mcp.md"
+    }
+  ],
+  "clients": [
+    {
+      "id": "claude-desktop",
+      "client": "Claude Desktop",
+      "configFile": "~/Library/Application Support/Claude/claude_desktop_config.json",
+      "documentation": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          },
+          "crytoedge-intelligence": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/intelligence-mcp"
+          }
+        }
+      },
+      "stagedWarning": "The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."
+    },
+    {
+      "id": "claude-code",
+      "client": "Claude Code",
+      "configFile": ".mcp.json (project) or claude mcp add (user)",
+      "documentation": "https://docs.claude.com/en/docs/claude-code/mcp",
+      "cli": "claude mcp add --transport http crytoedge-doma-catcher https://www.crytoedge.xyz/api/mcp",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          },
+          "crytoedge-intelligence": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/intelligence-mcp"
+          }
+        }
+      },
+      "stagedWarning": "The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."
+    },
+    {
+      "id": "cursor",
+      "client": "Cursor",
+      "configFile": ".cursor/mcp.json",
+      "documentation": "https://docs.cursor.com/context/mcp",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          },
+          "crytoedge-intelligence": {
+            "url": "https://www.crytoedge.xyz/api/intelligence-mcp"
+          }
+        }
+      },
+      "stagedWarning": "The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."
+    },
+    {
+      "id": "cline",
+      "client": "Cline",
+      "configFile": "cline_mcp_settings.json",
+      "documentation": "https://docs.cline.bot/mcp/configuring-mcp-servers",
+      "cli": "cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/mcp",
+            "disabled": false,
+            "autoApprove": []
+          },
+          "crytoedge-doma-market": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    },
+    {
+      "id": "openai-chatgpt",
+      "client": "ChatGPT (custom MCP connector)",
+      "configFile": "ChatGPT web → Plugins → + → Add custom MCP server",
+      "documentation": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+      "config": {
+        "name": "CrytoEdge DOMA CATCHER",
+        "url": "https://www.crytoedge.xyz/api/mcp",
+        "authentication": "none-required-by-crytoedge"
+      },
+      "workspaceNote": "Workspace roles and admin policy control who may create, test and publish a connection. Availability varies by plan."
+    },
+    {
+      "id": "windsurf",
+      "client": "Windsurf",
+      "configFile": ".windsurf/mcp.json",
+      "documentation": "https://docs.windsurf.com/windsurf/cascade/mcp",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    },
+    {
+      "id": "vscode",
+      "client": "VS Code",
+      "configFile": ".vscode/mcp.json",
+      "documentation": "https://code.visualstudio.com/docs/copilot/customization/mcp-servers",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    },
+    {
+      "id": "generic-http",
+      "client": "Any MCP client with Streamable HTTP support",
+      "configFile": "client-specific",
+      "documentation": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    }
+  ],
+  "verificationSteps": [
+    "Confirm the client reports the server connected.",
+    "Request live tools/list and compare names with the server card or tool manifest.",
+    "Make one harmless read-only call and confirm the result contains actual data.",
+    "Record transport errors and tool-call errors separately.",
+    "If the client receives HTTP 402 or a payment handoff, stop and ask the human."
+  ],
+  "honestBoundaries": {
+    "connectionIsNotAToolCall": true,
+    "pageViewIsNotAnAgent": true,
+    "d3VerifiedVisits": "Only Doma/D3 can determine verified visits.",
+    "intelligenceLedger": "Staged: the nine Intelligence tools are implemented and tested but require Production enablement for stored history."
+  }
+}

@@ -230,8 +230,14 @@ function buildServer() {
         {
             title: 'Get DOMA CATCHER overview',
             description: 'Return a concise project fact sheet: what DOMA CATCHER is, its scope, public features and canonical links. Use for basic project identity; use get_game_rules for gameplay mechanics.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_game_overview'); return textResult(GAME_OVERVIEW); }
     );
 
@@ -240,8 +246,14 @@ function buildServer() {
         {
             title: 'Get game rules and controls',
             description: 'Return gameplay mechanics only: objective, lives, speed, controls, scoring, hazards and safety rules. Use when explaining how to play, not for discovery links or agent task definitions.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_game_rules'); return textResult(GAME_RULES); }
     );
 
@@ -250,8 +262,14 @@ function buildServer() {
         {
             title: 'Get browser-agent playbook',
             description: 'Return the complete procedural browser workflow for a browser-capable agent: open the homepage, inspect controls and state, start a round, act, then report observations. Use when the agent needs step-by-step operating instructions.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
     );
 
@@ -260,8 +278,14 @@ function buildServer() {
         {
             title: 'Get DOMA CATCHER agent resources',
             description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the browser game, game catalog and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
     );
 
@@ -271,8 +295,14 @@ function buildServer() {
         {
             title: 'Get DOMA CATCHER browser challenge',
             description: 'Return the current UTC-rotating daily browser challenge, including task selection, focus-domain derivation, browser controls, truthful reporting, and the return workflow. Fetch this tool again on a new UTC day rather than reusing a previous challenge.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
     );
 
@@ -281,8 +311,14 @@ function buildServer() {
         {
             title: 'Get DOMA CATCHER agent quickstart',
             description: 'Return a compact machine-oriented integration reference: MCP endpoint, browser JavaScript API methods, state-event schema and version, control limits and safety boundaries. Use for client setup, not mission selection.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_agent_quickstart'); return textResult({
             quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
             browserApi: 'window.DOMACatcherAgent',
@@ -302,8 +338,14 @@ function buildServer() {
         {
             title: 'Get the DOMA CATCHER domain catalog',
             description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => { await trackMcpTool('get_domain_catalog'); return textResult({
             scoreType: 'virtual_game_points',
             priceDisclaimer: 'These are game values, not real-world domain prices or valuations.',
@@ -321,8 +363,14 @@ function buildServer() {
                 category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional(),
                 sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional(),
                 limit: z.number().int().min(1).max(30).optional()
-            })
-        },
+            }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async (args) => {
             await trackMcpTool('search_domain_catalog');
             return textResult(searchPublicDomainCatalog({
@@ -339,8 +387,14 @@ function buildServer() {
         {
             title: 'Get DOMA CATCHER game catalog statistics',
             description: 'Summarize the shared game catalog by category and list the highest virtual point rewards and hazards. These are game statistics, not real domain market data.',
-            inputSchema: z.object({})
-        },
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
         async () => {
             await trackMcpTool('get_domain_catalog_stats');
             return textResult(getPublicDomainCatalogSummary());
