@@ -414,6 +414,13 @@ async function main() {
   const dnaEnabledBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.ENABLED));
   const dnaFailModeBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
 
+  // Do not deploy or attach a production route when the adapter is explicitly disabled.
+  // In that state withD3Edge is a transparent no-op and would misrepresent policy coverage.
+  if ((APPLY_DEPLOY || APPLY_ROUTE) && dnaEnabledBefore === "false") {
+    throw new Error("Refusing Intelligence MCP mutation: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before deploying or attaching production routes.");
+  }
+
   // --- End of settings read / bindings preservation ---
 
   // 4. Deploy the BUNDLED module with the nodejs_compat flag (required for the

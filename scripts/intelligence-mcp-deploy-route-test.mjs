@@ -60,11 +60,15 @@ export async function mockFetch(url, init = {}) {
   calls.push({ url: u, method, body: bodyStr });
 
   if (u.endsWith("/workers/scripts/" + WORKER_NAME + "/settings") && method === "GET") {
-    return jsonResponse({ compatibility_date: "2026-12-20", compatibility_flags: ["nodejs_compat"], bindings: [
+    const bindings = [
       { name: "DNA_API_KEY", type: "secret_text" },
       { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "x-doma-mcp-secret,x-doma-test-client,cookie" },
       { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: "session,token,doma_mcp_secret,doma_test_client" }
-    ], usage_model: "standard", tags: [], logpush: false, placement: {} });
+    ];
+    if (process.env.MOCK_DNA_ENABLED !== undefined) {
+      bindings.push({ name: "DNA_ENABLED", type: "plain_text", text: process.env.MOCK_DNA_ENABLED });
+    }
+    return jsonResponse({ compatibility_date: "2026-12-20", compatibility_flags: ["nodejs_compat"], bindings, usage_model: "standard", tags: [], logpush: false, placement: {} });
   }
   if (u.endsWith("/workers/scripts/" + WORKER_NAME + "/versions") && method === "POST") {
     return jsonResponse({ id: "ver-mock-1", number: 1 });
@@ -263,13 +267,33 @@ try {
   assert.deepEqual(r7.keepBindings, ["secret_text"], "deploy must inherit secret_text via keep_bindings");
   console.log("Scenario 7 PASS: APPLY_DEPLOY=1 → version+deployment created, routes validated read-only, secrets inherited via keep_bindings");
 
+  // --- Scenario 8: explicit DNA_ENABLED=false blocks deployment and route mutation ---
+  const s8 = runDeploy(
+    {
+      CLOUDFLARE_ACCOUNT_ID: "acct",
+      CLOUDFLARE_API_TOKEN: "tok",
+      CLOUDFLARE_ZONE_ID: "zone",
+      APPLY_DEPLOY: "1",
+      APPLY_ROUTE: "1",
+      MOCK_DNA_ENABLED: "false"
+    },
+    []
+  );
+  assert.ok(s8.stderr.includes("DNA_ENABLED=false"),
+    "scenario 8 must refuse mutations while DNA is disabled. stderr: " + s8.stderr.slice(0, 500));
+  assert.equal(routeMutations(s8.calls).length, 0, "DNA_ENABLED=false must prevent all route mutations");
+  assert.equal(s8.calls.filter((c) => c.url.includes("/versions") && c.method === "POST").length, 0,
+    "DNA_ENABLED=false must prevent Worker version upload");
+  assert.equal(s8.calls.filter((c) => c.url.includes("/deployments") && c.method === "POST").length, 0,
+    "DNA_ENABLED=false must prevent deployment switch");
+  console.log("Scenario 8 PASS: DNA_ENABLED=false refuses version upload and route attach before any mutation");
   // Cleanup temp mock files.
   for (const p of [MOCK_PATH, MOCK_LOG_PATH, new URL("./.mock-routes.json", import.meta.url)]) {
     try { rmSync(p, { force: true }); } catch {}
   }
 
   console.log(
-    "Intelligence MCP deploy route-gating test passed: 7 scenarios verified — validate-only without APPLY_DEPLOY=1, " +
+    "Intelligence MCP deploy route-gating test passed: 8 scenarios verified — validate-only without APPLY_DEPLOY=1, " +
     "no route mutation without APPLY_ROUTE=1, wrong-script routes refused without APPLY_ROUTE=1, " +
     "both routes created/updated with APPLY_ROUTE=1, APPLY_DEPLOY=1 uploads version+deployment with keep_bindings, " +
     "post-route exact-endpoint verification, and no non-Intelligence route touched."
