@@ -129,3 +129,18 @@ No MCP Registry publish. No payments/402/401/403 bypass. PRs not merged.
 - Local full site-integrity mirror: 44/44 steps PASS + 68/68 node --check.
 - Production untouched: no deploy, no CF mutation, no ledger enablement,
   no game.js changes. PRs #21/#22 NOT merged (per standing instruction).
+
+## Independent review cycle (2026-12-29, PR #21 127a475 / PR #22 f5e9514 base)
+- Review found 4 production-mutating scripts deployed/migrated on bare
+  invocation (deploy-agent-feed, deploy-market-pulse, deploy-cloudflare-assets,
+  migrate-intelligence-ledger). Fixed to validate-only-by-default behind
+  APPLY_DEPLOY=1 / APPLY_MIGRATIONS=1; workflow deploy job sets APPLY_DEPLOY=1.
+- Pulse fetchSummary gained 10s upstream timeout (was unbounded).
+- DNA deploy scripts: dnaActive respects DNA_ENABLED=false; dnaFailMode reported.
+- New scripts/deploy-safety-gates-test.mjs (mock-CF subprocess tests, 9 scenarios).
+- npm audit (temp lockfile): 0 vulnerabilities.
+- MCP compat probes: GET SSE -> 405 JSON-RPC (stateless-correct), INIT 2025-11-25
+  negotiated, notifications/initialized -> 202. Pulse agentId SHA-256 hashed.
+- Full CI mirror on Node 24.24: 45/45 PASS. Production untouched throughout.
+- NOTE for owner: main's workflow auto-deploys on push/merge to main until
+  PR #20 (or #21/#22) lands the workflow_dispatch gate. Merge PR #20 first.
