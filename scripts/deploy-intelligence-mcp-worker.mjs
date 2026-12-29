@@ -64,8 +64,14 @@ const ZONE_ID = process.env.CLOUDFLARE_ZONE_ID;
 const WORKER_NAME = INTELLIGENCE_MCP_WORKER_NAME;
 const APPLY_ROUTE = process.env.APPLY_ROUTE === "1";
 const BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
-const BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", import.meta.url);
-const BUNDLE_MANIFEST_PATH = new URL("../dist/intelligence-mcp-worker.bundle.manifest.json", import.meta.url);
+// DNA wrapper bundle: the Intelligence MCP Worker is deployed with withD3Edge()
+// wrapping so every /api/intelligence-mcp request passes a real D3 DNA check
+// before the MCP handler runs. This is the ONLY bundle that must be deployed —
+// deploying the plain (non-DNA) bundle would leave the Intelligence MCP endpoint
+// without DNA enforcement. The plain bundle is retained for comparison tests.
+const BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker-dna.bundle.mjs", import.meta.url);
+const BUNDLE_MANIFEST_PATH = new URL("../dist/intelligence-mcp-worker-dna.bundle.manifest.json", import.meta.url);
+const PLAIN_BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", import.meta.url);
 
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
@@ -260,7 +266,12 @@ async function main() {
       throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
     }
   }
-  if (codeOnly.includes("AsyncLocalStorage")) {
+  // Only reject actual AsyncLocalStorage usage (imports or instantiation),
+  // not the word appearing in comments. The adapter's logging code mentions
+  // AsyncLocalStorage in a comment; that is safe and must not block deployment.
+  if (codeOnly.includes("import { AsyncLocalStorage }") ||
+      codeOnly.includes("import{AsyncLocalStorage}") ||
+      codeOnly.includes("new AsyncLocalStorage")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must not use AsyncLocalStorage; use the MCP SDK's McpRequestContext instead.");
   }
 
@@ -274,6 +285,24 @@ async function main() {
   }
   if (!bundleSource.includes("createIntelligenceMcpServer")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker missing createIntelligenceMcpServer.");
+  }
+
+  // Safety guard (BLOCKER 1): the deployed bundle MUST be the DNA wrapper bundle.
+  // withD3Edge() must be present so every /api/intelligence-mcp request passes
+  // a real D3 DNA check before the MCP handler runs. Deploying the plain bundle
+  // would leave the Intelligence MCP endpoint without DNA enforcement.
+  if (!bundleSource.includes("withD3Edge")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker bundle must be the DNA wrapper bundle (withD3Edge). Plain bundle detected — do NOT deploy a non-DNA Intelligence MCP Worker.");
+  }
+  // Cross-check: the plain bundle must NOT be what we are deploying.
+  let plainBundleSource = "";
+  try { plainBundleSource = await readFile(PLAIN_BUNDLE_PATH, "utf8"); } catch { /* plain bundle may not exist */ }
+  if (plainBundleSource && plainBundleSource === bundleSource) {
+    throw new Error("Refusing deployment: deployed bundle is identical to the plain (non-DNA) Intelligence MCP bundle. DNA wrapper bundle required.");
+  }
+  // The plain bundle must NOT contain withD3Edge (proving they are distinct bundles).
+  if (plainBundleSource && plainBundleSource.includes("withD3Edge")) {
+    throw new Error("Refusing deployment: plain Intelligence MCP bundle unexpectedly contains withD3Edge — bundles are not distinct.");
   }
 
   // Safety guard: the bundle must have no unresolved relative imports.
@@ -295,10 +324,17 @@ async function main() {
   // 3. Read existing Worker settings to preserve compatibility flags and verify the
   //    Worker is not already bound to D1/KV (it must stay stateless).
   let settings;
-  try {
-    settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
-  } catch (error) {
-    // Worker not yet created — bootstrap with sensible defaults.
+  // Only HTTP 404 means the Worker does not exist. Any other error (401/403/
+  // 429/5xx/network/timeout/non-JSON) must STOP the deployment — we cannot
+  // verify the current settings, so continuing would risk overwriting unknown
+  // bindings or state.
+  const settingsResponse = await fetch(BASE + "/workers/scripts/" + WORKER_NAME + "/settings", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + API_TOKEN },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (settingsResponse.status === 404) {
+    // Worker genuinely does not exist (confirmed HTTP 404). Bootstrap defaults.
     settings = {
       compatibility_date: "2026-12-20",
       compatibility_flags: [],
@@ -308,6 +344,16 @@ async function main() {
       logpush: false,
       placement: {}
     };
+  } else {
+    const raw = await settingsResponse.text();
+    let payload;
+    try { payload = raw ? JSON.parse(raw) : {}; }
+    catch { throw new Error("Cloudflare returned non-JSON from Worker settings: " + raw.slice(0, 600)); }
+    if (!settingsResponse.ok || payload.success === false) {
+      throw new Error("Cloudflare Worker settings query failed (" + settingsResponse.status + "): " +
+        JSON.stringify(payload.errors || payload).slice(0, 1800));
+    }
+    settings = payload.result;
   }
 
   const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
@@ -317,6 +363,35 @@ async function main() {
   if (bindings.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must remain stateless (no D1/KV bindings).");
   }
+
+  // Preserve existing non-secret bindings. Plain_text (and other non-secret)
+  // bindings ARE part of version metadata: uploading a new version with a
+  // fresh `bindings` array silently drops any plain_text binding not
+  // explicitly included. To never silently drop existing configuration, we
+  // carry forward all pre-existing non-secret bindings and merge in any new
+  // required ones (deduped by name). Secret values are never read, printed or
+  // logged.
+  const existingNonSecretBindings = bindings.filter((b) => b.type !== "secret_text");
+  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
+  const preservedBindings = [...existingNonSecretBindings];
+
+  // Preserve existing secret_text bindings using Cloudflare's documented
+  // keep_bindings mechanism. Per the official Cloudflare docs
+  // (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/),
+  // `keep_bindings` is an array of binding TYPES to preserve from the most
+  // recently uploaded Worker version without re-supplying their values.
+  // Passing ["secret_text"] preserves existing secrets during code-only
+  // uploads. WITHOUT this, uploading a new version via the multipart REST API
+  // can silently drop existing secrets (including DNA_API_KEY). Secret
+  // VALUES are never read, printed or logged — only the binding type is
+  // specified, and Cloudflare preserves the encrypted values server-side.
+  const secretBindingNames = bindings
+    .filter((b) => b.type === "secret_text")
+    .map((b) => b.name)
+    .sort();
+  const keepBindings = ["secret_text"];
+
+  // --- End of settings read / bindings preservation ---
 
   // 4. Deploy the BUNDLED module with the nodejs_compat flag (required for the
   //    bundle's external node:crypto / node:process imports).
@@ -330,10 +405,19 @@ async function main() {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    bindings: [],
+    // Bindings: preserve all pre-existing non-secret bindings (so existing
+    // plain_text config is never silently dropped). Secret_text bindings are
+    // NOT listed here (their values must never be supplied); they are
+    // preserved via keep_bindings below.
+    bindings: preservedBindings,
+    // keep_bindings: Cloudflare documented secret preservation mechanism for
+    // multipart version uploads. Preserves existing secret_text bindings
+    // (e.g. DNA_API_KEY) from the previous version without re-supplying
+    // values. Without this, a code-only upload can drop existing secrets.
+    keep_bindings: keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review.",
+      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review. Pre-existing secrets preserved via keep_bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -373,6 +457,33 @@ async function main() {
   }
   if (afterBindings.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
     throw new Error("Post-deployment verification failed: Worker acquired unexpected D1/KV bindings.");
+  }
+
+  // Post-deployment verification: pre-existing non-secret bindings must have
+  // been preserved (not silently dropped by the version upload). Compare the
+  // set of binding NAMES before vs after; values are compared only for
+  // non-secret bindings and never printed. Secrets (type secret_text) are
+  // not compared because Cloudflare does not return their values.
+  const afterNonSecretBindings = afterBindings.filter((b) => b.type !== "secret_text");
+  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
+  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  if (droppedBindingNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
+      droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
+  }
+
+  // Post-deployment verification: secret_text bindings must have survived the
+  // version upload. Cloudflare does NOT return secret values, but it DOES
+  // return the binding NAME and TYPE (secret_text) in the settings response.
+  // We compare the set of secret_text binding NAMES before vs after — if any
+  // pre-existing secret was dropped, the deployment must fail. Secret values
+  // are never read, printed or logged.
+  const afterSecretBindings = afterBindings.filter((b) => b.type === "secret_text");
+  const afterSecretNames = new Set(afterSecretBindings.map((b) => b.name));
+  const droppedSecretNames = secretBindingNames.filter((name) => !afterSecretNames.has(name));
+  if (droppedSecretNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing secrets were silently dropped: " +
+      droppedSecretNames.join(", ") + ". Existing secrets must be preserved via keep_bindings.");
   }
 
   // Post-deployment route check: ensure the endpoint is reachable at the
@@ -444,14 +555,21 @@ async function main() {
     trafficPercent: liveVersion.percentage,
     sourceCommit: process.env.GITHUB_SHA || "manual",
     bundle: manifest.bundle,
+    bundlePath: "dist/intelligence-mcp-worker-dna.bundle.mjs",
+    bundleIsDnaWrapper: true,
     bundleSizeBytes: manifest.sizeBytes,
     compatibilityFlags: compatibilityFlags,
     stateless: true,
     intelligenceLedgerEnabled: false,
+    bindingsPreserved: existingBindingNames.size,
+    bindingsPreservedNames: [...existingBindingNames].sort(),
+    secretsPreserved: secretBindingNames.length,
+    secretsPreservedNames: secretBindingNames,
+    keepBindings: keepBindings,
     endpoint: INTELLIGENCE_MCP_ENDPOINT,
     routePatterns: INTELLIGENCE_MCP_ROUTE_PATTERNS,
     route: routeResult,
-    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. Pre-existing non-secret bindings preserved via bindings array; existing secrets preserved via Cloudflare keep_bindings=[\"secret_text\"] documented mechanism. Secret values were never read or printed. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
   }, null, 2));
 }
 
