@@ -22,6 +22,7 @@ const PUBLIC_FILES = [
   'agent-sitemap.xml',
   'market-skill.md',
   'market-agent.json',
+  'market.html',
   'agent-workflows.json',
   'agent-quickstart.json',
   'agent-activity.json',
@@ -183,6 +184,22 @@ function isPublicAsset(path) {
 for (const path of [...PUBLIC_FILES, ...[...skillUrls].map((u) => u.replace(HOST + '/', ''))]) {
   if (path === 'sitemap.xml') continue;
   assert.ok(isPublicAsset(path), `deploy asset allowlist must include ${path}`);
+}
+
+// 14. Every URL in both sitemaps must map to a real repo file or a known
+//     worker/API route. Catches broken links (e.g. phantom files) before they
+//     are published.
+const { readFileSync } = await import('node:fs');
+for (const sitemapFile of ['sitemap.xml', 'agent-sitemap.xml']) {
+  const sm = await read(sitemapFile);
+  const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const url of urls) {
+    const path = url.replace(HOST + '/', '').replace(/[?#].*$/, '');
+    if (path === '') continue;
+    // Skip worker/API routes (served dynamically, not static files).
+    if (path.startsWith('api/')) continue;
+    assert.ok(existsSync(path), `${sitemapFile} references ${url} but no file ${path} exists in the repo`);
+  }
 }
 
 console.log(`Public discovery validation passed: ${PUBLIC_FILES.length} files, ${skillUrls.size} skills, 3 server cards, connection catalog, AgentRoot and AI Catalog consistent.`);

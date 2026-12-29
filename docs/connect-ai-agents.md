@@ -93,6 +93,30 @@ OpenAI documents custom MCP connections on ChatGPT web for Business and Enterpri
 
 Official instructions: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 
+### Windsurf
+File: `.windsurf/mcp.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+  }
+}
+```
+Official instructions: https://docs.windsurf.com/windsurf/cascade/mcp
+
+### VS Code
+File: `.vscode/mcp.json`
+```json
+{
+  "mcpServers": {
+    "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+  }
+}
+```
+Official instructions: https://code.visualstudio.com/docs/copilot/customization/mcp-servers
+
 ### Any Streamable HTTP client
 Use transport `streamable-http` (or `http` where that is the client's spelling) with the exact endpoint URL and no credentials.
 

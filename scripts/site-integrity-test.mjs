@@ -206,7 +206,7 @@ for (const file of ['domain-intelligence.html','domain-security.html','domain-wa
 }
 assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
 assert.ok(!sitemap.includes('market-charts.html'));
-for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
+for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json','/market.html']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
 console.log('DOMA CATCHER-only integrity checks passed.');
 

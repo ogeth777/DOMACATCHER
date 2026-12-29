@@ -34,7 +34,7 @@ for (const server of connect.servers) {
 }
 
 // 2. Every client configuration must parse and reference a real server URL.
-const expectedClients = ['claude-desktop', 'claude-code', 'cursor', 'cline', 'openai-chatgpt', 'generic-http'];
+const expectedClients = ['claude-desktop', 'claude-code', 'cursor', 'cline', 'openai-chatgpt', 'windsurf', 'vscode', 'generic-http'];
 assert.deepEqual(connect.clients.map((client) => client.id), expectedClients, 'all supported clients must be documented');
 for (const client of connect.clients) {
   assert.ok(client.documentation && /^https:\/\//.test(client.documentation), `${client.id} must link current official documentation`);
@@ -189,6 +189,6 @@ for (const url of REAL_ENDPOINTS) {
   liveResults.push({ url, status, ok, state, sample });
 }
 assert.equal(liveResults.length, REAL_ENDPOINTS.size, 'every real endpoint must be probed exactly once');
-console.log('Agent connection configurations verified: 3 services, 6 client profiles, real HTTPS endpoints, no embedded credentials.');
+console.log('Agent connection configurations verified: 3 services, ' + connect.clients.length + ' client profiles, real HTTPS endpoints, no embedded credentials.');
 console.log('Live initialize handshake results (test-client marker):');
 for (const result of liveResults) console.log(`  ${result.url} -> HTTP ${result.status ?? 'unreachable'} [${result.state}]`);

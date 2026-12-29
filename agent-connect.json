@@ -145,6 +145,42 @@
       "workspaceNote": "Workspace roles and admin policy control who may create, test and publish a connection. Availability varies by plan."
     },
     {
+      "id": "windsurf",
+      "client": "Windsurf",
+      "configFile": ".windsurf/mcp.json",
+      "documentation": "https://docs.windsurf.com/windsurf/cascade/mcp",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "streamableHttp",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    },
+    {
+      "id": "vscode",
+      "client": "VS Code",
+      "configFile": ".vscode/mcp.json",
+      "documentation": "https://code.visualstudio.com/docs/copilot/customization/mcp-servers",
+      "config": {
+        "mcpServers": {
+          "crytoedge-doma-catcher": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/mcp"
+          },
+          "crytoedge-doma-market": {
+            "type": "http",
+            "url": "https://www.crytoedge.xyz/api/market-mcp"
+          }
+        }
+      }
+    },
+    {
       "id": "generic-http",
       "client": "Any MCP client with Streamable HTTP support",
       "configFile": "client-specific",

@@ -43,7 +43,7 @@
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
   <nav class="navlinks" aria-label="Primary navigation">
-    <a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market">Doma market</a><a href="/">DOMA CATCHER</a>
+    <a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
 <main class="wrap">
@@ -93,7 +93,7 @@
     <article class="card"><div class="tag">Domain intelligence</div><h3>Research public evidence</h3><p>Collect public DNS answers, RDAP registration metadata, DNS email-security and CAA evidence with source and retrieval timestamps preserved.</p><div class="links"><a href="/domain-intelligence.html">Open Domain Lab ↗</a><a href="/api/domain-intel?domain=example.com">Try read-only API ↗</a><a href="/skills/domain-intelligence/SKILL.md">Skill ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_domain_current</span><span class="tool-chip">intel_research_domain</span><span class="tool-chip">lookup_domain_dns</span><span class="tool-chip">lookup_domain_rdap</span></div></article>
     <article class="card"><div class="tag">Verification · Evidence</div><h3>Verify and cite</h3><p>Cross-check normalized DNS, RDAP and DNSSEC observations into explicit classifications, then retrieve the immutable receipt by Evidence ID.</p><div class="links"><a href="/skills/domain-verification/SKILL.md">Verification skill ↗</a><a href="/skills/evidence-retrieval/SKILL.md">Evidence skill ↗</a><a href="/methodology.html">Methodology ↗</a></div><div class="tool-list"><span class="tool-chip">intel_verify_domain</span><span class="tool-chip">intel_get_evidence</span><span class="tool-chip">audit_domain_dns_security</span></div></article>
     <article class="card"><div class="tag">History · Change events</div><h3>Return and compare</h3><p>Paginated snapshots and facet change events give an agent a reason to come back: compare a fresh observation with stored history instead of re-deriving it.</p><div class="links"><a href="/skills/domain-history/SKILL.md">History skill ↗</a><a href="/domain-watchlist.html">Caller-managed watchlist ↗</a><a href="/intelligence.html">Ledger overview ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_domain_history</span><span class="tool-chip">intel_get_domain_changes</span><span class="tool-chip">monitor_domain_changes</span></div></article>
-    <article class="card"><div class="tag">Doma · Market intelligence</div><h3>Investigate market changes</h3><p>Compare registry-domain, fractional-token and marketplace-listing totals across captures and inspect per-facet change events with source timestamps.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market">Open market ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_market_current</span><span class="tool-chip">intel_get_market_history</span><span class="tool-chip">intel_get_market_changes</span></div></article>
+    <article class="card"><div class="tag">Doma · Market intelligence</div><h3>Investigate market changes</h3><p>Compare registry-domain, fractional-token and marketplace-listing totals across captures and inspect per-facet change events with source timestamps.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market.html">Open market ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_market_current</span><span class="tool-chip">intel_get_market_history</span><span class="tool-chip">intel_get_market_changes</span></div></article>
   </section>
 
   <div class="section-head"><h2>Practical agent workflows</h2><p>Each workflow uses real endpoints and tools and ends in cited, reproducible evidence.</p></div>
@@ -107,6 +107,65 @@
       <li><b>Investigate market changes.</b> Read <code>intel_get_market_current</code>, page through <code>intel_get_market_history</code>, then explain only the deltas that appear in <code>intel_get_market_changes</code>.</li>
       <li><b>Produce a cited research report.</b> Use the <code>domain-research-report</code> skill to assemble a source-separated report with exact queries, timestamps, evidence IDs and explicit unavailable fields.</li>
     </ol>
+  </section>
+
+  <div class="section-head"><h2>Practical request examples</h2><p>Copy-ready JSON-RPC 2.0 calls. Replace the placeholder and send via your MCP client or any HTTP client.</p></div>
+  <section class="card">
+    <h3 style="font:600 17px 'Space Grotesk',sans-serif;margin:0 0 8px">1. Initialize the handshake</h3>
+    <pre style="margin:0 0 18px;padding:12px;border-radius:9px;background:rgba(0,0,0,.35);overflow-x:auto;font-size:12px;color:#cfe6ef;max-width:100%">POST https://www.crytoedge.xyz/api/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-03-26",
+    "capabilities": {},
+    "clientInfo": { "name": "your-agent", "version": "1.0.0" }
+  }
+}</pre>
+    <h3 style="font:600 17px 'Space Grotesk',sans-serif;margin:0 0 8px">2. List available tools</h3>
+    <pre style="margin:0 0 18px;padding:12px;border-radius:9px;background:rgba(0,0,0,.35);overflow-x:auto;font-size:12px;color:#cfe6ef;max-width:100%">POST https://www.crytoedge.xyz/api/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list",
+  "params": {}
+}</pre>
+    <h3 style="font:600 17px 'Space Grotesk',sans-serif;margin:0 0 8px">3. Read-only domain lookup (18-tool service)</h3>
+    <pre style="margin:0 0 18px;padding:12px;border-radius:9px;background:rgba(0,0,0,.35);overflow-x:auto;font-size:12px;color:#cfe6ef;max-width:100%">POST https://www.crytoedge.xyz/api/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "lookup_domain_dns",
+    "arguments": { "domain": "example.com", "recordTypes": ["A", "MX", "NS"] }
+  }
+}</pre>
+    <h3 style="font:600 17px 'Space Grotesk',sans-serif;margin:0 0 8px">4. Doma Market snapshot (9-tool service)</h3>
+    <pre style="margin:0 0 18px;padding:12px;border-radius:9px;background:rgba(0,0,0,.35);overflow-x:auto;font-size:12px;color:#cfe6ef;max-width:100%">POST https://www.crytoedge.xyz/api/market-mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "intelligence.snapshot.v1",
+    "arguments": {}
+  }
+}</pre>
+    <p class="activity-note">After <code>initialize</code>, send <code>notifications/initialized</code> (no response expected), then <code>tools/list</code>, then your first <code>tools/call</code>. Always confirm the live tool list before calling a tool. If you receive HTTP 402, stop and ask the account owner.</p>
   </section>
 
   <div class="section-head"><h2>Troubleshooting</h2><p>Real failure modes and the correct response.</p></div>
@@ -146,6 +205,8 @@
   {"id":"cursor","client":"Cursor","configFile":".cursor/mcp.json","documentation":"https://docs.cursor.com/context/mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"url":"https://www.crytoedge.xyz/api/market-mcp"},"crytoedge-intelligence":{"url":"https://www.crytoedge.xyz/api/intelligence-mcp"}}},"stagedWarning":"The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."},
   {"id":"cline","client":"Cline","configFile":"cline_mcp_settings.json","documentation":"https://docs.cline.bot/mcp/configuring-mcp-servers","cli":"cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp","disabled":false,"autoApprove":[]},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
   {"id":"openai-chatgpt","client":"ChatGPT (custom MCP connector)","configFile":"ChatGPT web → Plugins → + → Add custom MCP server","documentation":"https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt","config":{"name":"CrytoEdge DOMA CATCHER","url":"https://www.crytoedge.xyz/api/mcp","authentication":"none-required-by-crytoedge"},"workspaceNote":"Workspace roles and admin policy control who may create, test and publish a connection. Availability varies by plan."},
+  {"id":"windsurf","client":"Windsurf","configFile":".windsurf/mcp.json","documentation":"https://docs.windsurf.com/windsurf/cascade/mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
+  {"id":"vscode","client":"VS Code","configFile":".vscode/mcp.json","documentation":"https://code.visualstudio.com/docs/copilot/customization/mcp-servers","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"http","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"http","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
   {"id":"generic-http","client":"Any MCP client with Streamable HTTP support","configFile":"client-specific","documentation":"https://modelcontextprotocol.io/specification/2025-06-18/basic/transports","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}}
 ]
 </script>
