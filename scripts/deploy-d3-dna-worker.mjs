@@ -11,6 +11,12 @@ import {
   D3_DNA_EXCLUDE_HEADERS,
   D3_DNA_EXCLUDE_COOKIES
 } from "../workers/d3-dna/config.js";
+import {
+  planVersionBindings,
+  missingBindingNames,
+  findBinding,
+  assertNoDnaApiKeyInEnv
+} from "./cloudflare-bindings.mjs";
 
 // Deploys the D3 DNA edge Worker (domacatcher-d3-dna) to Cloudflare.
 //
@@ -70,6 +76,11 @@ const API_LOG = [];
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
 }
+
+// DNA_API_KEY safety: the key must exist only as a Worker secret_text
+// binding. If it was passed through this script's environment, refuse loudly
+// (before any Cloudflare call) instead of silently ignoring it.
+assertNoDnaApiKeyInEnv(process.env);
 
 function recordApiCall(method, path, mutating) {
   API_LOG.push({ method, path, mutating });
@@ -190,9 +201,36 @@ async function validateRoute() {
 }
 
 // Route mutation — gated by APPLY_ROUTE=1 only. Does NOT deploy.
+//
+// Preconditions (checked with GETs BEFORE any mutation): the edge Worker must
+// already exist, be stateless, carry the DNA_API_KEY secret_text binding
+// (presence by name only — the value is never read), and point ORIGIN at the
+// origin Worker. Attaching the route without DNA_API_KEY would silently run
+// the adapter as a transparent no-op in front of all production traffic, and
+// a missing/wrong ORIGIN binding would break or loop proxied traffic.
 async function applyRoute() {
   if (!APPLY_ROUTE) {
     throw new Error("Refusing route mutation: APPLY_ROUTE=1 is required to create or update a Cloudflare route.");
+  }
+  const settingsResult = await workerSettings();
+  if (settingsResult.notFound) {
+    throw new Error("Refusing route mutation: Worker " + WORKER_NAME + " does not exist. " +
+      "Deploy it first with APPLY_DEPLOY=1 (route mutation never deploys).");
+  }
+  const liveBindings = settingsResult.settings?.bindings || [];
+  assertStateless(liveBindings);
+  const dnaKeyBinding = findBinding(liveBindings, D3_DNA_ENV.API_KEY);
+  if (!dnaKeyBinding || dnaKeyBinding.type !== "secret_text") {
+    throw new Error("Refusing route mutation: " + D3_DNA_ENV.API_KEY +
+      " secret_text binding is not present on " + WORKER_NAME + ". Without it D3 DNA is a " +
+      "transparent no-op and the route would give a false sense of protection. " +
+      "Set the key as a Worker secret via the Cloudflare Secrets API first (never via this script).");
+  }
+  const originBinding = findBinding(liveBindings, "ORIGIN");
+  if (!originBinding || originBinding.type !== "service" || originBinding.service !== D3_DNA_ORIGIN_WORKER_NAME) {
+    throw new Error("Refusing route mutation: ORIGIN service binding on " + WORKER_NAME +
+      " must point to " + D3_DNA_ORIGIN_WORKER_NAME + " before the edge route is attached; found " +
+      (originBinding ? originBinding.type + "/" + (originBinding.service || "(none)") : "(missing)") + ".");
   }
   const routes = await zoneRoutes();
   const existing = (routes || []).find((route) => route.pattern === D3_DNA_ROUTE_PATTERN);
@@ -301,25 +339,25 @@ async function applyDeploy(bundleSource, manifest) {
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
   assertStateless(settings.bindings);
 
-  // Preserve existing non-secret bindings so existing configuration is never
-  // silently dropped. Cloudflare secrets (type secret_text) persist via the
-  // Secrets API and are NOT part of version metadata. We carry forward all
-  // pre-existing non-secret bindings and merge in the required D3 DNA
-  // bindings (deduped by name). Secret values are never read or printed.
-  const existingNonSecretBindings = (settings.bindings || []).filter((b) => b.type !== "secret_text");
-  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
+  // Preserve existing bindings so existing configuration is never silently
+  // dropped, with required D3 DNA bindings OVERRIDING stale same-name values
+  // (a wrong ORIGIN service or wrong exclusion value must never survive).
+  //
+  // Secrets: a version upload gets exactly its explicit bindings PLUS the
+  // binding types named in metadata.keep_bindings, inherited from the
+  // previous upload. Secret values are never returned by the API, so secrets
+  // cannot be listed explicitly — keep_bindings naming the present secret
+  // types (e.g. ["secret_text"] for DNA_API_KEY) is what preserves them.
+  // Omitting it would silently drop DNA_API_KEY and turn DNA into a no-op.
+  // Secret values are never read or printed here (names only).
   const requiredBindings = [
     { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
     { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
     { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
   ];
-  const preservedBindings = [...existingNonSecretBindings];
-  for (const required of requiredBindings) {
-    if (!existingBindingNames.has(required.name)) {
-      preservedBindings.push(required);
-      existingBindingNames.add(required.name);
-    }
-  }
+  const plan = planVersionBindings(settings.bindings || [], requiredBindings);
+  const preservedBindings = plan.bindings;
+  const existingBindingNames = new Set(plan.preservedNames);
 
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
   if (!compatibilityFlags.includes("nodejs_compat")) {
@@ -331,12 +369,15 @@ async function applyDeploy(bundleSource, manifest) {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    // Bindings: preserved existing + required D3 DNA bindings (deduped).
-    // Secrets persist automatically and are not listed here.
+    // Bindings: preserved existing + required D3 DNA bindings (required
+    // values override stale same-name bindings). Secrets are inherited via
+    // keep_bindings (the secret types present on the existing Worker) and
+    // are never listed here with values.
     bindings: preservedBindings,
+    keep_bindings: plan.keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing non-secret bindings preserved; secrets persist via Secrets API.",
+      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing bindings preserved; required bindings enforced; secrets inherited via keep_bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -390,15 +431,38 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES value mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookies.value);
   }
 
-  // Post-deployment verification: pre-existing non-secret bindings must have
-  // been preserved (not silently dropped). Compare binding NAMES before vs
-  // after. Secret values are never compared or printed.
-  const afterNonSecretBindings = deployedBindings.filter((b) => b.type !== "secret_text");
-  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
-  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  // Post-deployment verification: ORIGIN must point at the origin Worker.
+  const deployedOrigin = findBinding(deployedBindings, "ORIGIN");
+  if (!deployedOrigin || deployedOrigin.type !== "service" || deployedOrigin.service !== D3_DNA_ORIGIN_WORKER_NAME) {
+    throw new Error("Post-deployment verification failed: ORIGIN service binding must point to " +
+      D3_DNA_ORIGIN_WORKER_NAME + ".");
+  }
+
+  // Post-deployment verification: pre-existing bindings must have been
+  // preserved (not silently dropped) — INCLUDING secret bindings such as
+  // DNA_API_KEY, whose names the API returns (values never compared/printed).
+  // This is what catches a missing keep_bindings inheritance.
+  const droppedBindingNames = missingBindingNames([...existingBindingNames], deployedBindings);
   if (droppedBindingNames.length > 0) {
     throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
       droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
+  }
+
+  // DNA_API_KEY presence (by name only): without the secret binding the
+  // adapter is a transparent no-op. Deploying the Worker without it is a
+  // valid bootstrap step (no route is attached by deploy mode), so this is
+  // reported, not fatal here — but route mutation refuses without it.
+  const dnaApiKeyPresent = findBinding(deployedBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+
+  // Deployment metadata verification: when Cloudflare returns the uploaded
+  // version's annotations (always for versions uploaded by this script),
+  // the commit annotation must match this deploy's expected source commit.
+  const expectedSha = process.env.GITHUB_SHA || "manual";
+  const deployedVersion = await request("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id);
+  const deployedSha = deployedVersion?.annotations?.["workers/commit_sha"];
+  if (typeof deployedSha === "string" && deployedSha !== expectedSha) {
+    throw new Error("Post-deployment verification failed: deployed version commit annotation " +
+      deployedSha + " does not match expected source commit " + expectedSha + ".");
   }
 
   return {
@@ -409,7 +473,11 @@ async function applyDeploy(bundleSource, manifest) {
     compatibilityFlags,
     bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
     bindingsPreserved: existingBindingNames.size,
-    bindingsPreservedNames: [...existingBindingNames].sort()
+    bindingsPreservedNames: [...existingBindingNames].sort(),
+    keepBindings: plan.keepBindings,
+    secretBindingsPreservedNames: plan.secretNames,
+    dnaApiKeyPresent,
+    dnaActive: dnaApiKeyPresent
   };
 }
 
@@ -422,9 +490,15 @@ async function main() {
   const settingsResult = await workerSettings();
   const settings = settingsResult.settings || null;
 
+  // Report bindings by name/type only for secrets (values must never be
+  // printed); non-secret values are plain config (e.g. exclusion lists).
+  const dnaApiKeyPresentBefore =
+    findBinding(settings?.bindings || [], D3_DNA_ENV.API_KEY)?.type === "secret_text";
   const preDeployState = {
     workerExists: !!settings,
-    bindings: settings?.bindings || [],
+    bindings: (settings?.bindings || []).map((b) =>
+      b.type === "secret_text" || b.type === "secret_key" ? { name: b.name, type: b.type } : b),
+    dnaApiKeyPresent: dnaApiKeyPresentBefore,
     compatibilityFlags: settings?.compatibility_flags || []
   };
 
@@ -481,6 +555,10 @@ async function main() {
     bindings: deployResult?.bindings || [],
     bindingsPreserved: deployResult?.bindingsPreserved || 0,
     bindingsPreservedNames: deployResult?.bindingsPreservedNames || [],
+    keepBindings: deployResult?.keepBindings || [],
+    secretBindingsPreservedNames: deployResult?.secretBindingsPreservedNames || [],
+    dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? preDeployState.dnaApiKeyPresent,
+    dnaActive: deployResult?.dnaActive ?? preDeployState.dnaApiKeyPresent,
     preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,
@@ -495,7 +573,7 @@ async function main() {
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY
-      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). Set DNA_API_KEY as a Worker secret to activate DNA. Route was NOT modified by this deploy."
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching it with APPLY_ROUTE=1 refuses until DNA_API_KEY and ORIGIN are present."
       : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update the route."
   }, null, 2));
 }
