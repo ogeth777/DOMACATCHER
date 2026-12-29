@@ -189,7 +189,7 @@ const workers = Array.from({ length: workerCount }, async () => {
       }
       const body = await response.text();
       if (body.length === 0) failures.push(`${route}: empty response body`);
-      if (route.endsWith('.html') && !/text\\/html/i.test(response.headers.get('content-type') || '')) {
+      if (route.endsWith('.html') && !/text\/html/i.test(response.headers.get('content-type') || '')) {
         failures.push(`${route}: expected text/html, received ${response.headers.get('content-type') || 'missing Content-Type'}`);
       }
     } catch (error) {
