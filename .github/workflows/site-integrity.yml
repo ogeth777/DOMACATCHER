@@ -50,6 +50,8 @@ jobs:
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
         run: node scripts/agent-onboarding-test.mjs
+      - name: Validate the Intelligence MCP Worker bundle, D3 ingestion contract, Registry manifests and staged-endpoint honesty
+        run: node scripts/intelligence-mcp-worker-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
