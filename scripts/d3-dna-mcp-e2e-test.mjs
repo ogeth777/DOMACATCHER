@@ -401,6 +401,12 @@ try {
   if (error.stack) console.error(error.stack.split("\n").slice(1, 4).join("\n"));
   process.exitCode = 1;
 } finally {
-  try { if (!policyServer.closed) policyServer.close(); } catch {}
-  try { if (!originServer.closed) originServer.close(); } catch {}
+  for (const server of [policyServer, originServer]) {
+    try {
+      if (!server.closed) {
+        server.close();
+        server.closeAllConnections?.();
+      }
+    } catch {}
+  }
 }

@@ -151,5 +151,8 @@ try {
   console.error("D3 DNA Intelligence MCP Worker runtime test failed:", error.message);
   process.exitCode = 1;
 } finally {
-  if (!policyServer.closed) policyServer.close();
+  if (!policyServer.closed) {
+    policyServer.close();
+    policyServer.closeAllConnections?.();
+  }
 }
