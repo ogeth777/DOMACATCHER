@@ -92,6 +92,12 @@ jobs:
 
       - name: Performance & asset optimization test
         run: node scripts/performance-asset-test.mjs
+
+      - name: Knowledge Vault structure test
+        run: node scripts/knowledge-vault-structure-test.mjs
+
+      - name: Skills consistency test
+        run: node scripts/skills-consistency-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
