@@ -144,3 +144,12 @@ No MCP Registry publish. No payments/402/401/403 bypass. PRs not merged.
 - Full CI mirror on Node 24.24: 45/45 PASS. Production untouched throughout.
 - NOTE for owner: main's workflow auto-deploys on push/merge to main until
   PR #20 (or #21/#22) lands the workflow_dispatch gate. Merge PR #20 first.
+
+## 2026-12-29 — Cloudflare Preview fixed; deploy-gates test strengthened (commit 72a95e4)
+
+- Root cause of every `Workers Builds: domacatcher-preview` failure (incl. build `5f7d22c1-516b-4232-bc79-2ffc088ecc80`): repo had no Wrangler config, and `wrangler preview` requires one with a `previews` block.
+- Fix: assets-only `wrangler.jsonc` (name `domacatcher-preview`, no `main`, no bindings/routes/secrets anywhere; `previews` = only `ENVIRONMENT=preview` var) + `.assetsignore` mirroring `isPublicAsset()` (all 85 public files whitelisted, verified by derivation). Preview cannot touch production D1/KV/secrets/routes; `wrangler deploy` cannot replace the production runtime. `wrangler 4.177.0` pinned as devDependency (previews need ≥4.135.0). Production still deploys only via gated `scripts/deploy-*.mjs`.
+- Result: check-run `162506788868` **success**, build `f81cff45-e8ec-49b3-8362-10072e21a9a0`, dashboard preview `.../production/previews/arena-019299e3-domacatcher/builds/f81cff45-...`. site-integrity success; PR #22 OPEN MERGEABLE @ `72a95e4`.
+- `deploy-safety-gates-test.mjs` strengthened: captures FormData metadata, asserts concrete mutating calls under APPLY (assets-upload-session, versions, deployments, script PUT) and preservation (`keep_bindings` d1/secret_text, exact DB/KV bindings, secrets never uploaded). Local Node 24 mirror 45/45.
+- Full review re-run: all six production-mutating scripts validate-only by default; smoke tests are read-probes (ledger smoke env-gated, writes nothing); `game.js` unchanged vs origin/main; MCP inventory/compat green in CI mirror.
+- Production untouched: no merge, no deploy, no mutations.
