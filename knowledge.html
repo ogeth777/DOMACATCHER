@@ -126,10 +126,12 @@
     sources.append(ul); reader.append(sources);
   }
   async function search() {
+    results.setAttribute('aria-busy', 'true');
     const params = new URLSearchParams({ q: searchInput.value.trim(), category: categorySelect.value, limit: '30' });
     const response = await fetch(api + '?' + params.toString(), { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Search failed with HTTP ' + response.status);
     const data = await response.json(); count.textContent = data.total + ' matching articles · ' + data.totalArticles + ' total'; renderCards(data);
+    results.setAttribute('aria-busy', 'false');
     if (!activeId && data.articles && data.articles.length) openArticle(data.articles[0].id);
   }
   async function openArticle(id) {

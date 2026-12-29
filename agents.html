@@ -331,6 +331,42 @@ Accept: application/json, text/event-stream
     }
   });
 
+  // Auto-check the primary MCP endpoint on page load (non-blocking, safe)
+  (async () => {
+    try {
+      const res = await fetch("https://www.crytoedge.xyz/api/mcp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2025-03-26",
+          "x-doma-test-client": "1"
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0", id: 1, method: "initialize",
+          params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "crytoedge-agent-hub", version: "1.0.0" } }
+        })
+      });
+      const text = await res.text();
+      if (res.status === 402) {
+        testResult.dataset.state = "blocked";
+        testResult.textContent = "HTTP 402 — D3 policy payment gate on the game MCP endpoint. Stop and ask the account owner; do not pay or follow the handoff.";
+      } else if (res.status === 401 || res.status === 403) {
+        testResult.dataset.state = "blocked";
+        testResult.textContent = "HTTP " + res.status + " — authorization required by D3 policy. Do not invent credentials.";
+      } else if (res.ok) {
+        testResult.dataset.state = "ok";
+        testResult.textContent = "Auto-checked: HTTP 200 — MCP initialize accepted. The game MCP endpoint is reachable.";
+      } else {
+        testResult.dataset.state = "error";
+        testResult.textContent = "Auto-check: HTTP " + res.status + " — endpoint responded but handshake was not accepted. " + text.slice(0, 120);
+      }
+    } catch (error) {
+      testResult.dataset.state = "error";
+      testResult.textContent = "Auto-check: connection to the MCP endpoint failed. " + String(error && error.message || error).slice(0, 120);
+    }
+  })();
+
   const number = value => Number(value || 0).toLocaleString("en-US");
   async function get(path) {
     const response = await fetch(new URL(path, base), { headers: { Accept: "application/json" } });
