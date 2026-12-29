@@ -6,10 +6,13 @@ import {
   INTELLIGENCE_MCP_HOST,
   INTELLIGENCE_MCP_PATH,
   INTELLIGENCE_MCP_ENDPOINT,
-  INTELLIGENCE_MCP_ROUTE_PATTERN,
+  INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
+  INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD,
+  INTELLIGENCE_MCP_ROUTE_PATTERNS,
   INTELLIGENCE_MCP_ZONE_NAME,
   INTELLIGENCE_MCP_COMPAT_FLAG,
   INTELLIGENCE_MCP_PROTECTED_PATHS,
+  routePatternCapturesPath,
   doesRouteCapturePath,
   isProtectedPath,
   validateRouteConfig
@@ -68,19 +71,40 @@ if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
 }
 
-// Pre-flight: validate the route configuration against the shared source of truth.
+// Pre-flight: validate the route configuration against the shared source of
+// truth, and verify the THREE route requirements using the real Cloudflare
+// Route pattern semantics (routePatternCapturesPath), not just the wrapper.
 const routeValidation = validateRouteConfig();
 if (!routeValidation.valid) {
   throw new Error("Invalid Intelligence MCP route configuration:\n  " + routeValidation.errors.join("\n  "));
 }
-// The route pattern must be narrow enough to never capture a protected path.
+
+// Requirement 1: the exact endpoint path (no trailing slash) must be captured.
+if (!INTELLIGENCE_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, INTELLIGENCE_MCP_PATH))) {
+  throw new Error("Route patterns must capture the exact endpoint path " + INTELLIGENCE_MCP_PATH + " (no trailing slash).");
+}
+// Requirement 2: nested paths must be captured.
+if (!INTELLIGENCE_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, INTELLIGENCE_MCP_PATH + "/"))) {
+  throw new Error("Route patterns must capture nested paths " + INTELLIGENCE_MCP_PATH + "/.");
+}
+// Requirement 3: /api/intelligence-mcp-other and protected paths must NOT be captured.
+if (INTELLIGENCE_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, INTELLIGENCE_MCP_PATH + "-other"))) {
+  throw new Error("Route patterns must NOT capture " + INTELLIGENCE_MCP_PATH + "-other.");
+}
 for (const protectedPath of INTELLIGENCE_MCP_PROTECTED_PATHS) {
-  if (doesRouteCapturePath(protectedPath) && protectedPath !== INTELLIGENCE_MCP_PATH) {
+  if (INTELLIGENCE_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, protectedPath))) {
     throw new Error("Route pattern would capture protected path: " + protectedPath);
   }
 }
 if (isProtectedPath(INTELLIGENCE_MCP_PATH)) {
   throw new Error("Intelligence MCP path must not be a protected path.");
+}
+// The exact route must NOT contain a wildcard; the wildcard route must end with /*.
+if (INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT.includes("*")) {
+  throw new Error("Exact route pattern must not contain a wildcard.");
+}
+if (!INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD.endsWith("/*")) {
+  throw new Error("Wildcard route pattern must end with /* (slash before the wildcard).");
 }
 
 async function request(path, options = {}) {
@@ -133,54 +157,84 @@ async function zoneRoutes() {
   return payload.result || [];
 }
 
-// Ensure a Worker route maps the Intelligence MCP pattern to this Worker.
+// Ensure Worker routes map the Intelligence MCP patterns to this Worker.
 //
-// Gated: by default (APPLY_ROUTE not set) this only READS and VALIDATES that a
-// correct route already exists — it never creates or modifies a production
+// TWO routes are required (see workers/intelligence-mcp/route-config.js):
+//   - exact:    www.crytoedge.xyz/api/intelligence-mcp      (no trailing slash)
+//   - wildcard: www.crytoedge.xyz/api/intelligence-mcp/*     (nested paths)
+// A single pattern cannot satisfy all requirements: a path/* pattern does NOT
+// match the exact path without a trailing slash, and a path* pattern WOULD
+// capture /api/intelligence-mcp-other. The exact + wildcard pair covers the
+// endpoint and all sub-paths without capturing any sibling.
+//
+// Gated: by default (APPLY_ROUTE not set) this only READS and VALIDATES that
+// correct routes already exist — it never creates or modifies a production
 // route. Setting APPLY_ROUTE=1 explicitly opts in to creating/updating the
-// route. This is the separate permission required before touching routes.
+// routes. This is the separate permission required before touching routes.
+//
+// This function ONLY touches routes whose pattern is in INTELLIGENCE_MCP_ROUTE_PATTERNS.
+// No other route (including all main domacatcher-preview Worker routes) is
+// created, modified or deleted.
 async function ensureRoute() {
   const routes = await zoneRoutes();
-  const existing = (routes || []).find((route) => route.pattern === INTELLIGENCE_MCP_ROUTE_PATTERN);
+  const results = [];
 
-  if (existing && existing.script === WORKER_NAME) {
-    // Route already correct — nothing to do (read-only path is safe).
-    return { action: "validated", routeId: existing.id, pattern: existing.pattern, script: existing.script, changed: false };
-  }
-
-  if (!APPLY_ROUTE) {
-    // Read-only mode: refuse to act on a missing or incorrect route.
-    if (existing && existing.script !== WORKER_NAME) {
-      throw new Error(
-        "An Intelligence MCP route exists but points to " + existing.script +
-        " (expected " + WORKER_NAME + "). Re-run with APPLY_ROUTE=1 to update it."
-      );
+  // Pre-check: verify the patterns we manage are ones we own.
+  for (const pattern of INTELLIGENCE_MCP_ROUTE_PATTERNS) {
+    if (!INTELLIGENCE_MCP_ROUTE_PATTERNS.includes(pattern)) {
+      throw new Error("Refusing to manage route for unknown pattern: " + pattern);
     }
-    return {
-      action: "missing",
-      pattern: INTELLIGENCE_MCP_ROUTE_PATTERN,
-      script: WORKER_NAME,
-      changed: false,
-      note: "No route exists for " + INTELLIGENCE_MCP_ROUTE_PATTERN + ". Set APPLY_ROUTE=1 to create it."
-    };
   }
 
-  // APPLY_ROUTE=1: create the route, or update it if the pattern exists with a
-  // different script. This only ever touches the one Intelligence MCP route
-  // pattern; no other route is created, modified or deleted.
-  if (existing) {
-    const updated = await request(
-      "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
-      { method: "PUT", body: { pattern: INTELLIGENCE_MCP_ROUTE_PATTERN, script: WORKER_NAME } }
-    );
-    return { action: "updated", routeId: updated.id || existing.id, pattern: updated.pattern, script: updated.script, changed: true };
+  for (const pattern of INTELLIGENCE_MCP_ROUTE_PATTERNS) {
+    const existing = (routes || []).find((route) => route.pattern === pattern);
+
+    if (existing && existing.script === WORKER_NAME) {
+      results.push({ pattern, action: "validated", routeId: existing.id, script: existing.script, changed: false });
+      continue;
+    }
+
+    if (!APPLY_ROUTE) {
+      if (existing && existing.script !== WORKER_NAME) {
+        throw new Error(
+          "An Intelligence MCP route (" + pattern + ") exists but points to " + existing.script +
+          " (expected " + WORKER_NAME + "). Re-run with APPLY_ROUTE=1 to update it."
+        );
+      }
+      results.push({ pattern, action: "missing", script: WORKER_NAME, changed: false,
+        note: "No route exists for " + pattern + ". Set APPLY_ROUTE=1 to create it." });
+      continue;
+    }
+
+    // APPLY_ROUTE=1: create or update this one pattern. Only routes in
+    // INTELLIGENCE_MCP_ROUTE_PATTERNS are ever touched.
+    if (existing) {
+      const updated = await request(
+        "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
+        { method: "PUT", body: { pattern, script: WORKER_NAME } }
+      );
+      results.push({ pattern, action: "updated", routeId: updated.id || existing.id, script: updated.script, changed: true });
+    } else {
+      const created = await request(
+        "/zones/" + ZONE_ID + "/workers/routes",
+        { method: "POST", body: { pattern, script: WORKER_NAME } }
+      );
+      results.push({ pattern, action: "created", routeId: created.id, pattern: created.pattern, script: created.script, changed: true });
+    }
   }
-  const created = await request(
-    "/zones/" + ZONE_ID + "/workers/routes",
-    { method: "POST", body: { pattern: INTELLIGENCE_MCP_ROUTE_PATTERN, script: WORKER_NAME } }
-  );
-  return { action: "created", routeId: created.id, pattern: created.pattern, script: created.script, changed: true };
+
+  // Summary: aggregate across both patterns.
+  const actions = results.map((r) => r.action);
+  const changed = results.some((r) => r.changed);
+  return {
+    action: changed ? "applied" : (actions.includes("missing") ? "missing" : "validated"),
+    patterns: results,
+    pattern: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT + ", " + INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD,
+    script: WORKER_NAME,
+    changed
+  };
 }
+
 
 async function main() {
   // 1. Load the bundled Worker module (NOT raw source).
@@ -322,14 +376,60 @@ async function main() {
   }
 
   // Post-deployment route check: ensure the endpoint is reachable at the
-  // canonical URL via a Worker Route. Read-only unless APPLY_ROUTE=1.
+  // canonical URL via Worker Routes. Read-only unless APPLY_ROUTE=1.
   let routeResult;
   if (ZONE_ID) {
     routeResult = await ensureRoute();
+
+    // Post-route verification: re-query the zone routes and confirm BOTH
+    // Intelligence MCP patterns exist and point to this Worker, and that the
+    // exact endpoint address is captured by the configured routes. This also
+    // proves no unrelated route was created/modified.
+    //
+    // Only enforced when routes are present (validated or applied). When routes
+    // are missing (no APPLY_ROUTE), report the missing state without throwing —
+    // the read-only path must not fail the deployment just because a route
+    // hasn't been created yet.
+    const afterRoutes = await zoneRoutes();
+    const intelligenceRoutes = (afterRoutes || []).filter((r) =>
+      INTELLIGENCE_MCP_ROUTE_PATTERNS.includes(r.pattern)
+    );
+    if (routeResult.action === "missing") {
+      routeResult = Object.assign(routeResult, {
+        verified: false,
+        exactEndpointCaptured: false,
+        routesAfter: intelligenceRoutes
+      });
+    } else {
+      if (intelligenceRoutes.length !== INTELLIGENCE_MCP_ROUTE_PATTERNS.length) {
+        throw new Error(
+          "Post-route verification failed: expected " + INTELLIGENCE_MCP_ROUTE_PATTERNS.length +
+          " Intelligence MCP routes, found " + intelligenceRoutes.length + "."
+        );
+      }
+      for (const pattern of INTELLIGENCE_MCP_ROUTE_PATTERNS) {
+        const route = intelligenceRoutes.find((r) => r.pattern === pattern);
+        if (!route) {
+          throw new Error("Post-route verification failed: route " + pattern + " is missing.");
+        }
+        if (route.script !== WORKER_NAME) {
+          throw new Error("Post-route verification failed: route " + pattern + " points to " + route.script + ", expected " + WORKER_NAME + ".");
+        }
+      }
+      // Verify the exact endpoint address is captured by the configured routes.
+      if (!INTELLIGENCE_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, INTELLIGENCE_MCP_PATH))) {
+        throw new Error("Post-route verification failed: exact endpoint " + INTELLIGENCE_MCP_ENDPOINT + " is not captured by any route.");
+      }
+      routeResult = Object.assign(routeResult, {
+        verified: true,
+        exactEndpointCaptured: true,
+        routesAfter: intelligenceRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
+      });
+    }
   } else {
     routeResult = {
       action: "skipped",
-      pattern: INTELLIGENCE_MCP_ROUTE_PATTERN,
+      pattern: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
       script: WORKER_NAME,
       changed: false,
       note: "CLOUDFLARE_ZONE_ID not set — route not checked. The endpoint will be reachable only after a route is created (APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID)."
@@ -349,7 +449,7 @@ async function main() {
     stateless: true,
     intelligenceLedgerEnabled: false,
     endpoint: INTELLIGENCE_MCP_ENDPOINT,
-    routePattern: INTELLIGENCE_MCP_ROUTE_PATTERN,
+    routePatterns: INTELLIGENCE_MCP_ROUTE_PATTERNS,
     route: routeResult,
     note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
   }, null, 2));

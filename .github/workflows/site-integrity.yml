@@ -53,7 +53,7 @@ jobs:
       - name: Build the Intelligence MCP Worker bundle
         run: node scripts/build-intelligence-mcp-worker.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
-        run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-runtime-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
+        run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
@@ -102,6 +102,16 @@ jobs:
           node --check scripts/skills-contract-test.mjs
           node --check scripts/skills-cli-install-test.mjs
           node --check scripts/skills-security-audit-test.mjs
+          node --check scripts/build-intelligence-mcp-worker.mjs
+          node --check scripts/deploy-intelligence-mcp-worker.mjs
+          node --check workers/intelligence-mcp/worker.js
+          node --check workers/intelligence-mcp/server.js
+          node --check workers/intelligence-mcp/route-config.js
+          node --check scripts/intelligence-mcp-route-config-test.mjs
+          node --check scripts/intelligence-mcp-worker-bundle-test.mjs
+          node --check scripts/intelligence-mcp-worker-bundle-node-test.mjs
+          node --check scripts/intelligence-mcp-cloudflare-runtime-test.mjs
+          node --check scripts/intelligence-mcp-deploy-route-test.mjs
   deploy-production-assets:
     needs: site-integrity
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

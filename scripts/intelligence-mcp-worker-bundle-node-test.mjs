@@ -3,10 +3,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// Realistic Cloudflare Workers runtime compatibility test for the Intelligence
-// MCP Worker BUNDLE.
+// Node.js bundle-level compatibility test for the Intelligence MCP Worker BUNDLE.
 //
-// This is NOT a source-text or Node-import check. It:
+// NOTE: This is a Node.js test that loads the esbuild bundle as a module and
+// calls worker.fetch() directly. It is NOT a real Cloudflare Workers runtime
+// test — that is scripts/intelligence-mcp-cloudflare-runtime-test.mjs, which
+// runs the bundle inside the actual workerd runtime via Miniflare. This test
+// verifies bundle integrity, MCP handshake, CORS, degradation and analytics
+// at the Node.js module level. It:
 //   1. Runs the real esbuild build (so the artifact is the actual deploy target).
 //   2. Loads the BUNDLE as a module and drives it with web-standard Request/Response
 //      objects shaped exactly as Cloudflare would deliver them through a Worker
