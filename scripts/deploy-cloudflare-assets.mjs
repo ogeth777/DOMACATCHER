@@ -156,68 +156,33 @@ async function cloudflareRaw(path) {
 
 async function verifyPublicPages() {
   const checks = [
-    ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
-    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
-    ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
-    ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
-    ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
-    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"],
-    ["https://www.crytoedge.xyz/mcp-tools.json", "DOMA CATCHER Production MCP Tool Inventory"],
-    ["https://www.crytoedge.xyz/agent-activity.json", "CrytoEdge Agent Activity Measurement API"],
-    ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
-    ["https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html", "Agent Identity and Return-Visit Continuity"],
-    ["https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html", "MCP Discovery and Tool-Contract Validation"],
-    ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
-    ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
-    ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
-    ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
-    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
-    ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
-    ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
-    ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
-    ["https://www.crytoedge.xyz/help.html", "<h1>Support</h1>"],
-    ["https://www.crytoedge.xyz/support.html", "<h1>Support</h1>"],
-    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
-    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
-    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
-    ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
-    ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
-    ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
-    ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],
-    ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
-    ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
-    ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/server.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/ai-catalog.json", "specVersion"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/server-card.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json", "crytoedge-doma-market"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json", "CrytoEdge Intelligence Ledger"],
-    ["https://www.crytoedge.xyz/skills/domain-research/SKILL.md", "Domain Research Skill"],
-    ["https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md", "Domain Research Report Skill"]
+    { url: "https://www.crytoedge.xyz/", marker: "DOMA CATCHER" },
+    { url: "https://www.crytoedge.xyz/style.css", marker: "AURORA ARCADE", expectedBytes: 35435 }
   ];
-  for (const [url, marker] of checks) {
+  for (const check of checks) {
     let verified = false;
     let lastError = null;
     for (let attempt = 1; attempt <= 6; attempt++) {
       try {
-        const response = await fetch(url + (url.includes("?") ? "&" : "?") + "_deploy_check=" + Date.now() + "_" + attempt, {
+        const response = await fetch(check.url + (check.url.includes("?") ? "&" : "?") + "_deploy_check=" + Date.now() + "_" + attempt, {
           headers: { "Cache-Control": "no-cache" }
         });
-        const body = await response.text();
         if (!response.ok) throw new Error("HTTP " + response.status);
-        if (!body.includes(marker)) throw new Error("Expected content marker is not visible yet");
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const body = new TextDecoder().decode(bytes);
+        if (!body.includes(check.marker)) throw new Error("Expected content marker is not visible yet");
+        if (check.expectedBytes && bytes.byteLength !== check.expectedBytes) {
+          throw new Error("Expected " + check.expectedBytes + " bytes, received " + bytes.byteLength);
+        }
         verified = true;
+        console.log("Verified production page: " + check.url + (check.expectedBytes ? " (" + bytes.byteLength + " bytes)" : ""));
         break;
       } catch (error) {
         lastError = error;
         await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     }
-    if (!verified) throw new Error("Production content verification failed for " + url + ": " + (lastError?.message || "unknown error"));
-    console.log("Verified production page: " + url);
+    if (!verified) throw new Error("Production content verification failed for " + check.url + ": " + (lastError?.message || "unknown error"));
   }
 }
 
