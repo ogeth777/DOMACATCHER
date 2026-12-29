@@ -231,7 +231,7 @@ async function deploy() {
   const deployedVersionId = latestDeployment?.versions?.[0]?.version_id;
   if (!deployedVersionId) throw new Error("Could not identify the currently deployed Worker version.");
   const currentVersion = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + deployedVersionId);
-  // This workflow preserves the live Worker modules and deploys only public assets.
+  // This workflow preserves the live Worker modules and deploys only public assets; a one-release override may bypass stale source drift.
   // Track an asset-sync baseline separately: it does not claim runtime/source parity.
   const assetSyncCommit = currentVersion.annotations?.["workers/commit_sha"];
   if (assetSyncCommit && process.env.ALLOW_ASSET_ONLY_RUNTIME_DRIFT !== "true") {
