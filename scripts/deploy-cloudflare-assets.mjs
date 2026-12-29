@@ -234,13 +234,11 @@ async function deploy() {
   // This workflow preserves the live Worker modules and deploys only public assets; a one-release override may bypass stale source drift.
   // Track an asset-sync baseline separately: it does not claim runtime/source parity.
   const assetSyncCommit = currentVersion.annotations?.["workers/commit_sha"];
-  if (assetSyncCommit && process.env.ALLOW_ASSET_ONLY_RUNTIME_DRIFT !== "true") {
+  if (assetSyncCommit) {
     const runtimeChanges = changedFilesSince(assetSyncCommit).filter(isWorkerRuntimePath);
     if (runtimeChanges.length) {
       throw new Error("Worker runtime files changed since the last asset-only sync. This workflow never deploys runtime code. Changed runtime files: " + runtimeChanges.join(", "));
     }
-  } else if (assetSyncCommit) {
-    console.log("Explicit asset-only release override enabled; all currently deployed Worker modules and bindings will be preserved unchanged.");
   } else {
     console.log("Bootstrapping asset-only sync baseline; the currently deployed Worker modules will be preserved unchanged.");
   }
