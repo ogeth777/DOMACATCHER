@@ -963,6 +963,31 @@ input:focus-visible,
     box-shadow: 0 0 22px rgba(145, 115, 255, .18);
 }
 .quick-leaderboard-short { display: none; }
+
+/* Active press feedback for tactile interaction */
+.cyber-btn:active,
+.mini-cyber-btn:active,
+.diff-btn:active,
+.quick-leaderboard-btn:active,
+.game-menu-link:active,
+.game-menu-close:active {
+    transform: scale(.97);
+    filter: brightness(.85);
+    transition: transform .08s ease, filter .08s ease;
+}
+
+/* Subtle glow pulse for key CTAs */
+@keyframes neonPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 243, 255, .1), 0 0 40px rgba(0, 243, 255, .05); }
+    50% { box-shadow: 0 0 30px rgba(0, 243, 255, .2), 0 0 60px rgba(0, 243, 255, .1); }
+}
+.cyber-btn:not(.secondary):hover {
+    animation: neonPulse 2.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cyber-btn:not(.secondary):hover { animation: none; }
+}
+
 @media (max-width: 520px) {
     .quick-leaderboard-btn {
         min-width: 50px;

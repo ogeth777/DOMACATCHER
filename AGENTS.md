@@ -57,10 +57,27 @@ See `DEPLOY-CLOUDFLARE.md` for the one-time GitHub Actions secret setup and prod
 
 ## Verification
 
-Run the repository checks after modifying relevant code:
+Run the full regression suite after modifying relevant code:
+
+```bash
+npm run test:intelligence
+npm run test:d3-dna
+```
+
+Individual verification commands:
 
 ```bash
 node scripts/site-integrity-test.mjs
+node scripts/seo-structured-data-test.mjs
+node scripts/security-audit-test.mjs
+node scripts/mcp-schema-validation-test.mjs
+node scripts/openapi-coverage-test.mjs
+node scripts/mobile-responsive-test.mjs
+node scripts/performance-asset-test.mjs
+node scripts/preview-isolation-test.mjs
+node scripts/no-vercel-ci-test.mjs
+node scripts/mcp-inventory-test.mjs
+node scripts/deploy-safety-gates-test.mjs
 node --check game.js
 node --check domain-catalog.js
 node --check api/mcp.js
@@ -73,4 +90,4 @@ node --check analytics.js
 node scripts/mcp-smoke-test.mjs
 ```
 
-GitHub Actions runs the complete Streamable HTTP initialize/tools-list/tool-call smoke test against the live production endpoint with the explicit `x-doma-test-client` marker, and runs a separate production resource check. These tests are valid evidence that the marked test path works; they do not override the live D3 policy or establish that a normal external client can access MCP without a payment approval. If an ordinary request returns HTTP 402 or a payment handoff, stop and ask the human.
+GitHub Actions runs the complete Streamable HTTP initialize/tools-list/tool-call smoke test against the live production endpoint with the explicit `x-doma-test-client` marker, and runs a separate production resource check. The Site Integrity workflow also runs SEO coverage, security audit, MCP schema validation, OpenAPI coverage, mobile responsive, performance asset, preview isolation, and Vercel-free enforcement tests on every push and pull request. These tests are valid evidence that the marked test path works; they do not override the live D3 policy or establish that a normal external client can access MCP without a payment approval. If an ordinary request returns HTTP 402 or a payment handoff, stop and ask the human.
