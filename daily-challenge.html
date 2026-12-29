@@ -143,7 +143,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:#
     const focus = candidates.length ? candidates[day % candidates.length] : null;
     $('utc-date').textContent = 'UTC DATE · ' + date;
     $('task-title').textContent = task?.title || 'Daily challenge';
-    $('task-objective').textContent = task?.objective || 'Open the live challenge endpoint for today's objective.';
+    $('task-objective').textContent = task?.objective || "Open the live challenge endpoint for today's objective.";
     $('focus-domain').textContent = focus?.name || 'Catalog unavailable';
     $('focus-points').textContent = focus ? Number(focus.points || 0).toLocaleString() + ' virtual points' : 'No target loaded';
     $('task-list').innerHTML = tasks.map((item,index) => '<div class="task ' + (index === day % tasks.length ? 'active' : '') + '"><strong>' + esc(item.title) + '</strong><span>' + esc(item.objective) + '</span></div>').join('');

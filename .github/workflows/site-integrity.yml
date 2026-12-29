@@ -81,6 +81,9 @@ jobs:
       - name: Security audit test
         run: node scripts/security-audit-test.mjs
 
+      - name: Parse-check inline JavaScript in all public HTML pages
+        run: node scripts/html-inline-script-syntax-test.mjs
+
       - name: MCP schema validation test
         run: node scripts/mcp-schema-validation-test.mjs
 
