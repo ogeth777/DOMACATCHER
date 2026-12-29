@@ -364,6 +364,21 @@ async function main() {
     throw new Error("Refusing deployment: Intelligence MCP Worker must remain stateless (no D1/KV bindings).");
   }
 
+  // Preserve existing non-secret bindings. Cloudflare Workers secrets set via
+  // the Secrets API persist automatically across version uploads and are NOT
+  // part of the version metadata bindings array. However, plain_text bindings
+  // (and other non-secret bindings) ARE part of version metadata: uploading a
+  // new version with a fresh `bindings` array silently drops any plain_text
+  // binding not explicitly included. To never silently drop existing
+  // configuration, we carry forward all pre-existing non-secret bindings and
+  // merge in any new required ones (deduped by name). Secret values are never
+  // read, printed or logged.
+  const existingNonSecretBindings = bindings.filter((b) => b.type !== "secret_text");
+  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
+  const preservedBindings = [...existingNonSecretBindings];
+
+  // --- End of settings read / bindings preservation ---
+
   // 4. Deploy the BUNDLED module with the nodejs_compat flag (required for the
   //    bundle's external node:crypto / node:process imports).
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
@@ -376,7 +391,10 @@ async function main() {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    bindings: [],
+    // Bindings: preserve all pre-existing non-secret bindings (so existing
+    // plain_text config is never silently dropped). Cloudflare secrets set
+    // via the Secrets API persist automatically and are NOT in this array.
+    bindings: preservedBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review.",
@@ -419,6 +437,19 @@ async function main() {
   }
   if (afterBindings.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
     throw new Error("Post-deployment verification failed: Worker acquired unexpected D1/KV bindings.");
+  }
+
+  // Post-deployment verification: pre-existing non-secret bindings must have
+  // been preserved (not silently dropped by the version upload). Compare the
+  // set of binding NAMES before vs after; values are compared only for
+  // non-secret bindings and never printed. Secrets (type secret_text) are
+  // not compared because Cloudflare does not return their values.
+  const afterNonSecretBindings = afterBindings.filter((b) => b.type !== "secret_text");
+  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
+  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  if (droppedBindingNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
+      droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
   }
 
   // Post-deployment route check: ensure the endpoint is reachable at the
@@ -496,10 +527,12 @@ async function main() {
     compatibilityFlags: compatibilityFlags,
     stateless: true,
     intelligenceLedgerEnabled: false,
+    bindingsPreserved: existingBindingNames.size,
+    bindingsPreservedNames: [...existingBindingNames].sort(),
     endpoint: INTELLIGENCE_MCP_ENDPOINT,
     routePatterns: INTELLIGENCE_MCP_ROUTE_PATTERNS,
     route: routeResult,
-    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. Pre-existing non-secret bindings were preserved across the version upload; Cloudflare secrets persist automatically via the Secrets API. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
   }, null, 2));
 }
 

@@ -301,6 +301,26 @@ async function applyDeploy(bundleSource, manifest) {
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
   assertStateless(settings.bindings);
 
+  // Preserve existing non-secret bindings so existing configuration is never
+  // silently dropped. Cloudflare secrets (type secret_text) persist via the
+  // Secrets API and are NOT part of version metadata. We carry forward all
+  // pre-existing non-secret bindings and merge in the required D3 DNA
+  // bindings (deduped by name). Secret values are never read or printed.
+  const existingNonSecretBindings = (settings.bindings || []).filter((b) => b.type !== "secret_text");
+  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
+  const requiredBindings = [
+    { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
+    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
+    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
+  ];
+  const preservedBindings = [...existingNonSecretBindings];
+  for (const required of requiredBindings) {
+    if (!existingBindingNames.has(required.name)) {
+      preservedBindings.push(required);
+      existingBindingNames.add(required.name);
+    }
+  }
+
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
   if (!compatibilityFlags.includes("nodejs_compat")) {
     compatibilityFlags.push("nodejs_compat");
@@ -311,15 +331,12 @@ async function applyDeploy(bundleSource, manifest) {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    // ORIGIN service binding: worker-to-worker proxy to domacatcher-preview.
-    bindings: [
-      { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
-      { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
-      { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
-    ],
+    // Bindings: preserved existing + required D3 DNA bindings (deduped).
+    // Secrets persist automatically and are not listed here.
+    bindings: preservedBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration).",
+      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing non-secret bindings preserved; secrets persist via Secrets API.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -351,8 +368,8 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Worker version uploaded but 100% traffic could not be verified.");
   }
 
-  // Post-deployment verification: stateless, no Ledger, and DNA_EXCLUDE_*
-  // env vars must be present in the deployed Worker bindings.
+  // Post-deployment verification: stateless, no Ledger, DNA_EXCLUDE_* present,
+  // and pre-existing non-secret bindings preserved (not silently dropped).
   const afterSettings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
   assertStateless(afterSettings.bindings);
 
@@ -373,13 +390,26 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES value mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookies.value);
   }
 
+  // Post-deployment verification: pre-existing non-secret bindings must have
+  // been preserved (not silently dropped). Compare binding NAMES before vs
+  // after. Secret values are never compared or printed.
+  const afterNonSecretBindings = deployedBindings.filter((b) => b.type !== "secret_text");
+  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
+  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  if (droppedBindingNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
+      droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
+  }
+
   return {
     version: version.id,
     versionNumber: version.number,
     deployment: deployment.id,
     trafficPercent: liveVersion.percentage,
     compatibilityFlags,
-    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }]
+    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
+    bindingsPreserved: existingBindingNames.size,
+    bindingsPreservedNames: [...existingBindingNames].sort()
   };
 }
 
@@ -449,6 +479,8 @@ async function main() {
     trafficPercent: deployResult?.trafficPercent || null,
     compatibilityFlags: deployResult?.compatibilityFlags || preDeployState.compatibilityFlags,
     bindings: deployResult?.bindings || [],
+    bindingsPreserved: deployResult?.bindingsPreserved || 0,
+    bindingsPreservedNames: deployResult?.bindingsPreservedNames || [],
     preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,

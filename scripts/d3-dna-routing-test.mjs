@@ -1,14 +1,22 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// Blocker 4 test: Real routing verification for the D3 DNA integration.
+// Blocker 4 test: Local route-semantics verification for the D3 DNA integration.
 //
-// This is NOT a mock test — it verifies the actual route patterns, Worker
-// entrypoints, and routing semantics using the real route-config.js source
-// and the real built bundles. It proves:
+// IMPORTANT — this is a LOCAL route-semantics test, NOT a real Cloudflare
+// routing test. It verifies the route PATTERN strings and the matching LOGIC
+// in route-config.js against the real built bundles. It does NOT contact the
+// Cloudflare API and does NOT verify the live zone routes.
 //
-//   1. Intelligence MCP endpoint (/api/intelligence-mcp) is served by the
-//      DNA-wrapped Worker (withD3Edge) and gets exactly ONE DNA check.
+// For live Cloudflare route verification (read-only), use:
+//   scripts/d3-dna-route-audit.mjs  (audits the actual zone routes via API)
+//
+// This local test proves:
+//
+//   1. Intelligence MCP endpoint (/api/intelligence-mcp) is captured by the
+//      Intelligence routes (which are more specific than the D3 DNA edge
+//      route) and would be served by the DNA-wrapped Worker (withD3Edge),
+//      receiving exactly ONE DNA check.
 //   2. Production MCP (/api/mcp) and Market MCP (/api/market-mcp) are NOT
 //      captured by Intelligence routes — they fall through to the D3 DNA
 //      edge Worker (www.crytoedge.xyz/*).
@@ -19,7 +27,8 @@ import { readFileSync } from "node:fs";
 //   5. Route patterns match their intended Worker entrypoints.
 //
 // This complements (does not replace) the E2E runtime test which uses mock
-// origin/policy servers. This test verifies the routing CONFIGURATION itself.
+// origin/policy servers. A separate read-only Cloudflare route audit verifies
+// the actual live routes; this test verifies the routing CONFIGURATION logic.
 
 try {
   // --- Import route config ---
@@ -138,7 +147,7 @@ try {
     "Intelligence DNA bundle must contain withD3Edge");
   results.push("Both built bundles contain correct DNA entrypoints (edge: adapter default, Intelligence: withD3Edge)");
 
-  console.log("D3 DNA real routing test passed. All scenarios:");
+  console.log("D3 DNA local route-semantics test passed. All scenarios:");
   for (const line of results) {
     console.log("  ✓ " + line);
   }
