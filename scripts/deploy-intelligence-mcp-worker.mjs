@@ -1,10 +1,16 @@
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 // Deploys the CrytoEdge Intelligence MCP as a SEPARATE Cloudflare Worker
 // (domacatcher-intelligence-mcp). This is the safe fix for the /api/intelligence-mcp
 // 404: the main domacatcher-preview Worker deliberately does not deploy runtime API
 // code, so the Intelligence MCP handler (a stateless, read-only reference
 // implementation) is served by its own Worker instead.
+//
+// This script deploys the BUNDLED Worker module (dist/intelligence-mcp-worker.bundle.mjs),
+// not the raw source. The bundle is produced by scripts/build-intelligence-mcp-worker.mjs
+// using esbuild, which resolves all local relative imports and npm dependencies into a
+// single deployable Worker module.
 //
 // This script does NOT:
 //   - modify the domacatcher-preview Worker, its routes, bindings or secrets
@@ -15,11 +21,15 @@ import { readFile } from "node:fs/promises";
 // The Worker is stateless: it needs no D1/KV bindings. Optional analytics use the
 // existing DOMA_ANALYTICS_URL / DOMA_ANALYTICS_SECRET env vars (the same contract
 // api/mcp.js uses); if unset, tool-call tracking is skipped rather than invented.
+// The nodejs_compat flag is required for the bundle's external node:crypto /
+// node:process imports (used by the HMAC analytics contract).
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const WORKER_NAME = "domacatcher-intelligence-mcp";
 const BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
+const BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", import.meta.url);
+const BUNDLE_MANIFEST_PATH = new URL("../dist/intelligence-mcp-worker.bundle.manifest.json", import.meta.url);
 
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
@@ -50,58 +60,63 @@ async function request(path, options = {}) {
 }
 
 async function main() {
-  // Verify the bundle sources are present and carry the required safety guards.
-  const workerSource = await readFile(
-    new URL("../workers/intelligence-mcp/worker.js", import.meta.url), "utf8"
-  );
-  const mcpSource = await readFile(
-    new URL("../api/intelligence-mcp.js", import.meta.url), "utf8"
-  );
-  const toolsSource = await readFile(
-    new URL("../workers/market-pulse/intelligence-tools.js", import.meta.url), "utf8"
-  );
+  // 1. Load the bundled Worker module (NOT raw source).
+  const bundleSource = await readFile(BUNDLE_PATH, "utf8");
+  const manifest = JSON.parse(await readFile(BUNDLE_MANIFEST_PATH, "utf8"));
+
+  // 2. Verify the bundle is a complete, self-contained Worker module.
+  const codeOnly = bundleSource.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 
   // Safety guard: the Worker must NOT enable the Intelligence Ledger.
-  if (workerSource.includes("ENABLE_INTELLIGENCE_LEDGER === \"true\"") ||
-      workerSource.includes("ENABLE_INTELLIGENCE_LEDGER !== \"true\"")) {
+  if (codeOnly.includes("ENABLE_INTELLIGENCE_LEDGER === \"true\"") ||
+      codeOnly.includes("ENABLE_INTELLIGENCE_LEDGER !== \"true\"")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must not gate on ENABLE_INTELLIGENCE_LEDGER.");
   }
+
   // Safety guard: the Worker must be Cloudflare-Worker-native — no Node-only
-  // runtime imports. node:async_hooks / AsyncLocalStorage requires the
-  // nodejs_compat flag and is unnecessary here; the MCP SDK factory receives
-  // McpRequestContext per request, so context propagation works without it.
-  const nodeOnlyImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net"];
-  for (const importName of nodeOnlyImports) {
-    if (workerSource.includes("from \"" + importName + "\"") ||
-        workerSource.includes("from '" + importName + "'") ||
-        workerSource.includes("require(\"" + importName + "\")") ||
-        workerSource.includes("require('" + importName + "')")) {
-      throw new Error("Refusing deployment: Intelligence MCP Worker must not import Node-only module " + importName + ".");
+  // runtime imports except node:crypto / node:process (which Workers provide
+  // via the nodejs_compat flag). No node:async_hooks / AsyncLocalStorage.
+  const forbiddenImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net", "node:stream", "node:buffer"];
+  for (const importName of forbiddenImports) {
+    const pattern = `from "${importName}"`;
+    if (bundleSource.includes(pattern)) {
+      throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
     }
   }
-  if (workerSource.includes("AsyncLocalStorage")) {
+  if (codeOnly.includes("AsyncLocalStorage")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must not use AsyncLocalStorage; use the MCP SDK's McpRequestContext instead.");
   }
+
   // Safety guard: the Worker must use the Cloudflare-Worker-compatible MCP handler.
-  if (!workerSource.includes("createMcpHandler")) {
-    throw new Error("Refusing deployment: Intelligence MCP Worker missing createMcpHandler import.");
+  if (!bundleSource.includes("createMcpHandler")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker missing createMcpHandler.");
   }
-  if (!workerSource.includes("export default") || !workerSource.includes("async fetch(request, env)")) {
+  if ((!bundleSource.includes("export default") && !bundleSource.includes("as default")) ||
+      !bundleSource.includes("fetch(request, env)")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must export a default fetch(request, env) handler.");
   }
-  if (!workerSource.includes("createIntelligenceMcpServer")) {
-    throw new Error("Refusing deployment: Intelligence MCP Worker missing createIntelligenceMcpServer import.");
-  }
-  if (!mcpSource.includes("X-Doma-MCP-Secret") || !mcpSource.includes("DOMA_ANALYTICS_URL")) {
-    throw new Error("Refusing deployment: Intelligence MCP handler missing the Doma/D3 analytics contract.");
-  }
-  // Safety guard: history/changes tools must degrade, never fabricate, never bypass 402.
-  if (!toolsSource.includes("upstream_unavailable") || !toolsSource.includes("no_baseline")) {
-    throw new Error("Refusing deployment: Intelligence tools missing graceful-degradation path.");
+  if (!bundleSource.includes("createIntelligenceMcpServer")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker missing createIntelligenceMcpServer.");
   }
 
-  // Read existing Worker settings to preserve compatibility flags and verify the
-  // Worker is not already bound to D1/KV (it must stay stateless).
+  // Safety guard: the bundle must have no unresolved relative imports.
+  const relativeImportPattern = /^import\s+.*\s+from\s+["']\.\.?\/.*["'];?\s*$/gm;
+  const unresolved = bundleSource.match(relativeImportPattern) || [];
+  if (unresolved.length > 0) {
+    throw new Error("Refusing deployment: Worker bundle has unresolved relative imports:\n" + unresolved.join("\n"));
+  }
+
+  // Safety guard: the bundle must contain the Doma/D3 analytics contract.
+  if (!bundleSource.includes("X-Doma-MCP-Secret") || !bundleSource.includes("DOMA_ANALYTICS_URL")) {
+    throw new Error("Refusing deployment: Worker bundle missing the Doma/D3 analytics contract.");
+  }
+  // Safety guard: history/changes tools must degrade, never fabricate, never bypass 402.
+  if (!bundleSource.includes("upstream_unavailable") || !bundleSource.includes("analytics_unconfigured")) {
+    throw new Error("Refusing deployment: Worker bundle missing graceful-degradation path.");
+  }
+
+  // 3. Read existing Worker settings to preserve compatibility flags and verify the
+  //    Worker is not already bound to D1/KV (it must stay stateless).
   let settings;
   try {
     settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
@@ -126,22 +141,29 @@ async function main() {
     throw new Error("Refusing deployment: Intelligence MCP Worker must remain stateless (no D1/KV bindings).");
   }
 
+  // 4. Deploy the BUNDLED module with the nodejs_compat flag (required for the
+  //    bundle's external node:crypto / node:process imports).
+  const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
+  if (!compatibilityFlags.includes("nodejs_compat")) {
+    compatibilityFlags.push("nodejs_compat");
+  }
+
   const metadata = {
     main_module: "worker.js",
     compatibility_date: settings.compatibility_date || "2026-12-20",
-    compatibility_flags: settings.compatibility_flags || [],
+    compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
     bindings: [],
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker; Ledger remains disabled pending D3 policy review.",
+      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
 
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-  form.append("worker.js", new Blob([workerSource], { type: "application/javascript+module" }), "worker.js");
+  form.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
 
   const version = await request("/workers/scripts/" + WORKER_NAME + "/versions", {
     method: "POST",
@@ -183,9 +205,12 @@ async function main() {
     deployment: deployment.id,
     trafficPercent: liveVersion.percentage,
     sourceCommit: process.env.GITHUB_SHA || "manual",
+    bundle: manifest.bundle,
+    bundleSizeBytes: manifest.sizeBytes,
+    compatibilityFlags: compatibilityFlags,
     stateless: true,
     intelligenceLedgerEnabled: false,
-    note: "Intelligence MCP is now served at /api/intelligence-mcp by a separate Worker. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+    note: "Intelligence MCP is now served at /api/intelligence-mcp by a separate bundled Worker. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
   }, null, 2));
 }
 
