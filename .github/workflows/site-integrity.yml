@@ -237,7 +237,7 @@ jobs:
     # does NOT deploy production assets.
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository with history
         uses: actions/checkout@v5
