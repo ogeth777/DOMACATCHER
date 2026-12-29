@@ -405,7 +405,7 @@ async function applyDeploy(bundleSource, manifest) {
   // explicitly disables DNA. If a route is already attached, deploying this
   // version would leave live traffic in front of a transparent no-op adapter.
   const dnaEnabledSetting = findBinding(settings.bindings || [], D3_DNA_ENV.ENABLED);
-  if (dnaEnabledSetting?.value === "false") {
+  if (plainTextBindingValue(dnaEnabledSetting) === "false") {
     throw new Error("Refusing deployment: DNA_ENABLED=false on " + WORKER_NAME +
       " disables the D3 adapter. Enable DNA before deploying a version that may receive production traffic.");
   }
