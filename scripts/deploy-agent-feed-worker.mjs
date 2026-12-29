@@ -29,6 +29,24 @@ const source = await readFile(new URL("../workers/agent-feed/worker.js", import.
 // secret types present on the Worker are inherited via keep_bindings.
 // Sending a secret_text entry without its value risks dropping the secret.
 const plan = planVersionBindings(bindings, []);
+
+// Safe-by-default gate (repo standard): without APPLY_DEPLOY=1 this script
+// is validate-only — it reads settings, verifies the exact D1 binding and
+// prints the plan, but mutates nothing. Production mutation requires the
+// explicit opt-in (also set by the gated workflow_dispatch deploy job).
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
+if (!APPLY_DEPLOY) {
+  console.log(JSON.stringify({
+    validateOnly: true,
+    worker: WORKER_NAME,
+    dbBindingVerified: true,
+    bindingsPreserved: plan.preservedNames.length,
+    keepBindings: plan.keepBindings,
+    note: "Validate-only: no deployment was made. Set APPLY_DEPLOY=1 to deploy."
+  }, null, 2));
+  process.exit(0);
+}
+
 const metadata = {
   main_module: "worker.js",
   compatibility_date: settings.compatibility_date || "2026-12-20",

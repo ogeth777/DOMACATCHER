@@ -20,7 +20,9 @@ function json(data, status = 200, method = "GET") {
   return new Response(method === "HEAD" ? null : JSON.stringify(data, null, 2), { status, headers: HEADERS });
 }
 async function fetchSummary() {
-  const response = await fetch(ORIGIN, { headers: { "accept": "application/json" }, cf: { cacheTtl: 0, cacheEverything: false } });
+  // Bounded upstream budget: a hanging summary source must fail into the
+  // stable 502 shape, never hang the request (mirrors the ledger 9s budget).
+  const response = await fetch(ORIGIN, { headers: { "accept": "application/json" }, cf: { cacheTtl: 0, cacheEverything: false }, signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error("Market summary returned HTTP " + response.status);
   const raw = await response.json();
   if (!raw || !raw.domains || !raw.tokens || !raw.listings) throw new Error("Unexpected market summary shape");

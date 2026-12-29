@@ -453,6 +453,12 @@ async function applyDeploy(bundleSource, manifest) {
   // valid bootstrap step (no route is attached by deploy mode), so this is
   // reported, not fatal here — but route mutation refuses without it.
   const dnaApiKeyPresent = findBinding(deployedBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  // Honest activity reporting: DNA_ENABLED=false turns the adapter off even
+  // with the key present — never report active then. Fail mode is reported
+  // as configured (unset = adapter default "open", i.e. fail-open).
+  const dnaEnabledValue = findBinding(deployedBindings, D3_DNA_ENV.ENABLED)?.value;
+  const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
+  const dnaFailMode = findBinding(deployedBindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
 
   // Deployment metadata verification: when Cloudflare returns the uploaded
   // version's annotations (always for versions uploaded by this script),
@@ -477,7 +483,8 @@ async function applyDeploy(bundleSource, manifest) {
     keepBindings: plan.keepBindings,
     secretBindingsPreservedNames: plan.secretNames,
     dnaApiKeyPresent,
-    dnaActive: dnaApiKeyPresent
+    dnaActive,
+    dnaFailMode
   };
 }
 
@@ -494,6 +501,8 @@ async function main() {
   // printed); non-secret values are plain config (e.g. exclusion lists).
   const dnaApiKeyPresentBefore =
     findBinding(settings?.bindings || [], D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  const dnaEnabledBefore = findBinding(settings?.bindings || [], D3_DNA_ENV.ENABLED)?.value;
+  const dnaFailModeBefore = findBinding(settings?.bindings || [], D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
   const preDeployState = {
     workerExists: !!settings,
     bindings: (settings?.bindings || []).map((b) =>
@@ -560,7 +569,8 @@ async function main() {
     secretsPreserved: deployResult?.secretsPreserved ?? (deployResult?.secretBindingsPreservedNames || []).length,
     secretsPreservedNames: deployResult?.secretsPreservedNames || deployResult?.secretBindingsPreservedNames || [],
     dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? preDeployState.dnaApiKeyPresent,
-    dnaActive: deployResult?.dnaActive ?? preDeployState.dnaApiKeyPresent,
+    dnaActive: deployResult?.dnaActive ?? (preDeployState.dnaApiKeyPresent && dnaEnabledBefore !== "false"),
+    dnaFailMode: deployResult?.dnaFailMode || dnaFailModeBefore,
     preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,

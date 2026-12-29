@@ -410,6 +410,8 @@ async function main() {
   const preservedBindings = plan.bindings;
   const existingBindingNames = new Set(plan.preservedNames);
   const dnaApiKeyPresentBefore = findBinding(bindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  const dnaEnabledBefore = findBinding(bindings, D3_DNA_ENV.ENABLED)?.value;
+  const dnaFailModeBefore = findBinding(bindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
 
   // --- End of settings read / bindings preservation ---
 
@@ -506,6 +508,11 @@ async function main() {
   // withD3Edge wrapper is a transparent no-op. Reported, not fatal here —
   // the endpoint keeps serving, but the output must not imply DNA is active.
   const dnaApiKeyPresent = findBinding(afterBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  // Honest activity reporting (see deploy-d3-dna-worker.mjs): DNA_ENABLED=false
+  // means the wrapper is off even with the key present.
+  const dnaEnabledValue = findBinding(afterBindings, D3_DNA_ENV.ENABLED)?.value;
+  const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
+  const dnaFailMode = findBinding(afterBindings, D3_DNA_ENV.FAIL_MODE)?.value || "open (adapter default)";
 
   // Deployment metadata verification: when Cloudflare returns the uploaded
   // version's annotations (always for versions uploaded by this script), the
@@ -523,7 +530,9 @@ async function main() {
     versionNumber: version.number,
     deployment: deployment.id,
     trafficPercent: liveVersion.percentage,
-    dnaApiKeyPresent
+    dnaApiKeyPresent,
+    dnaActive,
+    dnaFailMode
   };
   } // end APPLY_DEPLOY
 
@@ -616,7 +625,8 @@ async function main() {
     secretsPreserved: plan.secretNames.length,
     secretsPreservedNames: plan.secretNames,
     dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? dnaApiKeyPresentBefore,
-    dnaActive: deployResult?.dnaApiKeyPresent ?? dnaApiKeyPresentBefore,
+    dnaActive: deployResult?.dnaActive ?? (dnaApiKeyPresentBefore && dnaEnabledBefore !== "false"),
+    dnaFailMode: deployResult?.dnaFailMode || dnaFailModeBefore,
     excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
     excludeCookies: D3_DNA_EXCLUDE_COOKIES,
     endpoint: INTELLIGENCE_MCP_ENDPOINT,

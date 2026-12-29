@@ -58,6 +58,8 @@ jobs:
         run: node scripts/mcp-error-contract-test.mjs
       - name: Discovery links resolution test
         run: node scripts/discovery-links-test.mjs
+      - name: Deploy safety-gates test (validate-only by default)
+        run: node scripts/deploy-safety-gates-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -135,6 +137,8 @@ jobs:
           node --check scripts/mcp-error-contract-test.mjs
           node --check scripts/discovery-links-test.mjs
           node --check scripts/generate-knowledge-index.mjs
+          node --check scripts/deploy-safety-gates-test.mjs
+          node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
           node --check scripts/d3-dna-edge-runtime-test.mjs
           node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs
@@ -185,12 +189,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
+          APPLY_DEPLOY: "1"
         run: node scripts/deploy-cloudflare-assets.mjs
       - name: Deploy Agent Activity feed Worker with existing D1 binding
         if: steps.credentials.outputs.configured == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APPLY_DEPLOY: "1"
         run: node scripts/deploy-agent-feed-worker.mjs
       - name: Verify Agent Activity feed production endpoints
         if: steps.credentials.outputs.configured == 'true'

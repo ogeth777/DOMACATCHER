@@ -8,6 +8,10 @@ const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const WORKER_NAME = "domacatcher-preview";
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts/" + (ACCOUNT_ID || "missing");
 const DRY_RUN = process.argv.includes("--dry-run");
+// Safe-by-default gate (repo standard): uploading assets is a production
+// mutation and happens ONLY with APPLY_DEPLOY=1. A bare invocation (or
+// --dry-run) validates and prints the manifest without touching Cloudflare.
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
 
 const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "DEPLOY-CLOUDFLARE.md", "package.json"]);
 
@@ -401,8 +405,9 @@ async function deploy() {
 
 async function main() {
   const { assets } = await buildAssets();
-  if (DRY_RUN) {
-    console.log("Cloudflare production asset manifest is valid.");
+  if (DRY_RUN || !APPLY_DEPLOY) {
+    console.log("Cloudflare production asset manifest is valid." +
+      (DRY_RUN ? "" : " Validate-only: APPLY_DEPLOY is not set to 1, so no assets will be uploaded."));
     console.log("Assets: " + assets.length);
     for (const asset of assets) console.log("/" + asset.path + " (" + asset.size + " bytes)");
     return;
