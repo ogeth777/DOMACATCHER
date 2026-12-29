@@ -1,6 +1,6 @@
 # Connect CrytoEdge to ChatGPT, Claude and MCP clients
 
-Machine-readable connection catalog: [agent-connect.json](../agent-connect.json). Always refresh live `tools/list` after connecting; static manifests are discovery aids, not authoritative live schemas.
+Machine-readable connection catalog: [agent-connect.json](../agent-connect.json). Always refresh live `tools/list` after connecting; static manifests are discovery aids, not authoritative live schemas. A human-readable catalog of all 18 production MCP tools is available at [mcp-tools.html](https://www.crytoedge.xyz/mcp-tools.html).
 
 ## Services
 

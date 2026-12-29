@@ -64,6 +64,7 @@ npm run test:intelligence
 npm run test:d3-dna
 ```
 
+The human-readable MCP tool catalog is at `mcp-tools.html`. The machine-readable manifest is `mcp-tools.json`.
 Individual verification commands:
 
 ```bash
