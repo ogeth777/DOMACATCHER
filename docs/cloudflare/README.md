@@ -26,7 +26,7 @@ This file is a source-controlled backup for review and recovery. The production 
 Production Worker: `crytoedge-doma-market`.
 
 - Production version: 1.1.0.
-- Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP, protocol 2025-03-26).
+- Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP; negotiates MCP protocol version — the server reports `2025-11-25` and accepts earlier supported versions).
 - Public tool manifest endpoint: `https://www.crytoedge.xyz/api/market-mcp-tools` (generated from the live Worker tool definitions; schemas stay in sync with `tools/list`).
 - Health endpoint: `https://www.crytoedge.xyz/api/market-mcp-health`.
 - Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`, `intelligence.snapshot.v1`, `intelligence.history.v1`, `intelligence.daily-report.v1`, `intelligence.weekly-report.v1`, `intelligence.rolling-30-day-report.v1`, and `intelligence.health.v1`.

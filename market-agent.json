@@ -13,7 +13,7 @@
   "mcp": {
     "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
     "transport": "streamable-http",
-    "protocolVersion": "2025-03-26",
+    "protocolVersion": "2025-11-25",
     "toolManifest": "https://www.crytoedge.xyz/api/market-mcp-tools",
     "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
     "tools": [

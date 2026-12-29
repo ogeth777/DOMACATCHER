@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHmac } from 'node:crypto';
 import * as z from 'zod/v4';
 import { DOMA_TEST_CLIENT_HEADER } from '../workers/market-pulse/intelligence-analytics.js';
 
@@ -45,6 +46,101 @@ function textResult(data) {
   };
 }
 
+// Analytics: same Doma/D3 ingestion contract as api/mcp.js
+// (DOMA_ANALYTICS_URL + DOMA_ANALYTICS_SECRET, X-Doma-MCP-Secret header).
+// Best-effort only — analytics must never break or delay-fail an MCP response
+// beyond its short timeout. Test-client traffic (x-doma-test-client: 1) is
+// never counted. Only a real MCP-Session-Id identifies a session (HMAC digest);
+// sessionless calls are recorded as client_class "mcp_unattributed", never
+// given a synthetic identity.
+async function trackMcpEvent(eventName, details = {}) {
+  const endpoint = process.env.DOMA_ANALYTICS_URL;
+  const secret = process.env.DOMA_ANALYTICS_SECRET;
+  if (!endpoint || !secret) return;
+  const context = requestContext.getStore() || {};
+  if (context.skipTracking) return;
+  const hasSessionId = typeof context.sessionId === 'string' && context.sessionId.length > 0;
+  const distinctId = hasSessionId
+    ? createHmac('sha256', secret).update(context.sessionId).digest('hex')
+    : null;
+  const properties = {
+    page: '/api/market-mcp',
+    mcp_project: 'doma-market',
+    session_attributed: hasSessionId,
+    client_class: hasSessionId ? 'mcp_session_attributed' : 'mcp_unattributed',
+    ...(hasSessionId ? { session_id: distinctId } : {}),
+    ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
+    ...(context.protocolVersion ? { protocol_version: String(context.protocolVersion).slice(0, 40) } : {}),
+    ...details.properties
+  };
+  try {
+    await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Doma-MCP-Secret': secret
+      },
+      body: JSON.stringify({
+        event: eventName,
+        source: 'mcp',
+        tool_name: details.tool_name,
+        distinct_id: distinctId,
+        properties
+      }),
+      signal: AbortSignal.timeout(900)
+    });
+  } catch {
+    // Analytics is best-effort and must never break an MCP response.
+  }
+}
+
+async function trackMcpTool(toolName) {
+  return trackMcpEvent('mcp_tool_called', { tool_name: toolName });
+}
+
+// Structured upstream error, mirroring the Intelligence MCP contract.
+// Raw exception text (e.g. "fetch failed", internal URLs) is never surfaced
+// to MCP clients; only a stable code, retryable flag, the public route path
+// and (for HTTP failures) the numeric upstream status are reported.
+function upstreamErrorResult(path, err) {
+  const payload = {
+    status: 'error',
+    error: {
+      code: 'upstream_unavailable',
+      message: 'Market upstream request failed',
+      retryable: true,
+      path: String(path).split('?')[0],
+      ...(typeof err?.status === 'number' ? { upstreamStatus: err.status } : {})
+    }
+  };
+  return {
+    content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+    structuredContent: payload,
+    isError: true
+  };
+}
+
+// Single execution path for every Market tool: successful upstream reads are
+// counted as tool calls; upstream failures return the structured error
+// contract instead of throwing raw exceptions into the SDK.
+async function toolCall(toolName, path, query) {
+  const fullPath = path + (query ? '?' + query : '');
+  let data;
+  try {
+    data = await getJson(fullPath);
+  } catch (err) {
+    return upstreamErrorResult(fullPath, err);
+  }
+  // Analytics is best-effort: a tracking fault must never turn a successful
+  // upstream read into an error response.
+  try {
+    await trackMcpTool(toolName);
+  } catch {
+    // Intentionally swallowed: ingestion failures are invisible to callers.
+  }
+  return textResult(data);
+}
+
 export function createMarketMcpServer(options = {}) {
   const server = new McpServer({
     name: 'crytoedge-doma-market-mcp',
@@ -75,9 +171,7 @@ export function createMarketMcpServer(options = {}) {
       if (args.tlds && args.tlds.length) params.set('tlds', args.tlds.join(','));
       if (args.skip !== undefined) params.set('skip', String(args.skip));
       if (args.take !== undefined) params.set('take', String(args.take));
-      const query = params.toString();
-      const data = await getJson('/api/market/domains' + (query ? '?' + query : ''));
-      return textResult(data);
+      return toolCall('domains.search.v1', '/api/market/domains', params.toString());
     }
   );
 
@@ -100,9 +194,7 @@ export function createMarketMcpServer(options = {}) {
       const params = new URLSearchParams();
       if (args.skip !== undefined) params.set('skip', String(args.skip));
       if (args.take !== undefined) params.set('take', String(args.take));
-      const query = params.toString();
-      const data = await getJson('/api/market/tokens' + (query ? '?' + query : ''));
-      return textResult(data);
+      return toolCall('tokens.fractional.v1', '/api/market/tokens', params.toString());
     }
   );
 
@@ -129,9 +221,7 @@ export function createMarketMcpServer(options = {}) {
       if (args.tlds && args.tlds.length) params.set('tlds', args.tlds.join(','));
       if (args.skip !== undefined) params.set('skip', String(args.skip));
       if (args.take !== undefined) params.set('take', String(args.take));
-      const query = params.toString();
-      const data = await getJson('/api/market/listings' + (query ? '?' + query : ''));
-      return textResult(data);
+      return toolCall('marketplace.listings.v1', '/api/market/listings', params.toString());
     }
   );
 
@@ -148,7 +238,7 @@ export function createMarketMcpServer(options = {}) {
         openWorldHint: true
       }
     },
-    async () => textResult(await getJson('/api/pulse'))
+    async () => toolCall('intelligence.snapshot.v1', '/api/pulse', '')
   );
 
   server.registerTool(
@@ -168,8 +258,7 @@ export function createMarketMcpServer(options = {}) {
     async (args) => {
       const params = new URLSearchParams();
       if (args.days !== undefined) params.set('days', String(args.days));
-      const query = params.toString();
-      return textResult(await getJson('/api/pulse-history' + (query ? '?' + query : '')));
+      return toolCall('intelligence.history.v1', '/api/pulse-history', params.toString());
     }
   );
 
@@ -190,8 +279,7 @@ export function createMarketMcpServer(options = {}) {
     async (args) => {
       const params = new URLSearchParams();
       if (args.days !== undefined) params.set('days', String(args.days));
-      const query = params.toString();
-      return textResult(await getJson('/api/pulse-daily-report' + (query ? '?' + query : '')));
+      return toolCall('intelligence.daily-report.v1', '/api/pulse-daily-report', params.toString());
     }
   );
 
@@ -212,8 +300,7 @@ export function createMarketMcpServer(options = {}) {
     async (args) => {
       const params = new URLSearchParams();
       if (args.days !== undefined) params.set('days', String(args.days));
-      const query = params.toString();
-      return textResult(await getJson('/api/pulse-weekly-report' + (query ? '?' + query : '')));
+      return toolCall('intelligence.weekly-report.v1', '/api/pulse-weekly-report', params.toString());
     }
   );
 
@@ -234,8 +321,7 @@ export function createMarketMcpServer(options = {}) {
     async (args) => {
       const params = new URLSearchParams();
       if (args.days !== undefined) params.set('days', String(args.days));
-      const query = params.toString();
-      return textResult(await getJson('/api/pulse-monthly-report' + (query ? '?' + query : '')));
+      return toolCall('intelligence.rolling-30-day-report.v1', '/api/pulse-monthly-report', params.toString());
     }
   );
 
@@ -251,7 +337,7 @@ export function createMarketMcpServer(options = {}) {
         openWorldHint: true
       }
     },
-    async () => textResult(await getJson('/api/market-mcp-health'))
+    async () => toolCall('intelligence.health.v1', '/api/market-mcp-health', '')
   );
 
   return server;
@@ -273,8 +359,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST, OPTIONS');
+    res.setHeader('Content-Type', 'application/json');
     res.statusCode = 405;
-    res.end('Method Not Allowed');
+    res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }));
     return;
   }
 
