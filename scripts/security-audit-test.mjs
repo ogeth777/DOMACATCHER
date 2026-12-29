@@ -14,15 +14,24 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 function scanJsFiles(dirs) {
   const files = [];
+  const visit = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      // Do not follow symlinks: the audit should inspect repository-owned files
+      // without traversing outside the checked-out project.
+      if (entry.isSymbolicLink()) continue;
+      const full = join(directory, entry.name);
+      if (entry.isDirectory()) visit(full);
+      else if (entry.isFile() && /\\.(?:js|mjs)$/i.test(entry.name)) files.push(full);
+    }
+  };
+
   for (const dir of dirs) {
     const abs = join(root, dir);
     try {
-      for (const f of readdirSync(abs)) {
-        const full = join(abs, f);
-        if (statSync(full).isDirectory()) continue;
-        if (f.endsWith('.js') || f.endsWith('.mjs')) files.push(full);
-      }
-    } catch {}
+      visit(abs);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
   }
   return files.sort();
 }
@@ -118,10 +127,14 @@ for (const file of workerFiles) {
 }
 
 // 5. No innerHTML with unescaped user input in HTML
-const htmlFiles = [];
-for (const f of readdirSync(root)) {
-  if (f.endsWith('.html')) htmlFiles.push(join(root, f));
-}
+const htmlFiles = [
+  ...readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+    .map((entry) => join(root, entry.name)),
+  ...readdirSync(join(root, 'knowledge'), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+    .map((entry) => join(root, 'knowledge', entry.name)),
+];
 for (const file of htmlFiles) {
   const rel = relative(root, file);
   const content = readFileSync(file, 'utf8');
@@ -147,5 +160,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`PASS Security audit: ${passed} checks across ${jsFiles.length} JS files`);
+console.log(`PASS Security audit: ${passed} checks across ${jsFiles.length} JS files (recursive api/, workers/, scripts/) and ${htmlFiles.length} HTML pages (root + Knowledge Vault)`);
 console.log(`No hardcoded secrets, no dangerous patterns, CORS present, error handling verified.`);
