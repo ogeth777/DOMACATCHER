@@ -22,6 +22,7 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`
 {
   "mcpServers": {
     "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" },
     "crytoedge-intelligence": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
   }
 }
@@ -38,6 +39,7 @@ claude mcp add --transport http crytoedge-intelligence https://www.crytoedge.xyz
 {
   "mcpServers": {
     "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" },
     "crytoedge-intelligence": { "type": "http", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
   }
 }
@@ -50,6 +52,7 @@ File: `.cursor/mcp.json`
 {
   "mcpServers": {
     "crytoedge-doma-catcher": { "url": "https://www.crytoedge.xyz/api/mcp" },
+    "crytoedge-doma-market": { "url": "https://www.crytoedge.xyz/api/market-mcp" },
     "crytoedge-intelligence": { "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
   }
 }
@@ -64,7 +67,8 @@ cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp", "disabled": false, "autoApprove": [] }
+    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp", "disabled": false, "autoApprove": [] },
+    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp", "disabled": false, "autoApprove": [] }
   }
 }
 ```
@@ -123,6 +127,7 @@ The server responds with `serverInfo`, a negotiated `protocolVersion` and `capab
 - **Connection succeeds, tool list empty or stale** — refresh the connector and compare against live `tools/list` and the server card.
 - **Ledger tools return unavailable** — the Intelligence Ledger is staged. It needs the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true` in Production. Until then the tools return an explicit unavailable response instead of invented history. Live DNS/RDAP research remains available at `/api/domain-intel` and `/api/domain-security`.
 - **Connector option missing** — check plan, supported surface, account role and workspace policy.
+- **Unsupported or failed protocol version** — the server supports MCP protocol versions 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07 over Streamable HTTP. Update the client or pin a supported `mcp-protocol-version` header, and confirm the endpoint is reachable over HTTPS.
 - **Tool call fails after connecting** — report connection status and tool-call status separately; never expose secrets or authorization headers.
 
 ## Safety and scope
