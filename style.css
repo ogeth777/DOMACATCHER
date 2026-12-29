@@ -4,6 +4,7 @@
     --neon-purple: #b026ff;
     --neon-red: #ff0055;
     --neon-green: #00ff66;
+    color-scheme: dark;
 }
 
 * {
@@ -997,4 +998,25 @@ input:focus-visible,
     }
     .quick-leaderboard-full { display: none; }
     .quick-leaderboard-short { display: inline; }
+}
+
+
+/* Print styles — clean output for PDF/print */
+@media print {
+    #game-container, #ui-layer, canvas, .game-menu-screen,
+    .leaderboard-screen, .stats-panel, .mini-cyber-btn,
+    .quick-leaderboard-btn, #startScreen .cyber-btn {
+        display: none !important;
+    }
+    body {
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+    #game-container {
+        background: none !important;
+    }
+    .overlay-screen, .game-menu-screen, .leaderboard-screen {
+        display: none !important;
+    }
 }
