@@ -572,6 +572,37 @@ async function applyDeploy(bundleSource, manifest) {
   };
 }
 
+function assertStateless(bindings) {
+  const list = Array.isArray(bindings) ? bindings : [];
+  if (list.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
+    throw new Error("Refusing deployment: D3 DNA edge Worker must remain stateless (no D1/KV bindings).");
+  }
+  if (list.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
+    throw new Error("Refusing deployment: Intelligence Ledger binding or toggle detected on D3 DNA Worker.");
+  }
+}
+
+async function validateBundle() {
+  const bundleSource = await readFile(BUNDLE_PATH, "utf8");
+  const manifest = JSON.parse(await readFile(BUNDLE_MANIFEST_PATH, "utf8"));
+
+  if (!bundleSource.includes("withD3Edge") && !bundleSource.includes("d3-dna-cloudflare-adapter")) {
+    throw new Error("Refusing deployment: D3 DNA edge Worker bundle missing the adapter.");
+  }
+  const forbiddenImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net", "node:stream", "node:buffer"];
+  for (const importName of forbiddenImports) {
+    if (bundleSource.includes(`from "${importName}"`)) {
+      throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
+    }
+  }
+  const relativeImportPattern = /^import\s+.*\s+from\s+["']\.\.?\/.*["'];?\s*$/gm;
+  const unresolved = bundleSource.match(relativeImportPattern) || [];
+  if (unresolved.length > 0) {
+    throw new Error("Refusing deployment: Worker bundle has unresolved relative imports:\n" + unresolved.join("\n"));
+  }
+  return { bundleSource, manifest };
+}
+
 async function main() {
   // 1. Load and validate the bundle (local, always — no Cloudflare calls).
   const { bundleSource, manifest } = await validateBundle();

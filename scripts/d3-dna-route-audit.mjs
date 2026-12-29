@@ -186,7 +186,7 @@ export function auditReport(routes) {
       host: D3_DNA_HOST,
       edgeRoute: edgeFinding,
       marketMcpRoute: marketFinding,
-      marketMcpOverrides,
+      marketMcpOverrides: marketOverrides,
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
