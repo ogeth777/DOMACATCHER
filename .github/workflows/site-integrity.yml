@@ -74,6 +74,15 @@ jobs:
         run: node scripts/preview-isolation-test.mjs
       - name: Vercel-free CI/CD enforcement test
         run: node scripts/no-vercel-ci-test.mjs
+
+      - name: SEO structured-data coverage test
+        run: node scripts/seo-structured-data-test.mjs
+
+      - name: Security audit test
+        run: node scripts/security-audit-test.mjs
+
+      - name: MCP schema validation test
+        run: node scripts/mcp-schema-validation-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
