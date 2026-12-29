@@ -327,6 +327,8 @@ p {
 }
 
 /* Responsive layout for phones and small screens */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
 @media (max-width: 600px) {
     #game-container {
         height: 100dvh;
@@ -1464,8 +1466,9 @@ header.ce-home .ce-home-brand,header.ce-home .ce-home-campaigns,header.ce-home .
 </head>
 
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
     <noscript>
-        <main style="max-width: 760px; margin: 24px auto; padding: 20px; color: #e9edf7; font-family: Arial, sans-serif; line-height: 1.6; background: #090b12;">
+        <main id="main-content" style="max-width: 760px; margin: 24px auto; padding: 20px; color: #e9edf7; font-family: Arial, sans-serif; line-height: 1.6; background: #090b12;">
             <h1>DOMA CATCHER</h1>
             <p>DOMA CATCHER is a free browser-based Web3 arcade game created for the Doma community. JavaScript must be enabled to play. Catch falling domain names, avoid dangerous domains, and build a virtual score. No download or crypto wallet is required.</p>
             <p>DOMA CATCHER is a free browser arcade game. Catch valuable falling domains, avoid dangerous ones, and compete for the leaderboard.</p>

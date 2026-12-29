@@ -27,13 +27,16 @@
     .intel-pre { max-height: 260px; overflow: auto; background: #020617; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
     .intel-nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .intel-nav a { color: #7dd3fc; text-decoration: none; font-size: 0.95rem; }
-  </style>
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Intelligence Ledger","description":"Query live public domain intelligence, stored snapshots, change events, evidence receipts and ledger coverage on CrytoEdge.","url":"https://www.crytoedge.xyz/intelligence-ledger.html"}
 </script>
 </head>
 <body>
-  <main class="intel-wrap">
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
+  <main id="main-content" class="intel-wrap">
     <nav class="intel-nav" aria-label="CrytoEdge navigation">
       <a href="/">← DOMA CATCHER</a>
       <a href="/domain-intelligence.html">Domain Intelligence Lab</a>
