@@ -72,8 +72,8 @@ export async function fetch(url, options = {}) {
       compatibility_flags: ["nodejs_compat"],
       bindings: [
         { name: "DNA_API_KEY", type: "secret_text" },
-        { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: "x-doma-mcp-secret,x-doma-test-client,cookie" },
-        { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: "session,token,doma_mcp_secret,doma_test_client" }
+        { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "x-doma-mcp-secret,x-doma-test-client,cookie" },
+        { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: "session,token,doma_mcp_secret,doma_test_client" }
       ],
       usage_model: "standard",
       tags: [],
