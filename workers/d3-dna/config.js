@@ -1,0 +1,70 @@
+// D3 DNA edge Worker configuration — shared source of truth.
+//
+// This is the REAL D3 DNA integration (https://ai.d3.com), distinct from the
+// internal DOMA analytics contract (DOMA_ANALYTICS_URL / X-Doma-MCP-Secret in
+// workers/market-pulse/intelligence-analytics.js). DOMA analytics is internal
+// telemetry; D3 DNA is the edge identity/policy middleware. They are separate
+// and must not be conflated.
+
+export const D3_DNA_WORKER_NAME = "domacatcher-d3-dna";
+
+// The main site Worker that serves pages and the 18 Production MCP tools
+// (/api/mcp, /api/market-mcp, /api/domain-catalog, ...). The standalone DNA
+// edge Worker proxies pass-traffic to it via a Cloudflare service binding.
+export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
+
+// Zone that owns www.crytoedge.xyz. The DNA edge Worker is attached with a
+// zone route (NOT a custom domain) so DNS records do not change.
+export const D3_DNA_HOST = "www.crytoedge.xyz";
+export const D3_DNA_ZONE_NAME = "crytoedge.xyz";
+
+// Route pattern that puts the DNA edge Worker in front of the whole site.
+// Cloudflare matches routes most-specific-first, so the Intelligence MCP's own
+// routes (www.crytoedge.xyz/api/intelligence-mcp and .../*) still win for those
+// paths; the Intelligence MCP Worker is wrapped with withD3Edge() directly.
+export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
+
+// Environment variable names read by @d3-inc/d3-dna-cloudflare-adapter.
+// See https://ai.d3.com/docs/sdks/cloudflare#configuration-reference.
+export const D3_DNA_ENV = Object.freeze({
+  // The org API key (secret). Set ⇒ DNA is on, calling the default endpoint.
+  API_KEY: "DNA_API_KEY",
+  // "false" turns DNA off without removing the key.
+  ENABLED: "DNA_ENABLED",
+  // "open" (default): pass traffic when the policy call fails; "closed": block.
+  FAIL_MODE: "DNA_FAIL_MODE",
+  // Hot-path budget for the policy call, ms (default 5000).
+  TIMEOUT_MS: "DNA_TIMEOUT_MS",
+  // Budget for a request presenting a payment, ms (default 15000).
+  PAYMENT_TIMEOUT_MS: "DNA_PAYMENT_TIMEOUT_MS",
+  // Request headers kept back from DNA, comma-separated.
+  EXCLUDE_HEADERS: "DNA_EXCLUDE_HEADERS",
+  // Cookies kept back from DNA by name, comma-separated.
+  EXCLUDE_COOKIES: "DNA_EXCLUDE_COOKIES",
+  // Share of requests sent for a decision, as 1/n (default 1).
+  SAMPLE_RATE: "DNA_SAMPLE_RATE"
+});
+
+// Safety guard: these headers/cookies are internal and must never be forwarded
+// to D3 DNA. The analytics secret and test-client marker stay local.
+export const D3_DNA_EXCLUDE_HEADERS = Object.freeze([
+  "x-doma-mcp-secret",
+  "x-doma-test-client",
+  "cookie"
+]);
+
+export function d3DnaRequiredEnv() {
+  return [D3_DNA_ENV.API_KEY];
+}
+
+export function d3DnaOptionalEnv() {
+  return [
+    D3_DNA_ENV.ENABLED,
+    D3_DNA_ENV.FAIL_MODE,
+    D3_DNA_ENV.TIMEOUT_MS,
+    D3_DNA_ENV.PAYMENT_TIMEOUT_MS,
+    D3_DNA_ENV.EXCLUDE_HEADERS,
+    D3_DNA_ENV.EXCLUDE_COOKIES,
+    D3_DNA_ENV.SAMPLE_RATE
+  ];
+}
