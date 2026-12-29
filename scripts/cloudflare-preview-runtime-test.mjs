@@ -180,11 +180,16 @@ const workers = Array.from({ length: workerCount }, async () => {
     const route = publicRoutes[cursor++];
     try {
       const response = await fetch(new URL(route, parsedPreviewUrl), {
-        redirect: 'manual',
+        redirect: 'follow',
         signal: AbortSignal.timeout(12000)
       });
+      const finalUrl = new URL(response.url);
+      if (!finalUrl.hostname.endsWith('.workers.dev') || !finalUrl.hostname.includes(workerName)) {
+        failures.push(`${route}: redirect escaped the isolated Preview Worker to ${finalUrl.hostname}`);
+        continue;
+      }
       if (response.status !== 200) {
-        failures.push(`${route}: expected HTTP 200, received ${response.status}`);
+        failures.push(`${route}: expected final HTTP 200, received ${response.status} (final URL: ${response.url})`);
         continue;
       }
       const body = await response.text();
