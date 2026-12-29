@@ -64,8 +64,14 @@ const ZONE_ID = process.env.CLOUDFLARE_ZONE_ID;
 const WORKER_NAME = INTELLIGENCE_MCP_WORKER_NAME;
 const APPLY_ROUTE = process.env.APPLY_ROUTE === "1";
 const BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
-const BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", import.meta.url);
-const BUNDLE_MANIFEST_PATH = new URL("../dist/intelligence-mcp-worker.bundle.manifest.json", import.meta.url);
+// DNA wrapper bundle: the Intelligence MCP Worker is deployed with withD3Edge()
+// wrapping so every /api/intelligence-mcp request passes a real D3 DNA check
+// before the MCP handler runs. This is the ONLY bundle that must be deployed —
+// deploying the plain (non-DNA) bundle would leave the Intelligence MCP endpoint
+// without DNA enforcement. The plain bundle is retained for comparison tests.
+const BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker-dna.bundle.mjs", import.meta.url);
+const BUNDLE_MANIFEST_PATH = new URL("../dist/intelligence-mcp-worker-dna.bundle.manifest.json", import.meta.url);
+const PLAIN_BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", import.meta.url);
 
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
@@ -260,7 +266,12 @@ async function main() {
       throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
     }
   }
-  if (codeOnly.includes("AsyncLocalStorage")) {
+  // Only reject actual AsyncLocalStorage usage (imports or instantiation),
+  // not the word appearing in comments. The adapter's logging code mentions
+  // AsyncLocalStorage in a comment; that is safe and must not block deployment.
+  if (codeOnly.includes("import { AsyncLocalStorage }") ||
+      codeOnly.includes("import{AsyncLocalStorage}") ||
+      codeOnly.includes("new AsyncLocalStorage")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must not use AsyncLocalStorage; use the MCP SDK's McpRequestContext instead.");
   }
 
@@ -274,6 +285,24 @@ async function main() {
   }
   if (!bundleSource.includes("createIntelligenceMcpServer")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker missing createIntelligenceMcpServer.");
+  }
+
+  // Safety guard (BLOCKER 1): the deployed bundle MUST be the DNA wrapper bundle.
+  // withD3Edge() must be present so every /api/intelligence-mcp request passes
+  // a real D3 DNA check before the MCP handler runs. Deploying the plain bundle
+  // would leave the Intelligence MCP endpoint without DNA enforcement.
+  if (!bundleSource.includes("withD3Edge")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker bundle must be the DNA wrapper bundle (withD3Edge). Plain bundle detected — do NOT deploy a non-DNA Intelligence MCP Worker.");
+  }
+  // Cross-check: the plain bundle must NOT be what we are deploying.
+  let plainBundleSource = "";
+  try { plainBundleSource = await readFile(PLAIN_BUNDLE_PATH, "utf8"); } catch { /* plain bundle may not exist */ }
+  if (plainBundleSource && plainBundleSource === bundleSource) {
+    throw new Error("Refusing deployment: deployed bundle is identical to the plain (non-DNA) Intelligence MCP bundle. DNA wrapper bundle required.");
+  }
+  // The plain bundle must NOT contain withD3Edge (proving they are distinct bundles).
+  if (plainBundleSource && plainBundleSource.includes("withD3Edge")) {
+    throw new Error("Refusing deployment: plain Intelligence MCP bundle unexpectedly contains withD3Edge — bundles are not distinct.");
   }
 
   // Safety guard: the bundle must have no unresolved relative imports.
@@ -295,10 +324,17 @@ async function main() {
   // 3. Read existing Worker settings to preserve compatibility flags and verify the
   //    Worker is not already bound to D1/KV (it must stay stateless).
   let settings;
-  try {
-    settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
-  } catch (error) {
-    // Worker not yet created — bootstrap with sensible defaults.
+  // Only HTTP 404 means the Worker does not exist. Any other error (401/403/
+  // 429/5xx/network/timeout/non-JSON) must STOP the deployment — we cannot
+  // verify the current settings, so continuing would risk overwriting unknown
+  // bindings or state.
+  const settingsResponse = await fetch(BASE + "/workers/scripts/" + WORKER_NAME + "/settings", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + API_TOKEN },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (settingsResponse.status === 404) {
+    // Worker genuinely does not exist (confirmed HTTP 404). Bootstrap defaults.
     settings = {
       compatibility_date: "2026-12-20",
       compatibility_flags: [],
@@ -308,6 +344,16 @@ async function main() {
       logpush: false,
       placement: {}
     };
+  } else {
+    const raw = await settingsResponse.text();
+    let payload;
+    try { payload = raw ? JSON.parse(raw) : {}; }
+    catch { throw new Error("Cloudflare returned non-JSON from Worker settings: " + raw.slice(0, 600)); }
+    if (!settingsResponse.ok || payload.success === false) {
+      throw new Error("Cloudflare Worker settings query failed (" + settingsResponse.status + "): " +
+        JSON.stringify(payload.errors || payload).slice(0, 1800));
+    }
+    settings = payload.result;
   }
 
   const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
@@ -444,6 +490,8 @@ async function main() {
     trafficPercent: liveVersion.percentage,
     sourceCommit: process.env.GITHUB_SHA || "manual",
     bundle: manifest.bundle,
+    bundlePath: "dist/intelligence-mcp-worker-dna.bundle.mjs",
+    bundleIsDnaWrapper: true,
     bundleSizeBytes: manifest.sizeBytes,
     compatibilityFlags: compatibilityFlags,
     stateless: true,

@@ -8,7 +8,8 @@ import {
   D3_DNA_ZONE_NAME,
   D3_DNA_ROUTE_PATTERN,
   D3_DNA_ENV,
-  D3_DNA_EXCLUDE_HEADERS
+  D3_DNA_EXCLUDE_HEADERS,
+  D3_DNA_EXCLUDE_COOKIES
 } from "../workers/d3-dna/config.js";
 
 // Deploys the D3 DNA edge Worker (domacatcher-d3-dna) to Cloudflare.
@@ -101,12 +102,30 @@ async function request(path, options = {}) {
   return payload.result;
 }
 
+// Read Worker settings. Returns { settings } or { notFound: true }.
+// ONLY HTTP 404 means the Worker does not exist. Any other error (401/403/
+// 429/5xx/network/timeout/non-JSON) must STOP the deployment — we cannot
+// verify the current settings, so continuing would risk overwriting unknown
+// bindings or state.
 async function workerSettings() {
-  try {
-    return await request("/workers/scripts/" + WORKER_NAME + "/settings");
-  } catch (error) {
-    return null; // Worker not yet created.
+  const headers = { Authorization: "Bearer " + API_TOKEN };
+  const response = await fetch(BASE + "/workers/scripts/" + WORKER_NAME + "/settings", {
+    method: "GET",
+    headers,
+    signal: AbortSignal.timeout(30000)
+  });
+  if (response.status === 404) {
+    return { notFound: true };
   }
+  const raw = await response.text();
+  let payload;
+  try { payload = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("Cloudflare returned non-JSON from Worker settings: " + raw.slice(0, 600)); }
+  if (!response.ok || payload.success === false) {
+    throw new Error("Cloudflare Worker settings query failed (" + response.status + "): " +
+      JSON.stringify(payload.errors || payload).slice(0, 1800));
+  }
+  return { settings: payload.result };
 }
 
 async function zoneRoutes() {
@@ -261,9 +280,9 @@ async function applyDeploy(bundleSource, manifest) {
   }
 
   let settings;
-  try {
-    settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
-  } catch (error) {
+  const settingsResult = await workerSettings();
+  if (settingsResult.notFound) {
+    // Worker genuinely does not exist (confirmed HTTP 404). Bootstrap defaults.
     settings = {
       compatibility_date: "2026-12-20",
       compatibility_flags: [],
@@ -273,6 +292,10 @@ async function applyDeploy(bundleSource, manifest) {
       logpush: false,
       placement: {}
     };
+  } else {
+    // Worker exists — use its real settings. If workerSettings() threw, we
+    // would have already stopped here (only 404 returns notFound).
+    settings = settingsResult.settings;
   }
 
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
@@ -289,7 +312,11 @@ async function applyDeploy(bundleSource, manifest) {
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
     // ORIGIN service binding: worker-to-worker proxy to domacatcher-preview.
-    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
+    bindings: [
+      { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
+      { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
+      { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
+    ],
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration).",
@@ -324,9 +351,27 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Worker version uploaded but 100% traffic could not be verified.");
   }
 
-  // Post-deployment verification: stateless, no Ledger.
+  // Post-deployment verification: stateless, no Ledger, and DNA_EXCLUDE_*
+  // env vars must be present in the deployed Worker bindings.
   const afterSettings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
   assertStateless(afterSettings.bindings);
+
+  const deployedBindings = afterSettings.bindings || [];
+  const deployedExcludeHeaders = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS");
+  if (!deployedExcludeHeaders || !deployedExcludeHeaders.value) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS env var not found on deployed Worker.");
+  }
+  const deployedExcludeCookies = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES");
+  if (!deployedExcludeCookies || !deployedExcludeCookies.value) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES env var not found on deployed Worker.");
+  }
+  // Verify the deployed values match the configured exclusions.
+  if (deployedExcludeHeaders.value !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS value mismatch. Expected " + D3_DNA_EXCLUDE_HEADERS.join(",") + ", got " + deployedExcludeHeaders.value);
+  }
+  if (deployedExcludeCookies.value !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES value mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookies.value);
+  }
 
   return {
     version: version.id,
@@ -343,7 +388,9 @@ async function main() {
   const { bundleSource, manifest } = await validateBundle();
 
   // 2. Read existing Worker settings (GET only, always).
-  let settings = await workerSettings();
+  // workerSettings() throws on any non-404 error — only 404 means "not found".
+  const settingsResult = await workerSettings();
+  const settings = settingsResult.settings || null;
 
   const preDeployState = {
     workerExists: !!settings,
@@ -412,6 +459,7 @@ async function main() {
     envRequired: [D3_DNA_ENV.API_KEY],
     envOptional: [],
     excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
+    excludeCookies: D3_DNA_EXCLUDE_COOKIES,
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY

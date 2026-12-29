@@ -53,6 +53,17 @@ export const D3_DNA_EXCLUDE_HEADERS = Object.freeze([
   "cookie"
 ]);
 
+// Cookie names that must never be forwarded to D3 DNA. The adapter parses the
+// Cookie header into a separate cookies object; excluding the header alone
+// (DNA_EXCLUDE_HEADERS "cookie") keeps the raw header out, but the parsed
+// cookies object would still carry values. DNA_EXCLUDE_COOKIES drops them by name.
+export const D3_DNA_EXCLUDE_COOKIES = Object.freeze([
+  "session",
+  "token",
+  "doma_mcp_secret",
+  "doma_test_client"
+]);
+
 export function d3DnaRequiredEnv() {
   return [D3_DNA_ENV.API_KEY];
 }

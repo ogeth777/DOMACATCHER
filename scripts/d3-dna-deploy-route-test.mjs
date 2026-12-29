@@ -54,6 +54,9 @@ export async function fetch(url, options = {}) {
   record(method, path, options.body);
   if (path.includes("/workers/scripts/domacatcher-d3-dna/settings") && method === "GET") {
     if (!settings.exists) return jsonResponse({ errors: [{ code: 10000, message: "Worker not found" }] }, 404);
+    if (settings.authError) {
+      return jsonResponse({ errors: [{ code: 10000, message: "Auth error" }] }, settings.authError);
+    }
     return jsonResponse({
       compatibility_date: settings.compatibility_date || "2026-12-20",
       compatibility_flags: settings.compatibility_flags || [],
@@ -132,11 +135,18 @@ globalThis.fetch = mockFetch;
   return { stdout: result.stdout, stderr: result.stderr, status: result.status, calls: readCalls() };
 }
 
+const DNA_EXCLUDE_HEADERS_VALUE = "x-doma-mcp-secret,x-doma-test-client,cookie";
+const DNA_EXCLUDE_COOKIES_VALUE = "session,token,doma_mcp_secret,doma_test_client";
+
 const DEFAULT_SETTINGS = {
   exists: true,
   compatibility_date: "2026-12-20",
   compatibility_flags: ["nodejs_compat"],
-  bindings: []
+  bindings: [
+    { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
+    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: DNA_EXCLUDE_HEADERS_VALUE },
+    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: DNA_EXCLUDE_COOKIES_VALUE }
+  ]
 };
 
 const SCENARIOS = [
@@ -260,6 +270,56 @@ const SCENARIOS = [
     },
     expectSuccess: true,
     expectRouteAction: "validated"
+  },
+
+  // Blocker 3: Cloudflare API error handling — non-404 errors must stop deployment
+  {
+    name: "read-only + settings returns 401 → deployment stops, no mutations",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 401 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /401/i
+  },
+  {
+    name: "read-only + settings returns 403 → deployment stops, no mutations",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 403 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /403/i
+  },
+  {
+    name: "read-only + settings returns 429 → deployment stops, no mutations",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 429 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /429/i
+  },
+  {
+    name: "read-only + settings returns 500 → deployment stops, no mutations",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 500 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /500/i
+  },
+  {
+    name: "APPLY_DEPLOY=1 + settings returns 403 → stops BEFORE any mutation",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 403 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /403/i
+  },
+  {
+    name: "APPLY_DEPLOY=1 + settings returns 502 → stops BEFORE any mutation",
+    setup: () => { setRoutes([]); setSettings({ exists: true, authError: 502 }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /502/i
   }
 ];
 
