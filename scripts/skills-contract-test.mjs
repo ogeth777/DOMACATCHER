@@ -25,6 +25,50 @@ const MARKET_TOOLS = [
 const ALLOWED_TOOLS = new Set([...PRODUCTION_TOOLS, ...INTELLIGENCE_TOOL_NAMES, ...MARKET_TOOLS]);
 const LEDGER_TOOL_NAMES = new Set(INTELLIGENCE_TOOL_NAMES);
 
+// Production API routes that are served by the deployed Worker rather than by
+// this repository. They are acceptable in Skill links only when a published
+// JSON file in this repo cross-references the same route, so they are never
+// invented in isolation. The allowlist is derived automatically from every
+// JSON file in the repo that links to a www.crytoedge.xyz/api/ route.
+const PROD_ROUTE_CROSS_REFERENCES = new Set();
+{
+  const { execSync } = await import('node:child_process');
+  const files = execSync('git ls-files "*.json"', { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split('\n').filter(Boolean);
+  for (const file of files) {
+    if (!existsSync(new URL('../' + file, import.meta.url))) continue;
+    const content = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    for (const match of content.matchAll(/https:\/\/www\.crytoedge\.xyz(\/api\/[A-Za-z0-9._\/-]*)/g)) {
+      PROD_ROUTE_CROSS_REFERENCES.add(match[1].replace(/\/$/, ''));
+    }
+    // OpenAPI-style bare route paths (e.g. "/api/domain-intel").
+    for (const match of content.matchAll(/"(\/api\/[A-Za-z0-9._\/-]+)"/g)) {
+      PROD_ROUTE_CROSS_REFERENCES.add(match[1].replace(/\/$/, ''));
+    }
+  }
+}
+
+// Argument names accepted by each tool, derived from the published manifests.
+const TOOL_INPUT_SCHEMAS = {
+  intel_get_domain_current: ['domain'],
+  intel_get_domain_history: ['domain', 'limit', 'cursor'],
+  intel_get_domain_changes: ['domain', 'since', 'limit', 'cursor'],
+  intel_verify_domain: ['domain'],
+  intel_get_evidence: ['id'],
+  intel_research_domain: ['domain'],
+  intel_get_market_current: ['network'],
+  intel_get_market_history: ['network', 'limit', 'cursor'],
+  intel_get_market_changes: ['network', 'since', 'limit', 'cursor'],
+  'domains.search.v1': ['name', 'tlds', 'skip', 'take'],
+  'tokens.fractional.v1': ['skip', 'take'],
+  'marketplace.listings.v1': ['sld', 'tlds', 'skip', 'take'],
+  'intelligence.snapshot.v1': [],
+  'intelligence.history.v1': ['days'],
+  'intelligence.daily-report.v1': ['days'],
+  'intelligence.weekly-report.v1': ['days'],
+  'intelligence.rolling-30-day-report.v1': ['days'],
+  'intelligence.health.v1': []
+};
+
 const TOOL_PATTERN = /\b((?:intel|get|search|list|lookup|audit|monitor)_[a-z0-9_]+|(?:domains|tokens|marketplace|intelligence)\.[a-z0-9-]+\.v1)\b/g;
 
 function frontmatter(text) {
@@ -75,6 +119,35 @@ for (const dir of entries) {
   // Referenced repository paths must exist.
   for (const ref of text.matchAll(/\((skills\/[A-Za-z0-9._\/-]+|docs\/[A-Za-z0-9._\/-]+)\)/g)) {
     assert.ok(existsSync(new URL('../' + ref[1], import.meta.url)), `${dir}/SKILL.md references missing file ${ref[1]}`);
+  }
+
+  // Absolute production links must point at canonical URLs whose path is
+  // consistent with a published file or a route cross-referenced by one.
+  for (const ref of text.matchAll(/https:\/\/www\.crytoedge\.xyz([A-Za-z0-9._\/-]*)/g)) {
+    const path = ref[1].replace(/\/$/, '');
+    if (path === '') continue;
+    // A path is acceptable when the file exists in the repo, or when a
+    // published JSON file cross-references the same route (or a sub-route
+    // of it, e.g. /api/domain-ledger for /api/domain-ledger/history).
+    const fileExists = existsSync(new URL('../' + path, import.meta.url));
+    const crossReferenced = [...PROD_ROUTE_CROSS_REFERENCES].some((route) => route === path || route.startsWith(path + '/'));
+    if (!fileExists && !crossReferenced) {
+      assert.fail(`${dir}/SKILL.md links to ${ref[0]} which is neither a repo file nor cross-referenced by a published file`);
+    }
+  }
+
+  // Every JSON tool example must match the tool's published input schema.
+  for (const example of text.matchAll(/```json\s*([\s\S]*?)```/g)) {
+    let parsed;
+    try { parsed = JSON.parse(example[1]); } catch { continue; }
+    for (const [tool, args] of Object.entries(parsed)) {
+      if (typeof args !== 'object' || args === null) continue;
+      const schema = TOOL_INPUT_SCHEMAS[tool];
+      if (!schema) continue;
+      for (const key of Object.keys(args)) {
+        assert.ok(schema.includes(key), `${dir}/SKILL.md example for "${tool}" uses undocumented argument "${key}"`);
+      }
+    }
   }
 }
 
