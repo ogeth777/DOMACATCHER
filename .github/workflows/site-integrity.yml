@@ -86,6 +86,12 @@ jobs:
 
       - name: OpenAPI coverage test
         run: node scripts/openapi-coverage-test.mjs
+
+      - name: Mobile responsive & accessibility test
+        run: node scripts/mobile-responsive-test.mjs
+
+      - name: Performance & asset optimization test
+        run: node scripts/performance-asset-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
