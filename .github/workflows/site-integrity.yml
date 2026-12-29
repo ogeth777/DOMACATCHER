@@ -98,6 +98,9 @@ jobs:
 
       - name: Skills consistency test
         run: node scripts/skills-consistency-test.mjs
+
+      - name: Agent onboarding completeness test
+        run: node scripts/agent-onboarding-completeness-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
