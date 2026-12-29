@@ -13,6 +13,11 @@ export const D3_DNA_WORKER_NAME = "domacatcher-d3-dna";
 // edge Worker proxies pass-traffic to it via a Cloudflare service binding.
 export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
 
+// The Market MCP is served by its own Worker and has a more-specific public
+// route than the site-wide edge route. The D3 edge Worker forwards only the
+// /api/market-mcp* family to this dedicated origin after the policy decision.
+export const D3_DNA_MARKET_ORIGIN_WORKER_NAME = "crytoedge-doma-market";
+
 // Zone that owns www.crytoedge.xyz. The DNA edge Worker is attached with a
 // zone route (NOT a custom domain) so DNS records do not change.
 export const D3_DNA_HOST = "www.crytoedge.xyz";
@@ -29,6 +34,14 @@ export const D3_DNA_APEX_HOST = "crytoedge.xyz";
 // routes (www.crytoedge.xyz/api/intelligence-mcp and .../*) still win for those
 // paths; the Intelligence MCP Worker is wrapped with withD3Edge() directly.
 export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
+
+// Must outrank the existing www.crytoedge.xyz/api/market* route so Market MCP
+// requests are checked by DNA before reaching the Market Worker.
+export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
+
+export function isD3DnaMarketPath(pathname) {
+  return typeof pathname === "string" && pathname.startsWith("/api/market-mcp");
+}
 
 // Environment variable names read by @d3-inc/d3-dna-cloudflare-adapter.
 // See https://ai.d3.com/docs/sdks/cloudflare#configuration-reference.

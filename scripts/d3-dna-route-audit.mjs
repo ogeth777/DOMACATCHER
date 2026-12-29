@@ -34,6 +34,7 @@ import { pathToFileURL } from "node:url";
 import {
   D3_DNA_WORKER_NAME,
   D3_DNA_ROUTE_PATTERN,
+  D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_HOST,
   D3_DNA_APEX_HOST
 } from "../workers/d3-dna/config.js";
@@ -120,9 +121,10 @@ export function auditReport(routes) {
 
   // --- www coverage: D3 DNA edge + Intelligence exact/wildcard ---
   const edgeFinding = routeFinding(list, "D3 DNA edge route", D3_DNA_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
+  const marketFinding = routeFinding(list, "D3 DNA Market MCP route", D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
   const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
-  findings.push(edgeFinding, exactFinding, wildcardFinding);
+  findings.push(edgeFinding, marketFinding, exactFinding, wildcardFinding);
 
   // --- Apex coverage (report only; never mutates, never fails the audit) ---
   const apexRoute = findRoute(list, APEX_HOST + "/*") || findRoute(list, APEX_HOST) || null;
@@ -164,6 +166,7 @@ export function auditReport(routes) {
     www: {
       host: D3_DNA_HOST,
       edgeRoute: edgeFinding,
+      marketMcpRoute: marketFinding,
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
@@ -190,6 +193,7 @@ async function main() {
       apexHost: APEX_HOST,
       routePatterns: {
         d3DnaEdge: D3_DNA_ROUTE_PATTERN,
+        d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
         intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
         intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
       },
