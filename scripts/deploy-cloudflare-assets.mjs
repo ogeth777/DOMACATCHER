@@ -186,7 +186,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
     ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
     ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
-    ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
+    ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],Doma Market"],
     ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
     ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
     ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
