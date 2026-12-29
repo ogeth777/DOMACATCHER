@@ -130,6 +130,20 @@ globalThis.fetch = fetch;
     "wrong-script Market MCP route must be an error");
   assert.equal(wrongMarket.coverage.www.marketMcpRoute.status, "MISMATCH");
 
+  const unsafeMarketOverride = auditReport([...goodRoutes,
+    { pattern: "www.crytoedge.xyz/api/market-mcp-tools", script: "crytoedge-doma-market" }
+  ]);
+  assert.ok(unsafeMarketOverride.errors.some((e) => e.includes("More-specific Market MCP route") && e.includes("bypassing")) ,
+    "more-specific Market MCP route pointing outside D3 must be rejected");
+  assert.equal(unsafeMarketOverride.coverage.www.marketMcpOverrides.status, "MISMATCH");
+  assert.equal(unsafeMarketOverride.coverage.www.marketMcpOverrides.overrides[0].status, "MISMATCH");
+
+  const safeMarketOverride = auditReport([...goodRoutes,
+    { pattern: "www.crytoedge.xyz/api/market-mcp-tools", script: "domacatcher-d3-dna" }
+  ]);
+  assert.deepEqual(safeMarketOverride.errors, [], "more-specific Market MCP route is safe when it also points to D3");
+  assert.equal(safeMarketOverride.coverage.www.marketMcpOverrides.status, "VERIFIED");
+  assert.equal(safeMarketOverride.coverage.www.marketMcpOverrides.overrides[0].status, "VERIFIED");
   const wrongIntel = auditReport(goodRoutes.map((r) =>
     r.pattern.endsWith("intelligence-mcp/*") ? { ...r, script: "wrong-worker" } : r));
   assert.ok(wrongIntel.errors.some((e) => e.includes("wrong-worker")),

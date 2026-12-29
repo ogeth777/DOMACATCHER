@@ -84,6 +84,24 @@ function findRoute(routes, pattern) {
   return routes.find((route) => route.pattern === pattern);
 }
 
+function marketMcpOverrideFinding(routes, errors) {
+  const protectedPrefix = D3_DNA_HOST + "/api/market-mcp";
+  const overrides = (routes || []).filter((route) =>
+    typeof route.pattern === "string" &&
+    route.pattern.startsWith(protectedPrefix) &&
+    route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN
+  );
+  const unsafe = overrides.filter((route) => route.script !== D3_DNA_WORKER_NAME);
+  for (const route of unsafe) {
+    errors.push("More-specific Market MCP route " + route.pattern + " points to " +
+      route.script + ", bypassing the required D3 DNA Worker " + D3_DNA_WORKER_NAME);
+  }
+  return {
+    status: unsafe.length ? "MISMATCH" : "VERIFIED",
+    overrides: overrides.map((route) => ({ pattern: route.pattern, script: route.script,
+      status: route.script === D3_DNA_WORKER_NAME ? "VERIFIED" : "MISMATCH" }))
+  };
+}
 function routeFinding(routes, name, pattern, expectedScript, errors) {
   const route = findRoute(routes, pattern);
   if (route) {
@@ -122,6 +140,7 @@ export function auditReport(routes) {
   // --- www coverage: D3 DNA edge + Intelligence exact/wildcard ---
   const edgeFinding = routeFinding(list, "D3 DNA edge route", D3_DNA_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketFinding = routeFinding(list, "D3 DNA Market MCP route", D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
+  const marketOverrides = marketMcpOverrideFinding(list, errors);
   const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
   const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
   findings.push(edgeFinding, marketFinding, exactFinding, wildcardFinding);
@@ -167,6 +186,7 @@ export function auditReport(routes) {
       host: D3_DNA_HOST,
       edgeRoute: edgeFinding,
       marketMcpRoute: marketFinding,
+      marketMcpOverrides,
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
