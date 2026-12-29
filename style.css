@@ -1020,3 +1020,43 @@ input:focus-visible,
         display: none !important;
     }
 }
+
+
+/* Touch-friendly tap targets on mobile */
+@media (pointer: coarse) {
+    .cyber-btn,
+    .mini-cyber-btn,
+    .diff-btn,
+    .quick-leaderboard-btn,
+    .game-menu-link,
+    .game-menu-close,
+    .leaderboard-skip,
+    .leaderboard-refresh,
+    .game-menu-leaderboard {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+/* Prevent accidental text selection on game UI during rapid interaction */
+#game-container, canvas, #ui-layer {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow text selection in content areas */
+.game-menu-panel, .leaderboard-panel, #startScreen, article, .reader, .card, .endpoint, .panel {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Smooth focus transitions for keyboard navigation */
+button, a, input, [tabindex] {
+    transition: outline-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Enhanced contrast for small text on dark backgrounds */
+.label, .stat-box .label, .start-kicker, .game-menu-footer, .eyebrow {
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
