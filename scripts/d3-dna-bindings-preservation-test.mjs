@@ -33,7 +33,7 @@ const PLANTED_SECRET_VALUE = "planted-secret-value-must-never-leak";
 const PRE_EXISTING_BINDING = {
   name: "PRE_EXISTING_PLAIN_TEXT",
   type: "plain_text",
-  value: "some-existing-value"
+  text: "some-existing-value"
 };
 // The mock settings deliberately carry a secret VALUE field (real Cloudflare
 // redacts it; the scripts must never echo it even if present upstream).
@@ -154,8 +154,8 @@ globalThis.fetch = fetch;
 const INTEL_SCRIPT = "../scripts/deploy-intelligence-mcp-worker.mjs";
 const DNA_SCRIPT = "../scripts/deploy-d3-dna-worker.mjs";
 const INTEL_EXCLUDES = [
-  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: DNA_EXCLUDE_HEADERS_VALUE },
-  { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: DNA_EXCLUDE_COOKIES_VALUE }
+  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: DNA_EXCLUDE_HEADERS_VALUE },
+  { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: DNA_EXCLUDE_COOKIES_VALUE }
 ];
 const DNA_REQUIRED = [
   { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
@@ -184,10 +184,10 @@ try {
   // === Test 2: Intelligence metadata carries preserved + required bindings, no secret values ===
   const intelMetadata = JSON.parse(readState(intelMock.statePath).capturedMetadata);
   const intelBindings = intelMetadata.bindings;
-  assert.equal(intelBindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.value, "some-existing-value");
-  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.value, DNA_EXCLUDE_HEADERS_VALUE,
+  assert.equal(intelBindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.text, "some-existing-value");
+  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.text, DNA_EXCLUDE_HEADERS_VALUE,
     "Intelligence metadata must include DNA_EXCLUDE_HEADERS (wrapper needs its own exclusions)");
-  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.value, DNA_EXCLUDE_COOKIES_VALUE);
+  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.text, DNA_EXCLUDE_COOKIES_VALUE);
   assert.ok(!intelBindings.some((b) => b.type === "secret_text"), "explicit bindings must contain no secret_text entries");
   assert.deepEqual(intelMetadata.keep_bindings, ["secret_text"], "metadata.keep_bindings must inherit secret_text");
   assert.ok(!readState(intelMock.statePath).capturedMetadata.includes(PLANTED_SECRET_VALUE), "planted secret value must not appear in uploaded metadata");
@@ -203,10 +203,10 @@ try {
   assert.equal(r3.status, 0, "D3 DNA deploy must succeed: " + r3.stderr.slice(0, 500));
   const dnaState = readState(dnaMock.statePath);
   const dnaMetadata = JSON.parse(dnaState.capturedMetadata);
-  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.value, DNA_EXCLUDE_HEADERS_VALUE);
-  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.value, DNA_EXCLUDE_COOKIES_VALUE);
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.text, DNA_EXCLUDE_HEADERS_VALUE);
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.text, DNA_EXCLUDE_COOKIES_VALUE);
   assert.equal(dnaMetadata.bindings.find((b) => b.name === "ORIGIN")?.service, "domacatcher-preview");
-  assert.equal(dnaMetadata.bindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.value, "some-existing-value");
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.text, "some-existing-value");
   assert.ok(!dnaMetadata.bindings.some((b) => b.type === "secret_text"));
   assert.deepEqual(dnaMetadata.keep_bindings, ["secret_text"]);
   assert.ok(!dnaState.capturedMetadata.includes(PLANTED_SECRET_VALUE));
@@ -221,7 +221,7 @@ try {
     requiredBindings: DNA_REQUIRED,
     extraBindings: [
       { name: "ORIGIN", type: "service", service: "wrong-worker" },
-      { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: "stale-wrong-value" }
+      { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "stale-wrong-value" }
     ]
   });
   const r4 = runDeploy(DNA_SCRIPT, MOCK_DIR_DNA, {
@@ -233,7 +233,7 @@ try {
   assert.equal(overrideMetadata.bindings.filter((b) => b.name === "ORIGIN").length, 1, "exactly one ORIGIN binding");
   assert.equal(overrideMetadata.bindings.find((b) => b.name === "ORIGIN").service, "domacatcher-preview",
     "stale ORIGIN service must be overridden");
-  assert.equal(overrideMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").value, DNA_EXCLUDE_HEADERS_VALUE,
+  assert.equal(overrideMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").text, DNA_EXCLUDE_HEADERS_VALUE,
     "stale exclusion value must be overridden");
   console.log("Test 4 PASS: required bindings override stale ORIGIN/exclusions instead of preserving wrong values");
 
