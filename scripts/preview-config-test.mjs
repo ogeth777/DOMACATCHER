@@ -70,6 +70,7 @@ const ROOT_EXCLUDED = new Set(['README.md', 'AGENTS.md', 'PUBLISH-MCP.md', 'DEPL
 function isPublicAsset(path) {
   const lower = path.toLowerCase();
   if (path === 'sitemap.xml') return false;
+  if (path === 'docs/connect-ai-agents.md') return true;
   if (lower.startsWith('.well-known/')) return ['.json', '.txt', '.xml'].some((e) => lower.endsWith(e));
   if (lower.startsWith('knowledge/')) return lower.endsWith('.html');
   if (lower.startsWith('skills/')) return lower.endsWith('.md');
@@ -80,6 +81,12 @@ function isPublicAsset(path) {
 const tracked = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: fileURLToPath(root), encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 const publicSet = tracked.filter(isPublicAsset);
 const privateSet = tracked.filter((p) => !isPublicAsset(p));
+assert.ok(publicSet.includes('docs/connect-ai-agents.md'), 'the public MCP connection guide must be in the uploaded asset set');
+assert.deepEqual(
+  tracked.filter((p) => p.startsWith('docs/')).filter(isPublicAsset),
+  ['docs/connect-ai-agents.md'],
+  'Only the explicitly public MCP connection guide may be published from docs/'
+);
 const extraInternal = ['wrangler.jsonc', '.assetsignore', 'package-lock.json', 'node_modules/wrangler/package.json', 'dist/bundle.js', '.arena/session-notes.md', 'scripts/.mock-gates/calls.jsonl', '.git/config'];
 
 const scratch = mkdtempSync(join(tmpdir(), 'assetsignore-check-'));

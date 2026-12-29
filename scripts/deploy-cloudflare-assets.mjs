@@ -20,6 +20,8 @@ function isPublicAsset(path) {
   // Keep the main sitemap on its existing production source. The Agent Discovery Worker
   // enriches this repository-owned agent sitemap with the separate Doma Market resources.
   if (path === "sitemap.xml") return false;
+  // Publish only the public agent connection guide; the rest of docs/ is internal.
+  if (path === "docs/connect-ai-agents.md") return true;
   if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
   if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
   if (lower.startsWith("skills/")) return lower.endsWith(".md");

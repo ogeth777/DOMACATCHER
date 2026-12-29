@@ -77,6 +77,7 @@ const requiredPaths = [
   '/agent-workflows.json',
   '/agent-activity.json',
   '/agent-sitemap.xml',
+  '/docs/connect-ai-agents.md',
 ];
 
 for (const path of requiredPaths) {

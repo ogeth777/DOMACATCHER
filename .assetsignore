@@ -6,12 +6,16 @@
 #   * .well-known/**/*.json|txt|xml
 #   * knowledge/*.html
 #   * skills/**/*.md
-# Everything else (workers/, api/, scripts/, docs/, node_modules/, dist/,
+#   * docs/connect-ai-agents.md (the single public connection guide)
+# Everything else (workers/, api/, scripts/, other docs/, node_modules/, dist/,
 # .git/, test mocks, wrangler config itself) stays out of the upload.
 
 # Deny everything, then whitelist (gitignore semantics).
 *
 !*/
+!/docs/
+docs/*
+!/docs/connect-ai-agents.md
 !.well-known/
 .well-known/*
 !.well-known/*.json

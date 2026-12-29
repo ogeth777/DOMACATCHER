@@ -171,7 +171,8 @@ const publicRoutes = [...new Set([
   '/.well-known/poppy.json',
   '/.well-known/mcp/server-card.json',
   '/.well-known/mcp/market-server-card.json',
-  '/.well-known/mcp/intelligence-server-card.json'
+  '/.well-known/mcp/intelligence-server-card.json',
+  '/docs/connect-ai-agents.md'
 ])];
 
 const failures = [];
@@ -212,7 +213,7 @@ assert.deepEqual(
 );
 
 // The preview must not leak repository tooling or private configuration files.
-for (const path of ['/package.json', '/wrangler.jsonc', '/.assetsignore', '/scripts/site-integrity-test.mjs', '/.git/config']) {
+for (const path of ['/package.json', '/wrangler.jsonc', '/.assetsignore', '/scripts/site-integrity-test.mjs', '/docs/cloudflare/README.md', '/.git/config']) {
   const response = await fetch(new URL(path, parsedPreviewUrl), { redirect: 'manual' });
   assert.equal(response.status, 404, `Internal repository path ${path} must not be published`);
 }

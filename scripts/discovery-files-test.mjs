@@ -11,6 +11,7 @@ const HOST = 'https://www.crytoedge.xyz';
 // by the Agent Discovery Worker and validated separately.
 const PUBLIC_FILES = [
   'agents.html',
+  'docs/connect-ai-agents.md',
   'agent-connect.json',
   '.well-known/agentroot.json',
   '.well-known/ai-catalog.json',
