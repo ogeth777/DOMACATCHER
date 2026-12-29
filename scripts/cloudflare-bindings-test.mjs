@@ -25,9 +25,13 @@ const {
   deriveKeepBindings,
   missingBindingNames,
   hasBinding,
-  assertNoDnaApiKeyInEnv
+  assertNoDnaApiKeyInEnv,
+  plainTextBindingValue
 } = await import("./cloudflare-bindings.mjs");
 
+assert.equal(plainTextBindingValue({ name: "DNA_ENABLED", type: "plain_text", text: "false" }), "false", "Cloudflare Settings API uses text for plain_text bindings");
+assert.equal(plainTextBindingValue({ name: "DNA_ENABLED", type: "plain_text", value: "false" }), "false", "legacy fixture value fallback remains supported");
+assert.equal(plainTextBindingValue({ name: "DNA_ENABLED", type: "plain_text" }), null);
 const EXISTING = [
   { name: "ORIGIN", type: "service", service: "wrong-worker" },
   { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "stale-value" },
