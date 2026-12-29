@@ -75,6 +75,7 @@ jobs:
         run: npx wrangler preview --ignore-base-config --name "$WRANGLER_PREVIEW_NAME" --message "$WRANGLER_PREVIEW_MESSAGE"
 
       - name: Verify deployed Preview runtime isolation
+        id: runtime-isolation
         if: steps.credentials.outputs.configured == 'true'
         env:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -84,6 +85,18 @@ jobs:
           CF_PREVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
           CF_PREVIEW_COMMIT_SHA: ${{ github.sha }}
         run: node scripts/cloudflare-preview-runtime-test.mjs
+
+      - name: Install Chromium for Preview browser checks
+        if: steps.credentials.outputs.configured == 'true'
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+
+      - name: Browser-test Preview on desktop, tablet and mobile
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          PREVIEW_URL: ${{ steps.runtime-isolation.outputs.preview_url }}
+        run: node scripts/cloudflare-preview-browser-test.mjs
 
       - name: Report Preview status
         if: always()

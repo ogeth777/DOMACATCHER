@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { appendFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -102,6 +103,7 @@ assert.equal(
 const previewUrl = deploymentDetail.urls?.[0] || preview.urls?.[0];
 assert.ok(previewUrl, 'Cloudflare did not return a Preview URL');
 const parsedPreviewUrl = new URL(previewUrl);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `preview_url=${previewUrl}\n`);
 assert.equal(parsedPreviewUrl.protocol, 'https:');
 assert.ok(
   parsedPreviewUrl.hostname.endsWith('.workers.dev'),

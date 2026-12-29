@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const baseURL = process.env.PREVIEW_URL;
+assert.ok(baseURL, 'PREVIEW_URL must be supplied by the deployed-runtime isolation check');
+const preview = new URL(baseURL);
+assert.equal(preview.protocol, 'https:', 'Preview must use HTTPS');
+assert.ok(
+  preview.hostname.endsWith('.workers.dev') && preview.hostname.includes('domacatcher-preview'),
+  'Browser tests must run only against the isolated Cloudflare Preview hostname'
+);
+
+const routes = [
+  '/',
+  '/agents.html',
+  '/mcp-tools.html',
+  '/knowledge.html',
+  '/domain-intelligence.html',
+  '/domain-security.html',
+  '/domain-watchlist.html',
+  '/doma-intelligence.html',
+  '/intelligence.html',
+  '/intelligence-ledger.html',
+  '/faq.html',
+  '/help.html',
+  '/daily-challenge.html',
+  '/methodology.html'
+];
+const viewports = [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'tablet', width: 1024, height: 768 },
+  { name: 'mobile', width: 390, height: 844 },
+  { name: 'small-mobile', width: 360, height: 800 }
+];
+
+const browser = await chromium.launch({ headless: true });
+const pageErrors = [];
+const layoutFailures = [];
+let checkedPages = 0;
+try {
+  for (const viewport of viewports) {
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    page.on('pageerror', (error) => pageErrors.push(`${viewport.name} ${page.url()}: ${error.message}`));
+    page.setDefaultNavigationTimeout(20000);
+
+    for (const route of routes) {
+      const response = await page.goto(new URL(route, preview).toString(), {
+        waitUntil: 'domcontentloaded',
+        timeout: 20000
+      });
+      assert.ok(response, `${viewport.name} ${route}: navigation returned no response`);
+      assert.equal(response.status(), 200, `${viewport.name} ${route}: expected HTTP 200`);
+
+      const finalURL = new URL(page.url());
+      assert.ok(
+        finalURL.hostname.endsWith('.workers.dev') && finalURL.hostname.includes('domacatcher-preview'),
+        `${viewport.name} ${route}: navigation escaped the isolated Preview hostname (${finalURL.hostname})`
+      );
+
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const layout = await page.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+        title: document.title,
+        hasBody: Boolean(document.body?.textContent?.trim())
+      }));
+      assert.ok(layout.hasBody, `${viewport.name} ${route}: empty page body`);
+      if (layout.documentWidth > viewport.width + 1 || layout.bodyWidth > viewport.width + 1) {
+        layoutFailures.push(
+          `${viewport.name} ${route}: viewport=${viewport.width}px, client=${layout.viewportWidth}px, document=${layout.documentWidth}px, body=${layout.bodyWidth}px`
+        );
+      }
+      checkedPages += 1;
+
+      if (route === '/') {
+        await page.locator('.ce-home').waitFor({ state: 'visible' });
+        await page.locator('#startScreen').waitFor({ state: 'visible' });
+        const header = await page.locator('.ce-home').boundingBox();
+        assert.ok(header, `${viewport.name}: homepage header has no layout box`);
+        assert.ok(header.x >= -1 && header.x + header.width <= viewport.width + 1,
+          `${viewport.name}: homepage header exceeds the viewport bounds`);
+        assert.equal(await page.locator('#gameCanvas').count(), 1, 'homepage must preserve the game canvas');
+        if (viewport.name === 'desktop' || viewport.name === 'mobile') {
+          await page.locator('#startBtn').click();
+          await page.waitForFunction(
+            () => window.DOMACatcherAgent?.getState().status === 'playing',
+            null,
+            { timeout: 8000 }
+          );
+          await page.locator('#pauseBtn').waitFor({ state: 'visible' });
+          await page.locator('#pauseBtn').click();
+          await page.waitForFunction(
+            () => window.DOMACatcherAgent?.getState().status === 'paused',
+            null,
+            { timeout: 5000 }
+          );
+          await page.locator('#resumeBtn').click();
+          await page.waitForFunction(
+            () => window.DOMACatcherAgent?.getState().status === 'playing',
+            null,
+            { timeout: 5000 }
+          );
+        }
+      }
+    }
+    await page.close();
+  }
+
+  assert.deepEqual(layoutFailures, [], 'No horizontal overflow is allowed across tested pages/viewports');
+  assert.deepEqual(pageErrors, [], 'No uncaught JavaScript page errors are allowed');
+
+  console.log(
+    `PASS Preview browser E2E: ${checkedPages} page/view combinations across desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ${preview.href}`
+  );
+} finally {
+  await browser.close();
+}
