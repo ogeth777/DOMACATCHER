@@ -364,18 +364,32 @@ async function main() {
     throw new Error("Refusing deployment: Intelligence MCP Worker must remain stateless (no D1/KV bindings).");
   }
 
-  // Preserve existing non-secret bindings. Cloudflare Workers secrets set via
-  // the Secrets API persist automatically across version uploads and are NOT
-  // part of the version metadata bindings array. However, plain_text bindings
-  // (and other non-secret bindings) ARE part of version metadata: uploading a
-  // new version with a fresh `bindings` array silently drops any plain_text
-  // binding not explicitly included. To never silently drop existing
-  // configuration, we carry forward all pre-existing non-secret bindings and
-  // merge in any new required ones (deduped by name). Secret values are never
-  // read, printed or logged.
+  // Preserve existing non-secret bindings. Plain_text (and other non-secret)
+  // bindings ARE part of version metadata: uploading a new version with a
+  // fresh `bindings` array silently drops any plain_text binding not
+  // explicitly included. To never silently drop existing configuration, we
+  // carry forward all pre-existing non-secret bindings and merge in any new
+  // required ones (deduped by name). Secret values are never read, printed or
+  // logged.
   const existingNonSecretBindings = bindings.filter((b) => b.type !== "secret_text");
   const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
   const preservedBindings = [...existingNonSecretBindings];
+
+  // Preserve existing secret_text bindings using Cloudflare's documented
+  // keep_bindings mechanism. Per the official Cloudflare docs
+  // (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/),
+  // `keep_bindings` is an array of binding TYPES to preserve from the most
+  // recently uploaded Worker version without re-supplying their values.
+  // Passing ["secret_text"] preserves existing secrets during code-only
+  // uploads. WITHOUT this, uploading a new version via the multipart REST API
+  // can silently drop existing secrets (including DNA_API_KEY). Secret
+  // VALUES are never read, printed or logged — only the binding type is
+  // specified, and Cloudflare preserves the encrypted values server-side.
+  const secretBindingNames = bindings
+    .filter((b) => b.type === "secret_text")
+    .map((b) => b.name)
+    .sort();
+  const keepBindings = ["secret_text"];
 
   // --- End of settings read / bindings preservation ---
 
@@ -392,12 +406,18 @@ async function main() {
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
     // Bindings: preserve all pre-existing non-secret bindings (so existing
-    // plain_text config is never silently dropped). Cloudflare secrets set
-    // via the Secrets API persist automatically and are NOT in this array.
+    // plain_text config is never silently dropped). Secret_text bindings are
+    // NOT listed here (their values must never be supplied); they are
+    // preserved via keep_bindings below.
     bindings: preservedBindings,
+    // keep_bindings: Cloudflare documented secret preservation mechanism for
+    // multipart version uploads. Preserves existing secret_text bindings
+    // (e.g. DNA_API_KEY) from the previous version without re-supplying
+    // values. Without this, a code-only upload can drop existing secrets.
+    keep_bindings: keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review.",
+      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review. Pre-existing secrets preserved via keep_bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -450,6 +470,20 @@ async function main() {
   if (droppedBindingNames.length > 0) {
     throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
       droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
+  }
+
+  // Post-deployment verification: secret_text bindings must have survived the
+  // version upload. Cloudflare does NOT return secret values, but it DOES
+  // return the binding NAME and TYPE (secret_text) in the settings response.
+  // We compare the set of secret_text binding NAMES before vs after — if any
+  // pre-existing secret was dropped, the deployment must fail. Secret values
+  // are never read, printed or logged.
+  const afterSecretBindings = afterBindings.filter((b) => b.type === "secret_text");
+  const afterSecretNames = new Set(afterSecretBindings.map((b) => b.name));
+  const droppedSecretNames = secretBindingNames.filter((name) => !afterSecretNames.has(name));
+  if (droppedSecretNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing secrets were silently dropped: " +
+      droppedSecretNames.join(", ") + ". Existing secrets must be preserved via keep_bindings.");
   }
 
   // Post-deployment route check: ensure the endpoint is reachable at the
@@ -529,10 +563,13 @@ async function main() {
     intelligenceLedgerEnabled: false,
     bindingsPreserved: existingBindingNames.size,
     bindingsPreservedNames: [...existingBindingNames].sort(),
+    secretsPreserved: secretBindingNames.length,
+    secretsPreservedNames: secretBindingNames,
+    keepBindings: keepBindings,
     endpoint: INTELLIGENCE_MCP_ENDPOINT,
     routePatterns: INTELLIGENCE_MCP_ROUTE_PATTERNS,
     route: routeResult,
-    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. Pre-existing non-secret bindings were preserved across the version upload; Cloudflare secrets persist automatically via the Secrets API. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. Pre-existing non-secret bindings preserved via bindings array; existing secrets preserved via Cloudflare keep_bindings=[\"secret_text\"] documented mechanism. Secret values were never read or printed. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
   }, null, 2));
 }
 

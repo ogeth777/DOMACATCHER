@@ -302,10 +302,9 @@ async function applyDeploy(bundleSource, manifest) {
   assertStateless(settings.bindings);
 
   // Preserve existing non-secret bindings so existing configuration is never
-  // silently dropped. Cloudflare secrets (type secret_text) persist via the
-  // Secrets API and are NOT part of version metadata. We carry forward all
-  // pre-existing non-secret bindings and merge in the required D3 DNA
-  // bindings (deduped by name). Secret values are never read or printed.
+  // silently dropped. We carry forward all pre-existing non-secret bindings
+  // and merge in the required D3 DNA bindings (deduped by name). Secret
+  // values are never read or printed.
   const existingNonSecretBindings = (settings.bindings || []).filter((b) => b.type !== "secret_text");
   const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
   const requiredBindings = [
@@ -321,6 +320,22 @@ async function applyDeploy(bundleSource, manifest) {
     }
   }
 
+  // Preserve existing secret_text bindings using Cloudflare's documented
+  // keep_bindings mechanism. Per the official Cloudflare docs
+  // (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/),
+  // `keep_bindings` is an array of binding TYPES to preserve from the most
+  // recently uploaded Worker version without re-supplying their values.
+  // Passing ["secret_text"] preserves existing secrets (e.g. DNA_API_KEY)
+  // during code-only uploads. WITHOUT this, uploading a new version via the
+  // multipart REST API can silently drop existing secrets. Secret VALUES
+  // are never read, printed or logged — only the binding type is specified,
+  // and Cloudflare preserves the encrypted values server-side.
+  const secretBindingNames = (settings.bindings || [])
+    .filter((b) => b.type === "secret_text")
+    .map((b) => b.name)
+    .sort();
+  const keepBindings = ["secret_text"];
+
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
   if (!compatibilityFlags.includes("nodejs_compat")) {
     compatibilityFlags.push("nodejs_compat");
@@ -332,11 +347,17 @@ async function applyDeploy(bundleSource, manifest) {
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
     // Bindings: preserved existing + required D3 DNA bindings (deduped).
-    // Secrets persist automatically and are not listed here.
+    // Secret_text bindings are NOT listed here (their values must never be
+    // supplied); they are preserved via keep_bindings below.
     bindings: preservedBindings,
+    // keep_bindings: Cloudflare documented secret preservation mechanism for
+    // multipart version uploads. Preserves existing secret_text bindings
+    // (e.g. DNA_API_KEY) from the previous version without re-supplying
+    // values. Without this, a code-only upload can drop existing secrets.
+    keep_bindings: keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing non-secret bindings preserved; secrets persist via Secrets API.",
+      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing non-secret bindings preserved; existing secrets preserved via keep_bindings=[\"secret_text\"].",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -401,6 +422,21 @@ async function applyDeploy(bundleSource, manifest) {
       droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
   }
 
+  // Post-deployment verification: secret_text bindings must have survived the
+  // version upload (preserved via keep_bindings). Cloudflare does NOT return
+  // secret values, but it DOES return the binding NAME and TYPE (secret_text)
+  // in the settings response. Compare the set of secret_text binding NAMES
+  // before vs after — if any pre-existing secret (e.g. DNA_API_KEY) was
+  // dropped, the deployment must fail. Secret values are never read, printed
+  // or logged.
+  const afterSecretBindings = deployedBindings.filter((b) => b.type === "secret_text");
+  const afterSecretNames = new Set(afterSecretBindings.map((b) => b.name));
+  const droppedSecretNames = secretBindingNames.filter((name) => !afterSecretNames.has(name));
+  if (droppedSecretNames.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing secrets were silently dropped: " +
+      droppedSecretNames.join(", ") + ". Existing secrets must be preserved via keep_bindings.");
+  }
+
   return {
     version: version.id,
     versionNumber: version.number,
@@ -409,7 +445,10 @@ async function applyDeploy(bundleSource, manifest) {
     compatibilityFlags,
     bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
     bindingsPreserved: existingBindingNames.size,
-    bindingsPreservedNames: [...existingBindingNames].sort()
+    bindingsPreservedNames: [...existingBindingNames].sort(),
+    secretsPreserved: secretBindingNames.length,
+    secretsPreservedNames: secretBindingNames,
+    keepBindings: keepBindings
   };
 }
 
@@ -481,6 +520,9 @@ async function main() {
     bindings: deployResult?.bindings || [],
     bindingsPreserved: deployResult?.bindingsPreserved || 0,
     bindingsPreservedNames: deployResult?.bindingsPreservedNames || [],
+    secretsPreserved: deployResult?.secretsPreserved || 0,
+    secretsPreservedNames: deployResult?.secretsPreservedNames || [],
+    keepBindings: deployResult?.keepBindings || [],
     preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,
