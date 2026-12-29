@@ -46,6 +46,24 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
   `npx skills add ogeth777/DOMACATCHER --skill domain-intelligence`
 - Domain Research Report: https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md
   `npx skills add ogeth777/DOMACATCHER --skill domain-research-report`
+- Domain Research: https://www.crytoedge.xyz/skills/domain-research/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill domain-research`
+- Domain Verification: https://www.crytoedge.xyz/skills/domain-verification/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill domain-verification`
+- Domain History: https://www.crytoedge.xyz/skills/domain-history/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill domain-history`
+- Evidence Retrieval: https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill evidence-retrieval`
+- Intelligence MCP: https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill intelligence-mcp`
+- Intelligence Ledger: https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill intelligence-ledger`
+- Vet a Tokenized Domain: https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill vet-tokenized-domain`
+- Weekly Doma Changes: https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill weekly-doma-changes`
+- Check DNS Drift: https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill check-dns-drift`
 - Doma Market: https://www.crytoedge.xyz/market-skill.md
 
 ## Evidence methodology
