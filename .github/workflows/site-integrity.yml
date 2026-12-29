@@ -48,6 +48,8 @@ jobs:
           node scripts/agent-connect-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
+      - name: Validate the full agent onboarding path
+        run: node scripts/agent-onboarding-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
