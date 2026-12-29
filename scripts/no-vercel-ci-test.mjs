@@ -1,9 +1,11 @@
 // Vercel-free CI/CD enforcement test.
 //
 // WHY THIS TEST EXISTS
-//   The project uses GitHub Actions + Cloudflare Workers exclusively. Vercel
-//   is connected as a GitHub App at the organization level and must never be
-//   used for builds, deploys, or required CI. This test enforces that no
+//   Repository deploy configuration must use GitHub Actions + Cloudflare Workers.
+//   A Vercel GitHub App integration exists outside the repository. This test
+//   cannot inspect or disconnect that external app; a Vercel bot deployment
+//   is evidence that owner-side disconnection remains outstanding. The test
+//   enforces that no
 //   Vercel configuration, dependency, workflow, or deploy script is present
 //   in the repository, preventing accidental Vercel integration in the future.
 //
@@ -112,4 +114,4 @@ assert.ok(siteIntegrity.includes('deploy_production'), 'Production deploy must b
 assert.ok(siteIntegrity.includes("github.ref == 'refs/heads/main'"), 'Production deploy must only run on main branch');
 console.log('PASS CI/CD: Production deployment is manually gated (workflow_dispatch + deploy_production + main)');
 
-console.log('\nVercel-free CI/CD enforcement test passed: project uses GitHub Actions + Cloudflare Workers exclusively.');
+console.log('\nRepository CI/CD configuration is Vercel-free. This test cannot inspect or disconnect external GitHub App integrations; owner-side Vercel disconnection must be verified separately.');
