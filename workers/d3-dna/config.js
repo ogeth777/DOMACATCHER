@@ -18,6 +18,12 @@ export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
 export const D3_DNA_HOST = "www.crytoedge.xyz";
 export const D3_DNA_ZONE_NAME = "crytoedge.xyz";
 
+// Apex hostname. The DNA edge route is attached for www only; apex DNA
+// coverage is whatever the zone's DNS/redirect setup does — the route audit
+// reports it honestly (NOT VERIFIED unless an apex edge route to the DNA
+// Worker actually exists) and never mutates it.
+export const D3_DNA_APEX_HOST = "crytoedge.xyz";
+
 // Route pattern that puts the DNA edge Worker in front of the whole site.
 // Cloudflare matches routes most-specific-first, so the Intelligence MCP's own
 // routes (www.crytoedge.xyz/api/intelligence-mcp and .../*) still win for those
