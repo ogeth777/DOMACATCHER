@@ -48,6 +48,19 @@ textarea{width:100%;min-height:104px;resize:vertical;background:#081222;border:1
 footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:#7187a4;font-size:11px}
 .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
 .skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+.top .nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.top .nav a{color:var(--muted);font-size:12px;font-weight:750}
+.top .nav a:hover{color:var(--cyan)}
+@media(max-width:560px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+  .top .nav{grid-column:1/-1;grid-row:1;gap:8px 12px}
+  .top .brand{grid-column:1;grid-row:2;min-width:0}
+  .top .brand>span{min-width:0}
+  .top .back{grid-column:2;grid-row:2;justify-self:end;white-space:nowrap;font-size:10px}
+  .focus{flex-wrap:wrap;align-items:flex-start}
+  .points{text-align:left}
+  .actions .btn{flex:1 1 100%;width:100%}
+}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.shell{width:min(100% - 24px,640px);padding-top:16px}.hero{padding-top:30px}.card{padding:18px}}
 </style>
 <script type="application/ld+json">

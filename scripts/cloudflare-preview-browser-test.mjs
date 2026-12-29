@@ -63,12 +63,24 @@ try {
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth,
         title: document.title,
-        hasBody: Boolean(document.body?.textContent?.trim())
+        hasBody: Boolean(document.body?.textContent?.trim()),
+        offenders: [...document.querySelectorAll('body *')].map((element) => {
+          const box = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || '',
+            className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+            left: Math.round(box.left),
+            right: Math.round(box.right),
+            width: Math.round(box.width)
+          };
+        }).filter((box) => box.right > window.innerWidth + 1 || box.left < -1)
+          .sort((a, b) => b.right - a.right).slice(0, 8)
       }));
       assert.ok(layout.hasBody, `${viewport.name} ${route}: empty page body`);
       if (layout.documentWidth > viewport.width + 1 || layout.bodyWidth > viewport.width + 1) {
         layoutFailures.push(
-          `${viewport.name} ${route}: viewport=${viewport.width}px, client=${layout.viewportWidth}px, document=${layout.documentWidth}px, body=${layout.bodyWidth}px`
+          `${viewport.name} ${route}: viewport=${viewport.width}px, client=${layout.viewportWidth}px, document=${layout.documentWidth}px, body=${layout.bodyWidth}px, offenders=${JSON.stringify(layout.offenders)}`
         );
       }
       checkedPages += 1;
