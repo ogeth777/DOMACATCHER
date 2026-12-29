@@ -145,7 +145,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
-          ALLOW_ASSET_ONLY_RUNTIME_DRIFT: "true"
         run: node scripts/deploy-cloudflare-assets.mjs
       - name: Deploy Agent Activity feed Worker with existing D1 binding
         if: steps.credentials.outputs.configured == 'true'
