@@ -127,8 +127,24 @@ jobs:
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
       # Bundles are built once in the earlier build step (same job workspace);
       # this step validates them without a redundant rebuild.
-      - name: Validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
-        run: node scripts/cloudflare-bindings-test.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs && node scripts/d3-dna-mcp-e2e-test.mjs && node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs && node scripts/d3-dna-routing-test.mjs && node scripts/d3-dna-route-audit-test.mjs && node scripts/d3-dna-bindings-preservation-test.mjs
+      - name: Verify D3 DNA Cloudflare binding contract
+        run: node scripts/cloudflare-bindings-test.mjs
+      - name: Test D3 DNA edge Worker runtime behavior
+        run: node scripts/d3-dna-edge-runtime-test.mjs
+      - name: Test D3 DNA Intelligence MCP wrapper runtime behavior
+        run: node scripts/d3-dna-intelligence-mcp-runtime-test.mjs
+      - name: Test D3 DNA deploy and route mutation safety gates
+        run: node scripts/d3-dna-deploy-route-test.mjs
+      - name: Test D3 DNA Market MCP end-to-end routing and policy outcomes
+        run: node scripts/d3-dna-mcp-e2e-test.mjs
+      - name: Verify D3 DNA Intelligence MCP deployment bundle safety
+        run: node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs
+      - name: Verify D3 DNA most-specific route precedence
+        run: node scripts/d3-dna-routing-test.mjs
+      - name: Audit live D3 DNA route coverage (read-only)
+        run: node scripts/d3-dna-route-audit-test.mjs
+      - name: Verify D3 DNA bindings are preserved across version deploys
+        run: node scripts/d3-dna-bindings-preservation-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
