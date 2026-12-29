@@ -113,3 +113,19 @@ via audit script + D3 API. No production mutation was performed.
 No Cloudflare Production deploy, routes, bindings, secrets or DNS changes.
 No D1/KV/game.js/gameplay/leaderboard changes. No ENABLE_INTELLIGENCE_LEDGER.
 No MCP Registry publish. No payments/402/401/403 bypass. PRs not merged.
+
+## Full-scale cycle (2026-12-29, branch arena/019299e3-domacatcher)
+- Merge ece1939: reconciled PR #21 127a475 keep_bindings into PR #22.
+  Planner-based deploy contract kept; PR #21 output aliases
+  (secretsPreserved/secretsPreservedNames) ported. PR #22 CONFLICTING -> resolved.
+- 52f1282 (B/D/E): structured sanitized MCP errors (market + intelligence),
+  JSON-RPC 405s on all handlers, client_class attribution, market analytics
+  emission, pulse-worker 404 routing + detail sanitization, protocol-version
+  honesty. New scripts/mcp-error-contract-test.mjs.
+- b0898a6 (C): phantom URL cleanup (theme.css/js, market-charts, explorer,
+  analytics.js, /market extensionless), generated knowledge-articles.json
+  (18 articles), ARD phantom entry removed, endpoint-provenance table,
+  new scripts/discovery-links-test.mjs (955 paths resolve).
+- Local full site-integrity mirror: 44/44 steps PASS + 68/68 node --check.
+- Production untouched: no deploy, no CF mutation, no ledger enablement,
+  no game.js changes. PRs #21/#22 NOT merged (per standing instruction).
