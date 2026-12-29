@@ -131,7 +131,7 @@ assert.ok(index.includes('FRONTIER EPOCH 1 <span>JOIN</span>'), 'FRONTIER link m
 assert.ok(index.includes('rel="noopener noreferrer"'), 'External navigation links must use safe new-tab attributes');
 assert.ok(!about.includes('href="/theme.css"') && !about.includes('src="/theme.js"'), 'About page must not reference missing theme assets');
 assert.ok(!faq.includes('href="/theme.css"') && !faq.includes('src="/theme.js"'), 'FAQ page must not reference missing theme assets');
-assert.ok(!faq.includes('href="/agents.html') && !faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
+assert.ok(!faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not point to removed pages');
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
@@ -201,7 +201,7 @@ assert.ok(aiCatalog.entries.some(entry => entry.url.endsWith('/api/knowledge-bas
 assert.ok(skill.includes('DOMA CATCHER'));
 assert.ok(llms.includes('/daily-challenge.html'), 'Agent overview must discover the daily challenge page');
 assert.ok(llms.includes('DOMA CATCHER') && llms.includes('DNS/RDAP') && llms.includes('/skills/domain-security-audit/SKILL.md'), 'llms.txt must advertise the companion domain research Skill');
-for (const file of ['domain-intelligence.html','domain-security.html','domain-watchlist.html','domain-explorer.html','market-charts.html','knowledge.html','agents.html','security.html']) {
+for (const file of ['domain-explorer.html','market-charts.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');

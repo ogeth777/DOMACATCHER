@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import {
   D3_DNA_WORKER_NAME,
   D3_DNA_ORIGIN_WORKER_NAME,
+  D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+  D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_HOST,
   D3_DNA_ZONE_NAME,
   D3_DNA_ROUTE_PATTERN,
@@ -11,13 +13,21 @@ import {
   D3_DNA_EXCLUDE_HEADERS,
   D3_DNA_EXCLUDE_COOKIES
 } from "../workers/d3-dna/config.js";
+import {
+  planVersionBindings,
+  missingBindingNames,
+  findBinding,
+  plainTextBindingValue,
+  assertNoDnaApiKeyInEnv
+} from "./cloudflare-bindings.mjs";
 
 // Deploys the D3 DNA edge Worker (domacatcher-d3-dna) to Cloudflare.
 //
 // This is the REAL D3 DNA integration (https://ai.d3.com). The standalone DNA
 // edge Worker is attached to the zone with a route www.crytoedge.xyz/* and
-// proxies pass-traffic to the main domacatcher-preview Worker via a SERVICE
-// binding (ORIGIN). DNS records do not change; the route is a zone route.
+// proxies pass-traffic to domacatcher-preview via ORIGIN. A more-specific
+// /api/market-mcp* route also points at this D3 Worker and forwards to the
+// dedicated crytoedge-doma-market Worker via ORIGIN_MARKET. DNS does not change.
 //
 // THREE SEPARATE MODES — permissions are NOT combined:
 //
@@ -28,13 +38,13 @@ import {
 //
 //   2. deploy (APPLY_DEPLOY=1):
 //      Uploads the Worker bundle, creates a version, switches the deployment
-//      to 100% traffic, and writes the ORIGIN service binding. Does NOT touch
-//      routes. This permission alone does NOT create or modify a route.
+//      to 100% traffic, and writes ORIGIN + ORIGIN_MARKET service bindings.
+//      Does NOT touch routes. This permission alone does NOT create or modify a route.
 //
 //   3. route mutation (APPLY_ROUTE=1):
-//      Creates or updates the zone route www.crytoedge.xyz/* pointing at the
-//      DNA edge Worker. Does NOT deploy or re-deploy the Worker. Requires the
-//      Worker to already exist and be healthy.
+//      Creates or updates both www.crytoedge.xyz/* and the more-specific
+//      www.crytoedge.xyz/api/market-mcp* route, each pointing at the DNA edge
+//      Worker. Does NOT deploy the Worker; requires both origin bindings.
 //
 // Neither APPLY_DEPLOY nor APPLY_ROUTE implies the other. Both are required
 // (in any order) for the full production rollout.
@@ -51,8 +61,8 @@ import {
 //   - bypass any D3 policy or HTTP 402/401/403
 //   - perform any Cloudflare mutation without the matching explicit flag
 //
-// The Worker is stateless: it needs no D1/KV bindings. The ORIGIN service
-// binding points at domacatcher-preview (worker-to-worker, no public hop).
+// The Worker is stateless: it needs no D1/KV bindings. ORIGIN and ORIGIN_MARKET
+// are worker-to-worker service bindings (no public network hop).
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
@@ -70,6 +80,11 @@ const API_LOG = [];
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
 }
+
+// DNA_API_KEY safety: the key must exist only as a Worker secret_text
+// binding. If it was passed through this script's environment, refuse loudly
+// (before any Cloudflare call) instead of silently ignoring it.
+assertNoDnaApiKeyInEnv(process.env);
 
 function recordApiCall(method, path, mutating) {
   API_LOG.push({ method, path, mutating });
@@ -128,6 +143,33 @@ async function workerSettings() {
   return { settings: payload.result };
 }
 
+async function requestZone(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const isMutating = !["GET", "HEAD", "OPTIONS"].includes(method);
+  recordApiCall(method, path, isMutating);
+  const headers = { Authorization: "Bearer " + API_TOKEN, ...(options.headers || {}) };
+  let body = options.body;
+  if (body && !(body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+  const response = await fetch("https://api.cloudflare.com/client/v4" + path, {
+    method,
+    headers,
+    body,
+    signal: AbortSignal.timeout(30000)
+  });
+  const raw = await response.text();
+  let payload;
+  try { payload = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("Cloudflare returned non-JSON from " + path + ": " + raw.slice(0, 600)); }
+  if (!response.ok || payload.success === false) {
+    throw new Error("Cloudflare API " + method + " " + path +
+      " failed (" + response.status + "): " + JSON.stringify(payload.errors || payload).slice(0, 1800));
+  }
+  return payload.result;
+}
+
 async function zoneRoutes() {
   if (!ZONE_ID) {
     throw new Error("Set CLOUDFLARE_ZONE_ID to read or manage zone Worker routes.");
@@ -151,126 +193,184 @@ async function zoneRoutes() {
 }
 
 // Read-only route validation. Never mutates.
-async function validateRoute() {
-  const routes = await zoneRoutes();
-  const existing = (routes || []).find((route) => route.pattern === D3_DNA_ROUTE_PATTERN);
-
-  if (existing && existing.script === WORKER_NAME) {
+function routeState(routes, pattern) {
+  const matches = (routes || []).filter((route) => route.pattern === pattern);
+  if (matches.length > 1) {
     return {
-      pattern: D3_DNA_ROUTE_PATTERN,
-      action: "validated",
-      routeId: existing.id,
-      script: existing.script,
-      changed: false,
-      verified: true,
-      routesAfter: routes.filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN).map((r) => ({ pattern: r.pattern, script: r.script }))
+      pattern,
+      action: "duplicate",
+      verified: false,
+      routeIds: matches.map((route) => route.id).filter(Boolean),
+      scripts: matches.map((route) => route.script || null)
     };
   }
-  if (existing && existing.script !== WORKER_NAME) {
+  const existing = matches[0];
+  if (!existing) {
+    return { pattern, action: "missing", verified: false, routeId: null, script: null };
+  }
+  if (existing.script !== WORKER_NAME) {
     return {
-      pattern: D3_DNA_ROUTE_PATTERN,
+      pattern,
       action: "mismatch",
+      verified: false,
       routeId: existing.id,
       script: existing.script,
-      expectedScript: WORKER_NAME,
-      changed: false,
-      verified: false,
-      note: "A route for " + D3_DNA_ROUTE_PATTERN + " exists but points to " + existing.script + " (expected " + WORKER_NAME + "). Set APPLY_ROUTE=1 to update it."
+      expectedScript: WORKER_NAME
     };
   }
   return {
+    pattern,
+    action: "validated",
+    verified: true,
+    routeId: existing.id,
+    script: existing.script
+  };
+}
+
+function combinedRouteAction(edgeRoute, marketRoute) {
+  if ([edgeRoute, marketRoute].some((route) => route.action === "duplicate" || route.action === "mismatch")) {
+    return "mismatch";
+  }
+  return edgeRoute.verified && marketRoute.verified ? "validated" : "missing";
+}
+
+async function validateRoute() {
+  const routes = await zoneRoutes();
+  const edgeRoute = routeState(routes, D3_DNA_ROUTE_PATTERN);
+  const marketRoute = routeState(routes, D3_DNA_MARKET_ROUTE_PATTERN);
+  return {
     pattern: D3_DNA_ROUTE_PATTERN,
-    action: "missing",
-    script: WORKER_NAME,
+    action: combinedRouteAction(edgeRoute, marketRoute),
+    verified: edgeRoute.verified && marketRoute.verified,
     changed: false,
-    verified: false,
-    routesAfter: [],
-    note: "No route exists for " + D3_DNA_ROUTE_PATTERN + ". Set APPLY_ROUTE=1 to create it."
+    edgeRoute,
+    marketRoute,
+    routesAfter: (routes || [])
+      .filter((route) => [D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN].includes(route.pattern))
+      .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script }))
   };
 }
 
 // Route mutation — gated by APPLY_ROUTE=1 only. Does NOT deploy.
+//
+// Preconditions (checked with GETs BEFORE any mutation): the edge Worker must
+// already exist, be stateless, carry the DNA_API_KEY secret_text binding and
+// both correctly-targeted origin service bindings. The key is checked by name
+// only; its value is never read. No route is changed until every precondition
+// and both current route records have been read successfully.
 async function applyRoute() {
   if (!APPLY_ROUTE) {
-    throw new Error("Refusing route mutation: APPLY_ROUTE=1 is required to create or update a Cloudflare route.");
+    throw new Error("Refusing route mutation: APPLY_ROUTE=1 is required to create or update Cloudflare routes.");
   }
-  const routes = await zoneRoutes();
-  const existing = (routes || []).find((route) => route.pattern === D3_DNA_ROUTE_PATTERN);
+  const settingsResult = await workerSettings();
+  if (settingsResult.notFound) {
+    throw new Error("Refusing route mutation: Worker " + WORKER_NAME + " does not exist. " +
+      "Deploy it first with APPLY_DEPLOY=1 (route mutation never deploys).");
+  }
+  const liveBindings = settingsResult.settings?.bindings || [];
+  assertStateless(liveBindings);
 
-  if (existing) {
-    const updated = await request(
-      "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
-      { method: "PUT", body: { pattern: D3_DNA_ROUTE_PATTERN, script: WORKER_NAME } }
-    );
-    // Post-mutation verification.
-    const afterRoutes = await zoneRoutes();
-    const dnaRoutes = (afterRoutes || []).filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN);
-    if (dnaRoutes.length !== 1) {
-      throw new Error("Post-route verification failed: expected 1 D3 DNA route, found " + dnaRoutes.length + ".");
-    }
-    if (dnaRoutes[0].script !== WORKER_NAME) {
-      throw new Error("Post-route verification failed: route points to " + dnaRoutes[0].script + ", expected " + WORKER_NAME + ".");
-    }
-    return {
-      pattern: D3_DNA_ROUTE_PATTERN,
-      action: "updated",
-      routeId: updated.id || existing.id,
-      script: dnaRoutes[0].script,
-      changed: true,
-      verified: true,
-      routesAfter: dnaRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
-    };
+  const dnaKeyBinding = findBinding(liveBindings, D3_DNA_ENV.API_KEY);
+  if (!dnaKeyBinding || dnaKeyBinding.type !== "secret_text") {
+    throw new Error("Refusing route mutation: " + D3_DNA_ENV.API_KEY +
+      " secret_text binding is not present on " + WORKER_NAME + ". Without it D3 DNA is a " +
+      "transparent no-op and the route would give a false sense of protection. " +
+      "Set the key as a Worker secret via the Cloudflare Secrets API first (never via this script).");
   }
-  const created = await request(
-    "/zones/" + ZONE_ID + "/workers/routes",
-    { method: "POST", body: { pattern: D3_DNA_ROUTE_PATTERN, script: WORKER_NAME } }
-  );
+
+  // A present secret alone is insufficient: DNA_ENABLED=false explicitly
+  // disables the adapter. Never attach a production route to a known no-op.
+  const dnaEnabledBinding = findBinding(liveBindings, D3_DNA_ENV.ENABLED);
+  if (plainTextBindingValue(dnaEnabledBinding) === "false") {
+    throw new Error("Refusing route mutation: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before attaching production routes.");
+  }
+
+  const requiredServices = [
+    { name: "ORIGIN", service: D3_DNA_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+  ];
+  for (const required of requiredServices) {
+    const binding = findBinding(liveBindings, required.name);
+    if (!binding || binding.type !== "service" || binding.service !== required.service) {
+      throw new Error("Refusing route mutation: " + required.name + " service binding on " + WORKER_NAME +
+        " must point to " + required.service + " before routes are attached; found " +
+        (binding ? binding.type + "/" + (binding.service || "(none)") : "(missing)") + ".");
+    }
+  }
+
+  const routes = await zoneRoutes();
+  const routeSpecs = [
+    // The Market MCP-specific route must be created/updated independently:
+    // it outranks the pre-existing www.crytoedge.xyz/api/market* route.
+    { key: "marketRoute", pattern: D3_DNA_MARKET_ROUTE_PATTERN },
+    { key: "edgeRoute", pattern: D3_DNA_ROUTE_PATTERN }
+  ];
+  const before = routeSpecs.map((spec) => ({
+    ...spec,
+    state: routeState(routes, spec.pattern)
+  }));
+  const duplicates = before.filter((entry) => entry.state.action === "duplicate");
+  if (duplicates.length) {
+    throw new Error("Refusing route mutation: duplicate route records exist for " +
+      duplicates.map((entry) => entry.pattern).join(", ") + ".");
+  }
+
+  const routeActions = [];
+  for (const entry of before) {
+    if (entry.state.verified) {
+      routeActions.push({ pattern: entry.pattern, action: "validated", changed: false, routeId: entry.state.routeId });
+      continue;
+    }
+    const existing = (routes || []).find((route) => route.pattern === entry.pattern);
+    if (existing) {
+      const updated = await requestZone(
+        "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
+        { method: "PUT", body: { pattern: entry.pattern, script: WORKER_NAME } }
+      );
+      routeActions.push({
+        pattern: entry.pattern,
+        action: "updated",
+        changed: true,
+        routeId: updated.id || existing.id
+      });
+    } else {
+      const created = await requestZone(
+        "/zones/" + ZONE_ID + "/workers/routes",
+        { method: "POST", body: { pattern: entry.pattern, script: WORKER_NAME } }
+      );
+      routeActions.push({
+        pattern: entry.pattern,
+        action: "created",
+        changed: true,
+        routeId: created.id || null
+      });
+    }
+  }
+
   const afterRoutes = await zoneRoutes();
-  const dnaRoutes = (afterRoutes || []).filter((r) => r.pattern === D3_DNA_ROUTE_PATTERN);
-  if (dnaRoutes.length !== 1 || dnaRoutes[0].script !== WORKER_NAME) {
-    throw new Error("Post-route verification failed after create: route not correctly applied.");
+  const edgeRoute = routeState(afterRoutes, D3_DNA_ROUTE_PATTERN);
+  const marketRoute = routeState(afterRoutes, D3_DNA_MARKET_ROUTE_PATTERN);
+  if (!edgeRoute.verified || !marketRoute.verified) {
+    throw new Error("Post-route verification failed: both the site edge route and Market MCP route must point to " +
+      WORKER_NAME + ". Edge=" + edgeRoute.action + ", Market MCP=" + marketRoute.action + ".");
   }
+
+  const action = routeActions.some((route) => route.action === "updated")
+    ? "updated"
+    : (routeActions.some((route) => route.action === "created") ? "created" : "validated");
   return {
     pattern: D3_DNA_ROUTE_PATTERN,
-    action: "created",
-    routeId: created.id,
-    pattern: created.pattern,
-    script: dnaRoutes[0].script,
-    changed: true,
+    action,
+    changed: routeActions.some((route) => route.changed),
     verified: true,
-    routesAfter: dnaRoutes.map((r) => ({ pattern: r.pattern, script: r.script }))
+    edgeRoute,
+    marketRoute,
+    routeActions,
+    routesAfter: afterRoutes
+      .filter((route) => [D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN].includes(route.pattern))
+      .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script }))
   };
-}
-
-async function validateBundle() {
-  const bundleSource = await readFile(BUNDLE_PATH, "utf8");
-  const manifest = JSON.parse(await readFile(BUNDLE_MANIFEST_PATH, "utf8"));
-
-  if (!bundleSource.includes("withD3Edge") && !bundleSource.includes("d3-dna-cloudflare-adapter")) {
-    throw new Error("Refusing deployment: D3 DNA edge Worker bundle missing the adapter.");
-  }
-  const forbiddenImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net", "node:stream", "node:buffer"];
-  for (const importName of forbiddenImports) {
-    if (bundleSource.includes(`from "${importName}"`)) {
-      throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
-    }
-  }
-  const relativeImportPattern = /^import\s+.*\s+from\s+["']\.\.?\/.*["'];?\s*$/gm;
-  const unresolved = bundleSource.match(relativeImportPattern) || [];
-  if (unresolved.length > 0) {
-    throw new Error("Refusing deployment: Worker bundle has unresolved relative imports:\n" + unresolved.join("\n"));
-  }
-  return { bundleSource, manifest };
-}
-
-function assertStateless(bindings) {
-  const list = Array.isArray(bindings) ? bindings : [];
-  if (list.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
-    throw new Error("Refusing deployment: D3 DNA edge Worker must remain stateless (no D1/KV bindings).");
-  }
-  if (list.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
-    throw new Error("Refusing deployment: Intelligence Ledger binding or toggle detected on D3 DNA Worker.");
-  }
 }
 
 // Deploy mode — gated by APPLY_DEPLOY=1 only. Does NOT touch routes.
@@ -301,40 +401,35 @@ async function applyDeploy(bundleSource, manifest) {
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
   assertStateless(settings.bindings);
 
-  // Preserve existing non-secret bindings so existing configuration is never
-  // silently dropped. We carry forward all pre-existing non-secret bindings
-  // and merge in the required D3 DNA bindings (deduped by name). Secret
-  // values are never read or printed.
-  const existingNonSecretBindings = (settings.bindings || []).filter((b) => b.type !== "secret_text");
-  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
-  const requiredBindings = [
-    { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
-    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: D3_DNA_EXCLUDE_HEADERS.join(",") },
-    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: D3_DNA_EXCLUDE_COOKIES.join(",") }
-  ];
-  const preservedBindings = [...existingNonSecretBindings];
-  for (const required of requiredBindings) {
-    if (!existingBindingNames.has(required.name)) {
-      preservedBindings.push(required);
-      existingBindingNames.add(required.name);
-    }
+  // Refuse to upload a new version while the existing Worker configuration
+  // explicitly disables DNA. If a route is already attached, deploying this
+  // version would leave live traffic in front of a transparent no-op adapter.
+  const dnaEnabledSetting = findBinding(settings.bindings || [], D3_DNA_ENV.ENABLED);
+  if (plainTextBindingValue(dnaEnabledSetting) === "false") {
+    throw new Error("Refusing deployment: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before deploying a version that may receive production traffic.");
   }
 
-  // Preserve existing secret_text bindings using Cloudflare's documented
-  // keep_bindings mechanism. Per the official Cloudflare docs
-  // (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/),
-  // `keep_bindings` is an array of binding TYPES to preserve from the most
-  // recently uploaded Worker version without re-supplying their values.
-  // Passing ["secret_text"] preserves existing secrets (e.g. DNA_API_KEY)
-  // during code-only uploads. WITHOUT this, uploading a new version via the
-  // multipart REST API can silently drop existing secrets. Secret VALUES
-  // are never read, printed or logged — only the binding type is specified,
-  // and Cloudflare preserves the encrypted values server-side.
-  const secretBindingNames = (settings.bindings || [])
-    .filter((b) => b.type === "secret_text")
-    .map((b) => b.name)
-    .sort();
-  const keepBindings = ["secret_text"];
+  // Preserve existing bindings so existing configuration is never silently
+  // dropped, with required D3 DNA bindings OVERRIDING stale same-name values
+  // (a wrong ORIGIN service or wrong exclusion value must never survive).
+  //
+  // Secrets: a version upload gets exactly its explicit bindings PLUS the
+  // binding types named in metadata.keep_bindings, inherited from the
+  // previous upload. Secret values are never returned by the API, so secrets
+  // cannot be listed explicitly — keep_bindings naming the present secret
+  // types (e.g. ["secret_text"] for DNA_API_KEY) is what preserves them.
+  // Omitting it would silently drop DNA_API_KEY and turn DNA into a no-op.
+  // Secret values are never read or printed here (names only).
+  const requiredBindings = [
+    { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
+    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
+  ];
+  const plan = planVersionBindings(settings.bindings || [], requiredBindings);
+  const preservedBindings = plan.bindings;
+  const existingBindingNames = new Set(plan.preservedNames);
 
   const compatibilityFlags = Array.isArray(settings.compatibility_flags) ? settings.compatibility_flags : [];
   if (!compatibilityFlags.includes("nodejs_compat")) {
@@ -346,18 +441,15 @@ async function applyDeploy(bundleSource, manifest) {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    // Bindings: preserved existing + required D3 DNA bindings (deduped).
-    // Secret_text bindings are NOT listed here (their values must never be
-    // supplied); they are preserved via keep_bindings below.
+    // Bindings: preserved existing + required D3 DNA bindings (required
+    // values override stale same-name bindings). Secrets are inherited via
+    // keep_bindings (the secret types present on the existing Worker) and
+    // are never listed here with values.
     bindings: preservedBindings,
-    // keep_bindings: Cloudflare documented secret preservation mechanism for
-    // multipart version uploads. Preserves existing secret_text bindings
-    // (e.g. DNA_API_KEY) from the previous version without re-supplying
-    // values. Without this, a code-only upload can drop existing secrets.
-    keep_bindings: keepBindings,
+    keep_bindings: plan.keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing non-secret bindings preserved; existing secrets preserved via keep_bindings=[\"secret_text\"].",
+      "workers/message": "Deploy D3 DNA edge Worker in front of CrytoEdge origin (real D3 DNA integration). Pre-existing bindings preserved; required bindings enforced; secrets inherited via keep_bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
@@ -396,45 +488,68 @@ async function applyDeploy(bundleSource, manifest) {
 
   const deployedBindings = afterSettings.bindings || [];
   const deployedExcludeHeaders = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS");
-  if (!deployedExcludeHeaders || !deployedExcludeHeaders.value) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS env var not found on deployed Worker.");
+  const deployedExcludeHeadersText = plainTextBindingValue(deployedExcludeHeaders);
+  if (!deployedExcludeHeadersText) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS plain_text binding not found on deployed Worker.");
   }
   const deployedExcludeCookies = deployedBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES");
-  if (!deployedExcludeCookies || !deployedExcludeCookies.value) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES env var not found on deployed Worker.");
+  const deployedExcludeCookiesText = plainTextBindingValue(deployedExcludeCookies);
+  if (!deployedExcludeCookiesText) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES plain_text binding not found on deployed Worker.");
   }
-  // Verify the deployed values match the configured exclusions.
-  if (deployedExcludeHeaders.value !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS value mismatch. Expected " + D3_DNA_EXCLUDE_HEADERS.join(",") + ", got " + deployedExcludeHeaders.value);
+  // Verify the deployed text values match the configured exclusions.
+  if (deployedExcludeHeadersText !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_HEADERS text mismatch. Expected " + D3_DNA_EXCLUDE_HEADERS.join(",") + ", got " + deployedExcludeHeadersText);
   }
-  if (deployedExcludeCookies.value !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
-    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES value mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookies.value);
+  if (deployedExcludeCookiesText !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
+    throw new Error("Post-deployment verification failed: DNA_EXCLUDE_COOKIES text mismatch. Expected " + D3_DNA_EXCLUDE_COOKIES.join(",") + ", got " + deployedExcludeCookiesText);
   }
 
-  // Post-deployment verification: pre-existing non-secret bindings must have
-  // been preserved (not silently dropped). Compare binding NAMES before vs
-  // after. Secret values are never compared or printed.
-  const afterNonSecretBindings = deployedBindings.filter((b) => b.type !== "secret_text");
-  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
-  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  // Post-deployment verification: both origin service bindings must target
+  // the intended Workers; otherwise a passing DNA decision could reach the
+  // wrong service or return a 503 for Market MCP.
+  const deployedOrigin = findBinding(deployedBindings, "ORIGIN");
+  if (!deployedOrigin || deployedOrigin.type !== "service" || deployedOrigin.service !== D3_DNA_ORIGIN_WORKER_NAME) {
+    throw new Error("Post-deployment verification failed: ORIGIN service binding must point to " +
+      D3_DNA_ORIGIN_WORKER_NAME + ".");
+  }
+  const deployedMarketOrigin = findBinding(deployedBindings, "ORIGIN_MARKET");
+  if (!deployedMarketOrigin || deployedMarketOrigin.type !== "service" || deployedMarketOrigin.service !== D3_DNA_MARKET_ORIGIN_WORKER_NAME) {
+    throw new Error("Post-deployment verification failed: ORIGIN_MARKET service binding must point to " +
+      D3_DNA_MARKET_ORIGIN_WORKER_NAME + ".");
+  }
+
+  // Post-deployment verification: pre-existing bindings must have been
+  // preserved (not silently dropped) — INCLUDING secret bindings such as
+  // DNA_API_KEY, whose names the API returns (values never compared/printed).
+  // This is what catches a missing keep_bindings inheritance.
+  const droppedBindingNames = missingBindingNames([...existingBindingNames], deployedBindings);
   if (droppedBindingNames.length > 0) {
     throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
       droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
   }
 
-  // Post-deployment verification: secret_text bindings must have survived the
-  // version upload (preserved via keep_bindings). Cloudflare does NOT return
-  // secret values, but it DOES return the binding NAME and TYPE (secret_text)
-  // in the settings response. Compare the set of secret_text binding NAMES
-  // before vs after — if any pre-existing secret (e.g. DNA_API_KEY) was
-  // dropped, the deployment must fail. Secret values are never read, printed
-  // or logged.
-  const afterSecretBindings = deployedBindings.filter((b) => b.type === "secret_text");
-  const afterSecretNames = new Set(afterSecretBindings.map((b) => b.name));
-  const droppedSecretNames = secretBindingNames.filter((name) => !afterSecretNames.has(name));
-  if (droppedSecretNames.length > 0) {
-    throw new Error("Post-deployment verification failed: pre-existing secrets were silently dropped: " +
-      droppedSecretNames.join(", ") + ". Existing secrets must be preserved via keep_bindings.");
+  // DNA_API_KEY presence (by name only): without the secret binding the
+  // adapter is a transparent no-op. Deploying the Worker without it is a
+  // valid bootstrap step (no route is attached by deploy mode), so this is
+  // reported, not fatal here — but route mutation refuses without it.
+  const dnaApiKeyPresent = findBinding(deployedBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  // Honest activity reporting: DNA_ENABLED=false turns the adapter off even
+  // with the key present — never report active then. Fail mode is reported
+  // as configured (unset = adapter default "open", i.e. fail-open).
+  const dnaEnabledValue = plainTextBindingValue(findBinding(deployedBindings, D3_DNA_ENV.ENABLED));
+  const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
+  const dnaFailMode = plainTextBindingValue(findBinding(deployedBindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
+
+  // Deployment metadata verification: when Cloudflare returns the uploaded
+  // version's annotations (always for versions uploaded by this script),
+  // the commit annotation must match this deploy's expected source commit.
+  const expectedSha = process.env.GITHUB_SHA || "manual";
+  const deployedVersion = await request("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id);
+  const deployedSha = deployedVersion?.annotations?.["workers/commit_sha"];
+  if (typeof deployedSha === "string" && deployedSha !== expectedSha) {
+    throw new Error("Post-deployment verification failed: deployed version commit annotation " +
+      deployedSha + " does not match expected source commit " + expectedSha + ".");
   }
 
   return {
@@ -443,13 +558,49 @@ async function applyDeploy(bundleSource, manifest) {
     deployment: deployment.id,
     trafficPercent: liveVersion.percentage,
     compatibilityFlags,
-    bindings: [{ name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME }],
+    bindings: [
+      { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
+      { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+    ],
     bindingsPreserved: existingBindingNames.size,
     bindingsPreservedNames: [...existingBindingNames].sort(),
-    secretsPreserved: secretBindingNames.length,
-    secretsPreservedNames: secretBindingNames,
-    keepBindings: keepBindings
+    keepBindings: plan.keepBindings,
+    secretBindingsPreservedNames: plan.secretNames,
+    dnaApiKeyPresent,
+    dnaActive,
+    dnaFailMode
   };
+}
+
+function assertStateless(bindings) {
+  const list = Array.isArray(bindings) ? bindings : [];
+  if (list.some((b) => b.type === "d1" || b.type === "kv_namespace")) {
+    throw new Error("Refusing deployment: D3 DNA edge Worker must remain stateless (no D1/KV bindings).");
+  }
+  if (list.some((b) => b.name === "INTEL_DB" || b.name === "ENABLE_INTELLIGENCE_LEDGER")) {
+    throw new Error("Refusing deployment: Intelligence Ledger binding or toggle detected on D3 DNA Worker.");
+  }
+}
+
+async function validateBundle() {
+  const bundleSource = await readFile(BUNDLE_PATH, "utf8");
+  const manifest = JSON.parse(await readFile(BUNDLE_MANIFEST_PATH, "utf8"));
+
+  if (!bundleSource.includes("withD3Edge") && !bundleSource.includes("d3-dna-cloudflare-adapter")) {
+    throw new Error("Refusing deployment: D3 DNA edge Worker bundle missing the adapter.");
+  }
+  const forbiddenImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net", "node:stream", "node:buffer"];
+  for (const importName of forbiddenImports) {
+    if (bundleSource.includes(`from "${importName}"`)) {
+      throw new Error("Refusing deployment: Worker bundle contains forbidden Node-only import " + importName + ".");
+    }
+  }
+  const relativeImportPattern = /^import\s+.*\s+from\s+["']\.\.?\/.*["'];?\s*$/gm;
+  const unresolved = bundleSource.match(relativeImportPattern) || [];
+  if (unresolved.length > 0) {
+    throw new Error("Refusing deployment: Worker bundle has unresolved relative imports:\n" + unresolved.join("\n"));
+  }
+  return { bundleSource, manifest };
 }
 
 async function main() {
@@ -461,9 +612,17 @@ async function main() {
   const settingsResult = await workerSettings();
   const settings = settingsResult.settings || null;
 
+  // Report bindings by name/type only for secrets (values must never be
+  // printed); non-secret values are plain config (e.g. exclusion lists).
+  const dnaApiKeyPresentBefore =
+    findBinding(settings?.bindings || [], D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  const dnaEnabledBefore = plainTextBindingValue(findBinding(settings?.bindings || [], D3_DNA_ENV.ENABLED));
+  const dnaFailModeBefore = plainTextBindingValue(findBinding(settings?.bindings || [], D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
   const preDeployState = {
     workerExists: !!settings,
-    bindings: settings?.bindings || [],
+    bindings: (settings?.bindings || []).map((b) =>
+      b.type === "secret_text" || b.type === "secret_key" ? { name: b.name, type: b.type } : b),
+    dnaApiKeyPresent: dnaApiKeyPresentBefore,
     compatibilityFlags: settings?.compatibility_flags || []
   };
 
@@ -494,17 +653,20 @@ async function main() {
     routeResult = {
       action: "skipped",
       pattern: D3_DNA_ROUTE_PATTERN,
+      marketRoutePattern: D3_DNA_MARKET_ROUTE_PATTERN,
       script: WORKER_NAME,
       changed: false,
       verified: false,
-      note: "CLOUDFLARE_ZONE_ID not set — route not checked. The endpoint will be reachable only after a route is created (APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID)."
+      note: "CLOUDFLARE_ZONE_ID not set — the site edge and Market MCP routes were not checked. APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID is required to attach both."
     };
   }
 
   console.log(JSON.stringify({
     worker: WORKER_NAME,
     originWorker: D3_DNA_ORIGIN_WORKER_NAME,
+    marketOriginWorker: D3_DNA_MARKET_ORIGIN_WORKER_NAME,
     host: D3_DNA_HOST,
+    marketRoutePattern: D3_DNA_MARKET_ROUTE_PATTERN,
     zone: D3_DNA_ZONE_NAME,
     mode: {
       applyDeploy: APPLY_DEPLOY,
@@ -520,9 +682,13 @@ async function main() {
     bindings: deployResult?.bindings || [],
     bindingsPreserved: deployResult?.bindingsPreserved || 0,
     bindingsPreservedNames: deployResult?.bindingsPreservedNames || [],
-    secretsPreserved: deployResult?.secretsPreserved || 0,
-    secretsPreservedNames: deployResult?.secretsPreservedNames || [],
     keepBindings: deployResult?.keepBindings || [],
+    secretBindingsPreservedNames: deployResult?.secretBindingsPreservedNames || [],
+    secretsPreserved: deployResult?.secretsPreserved ?? (deployResult?.secretBindingsPreservedNames || []).length,
+    secretsPreservedNames: deployResult?.secretsPreservedNames || deployResult?.secretBindingsPreservedNames || [],
+    dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? preDeployState.dnaApiKeyPresent,
+    dnaActive: deployResult?.dnaActive ?? (preDeployState.dnaApiKeyPresent && dnaEnabledBefore !== "false"),
+    dnaFailMode: deployResult?.dnaFailMode || dnaFailModeBefore,
     preDeploy: preDeployState,
     stateless: true,
     intelligenceLedgerEnabled: false,
@@ -537,8 +703,8 @@ async function main() {
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY
-      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). Set DNA_API_KEY as a Worker secret to activate DNA. Route was NOT modified by this deploy."
-      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update the route."
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching both routes with APPLY_ROUTE=1 refuses until DNA_API_KEY, ORIGIN and ORIGIN_MARKET are present."
+      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update both zone routes."
   }, null, 2));
 }
 

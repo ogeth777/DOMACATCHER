@@ -17,6 +17,18 @@ import {
   isProtectedPath,
   validateRouteConfig
 } from "../workers/intelligence-mcp/route-config.js";
+import {
+  D3_DNA_ENV,
+  D3_DNA_EXCLUDE_HEADERS,
+  D3_DNA_EXCLUDE_COOKIES
+} from "../workers/d3-dna/config.js";
+import {
+  planVersionBindings,
+  missingBindingNames,
+  findBinding,
+  plainTextBindingValue,
+  assertNoDnaApiKeyInEnv
+} from "./cloudflare-bindings.mjs";
 
 // Deploys the CrytoEdge Intelligence MCP as a SEPARATE Cloudflare Worker
 // (domacatcher-intelligence-mcp). This is the safe fix for the /api/intelligence-mcp
@@ -39,8 +51,10 @@ import {
 //   main domacatcher-preview Worker unchanged. No main-Worker route, binding or
 //   secret is touched.
 //
+//   Worker deployment is GATED behind APPLY_DEPLOY=1 (validate-only by
+//   default: bundle guards + GET reads + route validation, no version upload).
 //   Route creation/modification is GATED behind APPLY_ROUTE=1. By default this
-//   script only deploys the Worker and validates that a correct route ALREADY
+//   script only validates the Worker and validates that a correct route ALREADY
 //   exists (read-only). Setting APPLY_ROUTE=1 explicitly opts in to creating or
 //   updating the route — this is the "separate permission" the task requires for
 //   touching production routes.
@@ -62,6 +76,13 @@ const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ZONE_ID = process.env.CLOUDFLARE_ZONE_ID;
 const WORKER_NAME = INTELLIGENCE_MCP_WORKER_NAME;
+// Two independent permissions (mirroring scripts/deploy-d3-dna-worker.mjs):
+//   - APPLY_DEPLOY=1 uploads a Worker version + switches deployment. Without
+//     it this script is VALIDATE-ONLY (bundle checks + GET reads + route
+//     validation) and performs no Worker mutation. Previously running this
+//     script always deployed; the gate prevents accidental production deploys.
+//   - APPLY_ROUTE=1 creates/updates the zone routes. Neither implies the other.
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
 const APPLY_ROUTE = process.env.APPLY_ROUTE === "1";
 const BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
 // DNA wrapper bundle: the Intelligence MCP Worker is deployed with withD3Edge()
@@ -76,6 +97,11 @@ const PLAIN_BUNDLE_PATH = new URL("../dist/intelligence-mcp-worker.bundle.mjs", 
 if (!ACCOUNT_ID || !API_TOKEN) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
 }
+
+// DNA_API_KEY safety: the key must exist only as a Worker secret_text
+// binding. If it was passed through this script's environment, refuse loudly
+// (before any Cloudflare call) instead of silently ignoring it.
+assertNoDnaApiKeyInEnv(process.env);
 
 // Pre-flight: validate the route configuration against the shared source of
 // truth, and verify the THREE route requirements using the real Cloudflare
@@ -364,32 +390,36 @@ async function main() {
     throw new Error("Refusing deployment: Intelligence MCP Worker must remain stateless (no D1/KV bindings).");
   }
 
-  // Preserve existing non-secret bindings. Plain_text (and other non-secret)
-  // bindings ARE part of version metadata: uploading a new version with a
-  // fresh `bindings` array silently drops any plain_text binding not
-  // explicitly included. To never silently drop existing configuration, we
-  // carry forward all pre-existing non-secret bindings and merge in any new
-  // required ones (deduped by name). Secret values are never read, printed or
-  // logged.
-  const existingNonSecretBindings = bindings.filter((b) => b.type !== "secret_text");
-  const existingBindingNames = new Set(existingNonSecretBindings.map((b) => b.name));
-  const preservedBindings = [...existingNonSecretBindings];
+  // Preserve existing bindings, with required bindings overriding stale
+  // same-name values. The DNA-wrapped bundle reads DNA_EXCLUDE_* from env,
+  // so those plain_text bindings are REQUIRED here too (the standalone edge
+  // deploy sets them on its own Worker; this Worker needs its own or the
+  // X-Doma-MCP-Secret header would be forwarded to D3 on this path).
+  //
+  // Secrets: a version upload gets exactly its explicit bindings PLUS the
+  // binding types named in metadata.keep_bindings, inherited from the
+  // previous upload. Secret values are never returned by the API, so secrets
+  // cannot be listed explicitly — keep_bindings naming the present secret
+  // types (e.g. ["secret_text"] for DNA_API_KEY / DOMA_ANALYTICS_SECRET) is
+  // what preserves them. Omitting it would silently drop every secret.
+  // Secret values are never read, printed or logged (names only).
+  const requiredBindings = [
+    { name: D3_DNA_ENV.EXCLUDE_HEADERS, type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
+    { name: D3_DNA_ENV.EXCLUDE_COOKIES, type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
+  ];
+  const plan = planVersionBindings(bindings, requiredBindings);
+  const preservedBindings = plan.bindings;
+  const existingBindingNames = new Set(plan.preservedNames);
+  const dnaApiKeyPresentBefore = findBinding(bindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  const dnaEnabledBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.ENABLED));
+  const dnaFailModeBefore = plainTextBindingValue(findBinding(bindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
 
-  // Preserve existing secret_text bindings using Cloudflare's documented
-  // keep_bindings mechanism. Per the official Cloudflare docs
-  // (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/),
-  // `keep_bindings` is an array of binding TYPES to preserve from the most
-  // recently uploaded Worker version without re-supplying their values.
-  // Passing ["secret_text"] preserves existing secrets during code-only
-  // uploads. WITHOUT this, uploading a new version via the multipart REST API
-  // can silently drop existing secrets (including DNA_API_KEY). Secret
-  // VALUES are never read, printed or logged — only the binding type is
-  // specified, and Cloudflare preserves the encrypted values server-side.
-  const secretBindingNames = bindings
-    .filter((b) => b.type === "secret_text")
-    .map((b) => b.name)
-    .sort();
-  const keepBindings = ["secret_text"];
+  // Do not deploy or attach a production route when the adapter is explicitly disabled.
+  // In that state withD3Edge is a transparent no-op and would misrepresent policy coverage.
+  if ((APPLY_DEPLOY || APPLY_ROUTE) && dnaEnabledBefore === "false") {
+    throw new Error("Refusing Intelligence MCP mutation: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before deploying or attaching production routes.");
+  }
 
   // --- End of settings read / bindings preservation ---
 
@@ -405,23 +435,23 @@ async function main() {
     compatibility_date: settings.compatibility_date || "2026-12-20",
     compatibility_flags: compatibilityFlags,
     usage_model: settings.usage_model || "standard",
-    // Bindings: preserve all pre-existing non-secret bindings (so existing
-    // plain_text config is never silently dropped). Secret_text bindings are
-    // NOT listed here (their values must never be supplied); they are
-    // preserved via keep_bindings below.
+    // Bindings: preserve all pre-existing bindings with required DNA
+    // exclusions enforced. Secrets are inherited via keep_bindings (the
+    // secret types present on the existing Worker) and never listed here.
     bindings: preservedBindings,
-    // keep_bindings: Cloudflare documented secret preservation mechanism for
-    // multipart version uploads. Preserves existing secret_text bindings
-    // (e.g. DNA_API_KEY) from the previous version without re-supplying
-    // values. Without this, a code-only upload can drop existing secrets.
-    keep_bindings: keepBindings,
+    keep_bindings: plan.keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless Worker (bundled); Ledger remains disabled pending D3 policy review. Pre-existing secrets preserved via keep_bindings.",
+      "workers/message": "Deploy CrytoEdge Intelligence MCP as a separate stateless DNA-wrapped Worker (bundled); Ledger remains disabled pending D3 policy review. Pre-existing bindings preserved; secrets inherited via keep_bindings.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };
 
+  // 5. Deploy mode — gated by APPLY_DEPLOY=1 only. Without it this run is
+  //    validate-only: bundle guards + settings read above, route validation
+  //    below, and NO Worker version upload or deployment switch.
+  let deployResult = null;
+  if (APPLY_DEPLOY) {
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
   form.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
@@ -459,32 +489,60 @@ async function main() {
     throw new Error("Post-deployment verification failed: Worker acquired unexpected D1/KV bindings.");
   }
 
-  // Post-deployment verification: pre-existing non-secret bindings must have
-  // been preserved (not silently dropped by the version upload). Compare the
-  // set of binding NAMES before vs after; values are compared only for
-  // non-secret bindings and never printed. Secrets (type secret_text) are
-  // not compared because Cloudflare does not return their values.
-  const afterNonSecretBindings = afterBindings.filter((b) => b.type !== "secret_text");
-  const afterBindingNames = new Set(afterNonSecretBindings.map((b) => b.name));
-  const droppedBindingNames = [...existingBindingNames].filter((name) => !afterBindingNames.has(name));
+  // Post-deployment verification: pre-existing bindings must have been
+  // preserved (not silently dropped by the version upload) — INCLUDING
+  // secret bindings, whose names the API returns (values are never compared
+  // or printed). This catches a missing keep_bindings inheritance.
+  const droppedBindingNames = missingBindingNames([...existingBindingNames], afterBindings);
   if (droppedBindingNames.length > 0) {
     throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
       droppedBindingNames.join(", ") + ". Existing configuration must be preserved.");
   }
 
-  // Post-deployment verification: secret_text bindings must have survived the
-  // version upload. Cloudflare does NOT return secret values, but it DOES
-  // return the binding NAME and TYPE (secret_text) in the settings response.
-  // We compare the set of secret_text binding NAMES before vs after — if any
-  // pre-existing secret was dropped, the deployment must fail. Secret values
-  // are never read, printed or logged.
-  const afterSecretBindings = afterBindings.filter((b) => b.type === "secret_text");
-  const afterSecretNames = new Set(afterSecretBindings.map((b) => b.name));
-  const droppedSecretNames = secretBindingNames.filter((name) => !afterSecretNames.has(name));
-  if (droppedSecretNames.length > 0) {
-    throw new Error("Post-deployment verification failed: pre-existing secrets were silently dropped: " +
-      droppedSecretNames.join(", ") + ". Existing secrets must be preserved via keep_bindings.");
+  // Post-deployment verification: required DNA exclusions present with the
+  // configured values (the wrapped bundle reads them from env).
+  const deployedExcludeHeaders = findBinding(afterBindings, D3_DNA_ENV.EXCLUDE_HEADERS);
+  if (!deployedExcludeHeaders || plainTextBindingValue(deployedExcludeHeaders) !== D3_DNA_EXCLUDE_HEADERS.join(",")) {
+    throw new Error("Post-deployment verification failed: " + D3_DNA_ENV.EXCLUDE_HEADERS +
+      " must be present with value " + D3_DNA_EXCLUDE_HEADERS.join(",") + ".");
   }
+  const deployedExcludeCookies = findBinding(afterBindings, D3_DNA_ENV.EXCLUDE_COOKIES);
+  if (!deployedExcludeCookies || plainTextBindingValue(deployedExcludeCookies) !== D3_DNA_EXCLUDE_COOKIES.join(",")) {
+    throw new Error("Post-deployment verification failed: " + D3_DNA_ENV.EXCLUDE_COOKIES +
+      " must be present with value " + D3_DNA_EXCLUDE_COOKIES.join(",") + ".");
+  }
+
+  // DNA_API_KEY presence (by name only): without the secret binding the
+  // withD3Edge wrapper is a transparent no-op. Reported, not fatal here —
+  // the endpoint keeps serving, but the output must not imply DNA is active.
+  const dnaApiKeyPresent = findBinding(afterBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  // Honest activity reporting (see deploy-d3-dna-worker.mjs): DNA_ENABLED=false
+  // means the wrapper is off even with the key present.
+  const dnaEnabledValue = plainTextBindingValue(findBinding(afterBindings, D3_DNA_ENV.ENABLED));
+  const dnaActive = dnaApiKeyPresent && dnaEnabledValue !== "false";
+  const dnaFailMode = plainTextBindingValue(findBinding(afterBindings, D3_DNA_ENV.FAIL_MODE)) || "open (adapter default)";
+
+  // Deployment metadata verification: when Cloudflare returns the uploaded
+  // version's annotations (always for versions uploaded by this script), the
+  // commit annotation must match this deploy's expected source commit.
+  const expectedSha = process.env.GITHUB_SHA || "manual";
+  const deployedVersion = await request("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id);
+  const deployedSha = deployedVersion?.annotations?.["workers/commit_sha"];
+  if (typeof deployedSha === "string" && deployedSha !== expectedSha) {
+    throw new Error("Post-deployment verification failed: deployed version commit annotation " +
+      deployedSha + " does not match expected source commit " + expectedSha + ".");
+  }
+
+  deployResult = {
+    version: version.id,
+    versionNumber: version.number,
+    deployment: deployment.id,
+    trafficPercent: liveVersion.percentage,
+    dnaApiKeyPresent,
+    dnaActive,
+    dnaFailMode
+  };
+  } // end APPLY_DEPLOY
 
   // Post-deployment route check: ensure the endpoint is reachable at the
   // canonical URL via Worker Routes. Read-only unless APPLY_ROUTE=1.
@@ -549,10 +607,16 @@ async function main() {
 
   console.log(JSON.stringify({
     worker: WORKER_NAME,
-    version: version.id,
-    versionNumber: version.number,
-    deployment: deployment.id,
-    trafficPercent: liveVersion.percentage,
+    mode: {
+      applyDeploy: APPLY_DEPLOY,
+      applyRoute: APPLY_ROUTE,
+      readOnly: !APPLY_DEPLOY && !APPLY_ROUTE
+    },
+    deploy: APPLY_DEPLOY ? "deployed" : "validated",
+    version: deployResult?.version || null,
+    versionNumber: deployResult?.versionNumber || null,
+    deployment: deployResult?.deployment || null,
+    trafficPercent: deployResult?.trafficPercent || null,
     sourceCommit: process.env.GITHUB_SHA || "manual",
     bundle: manifest.bundle,
     bundlePath: "dist/intelligence-mcp-worker-dna.bundle.mjs",
@@ -563,13 +627,22 @@ async function main() {
     intelligenceLedgerEnabled: false,
     bindingsPreserved: existingBindingNames.size,
     bindingsPreservedNames: [...existingBindingNames].sort(),
-    secretsPreserved: secretBindingNames.length,
-    secretsPreservedNames: secretBindingNames,
-    keepBindings: keepBindings,
+    keepBindings: plan.keepBindings,
+    secretBindingsPreservedNames: plan.secretNames,
+    // Aliases matching the PR #21 secret-preservation output contract.
+    secretsPreserved: plan.secretNames.length,
+    secretsPreservedNames: plan.secretNames,
+    dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? dnaApiKeyPresentBefore,
+    dnaActive: deployResult?.dnaActive ?? (dnaApiKeyPresentBefore && dnaEnabledBefore !== "false"),
+    dnaFailMode: deployResult?.dnaFailMode || dnaFailModeBefore,
+    excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
+    excludeCookies: D3_DNA_EXCLUDE_COOKIES,
     endpoint: INTELLIGENCE_MCP_ENDPOINT,
     routePatterns: INTELLIGENCE_MCP_ROUTE_PATTERNS,
     route: routeResult,
-    note: "Intelligence MCP is served at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled Worker, exposed via a zone-level Worker Route. Pre-existing non-secret bindings preserved via bindings array; existing secrets preserved via Cloudflare keep_bindings=[\"secret_text\"] documented mechanism. Secret values were never read or printed. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+    note: APPLY_DEPLOY
+      ? "Intelligence MCP deployed at " + INTELLIGENCE_MCP_ENDPOINT + " by a separate bundled DNA-wrapped Worker, exposed via a zone-level Worker Route. Pre-existing bindings (including secrets, by name) were preserved across the version upload via explicit non-secret bindings plus keep_bindings; DNA is active only if dnaApiKeyPresent is true. The domacatcher-preview Worker, its routes and the Intelligence Ledger are unchanged."
+      : "Validated Intelligence MCP Worker (read-only, APPLY_DEPLOY not set). No Worker version was uploaded and no deployment was switched. Set APPLY_DEPLOY=1 to deploy the DNA wrapper bundle; APPLY_ROUTE=1 separately controls route creation."
   }, null, 2));
 }
 

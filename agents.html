@@ -4,10 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Agent Hub — CrytoEdge</title>
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="The official CrytoEdge entry point for AI agents: connect an MCP client in one step, research public DNS and RDAP evidence, audit DNS security, query Doma tokenized-domain market data and return with cited evidence.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#07131c">
   <link rel="canonical" href="https://www.crytoedge.xyz/agents.html">
+  <meta property="og:title" content="AI Agent Hub — CrytoEdge" />
+  <meta property="og:description" content="The official CrytoEdge entry point for AI agents: connect an MCP client in one step, research public DNS and RDAP evidence, audit DNS security, query Doma tokenized-domain market data and return with cited evidence." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.crytoedge.xyz/agents.html" />
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:card" content="summary" />
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="CrytoEdge agent instructions">
   <link rel="alternate" type="application/json" href="/agent.json" title="CrytoEdge agent manifest">
   <link rel="alternate" type="application/json" href="/agent-connect.json" title="CrytoEdge MCP connection configurations">
@@ -36,17 +44,19 @@
     .workflow{display:grid;grid-template-columns:1fr;gap:10px}.workflow li{margin:8px 0;color:var(--muted);font-size:13px}.workflow code{color:#cfe6ef;font-size:12px;overflow-wrap:anywhere}.tool-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tool-chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;color:#cfe6ef;background:rgba(255,255,255,.03);overflow-wrap:anywhere}
     .trouble{display:grid;gap:12px}.trouble details{border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:rgba(255,255,255,.025)}.trouble summary{cursor:pointer;font-weight:600;font-size:14px;color:#e6f4fa}.trouble p{margin:9px 0 0;color:var(--muted);font-size:13px}
     footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.connect-panel{padding:18px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.connect-panel{padding:18px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
-  <nav class="navlinks" aria-label="Primary navigation">
-    <a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
+  <nav class="navlinks" aria-label="Primary navigation"><a href="/mcp-tools.html">MCP Tools</a><a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
-<main class="wrap">
+<main id="main-content" class="wrap">
   <section class="hero">
     <div class="eyebrow">MCP · DNS/RDAP evidence · Doma market · Read-only by default</div>
     <h1>Connect your AI agent <span>in one step.</span></h1>
@@ -325,6 +335,42 @@ Accept: application/json, text/event-stream
       testResult.textContent = "Connection failed: " + String(error && error.message || error) + ". Verify the URL is publicly reachable over HTTPS and the client supports Streamable HTTP.";
     }
   });
+
+  // Auto-check the primary MCP endpoint on page load (non-blocking, safe)
+  (async () => {
+    try {
+      const res = await fetch("https://www.crytoedge.xyz/api/mcp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2025-03-26",
+          "x-doma-test-client": "1"
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0", id: 1, method: "initialize",
+          params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "crytoedge-agent-hub", version: "1.0.0" } }
+        })
+      });
+      const text = await res.text();
+      if (res.status === 402) {
+        testResult.dataset.state = "blocked";
+        testResult.textContent = "HTTP 402 — D3 policy payment gate on the game MCP endpoint. Stop and ask the account owner; do not pay or follow the handoff.";
+      } else if (res.status === 401 || res.status === 403) {
+        testResult.dataset.state = "blocked";
+        testResult.textContent = "HTTP " + res.status + " — authorization required by D3 policy. Do not invent credentials.";
+      } else if (res.ok) {
+        testResult.dataset.state = "ok";
+        testResult.textContent = "Auto-checked: HTTP 200 — MCP initialize accepted. The game MCP endpoint is reachable.";
+      } else {
+        testResult.dataset.state = "error";
+        testResult.textContent = "Auto-check: HTTP " + res.status + " — endpoint responded but handshake was not accepted. " + text.slice(0, 120);
+      }
+    } catch (error) {
+      testResult.dataset.state = "error";
+      testResult.textContent = "Auto-check: connection to the MCP endpoint failed. " + String(error && error.message || error).slice(0, 120);
+    }
+  })();
 
   const number = value => Number(value || 0).toLocaleString("en-US");
   async function get(path) {

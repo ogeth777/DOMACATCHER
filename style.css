@@ -1,9 +1,10 @@
 :root {
     --bg-dark: #050510;
-    --neon-blue: #00f3ff;
-    --neon-purple: #b026ff;
+    --neon-blue: #22d3ee;
+    --neon-purple: #8b5cf6;
     --neon-red: #ff0055;
     --neon-green: #00ff66;
+    color-scheme: dark;
 }
 
 * {
@@ -469,6 +470,60 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     --arcade-muted: #9aaac3;
 }
 
+/* Premium text selection */
+::selection {
+    background: rgba(34, 211, 238, .28);
+    color: #fff;
+}
+::-moz-selection {
+    background: rgba(34, 211, 238, .28);
+    color: #fff;
+}
+
+/* Smooth scrolling with momentum for touch devices */
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
+/* Enhanced focus-visible for all interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--neon-blue);
+    outline-offset: 3px;
+    border-radius: 6px;
+    text-shadow: 0 0 8px rgba(0, 243, 255, .4);
+}
+
+/* Scrollbar — thin neon track */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(5, 7, 19, .6); border-radius: 4px; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(34, 211, 238, .35), rgba(139, 92, 246, .35));
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(34, 211, 238, .6), rgba(139, 92, 246, .6));
+}
+
+/* Subtle entrance animation for overlay screens */
+.overlay-screen, .game-menu-screen, .leaderboard-screen {
+    animation: screenFadeIn .25s ease-out;
+}
+@keyframes screenFadeIn {
+    from { opacity: 0; transform: scale(.97); }
+    to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .overlay-screen, .game-menu-screen, .leaderboard-screen { animation: none; }
+}
+
 #game-container {
     isolation: isolate;
     background:
@@ -909,6 +964,31 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     box-shadow: 0 0 22px rgba(145, 115, 255, .18);
 }
 .quick-leaderboard-short { display: none; }
+
+/* Active press feedback for tactile interaction */
+.cyber-btn:active,
+.mini-cyber-btn:active,
+.diff-btn:active,
+.quick-leaderboard-btn:active,
+.game-menu-link:active,
+.game-menu-close:active {
+    transform: scale(.97);
+    filter: brightness(.85);
+    transition: transform .08s ease, filter .08s ease;
+}
+
+/* Subtle glow pulse for key CTAs */
+@keyframes neonPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 243, 255, .1), 0 0 40px rgba(0, 243, 255, .05); }
+    50% { box-shadow: 0 0 30px rgba(0, 243, 255, .2), 0 0 60px rgba(0, 243, 255, .1); }
+}
+.cyber-btn:not(.secondary):hover {
+    animation: neonPulse 2.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cyber-btn:not(.secondary):hover { animation: none; }
+}
+
 @media (max-width: 520px) {
     .quick-leaderboard-btn {
         min-width: 50px;
@@ -918,4 +998,65 @@ a.game-menu-link:hover{border-color:#26d9f2;background:#102335;color:#fff}
     }
     .quick-leaderboard-full { display: none; }
     .quick-leaderboard-short { display: inline; }
+}
+
+
+/* Print styles — clean output for PDF/print */
+@media print {
+    #game-container, #ui-layer, canvas, .game-menu-screen,
+    .leaderboard-screen, .stats-panel, .mini-cyber-btn,
+    .quick-leaderboard-btn, #startScreen .cyber-btn {
+        display: none !important;
+    }
+    body {
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+    #game-container {
+        background: none !important;
+    }
+    .overlay-screen, .game-menu-screen, .leaderboard-screen {
+        display: none !important;
+    }
+}
+
+
+/* Touch-friendly tap targets on mobile */
+@media (pointer: coarse) {
+    .cyber-btn,
+    .mini-cyber-btn,
+    .diff-btn,
+    .quick-leaderboard-btn,
+    .game-menu-link,
+    .game-menu-close,
+    .leaderboard-skip,
+    .leaderboard-refresh,
+    .game-menu-leaderboard {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+/* Prevent accidental text selection on game UI during rapid interaction */
+#game-container, canvas, #ui-layer {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow text selection in content areas */
+.game-menu-panel, .leaderboard-panel, #startScreen, article, .reader, .card, .endpoint, .panel {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Smooth focus transitions for keyboard navigation */
+button, a, input, [tabindex] {
+    transition: outline-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Enhanced contrast for small text on dark backgrounds */
+.label, .stat-box .label, .start-kicker, .game-menu-footer, .eyebrow {
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
 }

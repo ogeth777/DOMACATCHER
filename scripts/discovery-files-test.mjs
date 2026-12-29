@@ -11,6 +11,7 @@ const HOST = 'https://www.crytoedge.xyz';
 // by the Agent Discovery Worker and validated separately.
 const PUBLIC_FILES = [
   'agents.html',
+  'docs/connect-ai-agents.md',
   'agent-connect.json',
   '.well-known/agentroot.json',
   '.well-known/ai-catalog.json',
@@ -175,6 +176,7 @@ const ROOT_EXCLUDED = new Set(['README.md', 'AGENTS.md', 'PUBLISH-MCP.md', 'DEPL
 function isPublicAsset(path) {
   const lower = path.toLowerCase();
   if (path === 'sitemap.xml') return false;
+  if (path === 'docs/connect-ai-agents.md') return true;
   if (lower.startsWith('.well-known/')) return ['.json', '.txt', '.xml'].some((ext) => lower.endsWith(ext));
   if (lower.startsWith('knowledge/')) return lower.endsWith('.html');
   if (lower.startsWith('skills/')) return lower.endsWith('.md');

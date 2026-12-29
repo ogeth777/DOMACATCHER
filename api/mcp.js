@@ -31,7 +31,7 @@ const GAME_OVERVIEW = {
         mcpRegistryManifest: 'https://www.crytoedge.xyz/server.json',
         mcpRegistryListing: 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher',
         activityFeed: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/activity',
-        activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/stats',
+        activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
         serverVersion: '1.7.0',
@@ -185,6 +185,7 @@ async function trackMcpEvent(eventName, details = {}) {
         page: '/api/mcp',
         mcp_project: 'doma-catcher',
         session_attributed: hasSessionId,
+        client_class: hasSessionId ? 'mcp_session_attributed' : 'mcp_unattributed',
         ...(hasSessionId ? { session_id: distinctId } : {}),
         ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
         ...(context.protocolVersion ? { protocol_version: String(context.protocolVersion).slice(0, 40) } : {}),
@@ -445,8 +446,9 @@ export default async function handler(req, res) {
 
     if (req.method !== 'GET' && req.method !== 'POST') {
         res.setHeader('Allow', 'GET, POST, OPTIONS');
+        res.setHeader('Content-Type', 'application/json');
         res.statusCode = 405;
-        res.end('Method Not Allowed');
+        res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }));
         return;
     }
 

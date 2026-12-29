@@ -15,6 +15,13 @@ on:
 permissions:
   contents: read
 
+# A PR branch triggers both push and pull_request events. Use the source
+# branch as the shared concurrency key so only its newest full integrity run
+# remains active; do not reduce the test matrix or cancel other branches.
+concurrency:
+  group: site-integrity-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   site-integrity:
     runs-on: ubuntu-24.04
@@ -24,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Install dependencies
         # dependency versions are exact-pinned in package.json; the lockfile is
         # intentionally not tracked (remote commit rules reject package-lock.json).
@@ -52,6 +59,64 @@ jobs:
         run: |
           node scripts/mcp-client-compat-test.mjs
           node scripts/agent-connect-test.mjs
+      - name: Validate MCP endpoint and tool inventory contracts (runtime handlers vs cards, manifests and catalogs)
+        run: node scripts/mcp-inventory-test.mjs
+      - name: MCP error-contract and analytics-attribution test
+        run: node scripts/mcp-error-contract-test.mjs
+      - name: Discovery links resolution test
+        run: node scripts/discovery-links-test.mjs
+      - name: Public verification regression test (verifyPublicPages coverage + Knowledge count consistency)
+        run: node scripts/public-verification-regression-test.mjs
+      - name: Deploy safety-gates test (validate-only by default)
+        run: node scripts/deploy-safety-gates-test.mjs
+      - name: MCP protocol compatibility loopback test (2025-11-25 legacy + 2026-07-28 discover; production smoke remains a separate env-gated run)
+        run: node scripts/mcp-protocol-compat-test.mjs
+      - name: Agent analytics integration and Intelligence analytics loopback tests
+        run: |
+          node scripts/agent-analytics-integration-test.mjs
+          node scripts/intelligence-analytics-test.mjs
+      - name: Cloudflare Preview configuration safety test
+        run: node scripts/preview-config-test.mjs
+      - name: Preview/Production isolation regression test
+        run: node scripts/preview-isolation-test.mjs
+      - name: Vercel-free CI/CD enforcement test
+        run: node scripts/no-vercel-ci-test.mjs
+
+      - name: SEO structured-data coverage test
+        run: node scripts/seo-structured-data-test.mjs
+
+      - name: Security audit test
+        run: node scripts/security-audit-test.mjs
+
+      - name: Parse-check inline JavaScript in all public HTML pages
+        run: node scripts/html-inline-script-syntax-test.mjs
+
+      - name: MCP schema validation test
+        run: node scripts/mcp-schema-validation-test.mjs
+
+      - name: OpenAPI coverage test
+        run: node scripts/openapi-coverage-test.mjs
+
+      - name: Mobile responsive & accessibility test
+        run: node scripts/mobile-responsive-test.mjs
+
+      - name: Performance & asset optimization test
+        run: node scripts/performance-asset-test.mjs
+
+      - name: Knowledge Vault structure test
+        run: node scripts/knowledge-vault-structure-test.mjs
+
+      - name: Skills consistency test
+        run: node scripts/skills-consistency-test.mjs
+
+      - name: Agent onboarding completeness test
+        run: node scripts/agent-onboarding-completeness-test.mjs
+
+      - name: Discovery completeness test
+        run: node scripts/discovery-completeness-test.mjs
+
+      - name: Navigation consistency test
+        run: node scripts/navigation-consistency-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -60,8 +125,26 @@ jobs:
         run: node scripts/build-intelligence-mcp-worker.mjs && node scripts/build-d3-dna-workers.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
-      - name: Build and validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
-        run: node scripts/build-d3-dna-workers.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs && node scripts/d3-dna-mcp-e2e-test.mjs && node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs && node scripts/d3-dna-routing-test.mjs && node scripts/d3-dna-route-audit-test.mjs && node scripts/d3-dna-bindings-preservation-test.mjs
+      # Bundles are built once in the earlier build step (same job workspace);
+      # this step validates them without a redundant rebuild.
+      - name: Verify D3 DNA Cloudflare binding contract
+        run: node scripts/cloudflare-bindings-test.mjs
+      - name: Test D3 DNA edge Worker runtime behavior
+        run: node scripts/d3-dna-edge-runtime-test.mjs
+      - name: Test D3 DNA Intelligence MCP wrapper runtime behavior
+        run: node scripts/d3-dna-intelligence-mcp-runtime-test.mjs
+      - name: Test D3 DNA deploy and route mutation safety gates
+        run: node scripts/d3-dna-deploy-route-test.mjs
+      - name: Test D3 DNA Market MCP end-to-end routing and policy outcomes
+        run: node scripts/d3-dna-mcp-e2e-test.mjs
+      - name: Verify D3 DNA Intelligence MCP deployment bundle safety
+        run: node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs
+      - name: Verify D3 DNA most-specific route precedence
+        run: node scripts/d3-dna-routing-test.mjs
+      - name: Audit live D3 DNA route coverage (read-only)
+        run: node scripts/d3-dna-route-audit-test.mjs
+      - name: Verify D3 DNA bindings are preserved across version deploys
+        run: node scripts/d3-dna-bindings-preservation-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
@@ -121,6 +204,18 @@ jobs:
           node --check scripts/intelligence-mcp-cloudflare-runtime-test.mjs
           node --check scripts/intelligence-mcp-deploy-route-test.mjs
           node --check scripts/build-d3-dna-workers.mjs
+          node --check scripts/cloudflare-bindings.mjs
+          node --check scripts/cloudflare-bindings-test.mjs
+          node --check scripts/mcp-inventory-test.mjs
+          node --check scripts/mcp-error-contract-test.mjs
+          node --check scripts/public-verification-regression-test.mjs
+          node --check scripts/preview-isolation-test.mjs
+          node --check scripts/no-vercel-ci-test.mjs
+          node --check scripts/discovery-links-test.mjs
+          node --check scripts/generate-knowledge-index.mjs
+          node --check scripts/deploy-safety-gates-test.mjs
+          node --check scripts/preview-config-test.mjs
+          node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
           node --check scripts/d3-dna-edge-runtime-test.mjs
           node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs
@@ -142,7 +237,7 @@ jobs:
     # does NOT deploy production assets.
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository with history
         uses: actions/checkout@v5
@@ -151,7 +246,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Check Cloudflare deployment credentials
         id: credentials
         shell: bash
@@ -171,12 +266,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
+          APPLY_DEPLOY: "1"
         run: node scripts/deploy-cloudflare-assets.mjs
       - name: Deploy Agent Activity feed Worker with existing D1 binding
         if: steps.credentials.outputs.configured == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APPLY_DEPLOY: "1"
         run: node scripts/deploy-agent-feed-worker.mjs
       - name: Verify Agent Activity feed production endpoints
         if: steps.credentials.outputs.configured == 'true'

@@ -16,6 +16,8 @@
   <meta property="og:title" content="How AI agents connect to tools: MCP fundamentals">
   <meta property="og:description" content="A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.">
   <meta property="og:url" content="https://www.crytoedge.xyz/knowledge/mcp-architecture.html">
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
   <meta property="article:section" content="AI agents &amp; MCP">
   <meta property="article:modified_time" content="2026-12-21">
   <meta name="twitter:card" content="summary">
@@ -36,15 +38,18 @@
     .note,.sources,.related{border:1px solid var(--line);background:#101827;border-radius:14px;padding:18px;margin:28px 0}.note p,.related p{color:var(--muted);margin-bottom:0}
     .sources ul,.related ul{padding-left:20px}.sources li{padding:6px 0}.sources span{display:block;color:var(--muted);font-size:12px}
     .footer{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:13px}.footer nav{margin-top:10px}
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
   </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/theme.css"><script src="/theme.js" defer></script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
   <header class="wrap">
     <a class="brand" href="/">DOMA CATCHER · AGENT KNOWLEDGE VAULT</a>
-    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market-charts.html">Market Charts</a><a href="/api/knowledge-base?id=mcp-architecture">JSON API</a></nav>
+    <nav aria-label="Main navigation"><a href="/knowledge.html">Knowledge Vault</a><a href="/agents.html">Agent Hub</a><a href="/market.html">Market Charts</a><a href="/api/knowledge-base?id=mcp-architecture">JSON API</a></nav>
   </header>
-  <main class="wrap">
+  <main id="main-content" class="wrap">
     <div class="crumbs"><a href="/">Home</a> / <a href="/knowledge.html">Knowledge Vault</a> / AI agents &amp; MCP</div>
     <span class="eyebrow">AI agents &amp; MCP</span>
     <h1>How AI agents connect to tools: MCP fundamentals</h1>
@@ -60,10 +65,12 @@
       <section class="sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Primary sources and further reading</h2><p>Use the linked sources to verify details and check for updates.</p><ul><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" target="_blank" rel="noopener noreferrer">Model Context Protocol — current specification</a><span>primary specification</span></li><li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener noreferrer">MCP — Tools and user interaction model</a><span>primary specification</span></li></ul></section>
     </article>
     
+  
+    <aside class="related"><h2>Related articles</h2><ul><li><a href="/knowledge/mcp-discovery-and-tool-contracts.html">MCP discovery and tool contracts</a><p>How agents discover MCP servers, tools and their contracts reliably.</p></li><li><a href="/knowledge/reliable-http-apis.html">Reliable HTTP APIs</a><p>Designing and consuming HTTP APIs that are predictable and safe for agents.</p></li><li><a href="/knowledge/cloudflare-edge-computing.html">Cloudflare edge computing</a><p>How Cloudflare Workers, routes and edge execution power this project.</p></li><li><a href="/knowledge/agent-identity-and-continuity.html">Agent identity and return-visit continuity</a><p>A privacy-preserving pattern for agents that need to recognize their own repeat runs.</p></li></ul></aside>
   </main>
   <footer class="wrap footer">
     Educational reference material, not financial, legal or security advice. Check primary sources for time-sensitive information.
-    <nav aria-label="Related project resources"><a href="/knowledge.html">All 14 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/agents.html#mcp">MCP connection instructions</a></nav>
+    <nav aria-label="Related project resources"><a href="/knowledge.html">All 18 Knowledge Vault articles</a><a href="/agent.json">Agent manifest</a><a href="/llms.txt">llms.txt</a><a href="/agents.html#mcp">MCP connection instructions</a></nav>
   </footer>
 </body>
 </html>

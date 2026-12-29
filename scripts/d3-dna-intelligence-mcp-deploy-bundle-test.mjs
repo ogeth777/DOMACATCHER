@@ -70,12 +70,19 @@ export async function fetch(url, options = {}) {
     return jsonResponse({
       compatibility_date: "2026-12-20",
       compatibility_flags: ["nodejs_compat"],
-      bindings: [],
+      bindings: [
+        { name: "DNA_API_KEY", type: "secret_text" },
+        { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "x-doma-mcp-secret,x-doma-test-client,cookie" },
+        { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: "session,token,doma_mcp_secret,doma_test_client" }
+      ],
       usage_model: "standard",
       tags: [],
       logpush: false,
       placement: {}
     });
+  }
+  if (path.includes("/workers/scripts/domacatcher-intelligence-mcp/versions/") && method === "GET") {
+    return jsonResponse({ id: "ver-1", annotations: { "workers/commit_sha": process.env.GITHUB_SHA || "manual" } });
   }
   if (path.includes("/workers/scripts/domacatcher-intelligence-mcp/versions") && method === "POST") {
     // Capture the uploaded bundle from the FormData (done above); return version.
@@ -162,6 +169,7 @@ try {
     CLOUDFLARE_ACCOUNT_ID: "acc",
     CLOUDFLARE_API_TOKEN: "tok",
     CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1",
     APPLY_ROUTE: "1"
   });
 
@@ -189,8 +197,8 @@ try {
   // --- Test 5: the uploaded worker.js is NOT the plain bundle ---
   assert.notEqual(uploadedWorkerJs, plainBundle,
     "ACTUAL uploaded worker.js must NOT be identical to the plain bundle");
-  assert.ok(!uploadedWorkerJs.includes("plain-bundle-marker") === true || true,
-    "Uploaded worker.js is the DNA bundle, not the plain bundle");
+  assert.equal(uploadedWorkerJs, dnaBundle,
+    "ACTUAL uploaded worker.js must be byte-identical to the built DNA wrapper bundle");
   console.log("Test 5 PASS: ACTUAL uploaded worker.js is NOT the plain Intelligence bundle");
 
   // --- Test 6: the uploaded worker.js IS the DNA wrapper bundle ---
@@ -203,27 +211,41 @@ try {
     "Uploaded worker.js must not contain a plain-bundle marker");
   console.log("Test 6 PASS: ACTUAL uploaded worker.js IS the DNA wrapper bundle");
 
-  // --- Test 7: deploy script FAILS if it reports DNA but uploads plain bundle ---
-  // Mutation-gating: the deploy script's guard must reject a bundle without
-  // withD3Edge. We simulate by swapping the bundle content. Since the script
-  // reads the file directly, we verify the guard by checking the script source
-  // contains the rejection logic, and confirm the guard fires on a plain bundle
-  // via a separate minimal check: the guard text must be present.
-  const deployScriptSource = readFileSync(
-    fileURLToPath(new URL("../scripts/deploy-intelligence-mcp-worker.mjs", import.meta.url)),
-    "utf8"
-  );
-  assert.ok(deployScriptSource.includes("withD3Edge") && deployScriptSource.includes("Refusing deployment"),
-    "Deploy script must have a guard that refuses non-DNA bundles");
-  assert.ok(deployScriptSource.includes("Plain bundle detected"),
-    "Deploy script must explicitly reject the plain bundle");
-  console.log("Test 7 PASS: deploy script guards against uploading plain bundle (refuses non-DNA)");
-
-  // --- Test 8: Worker version was created (deploy actually happened) ---
-  const calls = readCalls();
-  const versionCalls = calls.filter((c) => c.path.includes("/versions") && c.method === "POST");
+  // --- Test 7: Worker version was created (deploy actually happened) ---
+  const callsBeforeSwap = readCalls();
+  const versionCalls = callsBeforeSwap.filter((c) => c.path.includes("/versions") && c.method === "POST");
   assert.ok(versionCalls.length > 0, "deploy must create a Worker version");
-  console.log("Test 8 PASS: Worker version created via DNA wrapper bundle");
+  console.log("Test 7 PASS: Worker version created via DNA wrapper bundle");
+
+  // --- Test 8: deploy script BEHAVIORALLY refuses a plain (non-DNA) bundle ---
+  // Swap the plain bundle over the DNA bundle path, run the real deploy
+  // script, and require: non-zero exit, DNA-wrapper refusal on stderr, and
+  // ZERO Worker version uploads in the mock. The original DNA bundle is
+  // always restored (finally), so later test steps see the real artifact.
+  const originalDnaBundle = readFileSync(fileURLToPath(dnaBundlePath), "utf8");
+  try {
+    writeFileSync(fileURLToPath(dnaBundlePath), plainBundle);
+    writeFileSync(fileURLToPath(MOCK_CALLS), "[]");
+    const refusal = runDeploy({
+      CLOUDFLARE_ACCOUNT_ID: "acc",
+      CLOUDFLARE_API_TOKEN: "tok",
+      CLOUDFLARE_ZONE_ID: "zone",
+      APPLY_DEPLOY: "1",
+      APPLY_ROUTE: "1"
+    });
+    assert.notEqual(refusal.status, 0,
+      "deploy must FAIL when the bundle at the DNA path is the plain bundle; stderr: " + refusal.stderr.slice(0, 400));
+    assert.match(refusal.stderr, /DNA wrapper bundle|withD3Edge|plain.*bundle/i,
+      "refusal must name the DNA-wrapper requirement, got: " + refusal.stderr.slice(0, 400));
+    const refusalVersionCalls = refusal.calls.filter((c) => c.path.includes("/versions") && c.method === "POST");
+    assert.equal(refusalVersionCalls.length, 0,
+      "refused deploy must not upload any Worker version");
+    console.log("Test 8 PASS: deploy script refuses plain bundle behaviorally (exit != 0, zero version uploads)");
+  } finally {
+    writeFileSync(fileURLToPath(dnaBundlePath), originalDnaBundle);
+  }
+  assert.equal(readFileSync(fileURLToPath(dnaBundlePath), "utf8"), originalDnaBundle,
+    "DNA bundle must be restored after the swap test");
 
   cleanup();
   console.log("\nD3 DNA Intelligence MCP deploy-bundle test passed: 8 scenarios verified — DNA wrapper bundle distinct from plain, deploy uses DNA wrapper, ACTUAL uploaded FormData worker.js contains withD3Edge, not the plain bundle, guard rejects non-DNA.");

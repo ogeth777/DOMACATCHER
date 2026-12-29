@@ -1,30 +1,36 @@
-// D3 DNA edge Worker — standalone deployment in front of the CrytoEdge origin.
+// D3 DNA edge Worker — standalone policy gate in front of CrytoEdge origins.
 //
-// This is the REAL D3 DNA integration (https://ai.d3.com). It uses the official
-// @d3-inc/d3-dna-cloudflare-adapter, which runs the DNA policy check on every
-// request BEFORE the origin sees it: extract → policy decision → enforce.
+// The official D3 adapter runs before this dispatcher's fetch handler. On a
+// policy pass, requests are sent over Worker service bindings (never a public
+// HTTP hop):
+//   - the main site and /api/mcp go to ORIGIN (domacatcher-preview);
+//   - /api/market-mcp* goes to ORIGIN_MARKET (crytoedge-doma-market).
 //
-// Deployment model (see docs/d3-dna-architecture.md):
-//   - This Worker is attached to the zone with a route: www.crytoedge.xyz/*
-//   - It proxies pass-traffic to the main domacatcher-preview Worker via a
-//     Cloudflare SERVICE binding (ORIGIN), so there is no public hop and DNS
-//     records do not change.
-//   - Blocked requests get a 403 before the origin runs. Payment-required
-//     requests get a 402 (or the MCP payment result) without reaching origin.
-//   - Fail-open by default: if the policy call fails, traffic passes (DNA_FAIL_MODE).
+// The Market MCP route is deliberately more specific than the existing
+// www.crytoedge.xyz/api/market* route. Other Market REST routes are not claimed
+// as D3-protected by this Worker. Intelligence MCP has its own withD3Edge()
+// wrapper because its route is more specific than the site-wide edge route.
 //
-// This is DISTINCT from the internal DOMA analytics contract
-// (DOMA_ANALYTICS_URL / X-Doma-MCP-Secret). DOMA analytics is internal telemetry
-// emitted by the MCP handlers; D3 DNA is the edge identity/policy middleware.
-// They share no code path and must not be conflated.
-//
-// Required secret: DNA_API_KEY (the D3 org API key).
-// The adapter is a transparent no-op when DNA_API_KEY is unset.
+// Block/payment decisions happen before either origin binding is invoked.
+// DNA_API_KEY is a Worker secret; without it the adapter is a transparent
+// no-op, so the deploy script refuses to attach either production route.
 
-import dnaAdapter from "@d3-inc/d3-dna-cloudflare-adapter";
+import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
+import { isD3DnaMarketPath } from "./config.js";
 
-// The adapter's default export is a complete standalone Worker: it reads the
-// DNA_* env vars, calls the D3 policy endpoint for a decision on each request,
-// and proxies pass-traffic to the origin. The origin is reached via the ORIGIN
-// service binding (a Worker-to-Worker fetch with no public hop).
-export default dnaAdapter;
+const baseWorker = {
+  async fetch(request, env) {
+    const pathname = new URL(request.url).pathname;
+    const bindingName = isD3DnaMarketPath(pathname) ? "ORIGIN_MARKET" : "ORIGIN";
+    const origin = env[bindingName];
+    if (!origin || typeof origin.fetch !== "function") {
+      return new Response("CrytoEdge origin service binding is unavailable.", {
+        status: 503,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
+    return origin.fetch(request);
+  }
+};
+
+export default withD3Edge(baseWorker);

@@ -31,6 +31,13 @@ function errorResult(code, message, retryable = false) {
   }, true);
 }
 
+// Client-facing upstream failure: stable code + generic message. Raw caught
+// exception text (e.g. "fetch failed", internal hostnames) is never surfaced
+// to MCP clients.
+function upstreamUnavailable() {
+  return errorResult('upstream_unavailable', 'Upstream request failed', true);
+}
+
 async function defaultFetchJson(url, init = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort('timeout'), 9000);
@@ -96,7 +103,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...res.body
         });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -114,7 +121,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...res.body
         });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -132,7 +139,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...res.body
         });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -168,7 +175,7 @@ export function createIntelligenceToolHandlers(options = {}) {
         });
       } catch (err) {
         if (err instanceof RangeError) return errorResult('invalid_max_skew_seconds', err.message);
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -184,7 +191,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...res.body
         });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -204,7 +211,7 @@ export function createIntelligenceToolHandlers(options = {}) {
           ...res.body
         });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -218,7 +225,7 @@ export function createIntelligenceToolHandlers(options = {}) {
         if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({ tool: 'intel_get_market_current', ...res.body });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -234,7 +241,7 @@ export function createIntelligenceToolHandlers(options = {}) {
         if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({ tool: 'intel_get_market_history', ...res.body });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     },
 
@@ -250,7 +257,7 @@ export function createIntelligenceToolHandlers(options = {}) {
         if (isBadUpstream(res)) return upstreamError(res);
         return jsonResult({ tool: 'intel_get_market_changes', ...res.body });
       } catch (err) {
-        return errorResult('upstream_unavailable', String(err?.message || err), true);
+        return upstreamUnavailable();
       }
     }
   };

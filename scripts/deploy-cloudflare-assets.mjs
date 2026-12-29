@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { deriveKeepBindings, missingBindingNames } from "./cloudflare-bindings.mjs";
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const WORKER_NAME = "domacatcher-preview";
 const API_BASE = "https://api.cloudflare.com/client/v4/accounts/" + (ACCOUNT_ID || "missing");
 const DRY_RUN = process.argv.includes("--dry-run");
+// Safe-by-default gate (repo standard): uploading assets is a production
+// mutation and happens ONLY with APPLY_DEPLOY=1. A bare invocation (or
+// --dry-run) validates and prints the manifest without touching Cloudflare.
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
 
 const ROOT_EXCLUDED = new Set(["README.md", "AGENTS.md", "PUBLISH-MCP.md", "DEPLOY-CLOUDFLARE.md", "package.json"]);
 
@@ -15,6 +20,8 @@ function isPublicAsset(path) {
   // Keep the main sitemap on its existing production source. The Agent Discovery Worker
   // enriches this repository-owned agent sitemap with the separate Doma Market resources.
   if (path === "sitemap.xml") return false;
+  // Publish only the public agent connection guide; the rest of docs/ is internal.
+  if (path === "docs/connect-ai-agents.md") return true;
   if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
   if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
   if (lower.startsWith("skills/")) return lower.endsWith(".md");
@@ -99,6 +106,7 @@ async function buildAssets() {
     "skills/intelligence-ledger/SKILL.md",
     "skills/domain-research-report/SKILL.md",
     "agents.html",
+    "docs/connect-ai-agents.md",
     "agent-connect.json",
     "agent-workflows.json",
     "market-skill.md",
@@ -155,48 +163,98 @@ async function cloudflareRaw(path) {
 }
 
 async function verifyPublicPages() {
+  // Full verification of all important public routes and resources.
+  // Each entry: [url, expectedContentMarker]. Only real, existing public
+  // pages are listed — no fabricated endpoints.
   const checks = [
+    // Home + static assets
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
-    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],
+    // Documentation + discovery
     ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/docs/connect-ai-agents.md", "Connect CrytoEdge to ChatGPT, Claude and MCP clients"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
+    ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
+    ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
+    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/sitemap.xml", "https://www.crytoedge.xyz/"],
+    ["https://www.crytoedge.xyz/robots.txt", "User-agent"],
+    // Skills
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
+    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
+    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
+    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
+    ["https://www.crytoedge.xyz/skills/domain-research/SKILL.md", "Domain Research Skill"],
+    ["https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md", "Domain Research Report Skill"],
+    ["https://www.crytoedge.xyz/skills/domain-history/SKILL.md", "domain-history"],
+    ["https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md", "domain-security-audit"],
+    ["https://www.crytoedge.xyz/skills/domain-verification/SKILL.md", "domain-verification"],
+    ["https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md", "evidence-retrieval"],
+    ["https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md", "intelligence-ledger"],
+    ["https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md", "intelligence-mcp"],
+    // API + MCP metadata
     ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
     ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"],
     ["https://www.crytoedge.xyz/mcp-tools.json", "DOMA CATCHER Production MCP Tool Inventory"],
     ["https://www.crytoedge.xyz/agent-activity.json", "CrytoEdge Agent Activity Measurement API"],
-    ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
-    ["https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html", "Agent Identity and Return-Visit Continuity"],
-    ["https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html", "MCP Discovery and Tool-Contract Validation"],
-    ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
+    ["https://www.crytoedge.xyz/knowledge-articles.json", "DOMA CATCHER Knowledge Vault"],
+    ["https://www.crytoedge.xyz/server.json", "doma-catcher"],
+    ["https://www.crytoedge.xyz/server.market.json", "crytoedge-doma-market"],
+    ["https://www.crytoedge.xyz/server.intelligence.json", "crytoedge-intelligence"],
+    ["https://www.crytoedge.xyz/.well-known/ai-catalog.json", "specVersion"],
+    ["https://www.crytoedge.xyz/.well-known/ard.json", "specVersion"],
+    ["https://www.crytoedge.xyz/.well-known/agentroot.json", "crytoedge.xyz"],
+    ["https://www.crytoedge.xyz/.well-known/poppy.json", "protocol_version"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/server-card.json", "doma-catcher"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json", "crytoedge-doma-market"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json", "CrytoEdge Intelligence Ledger"],
+    // Agent JSON resources
+    ["https://www.crytoedge.xyz/agent-challenge.json", "Daily DOMA CATCHER challenge"],
+    ["https://www.crytoedge.xyz/agent-quickstart.json", "DOMA CATCHER"],
+    // Market
+    ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
+    ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
+    ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
+    // Domain Intelligence
+    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
-    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
     ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
+    ["https://www.crytoedge.xyz/intelligence-ledger.html", "Intelligence Ledger"],
+    // Knowledge Vault
+    ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
+    ["https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html", "Agent Identity and Return-Visit Continuity"],
+    ["https://www.crytoedge.xyz/knowledge/agent-return-loop.html", "Agent Return Loop"],
+    ["https://www.crytoedge.xyz/knowledge/ai-agent-security.html", "AI agent security"],
+    ["https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html", "Edge computing with Cloudflare Workers"],
+    ["https://www.crytoedge.xyz/knowledge/data-provenance-verification.html", "Data provenance"],
+    ["https://www.crytoedge.xyz/knowledge/defi-risk-map.html", "DeFi protocols"],
+    ["https://www.crytoedge.xyz/knowledge/dns-resolution.html", "DNS explained"],
+    ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
+    ["https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html", "Blockchain naming systems"],
+    ["https://www.crytoedge.xyz/knowledge/erc-token-standards.html", "ERC-20 and ERC-721"],
+    ["https://www.crytoedge.xyz/knowledge/mcp-architecture.html", "MCP fundamentals"],
+    ["https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html", "MCP Discovery and Tool-Contract Validation"],
+    ["https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html", "OpenAPI, JSON and JSON-LD"],
+    ["https://www.crytoedge.xyz/knowledge/rdap-registration-data.html", "RDAP and domain registration"],
+    ["https://www.crytoedge.xyz/knowledge/reliable-http-apis.html", "Designing reliable HTTP APIs"],
+    ["https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html", "Smart contract security"],
+    ["https://www.crytoedge.xyz/knowledge/token-research-framework.html", "token research"],
+    ["https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html", "Wallet safety"],
+    // Informational pages
+    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
     ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
     ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
     ["https://www.crytoedge.xyz/help.html", "<h1>Support</h1>"],
     ["https://www.crytoedge.xyz/support.html", "<h1>Support</h1>"],
-    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
-    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
-    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
-    ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
-    ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
-    ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
-    ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
-    ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
-    ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
-    ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/server.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/ai-catalog.json", "specVersion"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/server-card.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json", "crytoedge-doma-market"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json", "CrytoEdge Intelligence Ledger"],
-    ["https://www.crytoedge.xyz/skills/domain-research/SKILL.md", "Domain Research Skill"],
-    ["https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md", "Domain Research Report Skill"]
+    ["https://www.crytoedge.xyz/about.html", "about"],
+    ["https://www.crytoedge.xyz/faq.html", "FAQ"],
+    ["https://www.crytoedge.xyz/daily-challenge.html", "daily"],
+    ["https://www.crytoedge.xyz/agent-analytics.html", "Agent Analytics"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;
@@ -219,6 +277,67 @@ async function verifyPublicPages() {
     if (!verified) throw new Error("Production content verification failed for " + url + ": " + (lastError?.message || "unknown error"));
     console.log("Verified production page: " + url);
   }
+
+  // Separate redirect and canonical URL verification.
+  // - The apex (crytoedge.xyz) must redirect to www.crytoedge.xyz.
+  // - The homepage must declare a canonical URL pointing to itself.
+  const redirectChecks = [
+    { url: "https://crytoedge.xyz/", expectRedirectTo: "www.crytoedge.xyz" }
+  ];
+  for (const { url, expectRedirectTo } of redirectChecks) {
+    let verified = false;
+    let lastError = null;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      try {
+        const response = await fetch(url + "?_deploy_check=" + Date.now() + "_" + attempt, {
+          headers: { "Cache-Control": "no-cache" },
+          redirect: "manual"
+        });
+        if (response.status >= 300 && response.status < 400) {
+          const location = response.headers.get("location") || "";
+          if (location.includes(expectRedirectTo)) {
+            verified = true;
+            break;
+          }
+          throw new Error("Redirect location does not contain expected host: " + location);
+        }
+        throw new Error("Expected HTTP redirect (3xx), got HTTP " + response.status);
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+    if (!verified) throw new Error("Production redirect verification failed for " + url + ": " + (lastError?.message || "unknown error"));
+    console.log("Verified production redirect: " + url + " -> " + expectRedirectTo);
+  }
+
+  // Canonical URL verification: the homepage must declare its own URL as
+  // canonical (no canonical drift, no self-referencing mismatch).
+  let canonicalVerified = false;
+  let canonicalLastError = null;
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    try {
+      const response = await fetch("https://www.crytoedge.xyz/?_deploy_check=" + Date.now() + "_" + attempt, {
+        headers: { "Cache-Control": "no-cache" }
+      });
+      const body = await response.text();
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const canonicalMatch = body.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
+      if (!canonicalMatch) throw new Error("No canonical link element found");
+      if (canonicalMatch[1] !== "https://www.crytoedge.xyz/") {
+        throw new Error("Canonical URL mismatch: expected https://www.crytoedge.xyz/, got " + canonicalMatch[1]);
+      }
+      canonicalVerified = true;
+      break;
+    } catch (error) {
+      canonicalLastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+  if (!canonicalVerified) {
+    throw new Error("Production canonical URL verification failed: " + (canonicalLastError?.message || "unknown error"));
+  }
+  console.log("Verified production canonical URL: https://www.crytoedge.xyz/");
 }
 
 async function deploy() {
@@ -241,6 +360,22 @@ async function deploy() {
     }
   } else {
     console.log("Bootstrapping asset-only sync baseline; the currently deployed Worker modules will be preserved unchanged.");
+  }
+
+  // keep_bindings inherits from the LATEST UPLOADED version, which can differ
+  // from the deployed version after a rollback or a preview upload. Warn (do
+  // not silently proceed as if identical); the post-deploy name verification
+  // below remains the hard gate against dropped bindings.
+  try {
+    const versionList = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions?per_page=1&page=1");
+    const latestUploaded = Array.isArray(versionList) ? versionList[0] : versionList?.versions?.[0];
+    const latestUploadedId = latestUploaded?.id;
+    if (latestUploadedId && latestUploadedId !== deployedVersionId) {
+      console.log("Warning: latest uploaded version (" + latestUploadedId + ") differs from deployed version (" +
+        deployedVersionId + "). keep_bindings inherits from the latest upload; bindings will be verified by name after deployment.");
+    }
+  } catch {
+    console.log("Note: could not list uploaded versions to compare with the deployed version; post-deploy binding verification still applies.");
   }
 
   const assetConfig = currentVersion.resources?.script_runtime?.assets;
@@ -296,7 +431,19 @@ async function deploy() {
     throw new Error("Could not recover the current Worker main module (" + mainModule + "); refusing to replace the production runtime.");
   }
 
+  // keep_bindings names binding TYPES inherited from the previous upload.
+  // Derive it from the deployed version's actual bindings (minus "assets",
+  // which is provided explicitly below) instead of a hardcoded subset: any
+  // other type present in production (kv_namespace, service, ...) would
+  // otherwise be silently dropped from the new version, and a secret type
+  // not listed (secret_text/secret_key) would lose every secret. Secret
+  // values are never read here — only types/names from version metadata.
   const runtime = currentVersion.resources?.script_runtime || {};
+  let keepBindings = deriveKeepBindings(runtime.bindings || [], ["assets"]);
+  if (keepBindings.length === 0) {
+    console.log("Warning: deployed version metadata listed no bindings; falling back to d1/secret_text/plain_text keep_bindings. Post-deploy verification below will fail loudly if any binding was dropped.");
+    keepBindings = ["d1", "secret_text", "plain_text"];
+  }
   const versionMetadata = {
     main_module: mainModule,
     compatibility_date: runtime.compatibility_date,
@@ -304,7 +451,7 @@ async function deploy() {
     usage_model: runtime.usage_model || "standard",
     assets: { jwt: completionJwt, config: assetConfig },
     bindings: [{ name: "ASSETS", type: "assets" }],
-    keep_bindings: ["d1", "secret_text", "plain_text"],
+    keep_bindings: keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
       "workers/message": "Sync CrytoEdge public static assets; preserve the existing Worker runtime and bindings.",
@@ -342,6 +489,26 @@ async function deploy() {
   if (!liveVersion || liveVersion.percentage !== 100) {
     throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100% after 10 checks. Latest deployment: " + (latestDeploymentId || "unknown"));
   }
+
+  // Post-deployment binding verification: every binding NAME on the version
+  // deployed before this sync (secrets included — names only, values are
+  // never returned or printed) must still exist on the new version, and the
+  // explicit ASSETS binding must be present. This catches a keep_bindings
+  // inheritance failure that page checks alone would miss (e.g. a dropped
+  // secret_text would break MCP/D1 authentication-path code paths later).
+  const deployedVersion = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id);
+  const afterBindings = deployedVersion.resources?.script_runtime?.bindings || [];
+  const beforeBindingNames = (runtime.bindings || []).map((b) => b.name).filter(Boolean);
+  const droppedBindings = missingBindingNames(beforeBindingNames, afterBindings);
+  if (droppedBindings.length > 0) {
+    throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
+      droppedBindings.join(", ") + ". Existing configuration must be preserved.");
+  }
+  if (!afterBindings.some((b) => b.name === "ASSETS" && b.type === "assets")) {
+    throw new Error("Post-deployment verification failed: ASSETS binding missing on the deployed version.");
+  }
+  console.log("Verified all " + beforeBindingNames.length + " pre-existing binding names preserved on the new version (keep_bindings: " + keepBindings.join(",") + ").");
+
   await verifyPublicPages();
   execFileSync("node", ["scripts/production-resource-smoke-test.mjs"], { stdio: "inherit" });
   console.log("Production Worker updated: " + WORKER_NAME);
@@ -352,8 +519,9 @@ async function deploy() {
 
 async function main() {
   const { assets } = await buildAssets();
-  if (DRY_RUN) {
-    console.log("Cloudflare production asset manifest is valid.");
+  if (DRY_RUN || !APPLY_DEPLOY) {
+    console.log("Cloudflare production asset manifest is valid." +
+      (DRY_RUN ? "" : " Validate-only: APPLY_DEPLOY is not set to 1, so no assets will be uploaded."));
     console.log("Assets: " + assets.length);
     for (const asset of assets) console.log("/" + asset.path + " (" + asset.size + " bytes)");
     return;

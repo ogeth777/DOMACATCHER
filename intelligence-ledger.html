@@ -3,8 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080d19">
   <title>CrytoEdge Intelligence Ledger — Research, History, Changes &amp; Evidence</title>
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="Query live public domain intelligence, stored snapshots, change events, evidence receipts and ledger coverage on CrytoEdge." />
+  <link rel="canonical" href="https://www.crytoedge.xyz/intelligence-ledger.html" />
+  <meta property="og:title" content="CrytoEdge Intelligence Ledger — Research, History, Changes & Evidence" />
+  <meta property="og:description" content="Query live public domain intelligence, stored snapshots, change events, evidence receipts and ledger coverage on CrytoEdge." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.crytoedge.xyz/intelligence-ledger.html" />
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="style.css" />
   <style>
     .intel-wrap { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 4rem; }
@@ -20,10 +30,16 @@
     .intel-pre { max-height: 260px; overflow: auto; background: #020617; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
     .intel-nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .intel-nav a { color: #7dd3fc; text-decoration: none; font-size: 0.95rem; }
-  </style>
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Intelligence Ledger","description":"Query live public domain intelligence, stored snapshots, change events, evidence receipts and ledger coverage on CrytoEdge.","url":"https://www.crytoedge.xyz/intelligence-ledger.html"}
+</script>
 </head>
 <body>
-  <main class="intel-wrap">
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
+  <main id="main-content" class="intel-wrap">
     <nav class="intel-nav" aria-label="CrytoEdge navigation">
       <a href="/">← DOMA CATCHER</a>
       <a href="/domain-intelligence.html">Domain Intelligence Lab</a>
@@ -41,7 +57,7 @@
         <form id="ledgerResearchForm" class="intel-form">
           <label for="researchDomain">Public domain name</label>
           <input id="researchDomain" type="text" placeholder="example.com" required />
-          <label><input id="researchStore" type="checkbox" /> Store in shared public ledger (default: read-only)</label>
+          <label><input id="researchStore" type="checkbox" aria-label="Store research evidence locally" /> Store in shared public ledger (default: read-only)</label>
           <button type="submit">Run Research</button>
         </form>
         <p id="researchStatus" class="intel-status">Idle.</p>
@@ -141,6 +157,7 @@
 }</pre>
     </section>
   </main>
+  <footer class="footer" style="border-top:1px solid var(--line);margin-top:36px;padding:20px 0;color:var(--muted);font-size:12px"><a href="/agents.html">Agent Hub</a> · <a href="/llms.txt">llms.txt</a> · <a href="/intelligence.html">Intelligence</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
   <script src="intelligence-ledger.js" defer></script>
 </body>
 </html>

@@ -12,6 +12,7 @@
   <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg">
 
   <title>About DOMA CATCHER | Web3 Domain Arcade Game</title>
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="Discover DOMA CATCHER, a free browser-based Web3 arcade game created for the Doma community. Learn the rules, gameplay, domain categories and scoring system.">
   <meta name="keywords" content="DOMA CATCHER, Doma Protocol, Web3 game, domain game, blockchain arcade game, AI agents">
   <meta property="og:updated_time" content="2026-12-26T00:00:00Z">
@@ -20,6 +21,7 @@
   <meta property="og:title" content="About DOMA CATCHER">
   <meta property="og:description" content="A free Web3 domain-catching arcade game for the Doma community.">
   <meta property="og:url" content="https://www.crytoedge.xyz/about.html">
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
   <meta property="og:type" content="website">
 
   <script type="application/ld+json">
@@ -112,16 +114,20 @@
       color: #8991a8;
       font-size: 14px;
     }
-  </style>
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+</style>
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="DOMA CATCHER information for AI agents">
 <link rel="alternate" type="application/json" href="/agent.json" title="DOMA CATCHER agent manifest">
 <link rel="alternate" type="application/json" href="/agent-quickstart.json" title="DOMA CATCHER agent quickstart">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 
 <body>
-<main>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
+<main id="main-content">
 
   <header>
+  <nav class="nav" aria-label="Main navigation"><a href="/">Game</a><a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Intelligence</a><a href="/knowledge.html">Knowledge Vault</a></nav>
     <h1>DOMA CATCHER</h1>
     <p class="intro">A Web3 Domain Catching Arcade Game</p>
     <p>A free browser game created for the Doma community.</p>
@@ -222,6 +228,25 @@
   </section>
 
   <section>
+    <h2>For AI Agents</h2>
+    <p>
+      DOMA CATCHER is fully discoverable by AI agents. The
+      <a href="/agents.html">Agent Hub</a> provides copy-ready MCP client
+      configurations for Claude Desktop, Cursor, VS Code and any Streamable
+      HTTP client. The production MCP endpoint serves 18 read-only tools covering
+      game state, domain catalog, knowledge articles and live DNS/RDAP evidence.
+    </p>
+    <p>
+      Agents can play the game through the browser interface, research domains
+      via the Domain Intelligence Lab, browse the Knowledge Vault, and query
+      machine-readable manifests at <a href="/agent.json">/agent.json</a> and
+      <a href="/mcp-tools.json">/mcp-tools.json</a>. The
+      <a href="/llms.txt">llms.txt</a> file lists every public page for LLM
+      discovery. No credentials or API keys are required for read-only access.
+    </p>
+  </section>
+
+  <section>
     <h2>Play DOMA CATCHER</h2>
     <p>
       Ready to catch some domains? Visit the official website and
@@ -238,6 +263,6 @@
   </footer>
 
 </main>
-<script defer src="/analytics.js"></script>
+
 </body>
 </html>

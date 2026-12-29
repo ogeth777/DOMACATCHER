@@ -73,6 +73,9 @@ export function toDomaMcpPayload(event, context = {}) {
     page: context.page || "/api/intelligence-mcp",
     mcp_project: DOMA_MCP_PROJECT,
     session_attributed: hasSessionId,
+    // Honest attribution class: a real MCP-Session-Id was presented, or the
+    // call is unattributed. Test clients never reach ingestion at all.
+    client_class: hasSessionId ? "mcp_session_attributed" : "mcp_unattributed",
     ...(hasSessionId ? { session_id: distinctId } : {}),
     ...(context.userAgent ? { user_agent: String(context.userAgent).slice(0, 300) } : {}),
     ...(context.protocolVersion ? { protocol_version: String(context.protocolVersion).slice(0, 40) } : {}),

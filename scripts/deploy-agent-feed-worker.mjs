@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { planVersionBindings, missingBindingNames } from "./cloudflare-bindings.mjs";
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
@@ -23,11 +24,35 @@ const dbBinding = bindings.find((binding) => binding.name === "DB" && binding.ty
 if (!dbBinding) throw new Error("Refusing to deploy: existing D1 DB binding was not found exactly as expected.");
 
 const source = await readFile(new URL("../workers/agent-feed/worker.js", import.meta.url), "utf8");
+// Never send redacted secret bindings back in metadata: explicit bindings
+// carry only non-secret entries (the exact D1 binding above among them), and
+// secret types present on the Worker are inherited via keep_bindings.
+// Sending a secret_text entry without its value risks dropping the secret.
+const plan = planVersionBindings(bindings, []);
+
+// Safe-by-default gate (repo standard): without APPLY_DEPLOY=1 this script
+// is validate-only — it reads settings, verifies the exact D1 binding and
+// prints the plan, but mutates nothing. Production mutation requires the
+// explicit opt-in (also set by the gated workflow_dispatch deploy job).
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
+if (!APPLY_DEPLOY) {
+  console.log(JSON.stringify({
+    validateOnly: true,
+    worker: WORKER_NAME,
+    dbBindingVerified: true,
+    bindingsPreserved: plan.preservedNames.length,
+    keepBindings: plan.keepBindings,
+    note: "Validate-only: no deployment was made. Set APPLY_DEPLOY=1 to deploy."
+  }, null, 2));
+  process.exit(0);
+}
+
 const metadata = {
   main_module: "worker.js",
   compatibility_date: settings.compatibility_date || "2026-12-20",
   compatibility_flags: settings.compatibility_flags || [],
-  bindings,
+  bindings: plan.bindings,
+  keep_bindings: plan.keepBindings,
   usage_model: settings.usage_model || "standard",
   tags: settings.tags || [],
   logpush: settings.logpush === true,
@@ -43,4 +68,15 @@ const latest = deployments.deployments?.[0];
 if (!latest?.versions?.length || Math.abs(latest.versions.reduce((sum, item) => sum + item.percentage, 0) - 100) > 0.001) {
   throw new Error("Upload returned but latest Worker deployment does not account for 100% traffic.");
 }
-console.log("Deployed " + WORKER_NAME + " with existing D1 binding preserved; deployment " + latest.id + " routes 100% traffic.");
+
+// Post-deployment verification: every pre-existing binding name (secrets
+// included, names only) and the exact D1 binding must still be present.
+const afterSettings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
+const afterBindings = Array.isArray(afterSettings.bindings) ? afterSettings.bindings : [];
+const droppedBindings = missingBindingNames(plan.preservedNames, afterBindings);
+if (droppedBindings.length > 0) {
+  throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " + droppedBindings.join(", "));
+}
+const afterDbBinding = afterBindings.find((binding) => binding.name === "DB" && binding.type === "d1" && binding.database_id === "ab427abd-38a7-4ed4-ac60-98020a1d197d");
+if (!afterDbBinding) throw new Error("Post-deployment verification failed: D1 DB binding missing or changed.");
+console.log("Deployed " + WORKER_NAME + " with existing D1 binding preserved (all " + plan.preservedNames.length + " binding names verified, keep_bindings: " + (plan.keepBindings.join(",") || "(none)") + "); deployment " + latest.id + " routes 100% traffic.");

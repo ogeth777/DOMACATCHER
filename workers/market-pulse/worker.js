@@ -20,7 +20,9 @@ function json(data, status = 200, method = "GET") {
   return new Response(method === "HEAD" ? null : JSON.stringify(data, null, 2), { status, headers: HEADERS });
 }
 async function fetchSummary() {
-  const response = await fetch(ORIGIN, { headers: { "accept": "application/json" }, cf: { cacheTtl: 0, cacheEverything: false } });
+  // Bounded upstream budget: a hanging summary source must fail into the
+  // stable 502 shape, never hang the request (mirrors the ledger 9s budget).
+  const response = await fetch(ORIGIN, { headers: { "accept": "application/json" }, cf: { cacheTtl: 0, cacheEverything: false }, signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error("Market summary returned HTTP " + response.status);
   const raw = await response.json();
   if (!raw || !raw.domains || !raw.tokens || !raw.listings) throw new Error("Unexpected market summary shape");
@@ -220,7 +222,7 @@ export default {
     const url = new URL(request.url);
     const method = request.method.toUpperCase();
     if (method === "OPTIONS") return new Response(null, { status: 204, headers: HEADERS });
-    if (url.pathname.startsWith("/api/domain-ledger/")) {
+    if (url.pathname === "/api/domain-ledger" || url.pathname.startsWith("/api/domain-ledger/")) {
       if (env.ENABLE_INTELLIGENCE_LEDGER !== "true") {
         return json({
           status: "disabled",
@@ -231,11 +233,22 @@ export default {
       return handleLedger(request, env);
     }
     if (url.pathname.endsWith("/api/pulse-report") || url.pathname.endsWith("/pulse-report")) {
-      if (method === "POST") { try { return await submitMission(request, env); } catch (error) { return json({ error: "Report submission failed", detail: String(error && error.message || error) }, 500); } }
-      if (method === "GET" || method === "HEAD") { try { const days = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7) || 7)); return json(await reportStats(env, days), 200, method); } catch (error) { return json({ error: "Report ledger unavailable", detail: String(error && error.message || error) }, 502, method); } }
+      if (method === "POST") { try { return await submitMission(request, env); } catch (error) { console.error("Mission report submission failed", String(error && error.message || error)); return json({ error: "Report submission failed" }, 500); } }
+      if (method === "GET" || method === "HEAD") { try { const days = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7) || 7)); return json(await reportStats(env, days), 200, method); } catch (error) { console.error("Report ledger unavailable", String(error && error.message || error)); return json({ error: "Report ledger unavailable" }, 502, method); } }
       return json({ error: "Method not allowed" }, 405, method);
     }
     if (method !== "GET" && method !== "HEAD") return json({ error: "Method not allowed" }, 405, method);
+    // Unknown routes must not trigger an upstream fetch or a KV write: only
+    // the documented pulse routes (and the bare default) reach saveDaily.
+    const p = url.pathname;
+    const knownRoute =
+      p === "/" || p === "/api/pulse" || p === "/pulse" ||
+      p.endsWith("/history") || p.endsWith("-history") ||
+      p.endsWith("/mission") || p.endsWith("-mission") ||
+      p.endsWith("/api/pulse-daily-report") || p.endsWith("/pulse-daily-report") ||
+      p.endsWith("/api/pulse-weekly-report") || p.endsWith("/pulse-weekly-report") ||
+      p.endsWith("/api/pulse-monthly-report") || p.endsWith("/pulse-monthly-report");
+    if (!knownRoute) return json({ error: "Not found", path: p }, 404, method);
     try {
       const current = await saveDaily(env);
       const daysParam = Math.min(30, Math.max(2, Number(url.searchParams.get("days") || 14) || 14));
@@ -260,7 +273,7 @@ export default {
           reportSubmission: { method: "POST", endpoint: "https://www.crytoedge.xyz/api/pulse-report", contentType: "application/json", requiredFields: { agentId: "Stable pseudonymous ID (8–80 allowed characters); reuse on future days", dailyId: "dailyId of one of today’s three missions", summary: "20–700 characters describing the work actually completed", sources: "Array of 1–5 HTTPS URLs used as evidence" }, example: { agentId: "agent-instance-7f2a91", dailyId: missions(current.date)[0].dailyId, summary: "Compared the available live market totals and recorded the source values; no prior-day snapshot was available for a historical delta.", sources: ["https://www.crytoedge.xyz/api/pulse", "https://www.crytoedge.xyz/api/pulse-history"] } },
           reportStats: "https://www.crytoedge.xyz/api/pulse-report?days=7",
           endpoints: {
-            market: "https://www.crytoedge.xyz/market",
+            market: "https://www.crytoedge.xyz/market.html",
             pulse: "https://www.crytoedge.xyz/api/pulse",
             history: "https://www.crytoedge.xyz/api/pulse-history",
             skill: "https://www.crytoedge.xyz/market-skill.md",
@@ -284,10 +297,13 @@ export default {
         historyEndpoint: "https://www.crytoedge.xyz/api/pulse-history",
         dailyMissionsEndpoint: "https://www.crytoedge.xyz/api/pulse-mission",
         mcpEndpoint: "https://www.crytoedge.xyz/api/market-mcp",
-        market: "https://www.crytoedge.xyz/market"
+        market: "https://www.crytoedge.xyz/market.html"
       }, 200, method);
     } catch (error) {
-      return json({ error: "Market Pulse unavailable", detail: String(error && error.message || error) }, 502, method);
+      // Raw exception text is logged server-side only; clients get a stable
+      // error shape (no internal fetch/URL details leaked).
+      console.error("Market Pulse upstream failed", String(error && error.message || error));
+      return json({ error: "Market Pulse unavailable" }, 502, method);
     }
   },
   async scheduled(controller, env, ctx) {

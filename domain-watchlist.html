@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
   <title>Domain Watchlist | CrytoEdge</title>
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="Monitor DNS and RDAP changes across selected domains. Save a local baseline and compare later visits with read-only domain intelligence.">
   <link rel="canonical" href="https://www.crytoedge.xyz/domain-watchlist.html">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.crytoedge.xyz/domain-watchlist.html" />
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:title" content="Domain Watchlist | CrytoEdge">
   <meta property="og:description" content="Save a domain snapshot and revisit to detect real DNS, DNSSEC, nameserver and RDAP changes.">
   <meta property="og:updated_time" content="2026-12-26T00:00:00Z">
@@ -34,13 +39,16 @@
     .changes{padding-left:19px;color:#c5d3e6;margin:10px 0 0;font-size:13px}.changes li{margin:4px 0}.empty{color:var(--muted);border:1px dashed #33445b;border-radius:12px;padding:18px;text-align:center}
     .note{border-left:3px solid #3aa5b7;padding:8px 0 8px 14px;color:var(--muted);font-size:13px}
     footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 0 40px;color:#8998af;font-size:13px}
-    @media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"CrytoEdge Domain Watchlist","url":"https://www.crytoedge.xyz/domain-watchlist.html","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"A read-only DNS and RDAP change comparison tool. Snapshots are saved in the current browser only."}
   </script>
 </head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
   <div class="wrap">
     <header>
       <a class="brand" href="/">CRYPTOEDGE · DOMA CATCHER</a>
@@ -51,7 +59,7 @@
         <a href="/">Play DOMA CATCHER</a>
       </nav>
     </header>
-    <main>
+    <main id="main-content">
       <section class="hero">
         <div class="eyebrow">Read-only · Repeatable domain research</div>
         <h1>Domain Watchlist</h1>
@@ -62,14 +70,14 @@
         <label for="domains">Enter up to five hostnames, one per line</label>
         <textarea id="domains" spellcheck="false" aria-describedby="domain-hint" placeholder="example.com&#10;example.org&#10;myproject.xyz"></textarea>
         <p class="hint" id="domain-hint">Use hostnames only — no https://, paths or ports. Example domains are for demonstration. No account or wallet is needed.</p>
-        <label class="check"><input id="securityAudit" type="checkbox"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
+        <label class="check"><input id="securityAudit" type="checkbox" aria-label="Run security audit for each domain"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
         <div class="toolbar">
           <button class="primary" id="checkNow" type="button">Check domains</button>
           <button class="secondary" id="loadSaved" type="button">Load saved domains</button>
           <button class="secondary" id="exportSaved" type="button">Export baselines</button>
           <button class="secondary" id="importSaved" type="button">Import baselines</button>
           <button class="secondary" id="forget" type="button">Clear saved baselines</button>
-          <input id="importFile" type="file" accept="application/json,.json" hidden>
+          <input id="importFile" type="file" accept="application/json,.json" hidden aria-hidden="true">
         </div>
         <div id="status" role="status" aria-live="polite">Snapshots are stored locally in this browser, not on the CrytoEdge server. Use Export/Import to move a baseline between browsers or devices.</div>
       </section>
@@ -292,6 +300,7 @@
 
     checkButton.disabled = true;
     statusNode.textContent = 'Checking public DNS and RDAP evidence…';
+    resultsNode.setAttribute('aria-busy', 'true');
     const saved = loadSaved();
     const nextSaved = { ...saved };
     const results = await Promise.all(domains.map(async (domain) => {
@@ -333,6 +342,7 @@
       statusNode.textContent = 'Checks completed, but local storage could not be updated: ' + String(error?.message || error);
     }
     checkButton.disabled = false;
+    resultsNode.setAttribute('aria-busy', 'false');
   }
 
   loadSavedButton.addEventListener('click', () => { domainsInput.value = Object.keys(loadSaved()).join('\n'); statusNode.textContent = Object.keys(loadSaved()).length + ' saved domain(s) loaded into the input.'; });

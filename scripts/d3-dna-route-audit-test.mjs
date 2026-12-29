@@ -1,21 +1,19 @@
 import assert from "node:assert/strict";
-import { writeFileSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// Tests scripts/d3-dna-route-audit.mjs (read-only Cloudflare route audit).
+// Behavioral tests for scripts/d3-dna-route-audit.mjs (read-only Cloudflare
+// route audit). No source-string assertions — every check drives the real
+// audit logic:
 //
-// Verifies:
-//   1. Without Cloudflare credentials → reports NOT VERIFIED, exits 0 (no fail).
-//   2. With credentials + matching live routes → reports VERIFIED, exits 0.
-//   3. With credentials + missing D3 DNA edge route → reports FAILED, exits 1.
-//   4. With credentials + wrong-script Intelligence route → reports FAILED, exits 1.
-//   5. With credentials + mismatched apex coverage → reports honestly.
-//   6. The audit is read-only: it never issues a mutating HTTP method (no
-//      POST/PUT/PATCH/DELETE to any path). Confirmed by asserting the script
-//      source contains no mutating request construction and the audit logic
-//      only calls GET.
-//   7. Apex/www coverage limitations are reported honestly.
+//   1. No credentials → NOT VERIFIED, exit 0 (child process).
+//   2. Live-style run against a mock Cloudflare API (child process with a
+//      fetch preload): only GET is issued, VERIFIED www routes pass, apex
+//      absence is reported honestly (NOT_VERIFIED), account ID not required.
+//   3. Pure auditReport() fixtures: missing/wrong www routes produce errors;
+//      apex-to-DNA reports VERIFIED_EDGE_ROUTE; apex-to-other reports
+//      NOT_COVERED without failing the www audit.
 
 const SCRIPT = fileURLToPath(new URL("./d3-dna-route-audit.mjs", import.meta.url));
 const MOCK_DIR = new URL("./.mock-route-audit/", import.meta.url);
@@ -24,41 +22,11 @@ function cleanup() {
   try { rmSync(fileURLToPath(MOCK_DIR), { recursive: true, force: true }); } catch {}
 }
 
-// Build a mock Cloudflare API that returns a configurable set of routes.
-function buildMock(routes) {
-  mkdirSync(fileURLToPath(MOCK_DIR), { recursive: true });
-  writeFileSync(fileURLToPath(new URL("./.mock-cloudflare.mjs", MOCK_DIR)), `
-export async function fetch(url, options = {}) {
-  const u = new URL(url);
-  const method = (options.method || "GET").toUpperCase();
-  const path = u.pathname;
-  // Record the call to verify no mutation.
-  const calls = globalThis.__routeAuditCalls || (globalThis.__routeAuditCalls = []);
-  calls.push({ method, path });
-  if (path.includes("/zones/") && path.includes("/workers/routes") && method === "GET") {
-    return new Response(JSON.stringify({ success: true, result: ${JSON.stringify(routes)}, errors: [], messages: [] }), {
-      status: 200, headers: { "content-type": "application/json" }
-    });
-  }
-  return new Response(JSON.stringify({ success: true, result: [], errors: [], messages: [] }), {
-    status: 200, headers: { "content-type": "application/json" }
-  });
-}
-`);
-  writeFileSync(fileURLToPath(new URL("./.preload.mjs", MOCK_DIR)), `
-import { fetch as mockFetch } from "./.mock-cloudflare.mjs";
-globalThis.fetch = mockFetch;
-globalThis.__routeAuditCalls = [];
-`);
-}
-
-function runAudit(env, preload) {
-  const args = preload ? ["--import", preload, SCRIPT] : [SCRIPT];
-  const result = spawnSync(process.execPath, args, {
+function runAudit(env, extraArgs = []) {
+  return spawnSync(process.execPath, [...extraArgs, SCRIPT], {
     encoding: "utf8",
     env: { ...process.env, ...env }
   });
-  return { stdout: result.stdout, stderr: result.stderr, status: result.status };
 }
 
 try {
@@ -66,137 +34,139 @@ try {
 
   // --- Test 1: no credentials → NOT VERIFIED, exit 0 ---
   const noCreds = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "",
     CLOUDFLARE_API_TOKEN: "",
-    CLOUDFLARE_ZONE_ID: ""
+    CLOUDFLARE_ZONE_ID: "",
+    CLOUDFLARE_ACCOUNT_ID: ""
   });
   assert.equal(noCreds.status, 0, "No-credentials audit must exit 0 (NOT VERIFIED is not a failure)");
-  assert.ok(noCreds.stdout.includes("NOT VERIFIED"), "No-credentials audit must report NOT VERIFIED");
-  assert.ok(noCreds.stdout.includes("CLOUDFLARE_ACCOUNT_ID"), "NOT VERIFIED reason must mention missing credentials");
-  // Must NOT claim live verification.
-  assert.ok(!noCreds.stdout.includes("\"verified\": true"), "No-credentials audit must not claim verified:true");
-  console.log("Test 1 PASS: no credentials → NOT VERIFIED, exit 0, does not claim live verification");
+  const noCredsOut = JSON.parse(noCreds.stdout);
+  assert.equal(noCredsOut.status, "NOT VERIFIED");
+  assert.equal(noCredsOut.coverage.apex.dnaCoverage, "NOT_VERIFIED");
+  assert.equal(noCredsOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
+  assert.match(noCredsOut.reason, /CLOUDFLARE_API_TOKEN/);
+  console.log("Test 1 PASS: no credentials → NOT VERIFIED (exit 0), apex NOT_VERIFIED");
 
-  // --- Test 2: mutating-method guard in script source ---
-  const source = readFileSync(SCRIPT, "utf8");
-  assert.ok(!/method:\s*["'](POST|PUT|PATCH|DELETE)["']/.test(source),
-    "Route audit script must not issue mutating HTTP methods");
-  assert.ok(!/method:\s*["']POST["']/.test(source), "Audit must not use POST");
-  assert.ok(!/method:\s*["']PUT["']/.test(source), "Audit must not use PUT");
-  assert.ok(!/method:\s*["']DELETE["']/.test(source), "Audit must not use DELETE");
-  console.log("Test 2 PASS: route audit script is read-only (no mutating HTTP methods)");
-
-  // --- Test 3: matching routes → VERIFIED, exit 0 ---
-  buildMock([
-    { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-    { id: "r2", pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { id: "r3", pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
-  ]);
+  // --- Test 2: mock live run — GET-only, verified www, honest apex ---
+  mkdirSync(fileURLToPath(MOCK_DIR), { recursive: true });
+  const callsPath = fileURLToPath(new URL("./.calls.json", MOCK_DIR));
+  writeFileSync(callsPath, "[]");
+  writeFileSync(fileURLToPath(new URL("./.mock-cloudflare.mjs", MOCK_DIR)), `
+import { readFileSync, writeFileSync } from "node:fs";
+const CALLS = ${JSON.stringify(callsPath)};
+export async function fetch(url, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const calls = JSON.parse(readFileSync(CALLS, "utf8"));
+  calls.push({ method, url: String(url) });
+  writeFileSync(CALLS, JSON.stringify(calls));
+  return new Response(JSON.stringify({ success: true, result: [
+    { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+  ], errors: [] }), { status: 200, headers: { "content-type": "application/json" } });
+}
+`);
   const preload = fileURLToPath(new URL("./.preload.mjs", MOCK_DIR));
-  const matching = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "acc",
-    CLOUDFLARE_API_TOKEN: "tok",
-    CLOUDFLARE_ZONE_ID: "zone"
-  }, preload);
-  assert.equal(matching.status, 0, "Matching-routes audit must exit 0, got " + matching.status + ": " + matching.stderr.slice(0, 300));
-  const matchingOut = JSON.parse(matching.stdout);
-  assert.equal(matchingOut.status, "VERIFIED", "Matching-routes audit must report VERIFIED");
-  assert.equal(matchingOut.verified, true, "Matching-routes audit must report verified:true");
-  // All three routes must be VERIFIED.
-  const dnaFinding = matchingOut.findings.find((f) => f.name === "D3 DNA edge route");
-  assert.equal(dnaFinding.status, "VERIFIED", "D3 DNA edge route must be VERIFIED");
-  const exactFinding = matchingOut.findings.find((f) => f.name === "Intelligence MCP exact route");
-  assert.equal(exactFinding.status, "VERIFIED", "Intelligence exact route must be VERIFIED");
-  const wildFinding = matchingOut.findings.find((f) => f.name === "Intelligence MCP wildcard route");
-  assert.equal(wildFinding.status, "VERIFIED", "Intelligence wildcard route must be VERIFIED");
-  console.log("Test 3 PASS: matching live routes → VERIFIED, exit 0");
+  writeFileSync(preload, `
+import { fetch } from "./.mock-cloudflare.mjs";
+globalThis.fetch = fetch;
+`);
+  const live = spawnSync(process.execPath, ["--import", preload, SCRIPT], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      CLOUDFLARE_API_TOKEN: "tok",
+      CLOUDFLARE_ZONE_ID: "zone",
+      CLOUDFLARE_ACCOUNT_ID: "" // zones read must not need the account ID
+    }
+  });
+  assert.equal(live.status, 0, "verified-routes audit must exit 0: " + live.stderr.slice(0, 400));
+  const liveOut = JSON.parse(live.stdout);
+  assert.equal(liveOut.status, "VERIFIED");
+  assert.equal(liveOut.verified, true);
+  assert.equal(liveOut.coverage.www.edgeRoute.status, "VERIFIED");
+  assert.equal(liveOut.coverage.www.edgeRoute.script, "domacatcher-d3-dna");
+  assert.equal(liveOut.coverage.www.marketMcpRoute.status, "VERIFIED");
+  assert.equal(liveOut.coverage.www.marketMcpRoute.pattern, "www.crytoedge.xyz/api/market-mcp*");
+  assert.equal(liveOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
+  assert.equal(liveOut.coverage.www.intelligenceExact.status, "VERIFIED");
+  assert.equal(liveOut.coverage.www.intelligenceWildcard.status, "VERIFIED");
+  assert.equal(liveOut.coverage.apex.dnaCoverage, "NOT_VERIFIED", "absent apex route must be NOT_VERIFIED, never claimed covered");
+  assert.equal(liveOut.apexVerified, false);
+  const liveCalls = JSON.parse(readFileSync(callsPath, "utf8"));
+  assert.ok(liveCalls.length >= 1, "mock must have recorded the routes read");
+  assert.ok(liveCalls.every((c) => c.method === "GET"), "audit must issue GET only, got: " + JSON.stringify(liveCalls));
+  assert.ok(liveCalls.every((c) => c.url.includes("/zones/zone/workers/routes")), "audit must read zone routes");
+  console.log("Test 2 PASS: mock live audit — GET-only, www edge + Market MCP + Intelligence VERIFIED, apex honestly NOT_VERIFIED, no account ID needed");
 
-  // --- Test 4: missing D3 DNA edge route → FAILED, exit 1 ---
-  buildMock([
-    { id: "r2", pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { id: "r3", pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+  // --- Test 3: pure auditReport fixtures (www defects + apex matrix) ---
+  const { auditReport, hasCredentials } = await import("./d3-dna-route-audit.mjs");
+
+  // Credentials: token+zone suffice; token alone does not.
+  assert.equal(hasCredentials({ CLOUDFLARE_API_TOKEN: "t", CLOUDFLARE_ZONE_ID: "z" }), true);
+  assert.equal(hasCredentials({ CLOUDFLARE_API_TOKEN: "t" }), false);
+  assert.equal(hasCredentials({}), false);
+
+  const goodRoutes = [
+    { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+  ];
+
+  const missingEdge = auditReport(goodRoutes.filter((route) => route.pattern !== "www.crytoedge.xyz/*"));
+  assert.ok(missingEdge.errors.some((e) => e.includes("D3 DNA edge route") && e.includes("MISSING")),
+    "missing edge route must be an error: " + missingEdge.errors.join("; "));
+  assert.equal(missingEdge.coverage.www.edgeRoute.status, "MISSING");
+
+  const missingMarket = auditReport(goodRoutes.filter((route) => route.pattern !== "www.crytoedge.xyz/api/market-mcp*"));
+  assert.ok(missingMarket.errors.some((e) => e.includes("D3 DNA Market MCP route") && e.includes("MISSING")),
+    "missing Market MCP route must be an error: " + missingMarket.errors.join("; "));
+  assert.equal(missingMarket.coverage.www.marketMcpRoute.status, "MISSING");
+
+  const wrongMarket = auditReport(goodRoutes.map((r) =>
+    r.pattern.endsWith("/api/market-mcp*") ? { ...r, script: "wrong-market-worker" } : r));
+  assert.ok(wrongMarket.errors.some((e) => e.includes("wrong-market-worker")),
+    "wrong-script Market MCP route must be an error");
+  assert.equal(wrongMarket.coverage.www.marketMcpRoute.status, "MISMATCH");
+
+  const unsafeMarketOverride = auditReport([...goodRoutes,
+    { pattern: "www.crytoedge.xyz/api/market-mcp-tools", script: "crytoedge-doma-market" }
   ]);
-  const missing = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "acc",
-    CLOUDFLARE_API_TOKEN: "tok",
-    CLOUDFLARE_ZONE_ID: "zone"
-  }, preload);
-  assert.equal(missing.status, 1, "Missing-route audit must exit 1 (FAILED)");
-  const missingOut = JSON.parse(missing.stdout);
-  assert.equal(missingOut.status, "FAILED", "Missing-route audit must report FAILED");
-  assert.equal(missingOut.verified, false, "Missing-route audit must report verified:false");
-  const dnaMissing = missingOut.findings.find((f) => f.name === "D3 DNA edge route");
-  assert.equal(dnaMissing.status, "MISSING", "D3 DNA edge route must be MISSING");
-  assert.ok(missingOut.errors.some((e) => e.includes("MISSING")), "Missing-route audit must list MISSING in errors");
-  console.log("Test 4 PASS: missing D3 DNA edge route → FAILED, exit 1");
+  assert.ok(unsafeMarketOverride.errors.some((e) => e.includes("More-specific Market MCP route") && e.includes("bypassing")) ,
+    "more-specific Market MCP route pointing outside D3 must be rejected");
+  assert.equal(unsafeMarketOverride.coverage.www.marketMcpOverrides.status, "MISMATCH");
+  assert.equal(unsafeMarketOverride.coverage.www.marketMcpOverrides.overrides[0].status, "MISMATCH");
 
-  // --- Test 5: wrong-script Intelligence route → FAILED, exit 1 ---
-  buildMock([
-    { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-    { id: "r2", pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "wrong-worker" },
-    { id: "r3", pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+  const safeMarketOverride = auditReport([...goodRoutes,
+    { pattern: "www.crytoedge.xyz/api/market-mcp-tools", script: "domacatcher-d3-dna" }
   ]);
-  const mismatched = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "acc",
-    CLOUDFLARE_API_TOKEN: "tok",
-    CLOUDFLARE_ZONE_ID: "zone"
-  }, preload);
-  assert.equal(mismatched.status, 1, "Wrong-script-route audit must exit 1 (FAILED)");
-  const mismatchedOut = JSON.parse(mismatched.stdout);
-  assert.equal(mismatchedOut.status, "FAILED", "Wrong-script-route audit must report FAILED");
-  const exactMismatch = mismatchedOut.findings.find((f) => f.name === "Intelligence MCP exact route");
-  assert.equal(exactMismatch.status, "MISMATCH", "Intelligence exact route must be MISMATCH");
-  assert.ok(mismatchedOut.errors.some((e) => e.includes("wrong-worker")), "Wrong-script-route audit must list the wrong script in errors");
-  console.log("Test 5 PASS: wrong-script Intelligence route → FAILED, exit 1");
+  assert.deepEqual(safeMarketOverride.errors, [], "more-specific Market MCP route is safe when it also points to D3");
+  assert.equal(safeMarketOverride.coverage.www.marketMcpOverrides.status, "VERIFIED");
+  assert.equal(safeMarketOverride.coverage.www.marketMcpOverrides.overrides[0].status, "VERIFIED");
+  const wrongIntel = auditReport(goodRoutes.map((r) =>
+    r.pattern.endsWith("intelligence-mcp/*") ? { ...r, script: "wrong-worker" } : r));
+  assert.ok(wrongIntel.errors.some((e) => e.includes("wrong-worker")),
+    "wrong-script Intelligence route must be an error");
+  assert.equal(wrongIntel.coverage.www.intelligenceWildcard.status, "MISMATCH");
 
-  // --- Test 6: apex coverage reported honestly (present + absent) ---
-  // With apex route present.
-  buildMock([
-    { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-    { id: "r2", pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { id: "r3", pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" },
-    { id: "r4", pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" }
-  ]);
-  const apexPresent = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "acc",
-    CLOUDFLARE_API_TOKEN: "tok",
-    CLOUDFLARE_ZONE_ID: "zone"
-  }, preload);
-  const apexPresentOut = JSON.parse(apexPresent.stdout);
-  const apexFinding = apexPresentOut.findings.find((f) => f.name === "Apex (crytoedge.xyz) coverage");
-  assert.equal(apexFinding.status, "PRESENT", "Apex coverage must be PRESENT when apex route exists");
-  assert.ok(apexFinding.pattern.startsWith("crytoedge.xyz"), "Apex finding must reference apex host");
+  const apexCovered = auditReport([...goodRoutes, { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" }]);
+  assert.deepEqual(apexCovered.errors, [], "all routes correct + apex covered → no errors");
+  assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_EDGE_ROUTE");
+  assert.equal(apexCovered.coverage.apex.verified, true);
 
-  // Without apex route — reported honestly as not routed.
-  buildMock([
-    { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-    { id: "r2", pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { id: "r3", pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
-  ]);
-  const apexAbsent = runAudit({
-    CLOUDFLARE_ACCOUNT_ID: "acc",
-    CLOUDFLARE_API_TOKEN: "tok",
-    CLOUDFLARE_ZONE_ID: "zone"
-  }, preload);
-  const apexAbsentOut = JSON.parse(apexAbsent.stdout);
-  const apexAbsentFinding = apexAbsentOut.findings.find((f) => f.name === "Apex (crytoedge.xyz) coverage");
-  assert.ok(apexAbsentFinding.status.includes("NOT ROUTED"),
-    "Apex coverage must be reported honestly as NOT ROUTED when no apex route exists");
-  assert.ok(apexAbsentFinding.expectedScript.includes("DNS") || apexAbsentFinding.expectedScript.includes("concern"),
-    "Apex finding must note DNS/zone concern honestly");
-  console.log("Test 6 PASS: apex coverage reported honestly (present + not-routed with DNS note)");
+  const apexOther = auditReport([...goodRoutes, { pattern: "crytoedge.xyz/*", script: "some-other-worker" }]);
+  assert.deepEqual(apexOther.errors, [], "apex-to-other is reported, not a www audit failure");
+  assert.equal(apexOther.coverage.apex.dnaCoverage, "NOT_COVERED");
+  assert.equal(apexOther.coverage.apex.verified, false);
 
-  // --- Test 7: audit never mutates (read-only verification) ---
-  assert.ok(source.includes("read-only"), "Audit must document read-only behavior");
-  assert.ok(source.includes("GET /zones/"), "Audit must use GET /zones/ for route reads");
-  assert.ok(source.includes("NEVER creates, updates or deletes"), "Audit must document no mutation");
-  // The audit must not construct any mutating request.
-  assert.ok(!/method:\s*["'](POST|PUT|PATCH|DELETE)["']/.test(source),
-    "Audit must not construct mutating requests");
-  console.log("Test 7 PASS: audit is strictly read-only, documents no-mutation behavior");
+  const apexAbsent = auditReport(goodRoutes);
+  assert.equal(apexAbsent.coverage.apex.dnaCoverage, "NOT_VERIFIED");
+  assert.equal(apexAbsent.coverage.apex.edgeRoute, null);
+  console.log("Test 3 PASS: auditReport fixtures — missing/wrong edge, Market MCP and Intelligence routes error; apex matrix VERIFIED_EDGE_ROUTE / NOT_COVERED / NOT_VERIFIED");
 
   cleanup();
-  console.log("\nD3 DNA route audit test passed: 7 scenarios verified — NOT VERIFIED without creds, read-only guard, matching routes VERIFIED, missing route FAILED, wrong-script FAILED, apex coverage honest, no mutation.");
+  console.log("\nD3 DNA route audit test passed: behavioral no-creds + mock-live GET-only runs and pure coverage-matrix fixtures (www verified, apex honest).");
 } catch (error) {
   console.error("D3 DNA route audit test failed:", error.message);
   if (error.stack) console.error(error.stack.split("\n").slice(1, 4).join("\n"));
