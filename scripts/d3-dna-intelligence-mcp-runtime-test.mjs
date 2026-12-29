@@ -47,6 +47,16 @@ async function startServer(server) {
   return server.address().port;
 }
 
+async function closeServer(server) {
+  if (server.closed) return;
+  await new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+    // Miniflare/workerd can retain keep-alive sockets to the local mock
+    // server. Close them explicitly so close() cannot wait indefinitely.
+    server.closeAllConnections?.();
+  });
+}
+
 function parseSseOrJson(text) {
   const trimmed = text.trim();
   if (trimmed.startsWith("event:") || trimmed.startsWith("data:")) {
@@ -132,7 +142,7 @@ try {
   assert.equal(optionsRes.status, 204, "OPTIONS preflight must pass through to MCP handler (204)");
 
   await mf.dispose();
-  await new Promise((resolve) => policyServer.close(resolve));
+  await closeServer(policyServer);
 
   console.log(
     "D3 DNA Intelligence MCP Worker runtime test passed: real workerd runtime executed the withD3Edge()-wrapped bundle; initialize/tools/list (9 tools)/tools/call all pass (x-d3-edge: pass), DNA sees the real MCP method + tool name from the JSON-RPC body, block returns 403 before the handler runs, and CORS OPTIONS preflight is preserved."

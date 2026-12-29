@@ -55,6 +55,16 @@ async function startServer(server) {
   return server.address().port;
 }
 
+async function closeServer(server) {
+  if (server.closed) return;
+  await new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+    // Miniflare/workerd can retain keep-alive sockets to the local mock
+    // server. Close them explicitly so close() cannot wait indefinitely.
+    server.closeAllConnections?.();
+  });
+}
+
 try {
   const { Miniflare } = await import("miniflare");
   const policyPort = await startServer(policyServer);
@@ -124,13 +134,13 @@ try {
   assert.equal(optionsRes.status, 200, "OPTIONS preflight must pass through to origin");
 
   // 6. Fail-open — when the policy endpoint is down, traffic passes.
-  await new Promise((resolve) => policyServer.close(resolve));
+  await closeServer(policyServer);
   const failOpenRes = await mf.dispatchFetch("http://dna.local/test", { method: "GET" });
   assert.equal(failOpenRes.status, 200, "fail-open: traffic must pass when policy endpoint is unreachable");
   assert.equal(failOpenRes.headers.get("x-d3-edge"), "fail-open", "fail-open must set x-d3-edge: fail-open");
 
   await mf.dispose();
-  await new Promise((resolve) => originServer.close(resolve));
+  await closeServer(originServer);
 
   console.log(
     "D3 DNA edge Worker runtime test passed: real workerd runtime executed the esbuild bundle; pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, and fail-open when the policy endpoint is unreachable all verified."
@@ -139,6 +149,10 @@ try {
   console.error("D3 DNA edge Worker runtime test failed:", error.message);
   process.exitCode = 1;
 } finally {
-  if (!policyServer.closed) policyServer.close();
-  if (!originServer.closed) originServer.close();
+  for (const server of [policyServer, originServer]) {
+    if (!server.closed) {
+      server.close();
+      server.closeAllConnections?.();
+    }
+  }
 }
