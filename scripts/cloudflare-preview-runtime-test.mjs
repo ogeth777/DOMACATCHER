@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const required = (name) => {
   const value = process.env[name];
@@ -127,6 +130,86 @@ for (const path of ['/api/mcp', '/api/market-mcp', '/api/intelligence-mcp']) {
   );
 }
 
+// Verify every published HTML page and the core agent/game discovery assets,
+// not just the homepage. This catches partial asset uploads and broken paths.
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+const rootHtml = readdirSync(repoRoot, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+  .map((entry) => '/' + entry.name);
+const knowledgeHtml = readdirSync(join(repoRoot, 'knowledge'), { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
+  .map((entry) => '/knowledge/' + entry.name);
+const skillFiles = [];
+const collectSkillFiles = (directory, prefix = '/skills') => {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const absolute = join(directory, entry.name);
+    const route = prefix + '/' + entry.name;
+    if (entry.isDirectory()) collectSkillFiles(absolute, route);
+    else if (entry.isFile() && entry.name.endsWith('.md')) skillFiles.push(route);
+  }
+};
+collectSkillFiles(join(repoRoot, 'skills'));
+
+const publicRoutes = [...new Set([
+  ...rootHtml,
+  ...knowledgeHtml,
+  ...skillFiles,
+  '/style.css',
+  '/game.js',
+  '/llms.txt',
+  '/agent.json',
+  '/agent-quickstart.json',
+  '/agent-challenge.json',
+  '/agent-workflows.json',
+  '/openapi.json',
+  '/robots.txt',
+  '/.well-known/agentroot.json',
+  '/.well-known/ai-catalog.json',
+  '/.well-known/ard.json',
+  '/.well-known/poppy.json',
+  '/.well-known/mcp/server-card.json',
+  '/.well-known/mcp/market-server-card.json',
+  '/.well-known/mcp/intelligence-server-card.json'
+])];
+
+const failures = [];
+let cursor = 0;
+const workerCount = Math.min(10, publicRoutes.length);
+const workers = Array.from({ length: workerCount }, async () => {
+  while (cursor < publicRoutes.length) {
+    const route = publicRoutes[cursor++];
+    try {
+      const response = await fetch(new URL(route, parsedPreviewUrl), {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(12000)
+      });
+      if (response.status !== 200) {
+        failures.push(`${route}: expected HTTP 200, received ${response.status}`);
+        continue;
+      }
+      const body = await response.text();
+      if (body.length === 0) failures.push(`${route}: empty response body`);
+      if (route.endsWith('.html') && !/text\\/html/i.test(response.headers.get('content-type') || '')) {
+        failures.push(`${route}: expected text/html, received ${response.headers.get('content-type') || 'missing Content-Type'}`);
+      }
+    } catch (error) {
+      failures.push(`${route}: ${error.message || error}`);
+    }
+  }
+});
+await Promise.all(workers);
+assert.deepEqual(
+  failures,
+  [],
+  `Preview public-asset smoke test failed (checked ${publicRoutes.length} routes): ${failures.join('; ')}`
+);
+
+// The preview must not leak repository tooling or private configuration files.
+for (const path of ['/package.json', '/wrangler.jsonc', '/.assetsignore', '/scripts/site-integrity-test.mjs', '/.git/config']) {
+  const response = await fetch(new URL(path, parsedPreviewUrl), { redirect: 'manual' });
+  assert.equal(response.status, 404, `Internal repository path ${path} must not be published`);
+}
+
 console.log(
-  `PASS Cloudflare Preview runtime isolation: PR #${prText}, deployment #${deploymentDetail.number}, commit ${expectedCommit.slice(0, 12)}; ENVIRONMENT=preview only; no Worker bindings; homepage HTTP 200; MCP/D3 API paths HTTP 404. Preview: ${previewUrl}`
+  `PASS Cloudflare Preview runtime isolation: PR #${prText}, deployment #${deploymentDetail.number}, commit ${expectedCommit.slice(0, 12)}; ENVIRONMENT=preview only; no Worker bindings; homepage HTTP 200; public pages/assets ${publicRoutes.length} verified; MCP/D3 API and internal repository paths HTTP 404. Preview: ${previewUrl}`
 );
