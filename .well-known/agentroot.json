@@ -50,6 +50,13 @@
       "skill_md": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md"
     },
     {
+      "type": "skill",
+      "id": "domain-research-report",
+      "name": "CrytoEdge Domain Research Report Agent Skill",
+      "description": "Assemble a cited, source-separated domain research report from DNS/RDAP evidence, cross-source verification, change history and Evidence receipts.",
+      "skill_md": "https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md"
+    },
+    {
       "type": "guide",
       "id": "connect-ai-agents",
       "name": "Connect CrytoEdge to ChatGPT, Claude and MCP clients",

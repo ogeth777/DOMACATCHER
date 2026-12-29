@@ -265,6 +265,26 @@
       ]
     },
     {
+      "identifier": "urn:air:crytoedge.xyz:skill:domain-research-report",
+      "displayName": "CrytoEdge Domain Research Report Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md",
+      "version": "1.0.0",
+      "description": "Reusable workflow for assembling a cited, source-separated domain research report from DNS/RDAP evidence, cross-source verification, change history and Evidence receipts.",
+      "tags": [
+        "Agent-Skill",
+        "Domain-Research",
+        "DNS",
+        "RDAP",
+        "Evidence-Provenance",
+        "Citation"
+      ],
+      "representativeQueries": [
+        "Produce a cited, independently checkable report on a domain's public records.",
+        "Combine DNS evidence, verification results and Evidence receipts into one document."
+      ]
+    },
+    {
       "identifier": "urn:air:crytoedge.xyz:data:mcp-tools",
       "displayName": "DOMA CATCHER Production MCP Tool Inventory",
       "type": "application/json",
