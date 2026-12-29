@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
 // GENUINE Cloudflare Workers runtime compatibility test.
@@ -9,9 +8,9 @@ import { fileURLToPath } from "node:url";
 // This is NOT a Node.js test of the bundle's fetch handler. It runs the actual
 // esbuild-built Worker bundle inside the REAL Cloudflare Workers runtime
 // (workerd, via Miniflare) and drives it with real HTTP requests. Analytics
-// capture uses a real local HTTP server (workerd fetches it over the network),
-// not a Node globalThis.fetch monkeypatch — which would NOT intercept fetches
-// made inside the workerd runtime.
+// capture uses Miniflare's `dev.outboundService` fetcher handler, which
+// intercepts fetch() calls inside workerd — avoiding HTTP fetches to 127.0.0.1
+// which hang in CI workerd environments.
 //
 // Coverage:
 //   1. Real workerd runtime: the bundle loads and serves MCP over HTTP.
@@ -39,33 +38,6 @@ function parseSseOrJson(text) {
   return JSON.parse(trimmed);
 }
 
-// Start a real local HTTP server that captures analytics POSTs. workerd fetches
-// this over the network, so it genuinely exercises the analytics emit path.
-function startAnalyticsCapture() {
-  const captured = [];
-  const server = createServer((req, res) => {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
-      const body = Buffer.concat(chunks).toString("utf8");
-      captured.push({
-        url: req.url,
-        method: req.method,
-        headers: req.headers,
-        body
-      });
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ ok: true }));
-    });
-  });
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      resolve({ server, port, captured });
-    });
-  });
-}
-
 function withTimeout(promise, ms, label) {
   return Promise.race([
     promise,
@@ -85,11 +57,10 @@ try {
   assert.ok(existsSync(BUNDLE_FILE), "Bundle must exist after build");
   const bundleCode = readFileSync(BUNDLE_FILE, "utf8");
 
-  // 2. Start the analytics capture server.
-  const analytics = await startAnalyticsCapture();
-  const analyticsUrl = "http://127.0.0.1:" + analytics.port + "/doma-events";
+  // Analytics capture — intercepted via dev.outboundService
+  const captured = [];
 
-  // 3. Load Miniflare (real workerd runtime) and start the Worker with env.
+  // 2. Load Miniflare (real workerd runtime) and start the Worker with env.
   const { Miniflare } = await import("miniflare");
   const mf = new Miniflare({
     workers: [{
@@ -98,18 +69,42 @@ try {
         compatibilityDate: "2026-12-20",
         compatibilityFlags: ["nodejs_compat"],
         env: {
-          DOMA_ANALYTICS_URL: { type: "text", value: analyticsUrl },
+          DOMA_ANALYTICS_URL: { type: "text", value: "http://analytics.local/doma-events" },
           DOMA_ANALYTICS_SECRET: { type: "text", value: ANALYTICS_SECRET },
           // Point tool upstream fetches at a refused port so they fail fast and
           // deterministically (ECONNREFUSED → upstream_unavailable), rather than
-          // waiting on the 9s timeout or hitting the real network. Analytics
-          // still targets the local capture server on its own port.
+          // waiting on the 9s timeout or hitting the real network.
           INTELLIGENCE_ORIGIN: { type: "text", value: "http://127.0.0.1:1" }
         },
         manifest: {
           mainModule: "worker.js",
           modulesRoot: "/",
           modules: { "worker.js": { type: "esm", contents: bundleCode } }
+        }
+      },
+      dev: {
+        outboundService: {
+          type: "fetcher",
+          handler: async (request) => {
+            const url = new URL(request.url);
+
+            // Analytics capture — record the request and return 200
+            if (url.hostname === "analytics.local") {
+              const body = await request.text();
+              captured.push({
+                url: url.pathname,
+                method: request.method,
+                headers: Object.fromEntries(request.headers),
+                body
+              });
+              return new Response(JSON.stringify({ ok: true }), {
+                headers: { "content-type": "application/json" }
+              });
+            }
+
+            // Upstream — return connection refused for tool calls
+            return new Response("Connection refused", { status: 502 });
+          }
         }
       }
     }]
@@ -184,9 +179,9 @@ try {
     assert.equal(deleteRes.headers.get("allow"), "GET, POST, OPTIONS", "405 must advertise Allow");
 
     // 9. node:crypto HMAC at runtime: capture a real analytics POST over the
-    //    network (workerd fetches the local analytics server). Use a session
-    //    header to exercise the HMAC distinct_id path.
-    const beforeCount = analytics.captured.length;
+    //    network (workerd fetches via outboundService). Use a session header to
+    //    exercise the HMAC distinct_id path.
+    const beforeCount = captured.length;
     await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: {
@@ -199,8 +194,8 @@ try {
       } })
     }).then((r) => r.text());
 
-    assert.ok(analytics.captured.length > beforeCount, "analytics event must be transmitted in real runtime over the network");
-    const event = analytics.captured[analytics.captured.length - 1];
+    assert.ok(captured.length > beforeCount, "analytics event must be transmitted in real runtime over the network");
+    const event = captured[captured.length - 1];
     assert.equal(event.headers["x-doma-mcp-secret"], ANALYTICS_SECRET, "analytics POST must carry X-Doma-MCP-Secret header");
     const payload = JSON.parse(event.body);
     assert.equal(payload.event, "mcp_tool_called", "transmitted event must be mcp_tool_called");
@@ -210,7 +205,7 @@ try {
       "distinct_id must be a 64-char HMAC hex (node:crypto runtime check in real workerd): " + payload.distinct_id);
 
     // 10. Test-client tracking suppression: no analytics POST for test clients.
-    const beforeCount2 = analytics.captured.length;
+    const beforeCount2 = captured.length;
     await timeoutFetch(mf, ENDPOINT, {
       method: "POST",
       headers: {
@@ -222,7 +217,7 @@ try {
         name: "intel_get_domain_current", arguments: { domain: "example.com" }
       } })
     }).then((r) => r.text());
-    assert.equal(analytics.captured.length, beforeCount2, "test-client traffic must never be transmitted to analytics");
+    assert.equal(captured.length, beforeCount2, "test-client traffic must never be transmitted to analytics");
 
     // 11. Stateless: works with no D1/KV bindings (the config has none).
     const statelessRes = await timeoutFetch(mf, ENDPOINT, {
@@ -241,7 +236,6 @@ try {
     assert.equal(nestedRes.status, 200, "nested path must reach the Worker in real runtime");
   } finally {
     await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
-    analytics.server.close();
   }
 
   console.log(

@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 
 // End-to-end test for the D3 DNA edge Worker protecting the main MCP and the
 // separately-routed Market MCP, executed in the REAL workerd runtime.
 //
 // This test loads the esbuild-built D3 DNA edge Worker bundle into Miniflare
-// and drives it with dispatchFetch. The edge Worker proxies pass-traffic to
-// distinct ORIGIN and ORIGIN_MARKET service bindings. Both use a local mock
-// origin server, but binding-hit counters prove that each route reaches the
-// intended Worker service. Intelligence MCP has its own wrapped Worker tests.
+// and drives it with dispatchFetch. The policy endpoint and origin are handled
+// inline via Miniflare's `dev.outboundService` fetcher handler, which intercepts
+// fetch() calls inside workerd. This avoids HTTP fetches to 127.0.0.1, which
+// hang in CI workerd environments.
 //
 // Coverage (per task requirements):
 //   - /api/mcp (Production MCP): initialize, tools/list, tools/call, GET, POST
@@ -33,105 +32,19 @@ import { readFileSync } from "node:fs";
 const BUNDLE_PATH = new URL("../dist/d3-dna-edge-worker.bundle.mjs", import.meta.url);
 const bundleCode = readFileSync(BUNDLE_PATH, "utf8");
 
-// --- Policy server: simulates D3 DNA decision endpoint -------------------
+// --- Policy handler state ------------------------------------------------
 
 let policyMode = "pass";
 let policyCallCount = 0;
 let lastPolicyPayload = null;
 const allPolicyPayloads = [];
 
-const policyServer = createServer((req, res) => {
-  let body = "";
-  req.on("data", (chunk) => (body += chunk));
-  req.on("end", () => {
-    policyCallCount++;
-    try {
-      const payload = JSON.parse(body);
-      allPolicyPayloads.push(payload);
-      // The decision call has a "host" + "method" + "url" shape; the report
-      // call has "requestId" + "ts" + "mode". Capture only decision payloads.
-      if (payload.host && payload.method && !payload.ts) {
-        lastPolicyPayload = payload;
-      }
-    } catch {
-      lastPolicyPayload = null;
-    }
-    res.setHeader("content-type", "application/json");
-    if (policyMode === "block") {
-      res.end(JSON.stringify({ action: "block" }));
-    } else if (policyMode === "payment") {
-      res.end(JSON.stringify({ action: "pass", payment: { status: 402, body: JSON.stringify({ error: "payment_required" }) } }));
-    } else {
-      res.end(JSON.stringify({ action: "pass" }));
-    }
-  });
-});
-
-// --- Combined origin server: dispatches by path to MCP handlers ---------
+// --- Origin handler state -----------------------------------------------
 
 let prodHits = 0;
 let marketHits = 0;
 let mainOriginBindingHits = 0;
 let marketOriginBindingHits = 0;
-
-const originServer = createServer((req, res) => {
-  const path = req.url || "";
-  res.setHeader("content-type", "application/json");
-  res.setHeader("access-control-allow-origin", "*");
-  res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
-  res.setHeader("access-control-allow-headers", "Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id");
-  if (req.method === "OPTIONS") {
-    res.statusCode = 204;
-    res.end();
-    return;
-  }
-  if (path.startsWith("/api/mcp")) { prodHits++; mainOriginBindingHits++; }
-  else if (path.startsWith("/api/market-mcp")) { marketHits++; marketOriginBindingHits++; }
-  else if (path.startsWith("/api/intelligence-mcp")) { res.end(JSON.stringify({ ok: true, routed: "main-origin-fallback" })); return; }
-  else {
-    res.end(JSON.stringify({ ok: true, origin: "reached", path }));
-    return;
-  }
-  if (req.method === "GET") {
-    res.setHeader("content-type", "text/event-stream");
-    res.statusCode = 200;
-    res.end("event: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"ping\"}\n\n");
-    return;
-  }
-  let body = "";
-  req.on("data", (chunk) => (body += chunk));
-  req.on("end", () => {
-    let rpc;
-    try { rpc = JSON.parse(body); } catch { rpc = null; }
-    if (rpc && rpc.method === "initialize") {
-      const serverName = path.includes("market") ? "market-mcp"
-        : (path.includes("intelligence") ? "crytoedge-intelligence-mcp" : "doma-catcher");
-      res.end(JSON.stringify({
-        jsonrpc: "2.0", id: rpc.id,
-        result: { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: serverName, version: "1.0.0" } }
-      }));
-    } else if (rpc && rpc.method === "tools/list") {
-      const tools = path.includes("market")
-        ? [{ name: "domains.search.v1", description: "test" }]
-        : (path.includes("intelligence")
-          ? [{ name: "intel_get_domain_current", description: "test" }]
-          : [{ name: "get_game_overview", description: "test" }, { name: "get_domain_catalog", description: "test" }]);
-      res.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { tools } }));
-    } else if (rpc && rpc.method === "tools/call") {
-      res.end(JSON.stringify({
-        jsonrpc: "2.0", id: rpc.id,
-        result: { content: [{ type: "text", text: "ok" }], isError: false }
-      }));
-    } else {
-      res.end(JSON.stringify({ jsonrpc: "2.0", id: rpc?.id || null, result: { ok: true } }));
-    }
-  });
-});
-
-async function startServer(server) {
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return server.address().port;
-}
 
 function withTimeout(promise, ms, label) {
   return Promise.race([
@@ -144,6 +57,106 @@ function timeoutFetch(mf, ...args) {
   return withTimeout(mf.dispatchFetch(...args), 15000, "dispatchFetch");
 }
 
+// Policy handler — returns DNA decision based on current policyMode
+async function handlePolicy(request) {
+  policyCallCount++;
+  const body = await request.text();
+  let payload;
+  try {
+    payload = JSON.parse(body);
+    allPolicyPayloads.push(payload);
+    if (payload.host && payload.method && !payload.ts) {
+      lastPolicyPayload = payload;
+    }
+  } catch {
+    payload = null;
+  }
+  if (policyMode === "block") {
+    return new Response(JSON.stringify({ action: "block" }), {
+      headers: { "content-type": "application/json" }
+    });
+  } else if (policyMode === "payment") {
+    return new Response(JSON.stringify({
+      action: "pass",
+      payment: { status: 402, body: JSON.stringify({ error: "payment_required" }) }
+    }), { headers: { "content-type": "application/json" } });
+  } else {
+    return new Response(JSON.stringify({ action: "pass" }), {
+      headers: { "content-type": "application/json" }
+    });
+  }
+}
+
+// Origin handler — dispatches by path to MCP handlers
+async function handleOrigin(request) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204 });
+  }
+
+  if (path.startsWith("/api/mcp")) { prodHits++; mainOriginBindingHits++; }
+  else if (path.startsWith("/api/market-mcp")) { marketHits++; marketOriginBindingHits++; }
+  else if (path.startsWith("/api/intelligence-mcp")) {
+    return new Response(JSON.stringify({ ok: true, routed: "main-origin-fallback" }), {
+      headers: { "content-type": "application/json" }
+    });
+  } else {
+    return new Response(JSON.stringify({ ok: true, origin: "reached", path }), {
+      headers: { "content-type": "application/json" }
+    });
+  }
+
+  if (request.method === "GET") {
+    return new Response("event: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"ping\"}\n\n", {
+      headers: { "content-type": "text/event-stream" }
+    });
+  }
+
+  const body = await request.text();
+  let rpc;
+  try { rpc = JSON.parse(body); } catch { rpc = null; }
+
+  if (rpc && rpc.method === "initialize") {
+    const serverName = path.includes("market") ? "market-mcp"
+      : (path.includes("intelligence") ? "crytoedge-intelligence-mcp" : "doma-catcher");
+    return new Response(JSON.stringify({
+      jsonrpc: "2.0", id: rpc.id,
+      result: { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: serverName, version: "1.0.0" } }
+    }), { headers: { "content-type": "application/json" } });
+  } else if (rpc && rpc.method === "tools/list") {
+    const tools = path.includes("market")
+      ? [{ name: "domains.search.v1", description: "test" }]
+      : (path.includes("intelligence")
+        ? [{ name: "intel_get_domain_current", description: "test" }]
+        : [{ name: "get_game_overview", description: "test" }, { name: "get_domain_catalog", description: "test" }]);
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { tools } }), {
+      headers: { "content-type": "application/json" }
+    });
+  } else if (rpc && rpc.method === "tools/call") {
+    return new Response(JSON.stringify({
+      jsonrpc: "2.0", id: rpc.id,
+      result: { content: [{ type: "text", text: "ok" }], isError: false }
+    }), { headers: { "content-type": "application/json" } });
+  } else {
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: rpc?.id || null, result: { ok: true } }), {
+      headers: { "content-type": "application/json" }
+    });
+  }
+}
+
+// Outbound service handler — routes policy and origin requests
+async function handleOutbound(request, policyUnreachable = false) {
+  const url = new URL(request.url);
+  if (url.hostname === "policy.local") {
+    if (policyUnreachable) {
+      throw new Error("Policy endpoint unreachable");
+    }
+    return handlePolicy(request);
+  }
+  return handleOrigin(request);
+}
 
 async function rpc(mf, path, method, params, id, extraHeaders = {}) {
   const body = JSON.stringify({ jsonrpc: "2.0", id, method, params });
@@ -165,19 +178,7 @@ async function rpc(mf, path, method, params, id, extraHeaders = {}) {
   return { status: res.status, headers: res.headers, body: parsed, raw: text };
 }
 
-async function forwardToLocalOrigin(request) {
-  const incoming = new URL(request.url);
-  const target = "http://127.0.0.1:" + originPort + incoming.pathname + incoming.search;
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  const init = { method: request.method, headers };
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = await request.arrayBuffer();
-  }
-  return fetch(target, init);
-}
-
-async function makeMf(name, envOverrides) {
+async function makeMf(name, envOverrides, policyUnreachable = false) {
   const mf = new Miniflare({
     workers: [{
       config: {
@@ -186,13 +187,20 @@ async function makeMf(name, envOverrides) {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          ...envOverrides,
-          ORIGIN_URL: { type: "text", value: "http://127.0.0.1:" + originPort }
+          DNA_ENDPOINT: { type: "text", value: "http://policy.local/v1/decision" },
+          ORIGIN_URL: { type: "text", value: "http://origin.local" },
+          ...envOverrides
         },
         manifest: {
           mainModule: "worker.js",
           modulesRoot: "/",
           modules: { "worker.js": { type: "esm", contents: bundleCode } }
+        }
+      },
+      dev: {
+        outboundService: {
+          type: "fetcher",
+          handler: (request) => handleOutbound(request, policyUnreachable)
         }
       }
     }]
@@ -201,20 +209,14 @@ async function makeMf(name, envOverrides) {
   return mf;
 }
 
-let originPort;
-let policyPort;
 let Miniflare;
 const results = [];
 
 try {
   ({ Miniflare } = await import("miniflare"));
-  policyPort = await startServer(policyServer);
-  originPort = await startServer(originServer);
 
   // === Main Miniflare instance (default fail-open) ===
-  const mf = await makeMf("domacatcher-d3-dna-e2e", {
-    DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" }
-  });
+  const mf = await makeMf("domacatcher-d3-dna-e2e");
 
   // === 1. PRODUCTION MCP: /api/mcp ===
   policyMode = "pass";
@@ -324,23 +326,18 @@ try {
   results.push("D3 payment-required → 402, x-d3-edge: payment-required, origin NOT reached");
 
   // === 7. D3 FAIL-OPEN — policy endpoint down ===
-  await new Promise((resolve) => policyServer.close(resolve));
-  policyMode = "pass";
-  r = await rpc(mf, "/api/mcp", "tools/list", {}, 60);
+  // Use a new Miniflare instance with policyUnreachable=true
+  const mfFailOpen = await makeMf("domacatcher-d3-dna-failopen", {}, true);
+  r = await rpc(mfFailOpen, "/api/mcp", "tools/list", {}, 60);
   assert.equal(r.status, 200, "FAIL-OPEN must pass when policy endpoint is down");
   assert.equal(r.headers.get("x-d3-edge"), "fail-open", "FAIL-OPEN must set x-d3-edge: fail-open");
   results.push("D3 fail-open → 200, x-d3-edge: fail-open (policy endpoint down)");
-  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
+  await withTimeout(mfFailOpen.dispose(), 15000, "Miniflare.dispose (fail-open)");
 
   // === 8. D3 FAIL-CLOSED — DNA_FAIL_MODE=closed ===
-  policyMode = "pass";
-  policyPort = await startServer(policyServer);
   const mfClosed = await makeMf("domacatcher-d3-dna-failclosed", {
-    DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" },
     DNA_FAIL_MODE: { type: "text", value: "closed" }
-  });
-  // Stop policy server to trigger fail-closed
-  await new Promise((resolve) => policyServer.close(resolve));
+  }, true);
   r = await mfClosed.dispatchFetch("http://dna.local/api/mcp", {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -349,15 +346,13 @@ try {
   assert.equal(r.status, 403, "FAIL-CLOSED must return 403 when policy endpoint is down");
   assert.equal(r.headers.get("x-d3-edge"), "fail-closed", "FAIL-CLOSED must set x-d3-edge: fail-closed");
   results.push("D3 fail-closed → 403, x-d3-edge: fail-closed (policy endpoint down, DNA_FAIL_MODE=closed)");
-  await mfClosed.dispose();
+  await withTimeout(mfClosed.dispose(), 15000, "Miniflare.dispose (fail-closed)");
 
   // === 9. HEADER/COOKIE EXCLUSION — X-Doma-MCP-Secret not sent to DNA ===
   policyMode = "pass";
-  policyPort = await startServer(policyServer);
   const mfHeaders = await makeMf("domacatcher-d3-dna-headers", {
-    DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" },
     DNA_EXCLUDE_HEADERS: { type: "text", value: "x-doma-mcp-secret,x-doma-test-client,cookie" },
-          DNA_EXCLUDE_COOKIES: { type: "text", value: "session,token" }
+    DNA_EXCLUDE_COOKIES: { type: "text", value: "session,token" }
   });
 
   allPolicyPayloads.length = 0;
@@ -378,7 +373,6 @@ try {
 
   const payloadStr = JSON.stringify(payload);
   assert.ok(!payloadStr.includes("super-secret-value"), "X-Doma-MCP-Secret must NOT be forwarded to DNA");
-  // Cookies are parsed into a separate cookies object; excluded cookie names must not appear
   const cookiesObj = payload.cookies || {};
   assert.ok(!cookiesObj.session, "cookie session must NOT be forwarded to DNA");
   assert.ok(!cookiesObj.token, "cookie token must NOT be forwarded to DNA");
@@ -389,10 +383,8 @@ try {
   assert.ok(!Object.keys(headersObj).some((k) => k.toLowerCase() === "cookie"), "cookie header key must not be in DNA payload");
   results.push("Header/cookie exclusion: header KEYS also excluded from DNA payload");
 
-  await mfHeaders.dispose();
-
-  if (!originServer.closed) await new Promise((resolve) => originServer.close(resolve));
-  if (!policyServer.closed) await new Promise((resolve) => policyServer.close(resolve));
+  await withTimeout(mfHeaders.dispose(), 15000, "Miniflare.dispose (headers)");
+  await withTimeout(mf.dispose(), 15000, "Miniflare.dispose (main)");
 
   console.log("D3 DNA MCP end-to-end test passed. All scenarios:");
   for (const line of results) {
@@ -403,13 +395,4 @@ try {
   console.error("D3 DNA MCP end-to-end test failed:", error.message);
   if (error.stack) console.error(error.stack.split("\n").slice(1, 4).join("\n"));
   process.exitCode = 1;
-} finally {
-  for (const server of [policyServer, originServer]) {
-    try {
-      if (!server.closed) {
-        server.close();
-        server.closeAllConnections?.();
-      }
-    } catch {}
-  }
 }

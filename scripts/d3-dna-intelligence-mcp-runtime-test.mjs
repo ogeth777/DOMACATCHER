@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 
 // Real Cloudflare Workers runtime test for the D3 DNA-wrapped Intelligence MCP
 // Worker (workers/intelligence-mcp/worker-dna.js, wrapped with withD3Edge()).
 //
 // This loads the esbuild-built bundle into the REAL workerd runtime via
-// Miniflare `config.manifest` and drives it with `dispatchFetch`. It is NOT a
-// Node.js module-level test.
+// Miniflare and drives it with `dispatchFetch`. It is NOT a Node.js module-level test.
+//
+// The policy endpoint is handled inline via Miniflare's `dev.outboundService`
+// fetcher handler, which intercepts fetch() calls inside workerd. This avoids
+// HTTP fetches to 127.0.0.1, which hang in CI workerd environments.
 //
 // Verified behaviours:
 //   - withD3Edge() wraps the Intelligence MCP Worker's fetch; pass-traffic
@@ -28,41 +30,11 @@ const ENDPOINT = "https://www.crytoedge.xyz/api/intelligence-mcp";
 let policyMode = "pass";
 let lastPolicyPayload = null;
 
-const policyServer = createServer((req, res) => {
-  let body = "";
-  req.on("data", (chunk) => (body += chunk));
-  req.on("end", () => {
-    try { lastPolicyPayload = JSON.parse(body); } catch { lastPolicyPayload = null; }
-    res.setHeader("content-type", "application/json");
-    if (policyMode === "block") {
-      res.end(JSON.stringify({ action: "block" }));
-    } else {
-      res.end(JSON.stringify({ action: "pass" }));
-    }
-  });
-});
-
-async function startServer(server) {
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return server.address().port;
-}
-
 function withTimeout(promise, ms, label) {
   return Promise.race([
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
   ]);
-}
-
-
-async function closeServer(server) {
-  if (server.closed) return;
-  await new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-    // Miniflare/workerd can retain keep-alive sockets to the local mock
-    // server. Close them explicitly so close() cannot wait indefinitely.
-    server.closeAllConnections?.();
-  });
 }
 
 function parseSseOrJson(text) {
@@ -76,7 +48,6 @@ function parseSseOrJson(text) {
 
 try {
   const { Miniflare } = await import("miniflare");
-  const policyPort = await startServer(policyServer);
 
   const mf = new Miniflare({
     workers: [{
@@ -86,7 +57,7 @@ try {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" },
+          DNA_ENDPOINT: { type: "text", value: "http://policy.local/v1/decision" },
           // Point tool upstream fetches at a refused port so they fail fast
           // and deterministically (ECONNREFUSED → upstream_unavailable).
           INTELLIGENCE_ORIGIN: { type: "text", value: "http://127.0.0.1:1" },
@@ -97,6 +68,35 @@ try {
           mainModule: "worker.js",
           modulesRoot: "/",
           modules: { "worker.js": { type: "esm", contents: bundleCode } }
+        }
+      },
+      dev: {
+        outboundService: {
+          type: "fetcher",
+          handler: async (request) => {
+            const url = new URL(request.url);
+
+            // Policy endpoint — return DNA decision based on current policyMode
+            if (url.hostname === "policy.local") {
+              const body = await request.text();
+              let payload;
+              try { payload = JSON.parse(body); } catch { payload = null; }
+              if (payload && payload.host && payload.method && !payload.ts) {
+                lastPolicyPayload = payload;
+              }
+              if (policyMode === "block") {
+                return new Response(JSON.stringify({ action: "block" }), {
+                  headers: { "content-type": "application/json" }
+                });
+              }
+              return new Response(JSON.stringify({ action: "pass" }), {
+                headers: { "content-type": "application/json" }
+              });
+            }
+
+            // Unreachable upstream — return connection refused
+            return new Response("Connection refused", { status: 502 });
+          }
         }
       }
     }]
@@ -156,7 +156,6 @@ try {
   assert.equal(optionsRes.status, 204, "OPTIONS preflight must pass through to MCP handler (204)");
 
   await withTimeout(mf.dispose(), 15000, "Miniflare.dispose");
-  await closeServer(policyServer);
 
   console.log(
     "D3 DNA Intelligence MCP Worker runtime test passed: real workerd runtime executed the withD3Edge()-wrapped bundle; initialize/tools/list (9 tools)/tools/call all pass (x-d3-edge: pass), DNA sees the real MCP method + tool name from the JSON-RPC body, block returns 403 before the handler runs, and CORS OPTIONS preflight is preserved."
@@ -164,9 +163,4 @@ try {
 } catch (error) {
   console.error("D3 DNA Intelligence MCP Worker runtime test failed:", error.message);
   process.exitCode = 1;
-} finally {
-  if (!policyServer.closed) {
-    policyServer.close();
-    policyServer.closeAllConnections?.();
-  }
 }
