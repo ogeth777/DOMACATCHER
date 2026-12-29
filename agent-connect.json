@@ -48,7 +48,7 @@
       "id": "claude-desktop",
       "client": "Claude Desktop",
       "configFile": "~/Library/Application Support/Claude/claude_desktop_config.json",
-      "documentation": "https://support.claude.com/en/articles/10175166-get-started-with-custom-connectors-using-remote-mcp",
+      "documentation": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
       "config": {
         "mcpServers": {
           "crytoedge-doma-catcher": {

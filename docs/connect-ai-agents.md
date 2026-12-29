@@ -120,6 +120,8 @@ Official instructions: https://code.visualstudio.com/docs/copilot/customization/
 ### Any Streamable HTTP client
 Use transport `streamable-http` (or `http` where that is the client's spelling) with the exact endpoint URL and no credentials.
 
+Official Streamable HTTP transport specification: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
+
 ## Verify, don't assume
 
 1. Confirm the client reports the server connected.

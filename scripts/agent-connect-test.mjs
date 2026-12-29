@@ -113,6 +113,15 @@ assert.ok(guide.includes('HTTP 402'), 'The connection guide must document the D3
 assert.ok(guide.includes('https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt'), 'ChatGPT instructions must link official OpenAI documentation');
 assert.ok(guide.includes('https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp'), 'Claude instructions must link official Anthropic documentation');
 
+// 5c. Documentation URLs in agent-connect.json must also appear in the guide,
+//     preventing stale or mismatched official documentation links.
+for (const client of connect.clients) {
+  const docUrl = client.documentation;
+  if (docUrl && /^https:/.test(docUrl)) {
+    assert.ok(guide.includes(docUrl), `The guide must document the official ${client.client} URL (${docUrl})`);
+  }
+}
+
 // 6. Live handshake against the real endpoints, using the explicit test-client marker.
 //    Each endpoint is classified into one of five states: available, staged,
 //    unavailable, policy_blocked, unexpected_failure. A staged endpoint that is
