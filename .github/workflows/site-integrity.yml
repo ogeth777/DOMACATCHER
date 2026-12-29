@@ -104,6 +104,9 @@ jobs:
 
       - name: Discovery completeness test
         run: node scripts/discovery-completeness-test.mjs
+
+      - name: Navigation consistency test
+        run: node scripts/navigation-consistency-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
