@@ -25,6 +25,12 @@ export function createIntelligenceMcpServer(options = {}) {
       description: 'Retrieve current public DNS, RDAP and DNS-security intelligence for a domain without storing a new snapshot.',
       inputSchema: {
         domain: z.string().min(1).max(253).describe('Public hostname only, e.g. example.com')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_domain_current
@@ -38,6 +44,12 @@ export function createIntelligenceMcpServer(options = {}) {
         domain: z.string().min(1).max(253).describe('Public hostname only, e.g. example.com'),
         limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
         cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_domain_history
@@ -52,6 +64,12 @@ export function createIntelligenceMcpServer(options = {}) {
         since: z.string().min(1).describe('snapshot_id (snap_...) or ISO 8601 UTC timestamp'),
         limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
         cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_domain_changes
@@ -64,6 +82,12 @@ export function createIntelligenceMcpServer(options = {}) {
       inputSchema: {
         domain: z.string().min(1).max(253).describe('Public hostname only, e.g. example.com'),
         max_skew_seconds: z.number().int().min(60).max(604800).optional().describe('Maximum allowed timestamp skew in seconds (default 86400)')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_verify_domain
@@ -75,6 +99,12 @@ export function createIntelligenceMcpServer(options = {}) {
       description: 'Retrieve an immutable observation receipt from the Intelligence Ledger by Evidence ID (obs_<40 hex>).',
       inputSchema: {
         id: z.string().regex(/^obs_[a-f0-9]{40}$/).describe('CrytoEdge Evidence ID (obs_ followed by 40 lowercase hex characters)')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_evidence
@@ -87,6 +117,12 @@ export function createIntelligenceMcpServer(options = {}) {
       inputSchema: {
         domain: z.string().min(1).max(253).describe('Public hostname only, e.g. example.com'),
         store: z.boolean().optional().describe('Whether to store the observation in the shared public ledger (default false)')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_research_domain
@@ -98,6 +134,12 @@ export function createIntelligenceMcpServer(options = {}) {
       description: 'Retrieve latest persisted Doma aggregate market metrics for mainnet or testnet from the Intelligence Ledger.',
       inputSchema: {
         network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_market_current
@@ -111,6 +153,12 @@ export function createIntelligenceMcpServer(options = {}) {
         network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet'),
         limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
         cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_market_history
@@ -124,6 +172,12 @@ export function createIntelligenceMcpServer(options = {}) {
         network: z.enum(['mainnet', 'testnet']).describe('Doma network: mainnet or testnet'),
         limit: z.number().int().min(1).max(100).optional().describe('Page size (1-100, default 20)'),
         cursor: z.string().min(1).optional().describe('Opaque pagination cursor from a previous response')
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
       }
     },
     handlers.intel_get_market_changes
