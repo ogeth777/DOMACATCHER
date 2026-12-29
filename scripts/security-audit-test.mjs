@@ -21,7 +21,7 @@ function scanJsFiles(dirs) {
       if (entry.isSymbolicLink()) continue;
       const full = join(directory, entry.name);
       if (entry.isDirectory()) visit(full);
-      else if (entry.isFile() && /\\.(?:js|mjs)$/i.test(entry.name)) files.push(full);
+      else if (entry.isFile() && /\.(?:js|mjs)$/i.test(entry.name)) files.push(full);
     }
   };
 
