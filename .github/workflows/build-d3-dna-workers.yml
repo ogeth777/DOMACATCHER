@@ -128,4 +128,14 @@ jobs:
           APPLY_DEPLOY: "1"
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
-        run: node scripts/deploy-intelligence-mcp-worker.mjs
+        run: |
+          node scripts/deploy-intelligence-mcp-worker.mjs 2>&1 | tee /tmp/mcp-deploy.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "=== Deploy failed with exit code $EXIT_CODE ==="
+            echo "=== Output ==="
+            cat /tmp/mcp-deploy.log
+            exit $EXIT_CODE
+          fi
+          echo "=== Deploy succeeded ==="
+          cat /tmp/mcp-deploy.log
