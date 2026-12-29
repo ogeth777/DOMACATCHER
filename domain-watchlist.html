@@ -295,6 +295,7 @@
 
     checkButton.disabled = true;
     statusNode.textContent = 'Checking public DNS and RDAP evidence…';
+    resultsNode.setAttribute('aria-busy', 'true');
     const saved = loadSaved();
     const nextSaved = { ...saved };
     const results = await Promise.all(domains.map(async (domain) => {
@@ -336,6 +337,7 @@
       statusNode.textContent = 'Checks completed, but local storage could not be updated: ' + String(error?.message || error);
     }
     checkButton.disabled = false;
+    resultsNode.setAttribute('aria-busy', 'false');
   }
 
   loadSavedButton.addEventListener('click', () => { domainsInput.value = Object.keys(loadSaved()).join('\n'); statusNode.textContent = Object.keys(loadSaved()).length + ' saved domain(s) loaded into the input.'; });
