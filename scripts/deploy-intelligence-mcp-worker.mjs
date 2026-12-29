@@ -66,6 +66,29 @@ async function main() {
       workerSource.includes("ENABLE_INTELLIGENCE_LEDGER !== \"true\"")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker must not gate on ENABLE_INTELLIGENCE_LEDGER.");
   }
+  // Safety guard: the Worker must be Cloudflare-Worker-native — no Node-only
+  // runtime imports. node:async_hooks / AsyncLocalStorage requires the
+  // nodejs_compat flag and is unnecessary here; the MCP SDK factory receives
+  // McpRequestContext per request, so context propagation works without it.
+  const nodeOnlyImports = ["node:async_hooks", "node:fs", "node:path", "node:http", "node:https", "node:net"];
+  for (const importName of nodeOnlyImports) {
+    if (workerSource.includes("from \"" + importName + "\"") ||
+        workerSource.includes("from '" + importName + "'") ||
+        workerSource.includes("require(\"" + importName + "\")") ||
+        workerSource.includes("require('" + importName + "')")) {
+      throw new Error("Refusing deployment: Intelligence MCP Worker must not import Node-only module " + importName + ".");
+    }
+  }
+  if (workerSource.includes("AsyncLocalStorage")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker must not use AsyncLocalStorage; use the MCP SDK's McpRequestContext instead.");
+  }
+  // Safety guard: the Worker must use the Cloudflare-Worker-compatible MCP handler.
+  if (!workerSource.includes("createMcpHandler")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker missing createMcpHandler import.");
+  }
+  if (!workerSource.includes("export default") || !workerSource.includes("async fetch(request, env)")) {
+    throw new Error("Refusing deployment: Intelligence MCP Worker must export a default fetch(request, env) handler.");
+  }
   if (!workerSource.includes("createIntelligenceMcpServer")) {
     throw new Error("Refusing deployment: Intelligence MCP Worker missing createIntelligenceMcpServer import.");
   }

@@ -1,10 +1,6 @@
 name: Publish AgentRoot manifest
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/agentroot-submit.yml"
   workflow_dispatch:
 
 permissions:

@@ -27,7 +27,7 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`
   }
 }
 ```
-> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
 
 Official instructions: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
 
@@ -46,7 +46,7 @@ claude mcp add --transport http crytoedge-intelligence https://www.crytoedge.xyz
   }
 }
 ```
-> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
 
 Official instructions: https://docs.claude.com/en/docs/claude-code/mcp
 
@@ -61,7 +61,7 @@ File: `.cursor/mcp.json`
   }
 }
 ```
-> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 because it is not yet served by a deployed Worker; a separate stateless Intelligence MCP Worker must be deployed before the URL is reachable. Separately, even after deployment, stored history and Evidence require the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true`; until then ledger-backed calls return an explicit unavailable response. The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
 
 Official instructions: https://docs.cursor.com/context/mcp
 
@@ -157,6 +157,7 @@ The server responds with `serverInfo`, a negotiated `protocolVersion` and `capab
 - **HTTP 402 / payment handoff** — D3 policy gated the request. Stop and ask the human. Never follow `payUrl`, `fetchUrl` or a `d3pay_handoff` link, sign, pay or retry as another client.
 - **HTTP 401 / 403** — authorization required by policy. Do not invent credentials or headers.
 - **Connection succeeds, tool list empty or stale** — refresh the connector and compare against live `tools/list` and the server card.
+- **Intelligence MCP returns HTTP 404** — the `/api/intelligence-mcp` endpoint is staged and not yet served by a deployed Worker. It returns 404 until the separate stateless Intelligence MCP Worker is deployed. Do not connect to this URL yet. The `crytoedge-doma-catcher` and `crytoedge-doma-market` endpoints are available.
 - **Ledger tools return unavailable** — the Intelligence Ledger is staged. It needs the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true` in Production. Until then the tools return an explicit unavailable response instead of invented history. Live DNS/RDAP research remains available at `/api/domain-intel` and `/api/domain-security`.
 - **Connector option missing** — check plan, supported surface, account role and workspace policy.
 - **Unsupported or failed protocol version** — the server supports MCP protocol versions 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07 over Streamable HTTP. Update the client or pin a supported `mcp-protocol-version` header, and confirm the endpoint is reachable over HTTPS.

@@ -13,40 +13,52 @@
 // no_baseline when the Intelligence Ledger is not enabled; they never fabricate
 // history and never bypass payment handoffs.
 //
-// It imports the Worker-safe server factory from ./server.js (which uses only
-// @modelcontextprotocol/server + zod, both Cloudflare-compatible) rather than
-// api/intelligence-mcp.js (which adds a Node-only toNodeHandler wrapper).
+// Cloudflare Workers runtime compatibility:
+//   - No node:async_hooks / AsyncLocalStorage. The MCP handler factory receives
+//     McpRequestContext (era, authInfo, requestInfo) from the SDK per request;
+//     we read session/test-client headers from ctx.requestInfo and pass env via
+//     the per-request closure. This avoids the nodejs_compat flag requirement.
+//   - Only @modelcontextprotocol/server + zod, both pure JS and Worker-compatible.
+//   - No D1/KV bindings required (stateless).
 
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { AsyncLocalStorage } from "node:async_hooks";
 import {
   INTELLIGENCE_TOOL_NAMES,
   createIntelligenceMcpServer
 } from "./server.js";
 import { DOMA_TEST_CLIENT_HEADER } from "../market-pulse/intelligence-analytics.js";
 
-const requestContext = new AsyncLocalStorage();
-
 export { INTELLIGENCE_TOOL_NAMES, createIntelligenceMcpServer };
 
-function analyticsOptions(env, context) {
+function analyticsOptions(env, ctx) {
   return {
     origin: env?.INTELLIGENCE_ORIGIN || undefined,
     analyticsEndpoint: env?.DOMA_ANALYTICS_URL || undefined,
     analyticsSecret: env?.DOMA_ANALYTICS_SECRET || undefined,
-    sessionId: typeof context?.sessionId === "string" ? context.sessionId : null,
-    skipTracking: Boolean(context?.skipTracking),
-    userAgent: context?.userAgent || null,
-    protocolVersion: context?.protocolVersion || null
+    sessionId: typeof ctx?.sessionId === "string" ? ctx.sessionId : null,
+    skipTracking: Boolean(ctx?.skipTracking),
+    userAgent: ctx?.userAgent || null,
+    protocolVersion: ctx?.protocolVersion || null
   };
 }
 
-// createMcpHandler returns an object with fetch(Request): Promise<Response>,
-// the web-standard shape Cloudflare Workers expect from export default.
-const mcpHandler = createMcpHandler((store) => {
-  const ctx = store || {};
-  return createIntelligenceMcpServer(analyticsOptions(ctx.env || {}, ctx));
-});
+// The factory runs per-request (the SDK calls it for each inbound request).
+// env is captured in the closure; request headers come from ctx.requestInfo.
+function makeHandler(env) {
+  return createMcpHandler((mcpCtx) => {
+    const request = mcpCtx?.requestInfo;
+    const sessionId = request?.headers?.get("mcp-session-id") || null;
+    const testClient = request?.headers?.get(DOMA_TEST_CLIENT_HEADER);
+    const userAgent = request?.headers?.get("user-agent") || null;
+    const protocolVersion = request?.headers?.get("mcp-protocol-version") || null;
+    return createIntelligenceMcpServer(analyticsOptions(env, {
+      sessionId: typeof sessionId === "string" ? sessionId : null,
+      skipTracking: testClient === "1",
+      userAgent,
+      protocolVersion
+    }));
+  });
+}
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -69,20 +81,9 @@ export default {
       });
     }
 
-    const rawSessionId = request.headers.get("mcp-session-id");
-    const rawTestClient = request.headers.get(DOMA_TEST_CLIENT_HEADER);
-    const store = {
-      env,
-      sessionId: typeof rawSessionId === "string" ? rawSessionId : null,
-      userAgent: request.headers.get("user-agent"),
-      protocolVersion: request.headers.get("mcp-protocol-version"),
-      skipTracking: rawTestClient === "1"
-    };
-
     try {
-      return await requestContext.run(store, () =>
-        mcpHandler.fetch(request)
-      );
+      const handler = makeHandler(env);
+      return await handler.fetch(request);
     } catch (error) {
       console.error("CrytoEdge Intelligence MCP request failed:", error);
       return new Response(

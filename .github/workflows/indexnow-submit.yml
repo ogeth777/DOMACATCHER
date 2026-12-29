@@ -1,21 +1,6 @@
 name: Notify search engines with IndexNow
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/indexnow-submit.yml"
-      - "robots.txt"
-      - "sitemap.xml"
-      - "agent-sitemap.xml"
-      - "*.html"
-      - "knowledge/**"
-      - "agent*.json"
-      - "server.json"
-      - "llms.txt"
-      - "openapi.json"
-      - "domain-api.json"
-      - "a47746d648a0b0807415f9eaec9af250.txt"
   workflow_dispatch:
 
 permissions:

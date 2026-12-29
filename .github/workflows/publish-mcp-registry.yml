@@ -1,10 +1,6 @@
 name: Publish DOMA CATCHER to MCP Registry
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "server.json"
   workflow_dispatch:
 
 permissions:
