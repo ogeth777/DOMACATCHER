@@ -103,3 +103,10 @@ The Market Pulse Worker source uses a bounded `history:index` in the existing `P
 - Preserved exactly the existing `PULSE_HISTORY` KV binding, compatibility date `2026-12-27`, `15 0 * * *` scheduled trigger and all 14 Worker routes.
 - No D1 binding was added. The staged Intelligence Ledger remains disabled; no public D3-protected route was bypassed.
 - Reproducible manual deploy: `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… node scripts/deploy-market-pulse-worker.mjs`.
+
+
+### Wrangler Preview configuration — 29 December 2026
+
+- `wrangler.jsonc` (repo root) exists so Cloudflare Workers Builds can create per-branch Preview deployments with `wrangler preview` (requires Wrangler ≥ 4.135.0; pinned as a devDependency). Without it every PR build failed before bundling (build `5f7d22c1-516b-4232-bc79-2ffc088ecc80`).
+- The configuration is **assets-only by design**: no `main`, no top-level bindings, and the `previews` block declares only a harmless `ENVIRONMENT=preview` var. A Preview therefore has **no access to production D1/KV/secrets/routes** and serves the branch's public static assets only (`.assetsignore` mirrors `isPublicAsset()` in `scripts/deploy-cloudflare-assets.mjs`: root public files, `.well-known/*.json|txt|xml`, `knowledge/*.html`, `skills/**/*.md`). `/api/*` paths on a Preview host return a plain assets 404 — the production MCP runtime bundle is deployed by the gated scripts, never by Wrangler.
+- Production deployment stays exclusively in GitHub Actions (`workflow_dispatch` + `APPLY_DEPLOY=1`) via `scripts/deploy-*.mjs`. Do not point Workers Builds at `wrangler deploy` for this config: an assets-only upload would replace the production runtime. `scripts/deploy-safety-gates-test.mjs` proves validate-only-by-default behavior and binding/secret preservation (`keep_bindings`) for all production-mutating scripts.

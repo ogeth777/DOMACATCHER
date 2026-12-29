@@ -1,0 +1,51 @@
+{
+  // ============================================================================
+  // CrytoEdge site Worker — Wrangler configuration for PREVIEW deployments.
+  //
+  // WHY THIS FILE EXISTS
+  //   Cloudflare Workers Builds runs `wrangler preview` for pull-request
+  //   branches. That command requires a Wrangler configuration file with a
+  //   `previews` block; without this file every PR build fails before
+  //   bundling ("wrangler preview requires Wrangler configuration with
+  //   previews block"). Preview deployments are created under the same
+  //   Worker identity (name below) with fully isolated settings.
+  //
+  // PRODUCTION SAFETY — READ BEFORE CHANGING
+  //   * Production is NOT deployed from Wrangler. Production deploys happen
+  //     exclusively through the GitHub Actions workflow_dispatch job running
+  //     scripts/deploy-*.mjs (validate-only unless APPLY_DEPLOY=1). The
+  //     production Worker runtime bundle is recovered from the deployed
+  //     script by scripts/deploy-cloudflare-assets.mjs; it is not built
+  //     from this repository.
+  //   * This configuration is assets-only on purpose: no `main`, no
+  //     bindings of any kind (no D1, KV, R2, service bindings, vars with
+  //     secrets, routes, cron triggers or queues) at the top level or in
+  //     `previews`. A Preview therefore cannot read or write Production
+  //     data and cannot capture Production routes — it only serves the
+  //     branch's static assets (directory "." filtered by .assetsignore,
+  //     mirroring scripts/deploy-cloudflare-assets.mjs isPublicAsset()).
+  //   * MCP/API paths (/api/*) are intentionally NOT served by Preview:
+  //     the MCP runtime lives in the separately deployed production
+  //     Worker bundle, which is not in this repo. Preview hosts return
+  //     a plain assets 404 for API paths.
+  //   * Do NOT add a Workers Builds production deploy command
+  //     (`wrangler deploy`) for this configuration: an assets-only deploy
+  //     would replace the production runtime. Keep dashboard build/deploy
+  //     commands aligned with this file (preview via `wrangler preview`).
+  // ============================================================================
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "domacatcher-preview",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "."
+  },
+  // Preview block (required by `wrangler preview`). Deliberately contains
+  // NO bindings, NO routes, NO secrets — only a harmless marker variable.
+  // Secrets must never be written into this file; inject Preview secrets
+  // via `npx wrangler preview secret put` / dashboard when actually needed.
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview"
+    }
+  }
+}
