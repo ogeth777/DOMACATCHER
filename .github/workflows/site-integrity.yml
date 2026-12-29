@@ -60,6 +60,14 @@ jobs:
         run: node scripts/discovery-links-test.mjs
       - name: Deploy safety-gates test (validate-only by default)
         run: node scripts/deploy-safety-gates-test.mjs
+      - name: MCP protocol compatibility loopback test (2025-11-25 legacy + 2026-07-28 discover; production smoke remains a separate env-gated run)
+        run: node scripts/mcp-protocol-compat-test.mjs
+      - name: Agent analytics integration and Intelligence analytics loopback tests
+        run: |
+          node scripts/agent-analytics-integration-test.mjs
+          node scripts/intelligence-analytics-test.mjs
+      - name: Cloudflare Preview configuration safety test
+        run: node scripts/preview-config-test.mjs
       - name: Audit published Skills for security risks
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
@@ -138,6 +146,7 @@ jobs:
           node --check scripts/discovery-links-test.mjs
           node --check scripts/generate-knowledge-index.mjs
           node --check scripts/deploy-safety-gates-test.mjs
+          node --check scripts/preview-config-test.mjs
           node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
           node --check scripts/d3-dna-edge-runtime-test.mjs

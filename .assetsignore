@@ -50,6 +50,7 @@ skills/*/*
 /PUBLISH-MCP.md
 /DEPLOY-CLOUDFLARE.md
 /package.json
+/package-lock.json
 /sitemap.xml
 /wrangler.jsonc
 /.assetsignore
