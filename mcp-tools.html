@@ -127,16 +127,37 @@
   const filterBtns = document.querySelectorAll('.filter');
 
   function render(category) {
-    grid.innerHTML = '';
+    grid.replaceChildren();
     const filtered = category === 'all' ? tools : tools.filter(t => t.cat === category);
     for (const tool of filtered) {
       const card = document.createElement('article');
       card.className = 'card';
       const catLabel = tool.cat === 'game' ? 'Game' : tool.cat === 'domain' ? 'Domain Research' : 'Knowledge';
-      card.innerHTML = '<div class="tag">' + catLabel + '</div>' +
-        '<h3><code>' + tool.name + '</code></h3>' +
-        '<p>' + tool.desc + '</p>' +
-        (tool.params ? '<div class="params">Parameters: <code>' + tool.params + '</code></div>' : '');
+
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = catLabel;
+      card.append(tag);
+
+      const h3 = document.createElement('h3');
+      const code = document.createElement('code');
+      code.textContent = tool.name;
+      h3.append(code);
+      card.append(h3);
+
+      const p = document.createElement('p');
+      p.textContent = tool.desc;
+      card.append(p);
+
+      if (tool.params) {
+        const params = document.createElement('div');
+        params.className = 'params';
+        params.append(document.createTextNode('Parameters: '));
+        const code2 = document.createElement('code');
+        code2.textContent = tool.params;
+        params.append(code2);
+        card.append(params);
+      }
       grid.append(card);
     }
   }
