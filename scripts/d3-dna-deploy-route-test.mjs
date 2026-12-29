@@ -301,6 +301,20 @@ const SCENARIOS = [
     expectError: /DNA_API_KEY.*not present|transparent no-op/i
   },
   {
+    name: "APPLY_ROUTE=1 + DNA_ENABLED=false → refused before any route mutation",
+    setup: () => {
+      setRoutes([]);
+      setSettings({
+        ...DEFAULT_SETTINGS,
+        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", value: "false" }]
+      });
+    },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /DNA_ENABLED=false/
+  },
+  {
     name: "APPLY_ROUTE=1 + ORIGIN points at wrong Worker → refused, no mutations",
     setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.map((b) => b.name === "ORIGIN" ? { ...b, service: "wrong-worker" } : b) }); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
@@ -433,7 +447,7 @@ try {
   }
 
   cleanup();
-  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY/ORIGIN/ORIGIN_MARKET, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
+  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY/ORIGIN/ORIGIN_MARKET or with DNA_ENABLED=false, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
 } catch (error) {
   console.error("D3 DNA deploy safety-gating test failed:", error.message);
   process.exitCode = 1;

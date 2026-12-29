@@ -277,6 +277,14 @@ async function applyRoute() {
       "Set the key as a Worker secret via the Cloudflare Secrets API first (never via this script).");
   }
 
+  // A present secret alone is insufficient: DNA_ENABLED=false explicitly
+  // disables the adapter. Never attach a production route to a known no-op.
+  const dnaEnabledBinding = findBinding(liveBindings, D3_DNA_ENV.ENABLED);
+  if (dnaEnabledBinding?.value === "false") {
+    throw new Error("Refusing route mutation: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before attaching production routes.");
+  }
+
   const requiredServices = [
     { name: "ORIGIN", service: D3_DNA_ORIGIN_WORKER_NAME },
     { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
