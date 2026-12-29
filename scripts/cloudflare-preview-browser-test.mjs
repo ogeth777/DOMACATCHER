@@ -38,6 +38,25 @@ try {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
     page.on('pageerror', (error) => pageErrors.push(`${viewport.name} ${page.url()}: ${error.message}`));
     page.setDefaultNavigationTimeout(20000);
+    const leaderboardMethods = [];
+    await page.route('**/api/leaderboard', async (route) => {
+      const method = route.request().method();
+      leaderboardMethods.push(method);
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ leaderboard: [{ nickname: 'Preview Test', score: 1250 }] })
+        });
+      } else {
+        // Preview browser smoke is read-only. Any write attempt must fail closed.
+        await route.fulfill({
+          status: 405,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Preview browser smoke is read-only' })
+        });
+      }
+    });
 
     for (const route of routes) {
       const response = await page.goto(new URL(route, preview).toString(), {
@@ -109,6 +128,21 @@ try {
             null,
             { timeout: 5000 }
           );
+          // Exercise the real leaderboard UI with a read-only in-memory API fixture.
+          const leaderboardTrigger = page.locator('#quickLeaderboardBtn');
+          await leaderboardTrigger.click();
+          await page.locator('#leaderboardScreen.active').waitFor({ state: 'visible', timeout: 5000 });
+          await page.locator('#leaderboardList li').filter({ hasText: 'Preview Test' }).waitFor({ state: 'visible', timeout: 5000 });
+          assert.equal(await page.locator('#leaderboardStatus').textContent(), 'Top 50 players · shared leaderboard');
+          assert.deepEqual(leaderboardMethods, ['GET'], 'opening the leaderboard must be read-only');
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => document.getElementById('leaderboardScreen')?.getAttribute('aria-hidden') === 'true');
+          assert.equal(
+            await page.evaluate(() => document.activeElement?.id),
+            'quickLeaderboardBtn',
+            'closing the leaderboard with Escape must return keyboard focus to its trigger'
+          );
+          assert.deepEqual(leaderboardMethods, ['GET'], 'leaderboard UI must not issue write requests');
         }
       }
     }
@@ -120,7 +154,7 @@ try {
 
   console.log(
     'PASS Preview browser E2E: ' + checkedPages + ' page/view combinations across ' +
-    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ' + preview.href
+    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas, game start/pause/resume, mocked read-only leaderboard and Escape focus return verified. ' + preview.href
   );
 } finally {
   await browser.close();
