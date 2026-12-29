@@ -17,6 +17,15 @@
       "transport": "streamable-http",
       "access": "D3 policy-gated",
       "readOnly": true
+    },
+    {
+      "id": "crytoedge-intelligence",
+      "endpoint": "https://www.crytoedge.xyz/api/intelligence-mcp",
+      "transport": "streamable-http",
+      "access": "D3 policy-gated",
+      "readOnly": true,
+      "staged": true,
+      "enablement": "Stored history and Evidence require the INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true. Until enabled, ledger-backed calls return an explicit unavailable response."
     }
   ],
   "recipes": [
@@ -139,6 +148,194 @@
       "constraints": [
         "Market observations are not proof of legal ownership, an active sale or transaction completion.",
         "No wallet, purchase, swap, bridge, signing or transaction actions are exposed."
+      ]
+    },
+    {
+      "id": "dns-rdap-comparison",
+      "title": "Compare DNS and RDAP evidence for one hostname",
+      "category": "domain-intelligence",
+      "userPrompt": "For [hostname], fetch the current DNS and RDAP observations and state exactly where they agree, disagree, or are not comparable. Normalize values before comparing; report the two sources separately and never treat a registry-delegated DNSSEC flag as a resolver AD flag.",
+      "steps": [
+        {
+          "tool": "intel_get_domain_current",
+          "purpose": "Fetch the current DNS and RDAP snapshot from the Intelligence MCP."
+        },
+        {
+          "tool": "lookup_domain_dns",
+          "purpose": "Re-check specific record types on the game MCP when a focused comparison is useful."
+        },
+        {
+          "tool": "lookup_domain_rdap",
+          "purpose": "Re-check registry metadata separately on the game MCP."
+        },
+        {
+          "tool": "intel_verify_domain",
+          "purpose": "Run the cross-source comparison and read overall_status plus the per-check detail."
+        }
+      ],
+      "output": [
+        "normalized hostname and compared facets",
+        "agreeing, disagreeing and not-comparable results",
+        "overall_status classification and per-check evidence_refs",
+        "sources_available and temporal_alignment"
+      ],
+      "constraints": [
+        "DNS delegation and RDAP share registry/registrar authority; that pair is not assumed independent.",
+        "DNSSEC is reported separately for resolver validation and registry delegation signing.",
+        "Requires the staged Intelligence Ledger (INTEL_DB + ENABLE_INTELLIGENCE_LEDGER=true); otherwise fall back to the two live lookups and state that Evidence-backed verification was unavailable."
+      ]
+    },
+    {
+      "id": "tokenized-domain-verification",
+      "title": "Verify tokenized domain information",
+      "category": "domain-intelligence",
+      "userPrompt": "For [hostname] in the Doma tokenized-domain registry, separate what the on-chain token record states from what public DNS/RDAP evidence states. Report whether the sources agree and state exactly what the token record does not prove.",
+      "steps": [
+        {
+          "tool": "domains.search.v1",
+          "purpose": "Locate the Doma registry record for the hostname."
+        },
+        {
+          "tool": "tokens.fractional.v1",
+          "purpose": "Read the fractional-token record and market metrics, if present."
+        },
+        {
+          "tool": "intel_get_domain_current",
+          "purpose": "Fetch current public DNS/RDAP evidence for the same hostname."
+        },
+        {
+          "tool": "intel_verify_domain",
+          "purpose": "Compare the Doma observation against the public sources and read overall_status."
+        }
+      ],
+      "output": [
+        "Doma registry and token observations with source URLs",
+        "public DNS/RDAP observations with source URLs",
+        "agreement classification and per-check detail",
+        "explicit statements of what the token record does not prove"
+      ],
+      "constraints": [
+        "A token holder or listing is not proof of legal ownership, availability, an active sale or transaction volume.",
+        "Token market metrics are separate measures from registry totals and must not be summed or equated.",
+        "intel_verify_domain requires the staged Intelligence Ledger; if disabled, compare the raw sources and state that Evidence-backed verification was unavailable."
+      ]
+    },
+    {
+      "id": "historical-evidence-retrieval",
+      "title": "Retrieve historical Evidence receipts",
+      "category": "evidence",
+      "userPrompt": "For [hostname], list the stored historical observations and fetch the Evidence receipts backing them. Report only what receipts exist; state clearly when history is unavailable and never reconstruct a missing day.",
+      "steps": [
+        {
+          "tool": "intel_get_domain_history",
+          "purpose": "List stored observations for the hostname, following next_cursor until it is absent."
+        },
+        {
+          "tool": "intel_get_evidence",
+          "purpose": "Fetch the receipt for each Evidence ID you intend to cite, verbatim."
+        },
+        {
+          "tool": "intel_get_domain_changes",
+          "optional": true,
+          "purpose": "Retrieve only the changes between two stored observations when a delta is requested."
+        }
+      ],
+      "output": [
+        "observation count and coverage window",
+        "Evidence IDs with source, facet and observed timestamps",
+        "missing dates or unavailable history, stated explicitly"
+      ],
+      "constraints": [
+        "Stored history is staged: it requires INTEL_DB and ENABLE_INTELLIGENCE_LEDGER=true and may be unavailable.",
+        "Never estimate or reconstruct a missing observation day.",
+        "An Evidence receipt records an observation; it does not certify legal ownership."
+      ]
+    },
+    {
+      "id": "market-change-investigation",
+      "title": "Investigate Doma market changes",
+      "category": "doma-market",
+      "userPrompt": "Investigate changes in the Doma market for [domain or period]. Compare captured snapshots and reports, report only measures that exist on both sides, and state the exact absolute delta. Do not initiate transactions.",
+      "steps": [
+        {
+          "tool": "intelligence.snapshot.v1",
+          "purpose": "Read the latest captured market snapshot with capture and source timestamps."
+        },
+        {
+          "tool": "intelligence.history.v1",
+          "purpose": "Retrieve the captured history window; note missing dates explicitly."
+        },
+        {
+          "tool": "intelligence.daily-report.v1",
+          "purpose": "Read the latest daily report with previous-snapshot comparison where available."
+        },
+        {
+          "tool": "intelligence.weekly-report.v1",
+          "optional": true,
+          "purpose": "Read the rolling seven-day report for observed changes."
+        },
+        {
+          "tool": "intelligence.health.v1",
+          "purpose": "Confirm live source and report availability before reporting."
+        }
+      ],
+      "output": [
+        "captured snapshot and report timestamps",
+        "comparison with previous capture and exact absolute deltas",
+        "coverage and explicitly missing dates",
+        "statement of which measures were not comparable"
+      ],
+      "constraints": [
+        "Registry, fractional-token and listing totals are separate measures; never sum or equate them.",
+        "Missing capture days are disclosed, never reconstructed.",
+        "No wallet, purchase, swap, bridge, signing or transaction actions are exposed."
+      ]
+    },
+    {
+      "id": "cited-research-report",
+      "title": "Produce a cited domain research report",
+      "category": "reporting",
+      "userPrompt": "Produce a cited research report for [hostname] that separates observed facts, verification results, change history and limitations. Every claim must cite a source URL or Evidence ID, and every unavailable item must state its reason.",
+      "steps": [
+        {
+          "tool": "get_domain_snapshot",
+          "purpose": "Collect the baseline DNS and RDAP evidence from the game MCP."
+        },
+        {
+          "tool": "audit_domain_dns_security",
+          "optional": true,
+          "purpose": "Add DNS security evidence when the report covers email-security or CAA controls."
+        },
+        {
+          "tool": "intel_get_domain_current",
+          "purpose": "Fetch the Intelligence MCP current snapshot for the same hostname."
+        },
+        {
+          "tool": "intel_verify_domain",
+          "purpose": "Run cross-source verification and capture overall_status and evidence_refs."
+        },
+        {
+          "tool": "intel_get_domain_changes",
+          "optional": true,
+          "purpose": "Add change history when a stored baseline exists."
+        },
+        {
+          "tool": "intel_get_evidence",
+          "optional": true,
+          "purpose": "Fetch the receipt behind each cited Evidence ID."
+        }
+      ],
+      "output": [
+        "scope and normalized hostname",
+        "source table with URLs and retrieval timestamps",
+        "observations, verification classification and per-check detail",
+        "change section or an explicit statement that no baseline exists",
+        "Evidence receipt citations and a limitations section"
+      ],
+      "constraints": [
+        "Never fill a gap with an estimate; write unavailable and give the reason.",
+        "Never present a token holder, listing or nameserver difference as proof of ownership or malicious activity.",
+        "Ledger-backed steps require INTEL_DB and ENABLE_INTELLIGENCE_LEDGER=true; when disabled, state that change history and Evidence receipts were unavailable and cite only live lookups."
       ]
     },
     {

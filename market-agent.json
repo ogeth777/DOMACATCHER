@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "service": "CrytoEdge Doma Market Intelligence",
+  "readOnly": true,
+  "accessPolicy": {
+    "governedBy": "D3 policy",
+    "paymentGate": "MCP requests may be denied or return HTTP 402/payment handoff. Stop and ask the human; never follow payment URLs, sign or pay automatically.",
+    "walletAccess": false,
+    "signing": false,
+    "purchases": false,
+    "transactions": false
+  },
+  "mcp": {
+    "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+    "transport": "streamable-http",
+    "protocolVersion": "2025-03-26",
+    "toolManifest": "https://www.crytoedge.xyz/api/market-mcp-tools",
+    "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+    "tools": [
+      "domains.search.v1",
+      "tokens.fractional.v1",
+      "marketplace.listings.v1",
+      "intelligence.snapshot.v1",
+      "intelligence.history.v1",
+      "intelligence.daily-report.v1",
+      "intelligence.weekly-report.v1",
+      "intelligence.rolling-30-day-report.v1",
+      "intelligence.health.v1"
+    ]
+  },
+  "httpRoutes": [
+    { "path": "/api/market/summary", "purpose": "Live Doma market summary." },
+    { "path": "/api/market/domains", "purpose": "Registry domain records." },
+    { "path": "/api/market/tokens", "purpose": "Fractional token records." },
+    { "path": "/api/market/listings", "purpose": "Active marketplace listings." },
+    { "path": "/api/pulse", "purpose": "Current captured market totals." },
+    { "path": "/api/pulse-history?days=30", "purpose": "Captured history with explicit coverage and missing dates." },
+    { "path": "/api/pulse-mission", "purpose": "Daily agent mission definitions." },
+    { "path": "/api/pulse-report?days=7", "purpose": "Aggregate self-reported mission ledger counts." },
+    { "path": "/api/pulse-daily-report?days=2", "purpose": "Daily market intelligence report." },
+    { "path": "/api/pulse-weekly-report?days=7", "purpose": "Rolling seven-day market report." },
+    { "path": "/api/pulse-monthly-report?days=30", "purpose": "Rolling 30-day market report." },
+    { "path": "/api/market-mcp-tools", "purpose": "Machine-readable MCP tool manifest." },
+    { "path": "/api/market-mcp-health", "purpose": "Live market source availability." }
+  ],
+  "resources": {
+    "marketPage": "https://www.crytoedge.xyz/market",
+    "marketIntelligencePage": "https://www.crytoedge.xyz/doma-intelligence.html",
+    "skill": "https://www.crytoedge.xyz/market-skill.md",
+    "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+  },
+  "dataSemantics": {
+    "separateMeasures": [
+      "registry domain totals",
+      "fractional-token totals",
+      "active marketplace listing totals",
+      "asking prices",
+      "token prices",
+      "volume",
+      "completed transactions"
+    ],
+    "separateMeasuresNote": "These are different measures and must never be summed, equated or presented as one market total.",
+    "history": "Only successful daily captures are included. Missing dates are disclosed, never estimated or reconstructed.",
+    "snapshot": "A point-in-time count is not proof of legal ownership, domain availability, an active sale or transaction volume.",
+    "missionLedger": "Mission submissions are self-reported and are not verified agent visits."
+  },
+  "verificationSteps": [
+    "Request live tools/list and compare names with the manifest.",
+    "Call intelligence.health.v1 or intelligence.snapshot.v1 and confirm real data.",
+    "Record source URLs, capture timestamps and upstream source timestamps.",
+    "Report transport errors and tool-call errors separately.",
+    "If HTTP 402 or a payment handoff appears, stop and ask the human."
+  ]
+}
