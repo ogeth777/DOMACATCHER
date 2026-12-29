@@ -37,13 +37,13 @@ import {
 //
 //   2. deploy (APPLY_DEPLOY=1):
 //      Uploads the Worker bundle, creates a version, switches the deployment
-//      to 100% traffic, and writes the ORIGIN service binding. Does NOT touch
-//      routes. This permission alone does NOT create or modify a route.
+//      to 100% traffic, and writes ORIGIN + ORIGIN_MARKET service bindings.
+//      Does NOT touch routes. This permission alone does NOT create or modify a route.
 //
 //   3. route mutation (APPLY_ROUTE=1):
-//      Creates or updates the zone route www.crytoedge.xyz/* pointing at the
-//      DNA edge Worker. Does NOT deploy or re-deploy the Worker. Requires the
-//      Worker to already exist and be healthy.
+//      Creates or updates both www.crytoedge.xyz/* and the more-specific
+//      www.crytoedge.xyz/api/market-mcp* route, each pointing at the DNA edge
+//      Worker. Does NOT deploy the Worker; requires both origin bindings.
 //
 // Neither APPLY_DEPLOY nor APPLY_ROUTE implies the other. Both are required
 // (in any order) for the full production rollout.
@@ -652,8 +652,8 @@ async function main() {
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY
-      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching it with APPLY_ROUTE=1 refuses until DNA_API_KEY and ORIGIN are present."
-      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update the route."
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching both routes with APPLY_ROUTE=1 refuses until DNA_API_KEY, ORIGIN and ORIGIN_MARKET are present."
+      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update both zone routes."
   }, null, 2));
 }
 

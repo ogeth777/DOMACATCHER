@@ -42,6 +42,7 @@ try {
   const noCredsOut = JSON.parse(noCreds.stdout);
   assert.equal(noCredsOut.status, "NOT VERIFIED");
   assert.equal(noCredsOut.coverage.apex.dnaCoverage, "NOT_VERIFIED");
+  assert.equal(noCredsOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
   assert.match(noCredsOut.reason, /CLOUDFLARE_API_TOKEN/);
   console.log("Test 1 PASS: no credentials → NOT VERIFIED (exit 0), apex NOT_VERIFIED");
 
@@ -85,6 +86,9 @@ globalThis.fetch = fetch;
   assert.equal(liveOut.verified, true);
   assert.equal(liveOut.coverage.www.edgeRoute.status, "VERIFIED");
   assert.equal(liveOut.coverage.www.edgeRoute.script, "domacatcher-d3-dna");
+  assert.equal(liveOut.coverage.www.marketMcpRoute.status, "VERIFIED");
+  assert.equal(liveOut.coverage.www.marketMcpRoute.pattern, "www.crytoedge.xyz/api/market-mcp*");
+  assert.equal(liveOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(liveOut.coverage.www.intelligenceExact.status, "VERIFIED");
   assert.equal(liveOut.coverage.www.intelligenceWildcard.status, "VERIFIED");
   assert.equal(liveOut.coverage.apex.dnaCoverage, "NOT_VERIFIED", "absent apex route must be NOT_VERIFIED, never claimed covered");

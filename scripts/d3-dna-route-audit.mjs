@@ -228,6 +228,7 @@ async function main() {
     apexVerified: coverage.apex.verified,
     routePatterns: {
       d3DnaEdge: D3_DNA_ROUTE_PATTERN,
+      d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
       intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
       intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
     },
