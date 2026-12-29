@@ -45,7 +45,7 @@ console.log('PASS no .vercel/ directory');
 // Check for any Vercel config files anywhere in repo (excluding node_modules, .git, dist)
 const { execSync } = await import('node:child_process');
 const trackedFiles = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-const vercelFiles = trackedFiles.filter((f) => /vercel/i.test(f));
+const vercelFiles = trackedFiles.filter((f) => /vercel/i.test(f) && !/no-vercel-ci-test/i.test(f));
 assert.deepEqual(vercelFiles, [], `no Vercel config files should be tracked: ${vercelFiles.join(', ')}`);
 console.log('PASS no Vercel config files tracked in repo');
 
