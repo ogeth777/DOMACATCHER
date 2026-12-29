@@ -56,8 +56,8 @@ jobs:
         run: node scripts/skills-security-audit-test.mjs
       - name: Validate the full agent onboarding path
         run: node scripts/agent-onboarding-test.mjs
-      - name: Build the Intelligence MCP Worker bundle
-        run: node scripts/build-intelligence-mcp-worker.mjs
+      - name: Build the Intelligence MCP Worker bundle and D3 DNA wrapper bundles
+        run: node scripts/build-intelligence-mcp-worker.mjs && node scripts/build-d3-dna-workers.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
       - name: Build and validate the real D3 DNA Workers (edge + Intelligence MCP wrapper) and deploy safety-gating
