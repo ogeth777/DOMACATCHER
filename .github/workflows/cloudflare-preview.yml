@@ -1,0 +1,84 @@
+# Cloudflare Workers Preview deployment for pull requests.
+#
+# WHY THIS WORKFLOW EXISTS
+#   The Cloudflare GitHub App (Workers Builds) is the primary preview trigger,
+#   but its webhook does not always fire for new PR commits — builds can remain
+#   stuck in "queued" or show "Cancelled" without a repo-side cause. This
+#   workflow is a deterministic fallback: it runs `wrangler preview` directly
+#   via the official cloudflare/wrangler-action, producing a real Preview
+#   deployment for the PR head commit.
+#
+#   It is SKIPPED automatically when CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN
+#   are not configured — the same guard the production deploy job uses. No
+#   secrets are ever written into the repo; they come from GitHub Actions
+#   secrets only.
+#
+# PRODUCTION SAFETY
+#   This workflow runs ONLY on pull_request events and ONLY deploys a PREVIEW
+#   (wrangler preview), never production (wrangler deploy). The wrangler.jsonc
+#   config is assets-only with no bindings, routes, or secrets, so a Preview
+#   cannot touch Production data, routes, or bindings.
+name: Cloudflare Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: cloudflare-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Deploy Cloudflare Preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate wrangler config (dry-run, no upload)
+        run: npx wrangler deploy --dry-run
+
+      - name: Check Cloudflare credentials
+        id: credentials
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -z "$CF_ACCOUNT_ID" || -z "$CF_API_TOKEN" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare Preview skipped. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN repository secrets to enable Preview deployments."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy Preview via wrangler preview
+        if: steps.credentials.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: preview
+          workingDirectory: .
+        env:
+          WRANGLER_PREVIEW_NAME: ${{ github.head_ref }}
+          WRANGLER_PREVIEW_MESSAGE: "Preview for ${{ github.head_ref }} @ ${{ github.sha }}"
+
+      - name: Report Preview status
+        if: always()
+        run: |
+          if [[ "${{ steps.credentials.outputs.configured }}" == "true" ]]; then
+            echo "Cloudflare Preview deployed for ${{ github.head_ref }} @ ${{ github.sha }}"
+          else
+            echo "Cloudflare Preview was skipped — no Cloudflare credentials configured."
+          fi

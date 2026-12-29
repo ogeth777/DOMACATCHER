@@ -52,7 +52,7 @@
       "type": "application/json",
       "url": "https://www.crytoedge.xyz/knowledge-articles.json",
       "version": "1.0.0",
-      "description": "Index of fourteen standalone, source-linked educational articles covering MCP, APIs, DNS, RDAP, Web3 standards, wallet and smart-contract security, DeFi, agent security, data provenance and Cloudflare Workers.",
+      "description": "Index of eighteen standalone, source-linked educational articles covering MCP, APIs, DNS, RDAP, Web3 standards, wallet and smart-contract security, DeFi, agent security, data provenance and Cloudflare Workers.",
       "tags": [
         "Knowledge-Vault",
         "AI-Agents",

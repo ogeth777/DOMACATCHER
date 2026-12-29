@@ -58,6 +58,8 @@ jobs:
         run: node scripts/mcp-error-contract-test.mjs
       - name: Discovery links resolution test
         run: node scripts/discovery-links-test.mjs
+      - name: Public verification regression test (verifyPublicPages coverage + Knowledge count consistency)
+        run: node scripts/public-verification-regression-test.mjs
       - name: Deploy safety-gates test (validate-only by default)
         run: node scripts/deploy-safety-gates-test.mjs
       - name: MCP protocol compatibility loopback test (2025-11-25 legacy + 2026-07-28 discover; production smoke remains a separate env-gated run)
@@ -143,6 +145,7 @@ jobs:
           node --check scripts/cloudflare-bindings-test.mjs
           node --check scripts/mcp-inventory-test.mjs
           node --check scripts/mcp-error-contract-test.mjs
+          node --check scripts/public-verification-regression-test.mjs
           node --check scripts/discovery-links-test.mjs
           node --check scripts/generate-knowledge-index.mjs
           node --check scripts/deploy-safety-gates-test.mjs
