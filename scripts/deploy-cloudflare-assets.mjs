@@ -106,6 +106,7 @@ async function buildAssets() {
     "skills/intelligence-ledger/SKILL.md",
     "skills/domain-research-report/SKILL.md",
     "agents.html",
+    "docs/connect-ai-agents.md",
     "agent-connect.json",
     "agent-workflows.json",
     "market-skill.md",
