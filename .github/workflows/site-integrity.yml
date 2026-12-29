@@ -25,32 +25,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate DOMA CATCHER-only site and game catalog
         run: node scripts/site-integrity-test.mjs
-      - name: Verify the DOMA CATCHER Agent Skill installs with the official Skills CLI
-        shell: bash
-        run: |
-          skill_test_dir="$(mktemp -d)"
-          cd "$skill_test_dir"
-          npx --yes skills add ogeth777/DOMACATCHER --skill doma-catcher --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/doma-catcher/SKILL.md
-          grep -Fq "name: doma-catcher" .agents/skills/doma-catcher/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill domain-security-audit --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/domain-security-audit/SKILL.md
-          grep -Fq "name: domain-security-audit" .agents/skills/domain-security-audit/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill domain-intelligence --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/domain-intelligence/SKILL.md
-          grep -Fq "name: domain-intelligence" .agents/skills/domain-intelligence/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill vet-tokenized-domain --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/vet-tokenized-domain/SKILL.md
-          grep -Fq "name: vet-tokenized-domain" .agents/skills/vet-tokenized-domain/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill weekly-doma-changes --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/weekly-doma-changes/SKILL.md
-          grep -Fq "name: weekly-doma-changes" .agents/skills/weekly-doma-changes/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill check-dns-drift --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/check-dns-drift/SKILL.md
-          grep -Fq "name: check-dns-drift" .agents/skills/check-dns-drift/SKILL.md
-          npx --yes skills add ogeth777/DOMACATCHER --skill domain-research-report --project --copy --yes --no-lockfile --no-gitignore
-          test -s .agents/skills/domain-research-report/SKILL.md
-          grep -Fq "name: domain-research-report" .agents/skills/domain-research-report/SKILL.md
+      - name: Verify all Skills install from the checked-out PR commit with the official Skills CLI
+        run: node scripts/skills-cli-install-test.mjs
       - name: Test Agent Activity feed and metric definitions
         run: node scripts/agent-feed-test.mjs
       - name: Validate MCP tool-selection evaluation corpus
@@ -70,6 +46,8 @@ jobs:
         run: |
           node scripts/mcp-client-compat-test.mjs
           node scripts/agent-connect-test.mjs
+      - name: Audit published Skills for security risks
+        run: node scripts/skills-security-audit-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
       - name: Validate public discovery files
@@ -94,7 +72,6 @@ jobs:
           node --check scripts/agent-analytics-integration-test.mjs
           node --check scripts/intelligence-analytics-test.mjs
           node --check agent-analytics.js
-          node --check agent-analytics.html
           node --check scripts/agent-feed-production-smoke.mjs
           node --check scripts/deploy-agent-feed-worker.mjs
           node --check docs/cloudflare/domain-intelligence-source/domain-intelligence.js
@@ -117,6 +94,8 @@ jobs:
           node --check scripts/mcp-client-compat-test.mjs
           node --check scripts/agent-connect-test.mjs
           node --check scripts/skills-contract-test.mjs
+          node --check scripts/skills-cli-install-test.mjs
+          node --check scripts/skills-security-audit-test.mjs
   deploy-production-assets:
     needs: site-integrity
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

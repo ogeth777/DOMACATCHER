@@ -7,6 +7,9 @@ description: Retrieve paginated historical domain snapshots and change events wi
 
 Use this skill when a task needs past observations rather than only the current state.
 
+## Input validation
+Normalize the hostname before use: lowercase, strip a trailing dot, and reject anything that is not a public hostname — no URL scheme, path, port, credentials, query, fragment, or IP address. Only a validated public hostname may be placed in the `domain` parameter or interpolated into the URLs below.
+
 ## Tools
 - `intel_get_domain_history` → `GET https://www.crytoedge.xyz/api/domain-ledger/history?domain=<host>&limit=<1..100>&cursor=<opaque>`
 - `intel_get_domain_changes` → `GET https://www.crytoedge.xyz/api/domain-ledger/changes?domain=<host>&since=<snap_id|iso8601>&limit=<1..100>&cursor=<opaque>`
