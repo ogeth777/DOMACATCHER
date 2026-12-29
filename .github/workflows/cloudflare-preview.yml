@@ -4,9 +4,8 @@
 #   The Cloudflare GitHub App (Workers Builds) is the primary preview trigger,
 #   but its webhook does not always fire for new PR commits — builds can remain
 #   stuck in "queued" or show "Cancelled" without a repo-side cause. This
-#   workflow is a deterministic fallback: it runs `wrangler preview` directly
-#   via the official cloudflare/wrangler-action, producing a real Preview
-#   deployment for the PR head commit.
+#   workflow is a deterministic fallback: it runs `wrangler preview` directly,
+#   producing a real Preview deployment for the PR head commit.
 #
 #   It is SKIPPED automatically when CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN
 #   are not configured — the same guard the production deploy job uses. No
@@ -41,10 +40,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-package-lock
 
       - name: Validate wrangler config (dry-run, no upload)
         run: npx wrangler deploy --dry-run
@@ -64,15 +62,12 @@ jobs:
 
       - name: Deploy Preview via wrangler preview
         if: steps.credentials.outputs.configured == 'true'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: preview
-          workingDirectory: .
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_PREVIEW_NAME: ${{ github.head_ref }}
           WRANGLER_PREVIEW_MESSAGE: "Preview for ${{ github.head_ref }} @ ${{ github.sha }}"
+        run: npx wrangler preview --name "$WRANGLER_PREVIEW_NAME" --message "$WRANGLER_PREVIEW_MESSAGE"
 
       - name: Report Preview status
         if: always()
