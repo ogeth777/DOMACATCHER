@@ -32,6 +32,7 @@ const viewports = [
 const browser = await chromium.launch({ headless: true });
 const pageErrors = [];
 const layoutFailures = [];
+const accessibilityFailures = new Set();
 let checkedPages = 0;
 try {
   for (const viewport of viewports) {
@@ -73,6 +74,52 @@ try {
       );
 
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const accessibility = await page.evaluate(() => {
+        const failures = [];
+        const lang = document.documentElement.getAttribute('lang')?.trim();
+        if (!lang) failures.push('document is missing html[lang]');
+        if (!document.title.trim()) failures.push('document title is empty');
+        const isVisible = (element) => {
+          if (element.closest('[aria-hidden="true"]') || element.closest('[hidden]')) return false;
+          const style = getComputedStyle(element);
+          return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+        };
+        const textOf = (element) => (element?.textContent || '').replace(/\\s+/g, ' ').trim();
+        const accessibleName = (element) => {
+          const aria = element.getAttribute('aria-label')?.trim();
+          if (aria) return aria;
+          const labelledBy = element.getAttribute('aria-labelledby');
+          if (labelledBy) {
+            const value = labelledBy.split(/\\s+/).map((id) => textOf(document.getElementById(id))).filter(Boolean).join(' ');
+            if (value) return value;
+          }
+          if (element.labels?.length) {
+            const value = [...element.labels].map(textOf).filter(Boolean).join(' ');
+            if (value) return value;
+          }
+          const text = textOf(element);
+          if (text) return text;
+          const imageAlt = [...element.querySelectorAll('img[alt]')].map((image) => image.getAttribute('alt') || '').filter(Boolean).join(' ');
+          if (imageAlt) return imageAlt;
+          return element.getAttribute('title')?.trim() || '';
+        };
+        for (const element of document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"]')) {
+          if (!isVisible(element)) continue;
+          if (!accessibleName(element)) {
+            const identity = element.id ? '#' + element.id : element.tagName.toLowerCase() + (element.className && typeof element.className === 'string' ? '.' + element.className.trim().replace(/\\s+/g, '.') : '');
+            failures.push('interactive element has no accessible name: ' + identity);
+          }
+        }
+        for (const image of document.querySelectorAll('img')) {
+          if (!image.hasAttribute('alt')) {
+            failures.push('image is missing an alt attribute: ' + (image.getAttribute('src') || '(no src)'));
+          }
+        }
+        return failures;
+      });
+      if (accessibility.length) {
+        for (const failure of accessibility) accessibilityFailures.add(viewport.name + ' ' + route + ': ' + failure);
+      }
       const layout = await page.evaluate(() => ({
         viewportWidth: document.documentElement.clientWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -150,11 +197,12 @@ try {
   }
 
   assert.deepEqual(layoutFailures, [], 'No horizontal overflow is allowed across tested pages/viewports');
+  assert.deepEqual([...accessibilityFailures], [], 'All pages must have document metadata, accessible interactive names, and image alt attributes');
   assert.deepEqual(pageErrors, [], 'No uncaught JavaScript page errors are allowed');
 
   console.log(
     'PASS Preview browser E2E: ' + checkedPages + ' page/view combinations across ' +
-    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas, game start/pause/resume, mocked read-only leaderboard and Escape focus return verified. ' + preview.href
+    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow, accessibility-name/alt/document metadata violations or uncaught JS errors; homepage header/canvas, game start/pause/resume, mocked read-only leaderboard and Escape focus return verified. ' + preview.href
   );
 } finally {
   await browser.close();
