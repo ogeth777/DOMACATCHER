@@ -11,8 +11,8 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.5.1",
-      "description": "17 read-only tools for game guidance, agent missions, source-linked knowledge and public DNS/RDAP research. Production MCP is D3-policy-gated.",
+      "version": "1.6.0",
+      "description": "18 read-only tools for game guidance, agent missions, source-linked knowledge and public DNS/RDAP research. Production MCP is D3-policy-gated.",
       "tags": [
         "MCP",
         "Doma",
@@ -47,33 +47,12 @@
       ]
     },
     {
-      "identifier": "urn:air:crytoedge.xyz:data:market-charts",
-      "displayName": "Market Charts Data Guide",
-      "type": "application/json",
-      "url": "https://www.crytoedge.xyz/market-data.json",
-      "version": "1.0",
-      "description": "Machine-readable guide to a read-only cryptocurrency spot watchlist, Binance market ticker and kline endpoints, chart intervals and data limitations.",
-      "tags": [
-        "Market-Charts",
-        "Crypto",
-        "Market-Data",
-        "Binance-Spot",
-        "Public-API",
-        "Price-History",
-        "AI-Agents"
-      ],
-      "representativeQueries": [
-        "Retrieve current Binance Spot prices and 24-hour statistics for a fixed list of USDT trading pairs.",
-        "Get historical Binance Spot candlestick data for a cryptocurrency pair."
-      ]
-    },
-    {
       "identifier": "urn:air:crytoedge.xyz:data:knowledge-vault",
       "displayName": "Agent Knowledge Vault Article Index",
       "type": "application/json",
       "url": "https://www.crytoedge.xyz/knowledge-articles.json",
       "version": "1.0.0",
-      "description": "Index of fourteen standalone, source-linked educational articles covering MCP, APIs, DNS, RDAP, Web3 standards, wallet and smart-contract security, DeFi, agent security, data provenance and Cloudflare Workers.",
+      "description": "Index of eighteen standalone, source-linked educational articles covering MCP, APIs, DNS, RDAP, Web3 standards, wallet and smart-contract security, DeFi, agent security, data provenance and Cloudflare Workers.",
       "tags": [
         "Knowledge-Vault",
         "AI-Agents",

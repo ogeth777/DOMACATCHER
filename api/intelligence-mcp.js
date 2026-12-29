@@ -46,8 +46,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST, OPTIONS');
+    res.setHeader('Content-Type', 'application/json');
     res.statusCode = 405;
-    res.end('Method Not Allowed');
+    res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }));
     return;
   }
 

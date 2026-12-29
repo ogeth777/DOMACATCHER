@@ -33,7 +33,9 @@
       "description": "Read-only Streamable HTTP MCP for searching the Doma tokenized-domain registry, inspecting fractional-token market data and browsing marketplace listings. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.",
       "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
       "transport": "streamable-http",
-      "server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+      "server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+      "tool_count": 9,
+      "server_version": "1.1.0"
     },
     {
       "type": "skill",

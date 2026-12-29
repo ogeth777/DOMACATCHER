@@ -13,7 +13,7 @@ Use this skill for read-only Doma market intelligence: searching the tokenized-d
 - Machine guide: `https://www.crytoedge.xyz/market-agent.json`
 - Server card: `https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json`
 - Tool manifest: `https://www.crytoedge.xyz/api/market-mcp-tools`
-- Market page: `https://www.crytoedge.xyz/market`
+- Market page: `https://www.crytoedge.xyz/market.html`
 - Market Intelligence reports: `https://www.crytoedge.xyz/doma-intelligence.html`
 
 ## MCP Tools (9, read-only)

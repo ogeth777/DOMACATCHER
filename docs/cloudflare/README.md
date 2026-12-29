@@ -26,7 +26,7 @@ This file is a source-controlled backup for review and recovery. The production 
 Production Worker: `crytoedge-doma-market`.
 
 - Production version: 1.1.0.
-- Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP, protocol 2025-03-26).
+- Public endpoint: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP; negotiates MCP protocol version — the server reports `2025-11-25` and accepts earlier supported versions).
 - Public tool manifest endpoint: `https://www.crytoedge.xyz/api/market-mcp-tools` (generated from the live Worker tool definitions; schemas stay in sync with `tools/list`).
 - Health endpoint: `https://www.crytoedge.xyz/api/market-mcp-health`.
 - Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`, `intelligence.snapshot.v1`, `intelligence.history.v1`, `intelligence.daily-report.v1`, `intelligence.weekly-report.v1`, `intelligence.rolling-30-day-report.v1`, and `intelligence.health.v1`.
@@ -51,6 +51,21 @@ Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads curren
 - Doma Market MCP is a separate Worker and endpoint, `/api/market-mcp`, with nine additional read-only tools (three live registry/token/listing queries and six Market Pulse intelligence tools).
 - Therefore the product exposes 27 tools across two independent MCP endpoints; the 18-tool DOMA CATCHER Production manifest must not be conflated with the legacy nine-tool Node handler or the separate nine-tool Doma Market manifest.
 - `mcp-tools.json` is the 18-tool DOMA CATCHER inventory. `doma-market-mcp-tools.json` is the 9-tool Doma Market inventory. Live `tools/list` responses remain authoritative.
+
+### Endpoint provenance (which source serves what)
+
+Static/advertised URLs resolve against this repository (enforced by `scripts/discovery-links-test.mjs`). Dynamic routes split by serving source:
+
+| Route family | Serving source |
+| --- | --- |
+| `/api/intelligence-mcp` | In repo: `workers/intelligence-mcp/worker.js` (+ Node mirror `api/intelligence-mcp.js`); ledger tools staged until `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true` |
+| `/api/pulse*`, `/api/domain-ledger/*` | In repo: `workers/market-pulse/` (source snapshot; production Worker deployed separately — see top of this file) |
+| Agent feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`, `/sources`, `/health`) | In repo: `workers/agent-feed/worker.js` |
+| `/api/domain-catalog` | In repo: `api/domain-catalog.js` |
+| `/api/mcp` (18 tools), `/api/domain-intel`, `/api/domain-security`, `/api/knowledge-base`, `/api/agent-challenge`, `/api/agent-overview` | Production Worker `domacatcher-preview` — source is **not** in this repository; `mcp-tools.json` is the frozen 18-tool inventory until the Worker source is upstreamed |
+| `/api/market-mcp` (9 tools), `/api/market-mcp-tools`, `/api/market-mcp-health`, `/api/market/summary`, `/api/market/domains`, `/api/market/tokens`, `/api/market/listings` | Production Worker `crytoedge-doma-market` — source is **not** in this repository; `api/market-mcp.js` is the in-repo Node implementation of the same tool contract |
+
+Routes served by out-of-repo Workers are allowlisted as dynamic in `scripts/discovery-links-test.mjs` and must be verified with live smoke tests (`scripts/*production-smoke*`); they are never silently assumed live from this repository alone.
 
 
 ### Production Worker v332 quickstart correction
@@ -88,3 +103,10 @@ The Market Pulse Worker source uses a bounded `history:index` in the existing `P
 - Preserved exactly the existing `PULSE_HISTORY` KV binding, compatibility date `2026-12-27`, `15 0 * * *` scheduled trigger and all 14 Worker routes.
 - No D1 binding was added. The staged Intelligence Ledger remains disabled; no public D3-protected route was bypassed.
 - Reproducible manual deploy: `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… node scripts/deploy-market-pulse-worker.mjs`.
+
+
+### Wrangler Preview configuration — 29 December 2026
+
+- `wrangler.jsonc` (repo root) exists so Cloudflare Workers Builds can create per-branch Preview deployments with `wrangler preview` (requires Wrangler ≥ 4.135.0; pinned as a devDependency). Without it every PR build failed before bundling (build `5f7d22c1-516b-4232-bc79-2ffc088ecc80`).
+- The configuration is **assets-only by design**: no `main`, no top-level bindings, and the `previews` block declares only a harmless `ENVIRONMENT=preview` var. A Preview therefore has **no access to production D1/KV/secrets/routes** and serves the branch's public static assets only (`.assetsignore` mirrors `isPublicAsset()` in `scripts/deploy-cloudflare-assets.mjs`: root public files, `.well-known/*.json|txt|xml`, `knowledge/*.html`, `skills/**/*.md`). `/api/*` paths on a Preview host return a plain assets 404 — the production MCP runtime bundle is deployed by the gated scripts, never by Wrangler.
+- Production deployment stays exclusively in GitHub Actions (`workflow_dispatch` + `APPLY_DEPLOY=1`) via `scripts/deploy-*.mjs`. Do not point Workers Builds at `wrangler deploy` for this config: an assets-only upload would replace the production runtime. `scripts/deploy-safety-gates-test.mjs` proves validate-only-by-default behavior and binding/secret preservation (`keep_bindings`) for all production-mutating scripts.

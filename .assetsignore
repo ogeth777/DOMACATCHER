@@ -1,0 +1,60 @@
+# Static-assets allowlist for Wrangler Preview uploads (assets.directory=".").
+# Mirrors isPublicAsset() in scripts/deploy-cloudflare-assets.mjs so a Preview
+# serves exactly the public file set Production syncs — nothing more:
+#   * tracked root files with asset extensions (minus repo meta files and
+#     sitemap.xml, which production serves from its own source)
+#   * .well-known/**/*.json|txt|xml
+#   * knowledge/*.html
+#   * skills/**/*.md
+#   * docs/connect-ai-agents.md (the single public connection guide)
+# Everything else (workers/, api/, scripts/, other docs/, node_modules/, dist/,
+# .git/, test mocks, wrangler config itself) stays out of the upload.
+
+# Deny everything, then whitelist (gitignore semantics).
+*
+!*/
+!/docs/
+docs/*
+!/docs/connect-ai-agents.md
+!.well-known/
+.well-known/*
+!.well-known/*.json
+!.well-known/*.txt
+!.well-known/*.xml
+!.well-known/*/
+.well-known/*/*
+!.well-known/**/*.json
+!.well-known/**/*.txt
+!.well-known/**/*.xml
+!/knowledge/
+knowledge/*
+!/knowledge/*.html
+!/skills/
+skills/*
+!/skills/*.md
+!/skills/*/
+skills/*/*
+!/skills/**/*.md
+!/*.html
+!/*.css
+!/*.js
+!/*.json
+!/*.xml
+!/*.txt
+!/*.svg
+!/*.jpg
+!/*.jpeg
+!/*.png
+!/*.md
+
+# Repo meta files that are never public assets (mirror ROOT_EXCLUDED in the
+# production deploy script) plus this tooling's own files.
+/README.md
+/AGENTS.md
+/PUBLISH-MCP.md
+/DEPLOY-CLOUDFLARE.md
+/package.json
+/package-lock.json
+/sitemap.xml
+/wrangler.jsonc
+/.assetsignore

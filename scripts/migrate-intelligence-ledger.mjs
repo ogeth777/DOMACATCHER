@@ -30,7 +30,6 @@ async function query(sql) {
   return result[0];
 }
 
-await query("CREATE TABLE IF NOT EXISTS crytoedge_schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
 const folder = new URL("../migrations/", import.meta.url);
 const allowedMigrations = new Set([
   "0003_intelligence_ledger.sql",
@@ -38,6 +37,21 @@ const allowedMigrations = new Set([
   "0005_intelligence_ledger_snapshot_evidence.sql"
 ]);
 const entries = (await readdir(folder)).filter((name) => allowedMigrations.has(name)).sort();
+
+// Safe-by-default gate (repo standard): migrations mutate the database, so
+// they require the explicit APPLY_MIGRATIONS=1 opt-in. Plan mode performs
+// NO network calls at all — it only lists the migrations under consideration.
+if (process.env.APPLY_MIGRATIONS !== "1") {
+  console.log(JSON.stringify({
+    validateOnly: true,
+    databaseId: DATABASE_ID,
+    migrations: entries,
+    note: "Plan only: no database changes were made. Set APPLY_MIGRATIONS=1 to apply."
+  }, null, 2));
+  process.exit(0);
+}
+
+await query("CREATE TABLE IF NOT EXISTS crytoedge_schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
 for (const name of entries) {
   const version = name.slice(0, 4);
   const known = await query("SELECT version FROM crytoedge_schema_migrations WHERE version='" + version + "'");

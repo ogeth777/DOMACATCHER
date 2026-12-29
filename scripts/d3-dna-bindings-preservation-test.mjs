@@ -3,42 +3,44 @@ import { writeFileSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-// Tests the DNA_API_KEY preservation + bindings contract for both deploy scripts,
-// focusing on Cloudflare's documented keep_bindings mechanism.
+// Behavioral tests for the keep_bindings / secret-preservation contract of
+// BOTH deploy scripts (D3 DNA edge + Intelligence MCP), against a stateful
+// mock Cloudflare API that captures the ACTUAL FormData metadata uploaded in
+// the /versions POST and can simulate bindings being dropped after upload:
 //
-// Per the official Cloudflare docs
-// (https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/):
-//   `keep_bindings` is an array of binding TYPES to preserve from the most
-//   recently uploaded Worker version without re-supplying their values. For
-//   example, pass `["secret_text"]` to preserve existing secrets during
-//   code-only uploads.
-//
-// This test verifies:
-//   1. The actual FormData metadata includes keep_bindings: ["secret_text"]
-//      for BOTH deploy scripts.
-//   2. Cloudflare's documented behavior is modeled accurately: when
-//      keep_bindings is present, secrets survive; when absent, secrets are
-//      dropped (simulated).
-//   3. DNA_API_KEY (a secret_text binding) survives the deployment contract.
-//   4. Existing non-secret bindings AND required D3 DNA bindings survive.
-//   5. Post-deployment checks DETECT missing DNA_API_KEY (secret dropped).
-//   6. Secret values are never printed in the deploy script output.
-//   7. Both deployment scripts are tested.
+//   1. Pre-existing non-secret bindings are carried into version metadata.
+//   2. Required bindings OVERRIDE stale same-name values (wrong ORIGIN
+//      service / wrong exclusion values can never survive a deploy).
+//   3. DNA_EXCLUDE_HEADERS / DNA_EXCLUDE_COOKIES are in the metadata with
+//      the exact configured values (both scripts — the Intelligence wrapper
+//      needs its own exclusions).
+//   4. Secrets are preserved by INHERITANCE, not by value: explicit metadata
+//      bindings contain no secret_text entries, metadata.keep_bindings names
+//      the present secret type, and a planted secret value present in the
+//      mock settings never appears in captured metadata or stdout.
+//   5. Post-deployment verification FAILS LOUDLY when a binding (plain or
+//      secret) is dropped after upload — simulated by the mock returning
+//      fewer bindings on post-deploy settings reads only.
+//   6. Intelligence deploy without APPLY_DEPLOY=1 is validate-only: no
+//      version upload, no deployment switch.
+//   7. DNA_API_KEY passed through the script environment is refused before
+//      any mutation, and the planted value never reaches stdout/stderr.
 
 const DNA_EXCLUDE_HEADERS_VALUE = "x-doma-mcp-secret,x-doma-test-client,cookie";
 const DNA_EXCLUDE_COOKIES_VALUE = "session,token,doma_mcp_secret,doma_test_client";
+const PLANTED_SECRET_VALUE = "planted-secret-value-must-never-leak";
 
-// A pre-existing plain_text binding that must be preserved.
 const PRE_EXISTING_BINDING = {
   name: "PRE_EXISTING_PLAIN_TEXT",
   type: "plain_text",
-  value: "some-existing-value"
+  text: "some-existing-value"
 };
-
-// The secret binding (DNA_API_KEY) that must survive via keep_bindings.
-const DNA_API_KEY_BINDING = {
+// The mock settings deliberately carry a secret VALUE field (real Cloudflare
+// redacts it; the scripts must never echo it even if present upstream).
+const PRE_EXISTING_SECRET = {
   name: "DNA_API_KEY",
-  type: "secret_text"
+  type: "secret_text",
+  text: PLANTED_SECRET_VALUE
 };
 
 const MOCK_DIR_INTEL = new URL("./.mock-intel-bindings/", import.meta.url);
@@ -47,52 +49,33 @@ const MOCK_DIR_DNA = new URL("./.mock-d3-dna-bindings/", import.meta.url);
 function cleanupDir(dir) {
   try { rmSync(fileURLToPath(dir), { recursive: true, force: true }); } catch {}
 }
-
 function cleanup() {
   cleanupDir(MOCK_DIR_INTEL);
   cleanupDir(MOCK_DIR_DNA);
 }
 
-// Build a mock Cloudflare API module that:
-//   - returns settings with a pre-existing plain_text binding + a secret_text
-//     binding (DNA_API_KEY)
-//   - captures the FormData "metadata" and "worker.js" parts of the version POST
-//   - simulates Cloudflare's documented keep_bindings behavior:
-//       * if the uploaded metadata includes keep_bindings: ["secret_text"],
-//         secrets survive (post-deploy settings include the secret binding)
-//       * if keep_bindings is absent, secrets are DROPPED (post-deploy
-//         settings do NOT include the secret binding) — modeling the real
-//         Cloudflare behavior where secrets are lost on code-only uploads
-//         without keep_bindings
-//   - supports a postDropSecrets flag to force-drop secrets regardless
-function buildMock(mockDir, workerName, requiredBindings) {
+function buildMock(mockDir, workerName, { requiredBindings = [], extraBindings = [] } = {}) {
   mkdirSync(fileURLToPath(mockDir), { recursive: true });
   const statePath = fileURLToPath(new URL("./.state.json", mockDir));
   writeFileSync(statePath, JSON.stringify({
-    settings: {
-      exists: true,
-      compatibility_date: "2026-12-20",
-      compatibility_flags: ["nodejs_compat"],
-      bindings: [
-        PRE_EXISTING_BINDING,
-        DNA_API_KEY_BINDING
-      ],
-      usage_model: "standard",
-      tags: [],
-      logpush: false,
-      placement: {}
-    },
-    requiredBindings: requiredBindings || [],
-    postDropSecrets: false,
-    postDropBinding: false,
-    versionUploaded: false,
+    compatibility_date: "2026-12-20",
+    compatibility_flags: ["nodejs_compat"],
+    baseBindings: [PRE_EXISTING_BINDING, PRE_EXISTING_SECRET, ...extraBindings],
+    requiredBindings,
+    // Drop simulation: once settings GET count reaches dropFromGet, remove
+    // dropBindingName from returned settings (post-deploy reads only).
+    dropFromGet: null,
+    dropBindingName: null,
+    settingsGetCount: 0,
+    mutationCount: 0,
     capturedMetadata: null,
     capturedWorkerJs: null
   }));
   writeFileSync(fileURLToPath(new URL("./.mock-cloudflare.mjs", mockDir)), `
 import { readFileSync, writeFileSync } from "node:fs";
-let state = JSON.parse(readFileSync(${JSON.stringify(statePath)}, "utf8"));
-function writeState() { writeFileSync(${JSON.stringify(statePath)}, JSON.stringify(state)); }
+const STATE_PATH = ${JSON.stringify(statePath)};
+let state = JSON.parse(readFileSync(STATE_PATH, "utf8"));
+function persist() { writeFileSync(STATE_PATH, JSON.stringify(state)); }
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify({ success: true, result: body, errors: [], messages: [] }), {
     status, headers: { "content-type": "application/json" }
@@ -102,43 +85,25 @@ export async function fetch(url, options = {}) {
   const u = new URL(url);
   const method = (options.method || "GET").toUpperCase();
   const path = u.pathname;
-  // Capture FormData parts for the version POST
   if (options.body instanceof FormData && path.includes("/versions") && method === "POST") {
     const md = options.body.get("metadata");
     const wj = options.body.get("worker.js");
     if (md) state.capturedMetadata = await md.text();
     if (wj) state.capturedWorkerJs = await wj.text();
-    state.versionUploaded = true;
-    writeState();
+    state.mutationCount++;
+    persist();
   }
   if (path.includes("/workers/scripts/${workerName}/settings") && method === "GET") {
-    if (!state.settings.exists) return jsonResponse({ errors: [{ code: 10000, message: "not found" }] }, 404);
-    const baseBindings = state.settings.bindings;
-    const required = state.requiredBindings || [];
-    const requiredNames = new Set(required.map((b) => b.name));
-    let merged = [...baseBindings.filter((b) => !requiredNames.has(b.name)), ...required];
-    // Simulate Cloudflare's documented keep_bindings behavior:
-    //   - PRE-upload (versionUploaded=false): return the FULL current bindings
-    //     (including secrets) — this is the "current state before upload".
-    //   - POST-upload (versionUploaded=true): apply keep_bindings logic.
-    //     If the uploaded metadata includes keep_bindings with "secret_text",
-    //     secrets survive. If absent, secrets are DROPPED.
-    //   - postDropSecrets flag forces a drop regardless (for testing detection).
-    if (state.versionUploaded) {
-      const capturedMeta = state.capturedMetadata ? JSON.parse(state.capturedMetadata) : {};
-      const keepBindings = Array.isArray(capturedMeta.keep_bindings) ? capturedMeta.keep_bindings : [];
-      const secretsPreserved = keepBindings.includes("secret_text") && !state.postDropSecrets;
-      if (!secretsPreserved) {
-        merged = merged.filter((b) => b.type !== "secret_text");
-      }
-      // Optionally drop the pre-existing plain_text binding to test detection.
-      if (state.postDropBinding) {
-        merged = merged.filter((b) => b.name !== "PRE_EXISTING_PLAIN_TEXT");
-      }
+    state.settingsGetCount++;
+    persist();
+    const requiredNames = new Set((state.requiredBindings || []).map((b) => b.name));
+    let merged = [...state.baseBindings.filter((b) => !requiredNames.has(b.name)), ...(state.requiredBindings || [])];
+    if (state.dropFromGet !== null && state.settingsGetCount >= state.dropFromGet) {
+      merged = merged.filter((b) => b.name !== state.dropBindingName);
     }
     return jsonResponse({
-      compatibility_date: state.settings.compatibility_date,
-      compatibility_flags: state.settings.compatibility_flags,
+      compatibility_date: state.compatibility_date,
+      compatibility_flags: state.compatibility_flags,
       bindings: merged,
       usage_model: "standard",
       tags: [],
@@ -146,10 +111,15 @@ export async function fetch(url, options = {}) {
       placement: {}
     });
   }
+  if (path.includes("/workers/scripts/${workerName}/versions/") && method === "GET") {
+    return jsonResponse({ id: "ver-1", annotations: { "workers/commit_sha": process.env.GITHUB_SHA || "manual" } });
+  }
   if (path.includes("/workers/scripts/${workerName}/versions") && method === "POST") {
     return jsonResponse({ id: "ver-1", number: 1 });
   }
   if (path.includes("/workers/scripts/${workerName}/deployments") && method === "POST") {
+    state.mutationCount++;
+    persist();
     return jsonResponse({ id: "dep-1" });
   }
   if (path.includes("/workers/scripts/${workerName}/deployments") && method === "GET") {
@@ -161,207 +131,177 @@ export async function fetch(url, options = {}) {
   return jsonResponse({}, 404);
 }
 `);
-  return {
-    statePath,
-    preloadPath: fileURLToPath(new URL("./.preload.mjs", mockDir))
-  };
+  return { statePath };
 }
 
-function runDeploy(scriptPath, mockDir, env) {
+function readState(statePath) {
+  return JSON.parse(readFileSync(statePath, "utf8"));
+}
+
+function runDeploy(scriptRelative, mockDir, env) {
   const preload = fileURLToPath(new URL("./.preload.mjs", mockDir));
   writeFileSync(preload, `
-import { fetch as mockFetch } from "./.mock-cloudflare.mjs";
-globalThis.fetch = mockFetch;
+import { fetch } from "./.mock-cloudflare.mjs";
+globalThis.fetch = fetch;
 `);
-  const result = spawnSync(process.execPath, [
-    "--import", preload,
-    scriptPath
-  ], {
+  const result = spawnSync(process.execPath, ["--import", preload, fileURLToPath(new URL(scriptRelative, import.meta.url))], {
     encoding: "utf8",
     env: { ...process.env, ...env }
   });
-  return { stdout: result.stdout, stderr: result.stderr, status: result.status };
+  return { stdout: result.stdout || "", stderr: result.stderr || "", status: result.status };
 }
+
+const INTEL_SCRIPT = "../scripts/deploy-intelligence-mcp-worker.mjs";
+const DNA_SCRIPT = "../scripts/deploy-d3-dna-worker.mjs";
+const INTEL_EXCLUDES = [
+  { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: DNA_EXCLUDE_HEADERS_VALUE },
+  { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: DNA_EXCLUDE_COOKIES_VALUE }
+];
+const DNA_REQUIRED = [
+  { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
+  { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
+  ...INTEL_EXCLUDES
+];
 
 try {
   cleanup();
 
-  // === Test 1: Intelligence MCP deploy metadata includes keep_bindings ===
-  const intelMock = buildMock(MOCK_DIR_INTEL, "domacatcher-intelligence-mcp", []);
-  const r1 = runDeploy(
-    fileURLToPath(new URL("../scripts/deploy-intelligence-mcp-worker.mjs", import.meta.url)),
-    MOCK_DIR_INTEL,
-    {
-      CLOUDFLARE_ACCOUNT_ID: "acc",
-      CLOUDFLARE_API_TOKEN: "tok",
-      CLOUDFLARE_ZONE_ID: "zone",
-      APPLY_ROUTE: "0"
-    }
-  );
-  assert.equal(r1.status, 0, "Intelligence deploy must succeed, got " + r1.status + ": " + r1.stderr.slice(0, 400));
-  const intelState1 = JSON.parse(readFileSync(intelMock.statePath, "utf8"));
-  const intelMetadata = JSON.parse(intelState1.capturedMetadata);
-  assert.ok(Array.isArray(intelMetadata.keep_bindings), "Intelligence deploy metadata must include keep_bindings array");
-  assert.ok(intelMetadata.keep_bindings.includes("secret_text"),
-    "Intelligence deploy metadata keep_bindings MUST include \"secret_text\" (Cloudflare documented secret preservation)");
-  console.log("Test 1 PASS: Intelligence MCP deploy metadata includes keep_bindings: [\"secret_text\"]");
-
-  // === Test 2: DNA_API_KEY survives the deployment contract (Intelligence) ===
-  // The mock modeled Cloudflare behavior: with keep_bindings present, the
-  // secret survives in post-deploy settings. The deploy script's post-deploy
-  // verification must confirm this.
+  // === Test 1: Intelligence deploy preserves bindings + inherits secrets ===
+  const intelMock = buildMock(MOCK_DIR_INTEL, "domacatcher-intelligence-mcp", { requiredBindings: INTEL_EXCLUDES });
+  const r1 = runDeploy(INTEL_SCRIPT, MOCK_DIR_INTEL, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1"
+  });
+  assert.equal(r1.status, 0, "Intelligence deploy must succeed: " + r1.stderr.slice(0, 500));
   const intelOut = JSON.parse(r1.stdout);
-  assert.ok(intelOut.secretsPreserved >= 1, "Intelligence deploy must report at least 1 secret preserved");
-  assert.ok(intelOut.secretsPreservedNames.includes("DNA_API_KEY"),
-    "Intelligence deploy must report DNA_API_KEY as preserved");
-  assert.ok(Array.isArray(intelOut.keepBindings), "Intelligence deploy output must include keepBindings");
-  assert.ok(intelOut.keepBindings.includes("secret_text"), "Intelligence deploy output keepBindings must include secret_text");
-  console.log("Test 2 PASS: DNA_API_KEY survives Intelligence deployment contract (keep_bindings present)");
+  assert.ok(intelOut.bindingsPreservedNames.includes("PRE_EXISTING_PLAIN_TEXT"), "plain binding must be reported preserved");
+  assert.ok(intelOut.bindingsPreservedNames.includes("DNA_API_KEY"), "secret binding name must be reported preserved");
+  assert.deepEqual(intelOut.keepBindings, ["secret_text"], "output must report secret_text keep_bindings inheritance");
+  assert.ok(intelOut.secretBindingsPreservedNames.includes("DNA_API_KEY"));
+  assert.equal(intelOut.dnaApiKeyPresent, true, "DNA_API_KEY presence must be detected by name");
+  assert.equal(intelOut.dnaActive, true);
+  console.log("Test 1 PASS: Intelligence deploy preserves plain + secret bindings (keep_bindings inheritance reported)");
 
-  // === Test 3: D3 DNA deploy metadata includes keep_bindings ===
-  const dnaMock = buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", [
-    { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
-    { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", value: DNA_EXCLUDE_HEADERS_VALUE },
-    { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", value: DNA_EXCLUDE_COOKIES_VALUE }
-  ]);
-  const r3 = runDeploy(
-    fileURLToPath(new URL("../scripts/deploy-d3-dna-worker.mjs", import.meta.url)),
-    MOCK_DIR_DNA,
-    {
-      CLOUDFLARE_ACCOUNT_ID: "acc",
-      CLOUDFLARE_API_TOKEN: "tok",
-      CLOUDFLARE_ZONE_ID: "zone",
-      APPLY_DEPLOY: "1"
-    }
-  );
-  assert.equal(r3.status, 0, "D3 DNA deploy must succeed, got " + r3.status + ": " + r3.stderr.slice(0, 400));
-  const dnaState = JSON.parse(readFileSync(dnaMock.statePath, "utf8"));
+  // === Test 2: Intelligence metadata carries preserved + required bindings, no secret values ===
+  const intelMetadata = JSON.parse(readState(intelMock.statePath).capturedMetadata);
+  const intelBindings = intelMetadata.bindings;
+  assert.equal(intelBindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.text, "some-existing-value");
+  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.text, DNA_EXCLUDE_HEADERS_VALUE,
+    "Intelligence metadata must include DNA_EXCLUDE_HEADERS (wrapper needs its own exclusions)");
+  assert.equal(intelBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.text, DNA_EXCLUDE_COOKIES_VALUE);
+  assert.ok(!intelBindings.some((b) => b.type === "secret_text"), "explicit bindings must contain no secret_text entries");
+  assert.deepEqual(intelMetadata.keep_bindings, ["secret_text"], "metadata.keep_bindings must inherit secret_text");
+  assert.ok(!readState(intelMock.statePath).capturedMetadata.includes(PLANTED_SECRET_VALUE), "planted secret value must not appear in uploaded metadata");
+  assert.ok(!r1.stdout.includes(PLANTED_SECRET_VALUE), "planted secret value must not appear in stdout");
+  console.log("Test 2 PASS: Intelligence metadata = preserved + required exclusions, secrets inherited via keep_bindings, no secret value leaked");
+
+  // === Test 3+4: D3 DNA metadata (exclusions, ORIGIN, preserved plain) ===
+  const dnaMock = buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", { requiredBindings: DNA_REQUIRED });
+  const r3 = runDeploy(DNA_SCRIPT, MOCK_DIR_DNA, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1"
+  });
+  assert.equal(r3.status, 0, "D3 DNA deploy must succeed: " + r3.stderr.slice(0, 500));
+  const dnaState = readState(dnaMock.statePath);
   const dnaMetadata = JSON.parse(dnaState.capturedMetadata);
-  assert.ok(Array.isArray(dnaMetadata.keep_bindings), "D3 DNA deploy metadata must include keep_bindings array");
-  assert.ok(dnaMetadata.keep_bindings.includes("secret_text"),
-    "D3 DNA deploy metadata keep_bindings MUST include \"secret_text\"");
-  console.log("Test 3 PASS: D3 DNA deploy metadata includes keep_bindings: [\"secret_text\"]");
-
-  // === Test 4: DNA_API_KEY survives the D3 DNA deployment contract ===
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS")?.text, DNA_EXCLUDE_HEADERS_VALUE);
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES")?.text, DNA_EXCLUDE_COOKIES_VALUE);
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "ORIGIN")?.service, "domacatcher-preview");
+  assert.equal(dnaMetadata.bindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT")?.text, "some-existing-value");
+  assert.ok(!dnaMetadata.bindings.some((b) => b.type === "secret_text"));
+  assert.deepEqual(dnaMetadata.keep_bindings, ["secret_text"]);
+  assert.ok(!dnaState.capturedMetadata.includes(PLANTED_SECRET_VALUE));
+  assert.ok(!r3.stdout.includes(PLANTED_SECRET_VALUE));
   const dnaOut = JSON.parse(r3.stdout);
-  assert.ok(dnaOut.secretsPreserved >= 1, "D3 DNA deploy must report at least 1 secret preserved");
-  assert.ok(dnaOut.secretsPreservedNames.includes("DNA_API_KEY"),
-    "D3 DNA deploy must report DNA_API_KEY as preserved");
-  assert.ok(Array.isArray(dnaOut.keepBindings), "D3 DNA deploy output must include keepBindings");
-  assert.ok(dnaOut.keepBindings.includes("secret_text"), "D3 DNA deploy output keepBindings must include secret_text");
-  console.log("Test 4 PASS: DNA_API_KEY survives D3 DNA deployment contract (keep_bindings present)");
+  assert.equal(dnaOut.dnaApiKeyPresent, true);
+  assert.deepEqual(dnaOut.keepBindings, ["secret_text"]);
+  console.log("Test 3 PASS: D3 DNA metadata has exclusions + ORIGIN + preserved binding, secrets via keep_bindings only");
 
-  // === Test 5: Existing non-secret + required D3 DNA bindings survive ===
-  // Verify the deployment metadata includes the pre-existing plain_text binding
-  // AND the required D3 DNA bindings (ORIGIN, DNA_EXCLUDE_HEADERS, DNA_EXCLUDE_COOKIES).
-  const dnaBindings = dnaMetadata.bindings;
-  assert.ok(dnaBindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT"),
-    "D3 DNA deploy metadata must include pre-existing plain_text binding");
-  assert.equal(dnaBindings.find((b) => b.name === "PRE_EXISTING_PLAIN_TEXT").value, "some-existing-value",
-    "Pre-existing binding value must match");
-  assert.ok(dnaBindings.find((b) => b.name === "ORIGIN" && b.type === "service"),
-    "D3 DNA deploy metadata must include ORIGIN service binding");
-  assert.equal(dnaBindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").value, DNA_EXCLUDE_HEADERS_VALUE,
-    "DNA_EXCLUDE_HEADERS value must match config");
-  assert.equal(dnaBindings.find((b) => b.name === "DNA_EXCLUDE_COOKIES").value, DNA_EXCLUDE_COOKIES_VALUE,
-    "DNA_EXCLUDE_COOKIES value must match config");
-  // Secret_text bindings must NOT be in the bindings array (only via keep_bindings).
-  assert.ok(!dnaBindings.some((b) => b.type === "secret_text"),
-    "Secret_text bindings must NOT be in version metadata bindings array (preserved via keep_bindings)");
-  console.log("Test 5 PASS: existing non-secret + required D3 DNA bindings survive; secrets via keep_bindings only");
+  // === Test 4: stale same-name bindings are OVERRIDDEN, never preserved ===
+  buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", {
+    requiredBindings: DNA_REQUIRED,
+    extraBindings: [
+      { name: "ORIGIN", type: "service", service: "wrong-worker" },
+      { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: "stale-wrong-value" }
+    ]
+  });
+  const r4 = runDeploy(DNA_SCRIPT, MOCK_DIR_DNA, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1"
+  });
+  assert.equal(r4.status, 0, "deploy with stale bindings must succeed by overriding them: " + r4.stderr.slice(0, 500));
+  const overrideMetadata = JSON.parse(readState(dnaMock.statePath).capturedMetadata);
+  assert.equal(overrideMetadata.bindings.filter((b) => b.name === "ORIGIN").length, 1, "exactly one ORIGIN binding");
+  assert.equal(overrideMetadata.bindings.find((b) => b.name === "ORIGIN").service, "domacatcher-preview",
+    "stale ORIGIN service must be overridden");
+  assert.equal(overrideMetadata.bindings.find((b) => b.name === "DNA_EXCLUDE_HEADERS").text, DNA_EXCLUDE_HEADERS_VALUE,
+    "stale exclusion value must be overridden");
+  console.log("Test 4 PASS: required bindings override stale ORIGIN/exclusions instead of preserving wrong values");
 
-  // === Test 6: Simulate secret drop when keep_bindings absent → deploy FAILS ===
-  // Reset the mock state. Run the D3 DNA deploy but make the mock DROP secrets
-  // (simulating what Cloudflare does when keep_bindings is NOT in the metadata).
-  // The post-deploy verification must detect the missing DNA_API_KEY and FAIL.
-  const state6 = JSON.parse(readFileSync(dnaMock.statePath, "utf8"));
-  state6.postDropSecrets = true;
-  state6.versionUploaded = false;
-  state6.capturedMetadata = null;
-  state6.capturedWorkerJs = null;
-  writeFileSync(dnaMock.statePath, JSON.stringify(state6));
-  const r6 = runDeploy(
-    fileURLToPath(new URL("../scripts/deploy-d3-dna-worker.mjs", import.meta.url)),
-    MOCK_DIR_DNA,
-    {
-      CLOUDFLARE_ACCOUNT_ID: "acc",
-      CLOUDFLARE_API_TOKEN: "tok",
-      CLOUDFLARE_ZONE_ID: "zone",
-      APPLY_DEPLOY: "1"
-    }
-  );
-  assert.notEqual(r6.status, 0, "Deploy must FAIL when DNA_API_KEY is dropped post-upload");
-  assert.match(r6.stderr, /secret/i, "Deploy error must mention secret");
-  assert.match(r6.stderr, /silently dropped|preserved/i, "Deploy error must mention dropped secrets");
-  console.log("Test 6 PASS: post-deployment check DETECTS missing DNA_API_KEY when secrets are dropped");
+  // === Test 5: post-deploy UNKNOWN drop detection is behavioral ===
+  // DNA script settings GETs: main pre-read (1), applyDeploy pre-read (2),
+  // post-deploy read (3). Drop the plain binding from read 3 onward.
+  buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", { requiredBindings: DNA_REQUIRED });
+  let state = readState(dnaMock.statePath);
+  state.dropFromGet = 3;
+  state.dropBindingName = "PRE_EXISTING_PLAIN_TEXT";
+  writeFileSync(dnaMock.statePath, JSON.stringify(state));
+  const r5 = runDeploy(DNA_SCRIPT, MOCK_DIR_DNA, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1"
+  });
+  assert.notEqual(r5.status, 0, "deploy must FAIL when post-deploy read drops a binding");
+  assert.match(r5.stderr, /silently dropped/);
+  assert.match(r5.stderr, /PRE_EXISTING_PLAIN_TEXT/);
+  assert.ok(readState(dnaMock.statePath).mutationCount > 0, "version upload happened; post-deploy verification caught the drop");
+  console.log("Test 5 PASS: D3 DNA post-deploy verification fails loudly when a plain binding is dropped (behavioral)");
 
-  // === Test 7: Simulate secret drop for Intelligence deploy → deploy FAILS ===
-  const intelState7 = JSON.parse(readFileSync(intelMock.statePath, "utf8"));
-  intelState7.postDropSecrets = true;
-  intelState7.versionUploaded = false;
-  intelState7.capturedMetadata = null;
-  intelState7.capturedWorkerJs = null;
-  writeFileSync(intelMock.statePath, JSON.stringify(intelState7));
-  const r7 = runDeploy(
-    fileURLToPath(new URL("../scripts/deploy-intelligence-mcp-worker.mjs", import.meta.url)),
-    MOCK_DIR_INTEL,
-    {
-      CLOUDFLARE_ACCOUNT_ID: "acc",
-      CLOUDFLARE_API_TOKEN: "tok",
-      CLOUDFLARE_ZONE_ID: "zone",
-      APPLY_ROUTE: "0"
-    }
-  );
-  assert.notEqual(r7.status, 0, "Intelligence deploy must FAIL when DNA_API_KEY is dropped post-upload");
-  assert.match(r7.stderr, /secret/i, "Intelligence deploy error must mention secret");
-  assert.match(r7.stderr, /silently dropped|preserved/i, "Intelligence deploy error must mention dropped secrets");
-  console.log("Test 7 PASS: Intelligence deploy post-deployment check DETECTS missing DNA_API_KEY");
+  // Intelligence: pre-read (1), post-read (2). Drop the SECRET from read 2.
+  buildMock(MOCK_DIR_INTEL, "domacatcher-intelligence-mcp", { requiredBindings: INTEL_EXCLUDES });
+  state = readState(intelMock.statePath);
+  state.dropFromGet = 2;
+  state.dropBindingName = "DNA_API_KEY";
+  writeFileSync(intelMock.statePath, JSON.stringify(state));
+  const r5b = runDeploy(INTEL_SCRIPT, MOCK_DIR_INTEL, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1"
+  });
+  assert.notEqual(r5b.status, 0, "Intelligence deploy must FAIL when the secret binding is dropped post-deploy");
+  assert.match(r5b.stderr, /DNA_API_KEY/);
+  console.log("Test 5b PASS: Intelligence post-deploy verification catches a dropped secret binding by name (behavioral)");
 
-  // === Test 8: Secret values are never printed in deploy output ===
-  // The deploy scripts must not expose secret values. Check that no secret
-  // value appears in stdout. We use a known marker value and ensure it is
-  // never printed. (Cloudflare doesn't return secret values, but we verify
-  // the scripts don't leak any binding value that looks like a secret.)
-  assert.ok(!r1.stdout.includes("dna_api_key_value_marker"),
-    "Intelligence deploy output must not print secret values");
-  assert.ok(!r3.stdout.includes("dna_api_key_value_marker"),
-    "D3 DNA deploy output must not print secret values");
-  // Also verify the scripts never log the secretBindingNames array contents
-  // in a way that would leak — they only report NAMES, not values.
-  assert.ok(intelOut.secretsPreservedNames.every((n) => typeof n === "string"),
-    "Intelligence deploy output only reports secret NAMES (strings), never values");
-  assert.ok(dnaOut.secretsPreservedNames.every((n) => typeof n === "string"),
-    "D3 DNA deploy output only reports secret NAMES (strings), never values");
-  console.log("Test 8 PASS: secret values are never printed (only names reported)");
+  // === Test 6: Intelligence validate-only without APPLY_DEPLOY ===
+  buildMock(MOCK_DIR_INTEL, "domacatcher-intelligence-mcp", { requiredBindings: INTEL_EXCLUDES });
+  const r6 = runDeploy(INTEL_SCRIPT, MOCK_DIR_INTEL, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone"
+  });
+  assert.equal(r6.status, 0, "validate-only run must succeed: " + r6.stderr.slice(0, 500));
+  const r6State = readState(intelMock.statePath);
+  assert.equal(r6State.mutationCount, 0, "validate-only must perform zero mutations");
+  assert.equal(r6State.capturedMetadata, null, "validate-only must not upload a version");
+  const r6Out = JSON.parse(r6.stdout);
+  assert.equal(r6Out.deploy, "validated");
+  assert.equal(r6Out.mode.applyDeploy, false);
+  assert.equal(r6Out.version, null);
+  console.log("Test 6 PASS: Intelligence deploy without APPLY_DEPLOY=1 uploads nothing (validate-only)");
 
-  // === Test 9: Both deploy scripts have keep_bindings in source ===
-  const intelScriptSource = readFileSync(
-    fileURLToPath(new URL("../scripts/deploy-intelligence-mcp-worker.mjs", import.meta.url)),
-    "utf8"
-  );
-  const dnaScriptSource = readFileSync(
-    fileURLToPath(new URL("../scripts/deploy-d3-dna-worker.mjs", import.meta.url)),
-    "utf8"
-  );
-  assert.ok(intelScriptSource.includes("keep_bindings"),
-    "Intelligence deploy script must include keep_bindings in metadata");
-  assert.ok(intelScriptSource.includes("secret_text"),
-    "Intelligence deploy script keep_bindings must reference secret_text");
-  assert.ok(dnaScriptSource.includes("keep_bindings"),
-    "D3 DNA deploy script must include keep_bindings in metadata");
-  assert.ok(dnaScriptSource.includes("secret_text"),
-    "D3 DNA deploy script keep_bindings must reference secret_text");
-  // Both scripts must have post-deploy secret-drop detection.
-  assert.ok(intelScriptSource.includes("droppedSecretNames"),
-    "Intelligence deploy script must detect dropped secrets post-deploy");
-  assert.ok(dnaScriptSource.includes("droppedSecretNames"),
-    "D3 DNA deploy script must detect dropped secrets post-deploy");
-  console.log("Test 9 PASS: both deploy scripts implement keep_bindings + post-deploy secret-drop detection");
+  // === Test 7: DNA_API_KEY in script env refused before mutations ===
+  buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", { requiredBindings: DNA_REQUIRED });
+  const r7 = runDeploy(DNA_SCRIPT, MOCK_DIR_DNA, {
+    CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone",
+    APPLY_DEPLOY: "1", DNA_API_KEY: PLANTED_SECRET_VALUE
+  });
+  assert.notEqual(r7.status, 0, "run with DNA_API_KEY in env must refuse");
+  assert.match(r7.stderr, /secret_text binding/);
+  assert.equal(readState(dnaMock.statePath).mutationCount, 0);
+  assert.ok(!r7.stdout.includes(PLANTED_SECRET_VALUE) && !r7.stderr.includes(PLANTED_SECRET_VALUE),
+    "planted env secret must never be echoed");
+  console.log("Test 7 PASS: DNA_API_KEY in deploy-script env refused with zero mutations and no leak");
 
   cleanup();
-  console.log("\nD3 DNA bindings preservation + keep_bindings test passed: 9 scenarios verified — keep_bindings in metadata for both scripts, DNA_API_KEY survives, non-secret+required D3 bindings survive, secret-drop detection, no secret value leakage.");
+  console.log("\nD3 DNA bindings preservation test passed: keep_bindings inheritance, required-override, exclusions in both scripts' metadata, behavioral post-deploy drop detection (plain + secret), APPLY_DEPLOY gate, env-secret refusal.");
 } catch (error) {
-  console.error("D3 DNA bindings preservation + keep_bindings test failed:", error.message);
+  console.error("D3 DNA bindings preservation test failed:", error.message);
   if (error.stack) console.error(error.stack.split("\n").slice(1, 4).join("\n"));
   process.exitCode = 1;
 } finally {

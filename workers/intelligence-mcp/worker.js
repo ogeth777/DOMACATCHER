@@ -75,9 +75,9 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (request.method !== "GET" && request.method !== "POST") {
-      return new Response("Method Not Allowed", {
+      return new Response(JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null }), {
         status: 405,
-        headers: { ...CORS_HEADERS, Allow: "GET, POST, OPTIONS" }
+        headers: { ...CORS_HEADERS, Allow: "GET, POST, OPTIONS", "Content-Type": "application/json" }
       });
     }
 

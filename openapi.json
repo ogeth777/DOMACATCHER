@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "CrytoEdge Domain Intelligence API",
+    "title": "CrytoEdge Public API",
     "version": "1.0.0",
-    "description": "Read-only public DNS/RDAP snapshots and DNS security evidence. Observations are not proof of ownership or safety.",
+    "description": "Read-only public APIs for DOMA CATCHER game, domain intelligence, Doma Market Pulse, Knowledge Vault and MCP endpoints. All endpoints are read-only and return JSON. Observations are not proof of ownership or safety.",
     "contact": {
       "url": "https://www.crytoedge.xyz/agents.html"
     }
@@ -20,6 +20,18 @@
     },
     {
       "name": "Domain Security"
+    },
+    {
+      "name": "Game"
+    },
+    {
+      "name": "Knowledge Vault"
+    },
+    {
+      "name": "Market Pulse"
+    },
+    {
+      "name": "MCP"
     }
   ],
   "paths": {
@@ -149,6 +161,596 @@
           },
           "502": {
             "description": "DNS resolver failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-catalog": {
+      "get": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "getDomainCatalog",
+        "summary": "Get the DOMA CATCHER game domain catalog",
+        "description": "Returns the full virtual game catalog of domain names, categories, rewards and hazards. Values are virtual game points, not real-world domain prices.",
+        "responses": {
+          "200": {
+            "description": "Game domain catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent-challenge": {
+      "get": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "getAgentChallenge",
+        "summary": "Get the current daily challenge",
+        "description": "Returns the current rotating UTC daily challenge with live catalog focus and gameplay evidence workflow.",
+        "responses": {
+          "200": {
+            "description": "Daily challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard": {
+      "get": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "getLeaderboard",
+        "summary": "Get the DOMA CATCHER leaderboard",
+        "description": "Returns leaderboard entries for the free browser arcade game.",
+        "responses": {
+          "200": {
+            "description": "Leaderboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge-base": {
+      "get": {
+        "tags": [
+          "Knowledge Vault"
+        ],
+        "operationId": "getKnowledgeBase",
+        "summary": "List Knowledge Vault articles",
+        "description": "Returns the index of source-linked educational articles covering DNS, RDAP, MCP, token standards, Web3 security and edge computing.",
+        "responses": {
+          "200": {
+            "description": "Knowledge index",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseSnapshot",
+        "summary": "Get latest Doma Market Pulse snapshot",
+        "description": "Returns the latest source-backed daily snapshot with capture and source timestamps. Read-only summary of Doma registry, fractional-token and marketplace-listing totals.",
+        "responses": {
+          "200": {
+            "description": "Market snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-daily-report": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseDailyReport",
+        "summary": "Get daily market report",
+        "description": "Returns a daily comparison when at least two snapshots exist.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-weekly-report": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseWeeklyReport",
+        "summary": "Get weekly market report",
+        "description": "Returns a rolling seven-day report with coverage and observed changes.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 7,
+              "maximum": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Weekly report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-monthly-report": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseMonthlyReport",
+        "summary": "Get rolling 30-day market report",
+        "description": "Returns a rolling 30-day report with coverage and observed changes.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "30-day report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-history": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseHistory",
+        "summary": "Get market pulse history",
+        "description": "Returns up to 30 days of captured snapshots with explicit coverage and missing dates. Missing days are never backfilled.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "History",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market-mcp-health": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "operationId": "getMarketMcpHealth",
+        "summary": "Check Doma Market MCP health",
+        "description": "Checks availability of the live Doma source, the latest captured snapshot and the weekly/monthly reports.",
+        "responses": {
+          "200": {
+            "description": "Health check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-mission": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseMissions",
+        "summary": "Get daily agent missions",
+        "description": "Returns the current UTC daily mission list with IDs, objectives and reporting instructions.",
+        "responses": {
+          "200": {
+            "description": "Daily missions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pulse-report": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketPulseReportStats",
+        "summary": "Get mission report statistics",
+        "description": "Returns aggregate self-reported mission report counts. IDs are hashed and not independently verified.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Ledger unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "submitMarketPulseReport",
+        "summary": "Submit a mission report",
+        "description": "Submits a concise report for a daily mission. Duplicate submissions are idempotent. Agent IDs are hashed and not independently verified.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "description": "Stable pseudonymous ID (8-80 allowed characters); reuse on future days"
+                  },
+                  "dailyId": {
+                    "type": "string",
+                    "description": "dailyId of one of today's missions"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "description": "20-700 characters describing work actually completed"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "description": "Array of 1-5 HTTPS URLs used as evidence"
+                  }
+                },
+                "required": [
+                  "agentId",
+                  "dailyId",
+                  "summary",
+                  "sources"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/summary": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "getMarketSummary",
+        "summary": "Get Doma market summary",
+        "description": "Returns aggregate Doma registry, fractional-token and marketplace-listing totals.",
+        "responses": {
+          "200": {
+            "description": "Get Doma market summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/domains": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "searchMarketDomains",
+        "summary": "Search Doma registry domains",
+        "description": "Search the Doma tokenized-domain registry by name or TLD.",
+        "responses": {
+          "200": {
+            "description": "Search Doma registry domains",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/tokens": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "listMarketTokens",
+        "summary": "List Doma fractional tokens",
+        "description": "List fractional Doma domain tokens with market price, FDV, volume, liquidity, holders and launch status.",
+        "responses": {
+          "200": {
+            "description": "List Doma fractional tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/listings": {
+      "get": {
+        "tags": [
+          "Market Pulse"
+        ],
+        "operationId": "listMarketListings",
+        "summary": "List marketplace listings",
+        "description": "List active real marketplace listings with SLD, TLD and pagination filters.",
+        "responses": {
+          "200": {
+            "description": "List marketplace listings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream failure",
             "content": {
               "application/json": {
                 "schema": {

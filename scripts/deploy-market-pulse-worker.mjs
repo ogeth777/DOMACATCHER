@@ -88,6 +88,21 @@ async function main() {
   }
   const routeIds = workerRoutes.map((route) => route.id).sort();
 
+  // Safe-by-default gate (repo standard): preflight above is read-only;
+  // without APPLY_DEPLOY=1 nothing is uploaded or deployed.
+  if (process.env.APPLY_DEPLOY !== "1") {
+    console.log(JSON.stringify({
+      validateOnly: true,
+      worker: WORKER_NAME,
+      kvBindingPreserved: true,
+      cron: schedules[0].cron,
+      routeCount: routeIds.length,
+      intelligenceLedgerEnabled: false,
+      note: "Validate-only: no deployment was made. Set APPLY_DEPLOY=1 to deploy."
+    }, null, 2));
+    return;
+  }
+
   const metadata = {
     main_module: "worker.js",
     compatibility_date: settings.compatibility_date,

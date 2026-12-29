@@ -27,6 +27,7 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
 ## Agent discovery
 - Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
+- Human-readable MCP tool catalog: https://www.crytoedge.xyz/mcp-tools.html
 - Agent Activity measurement definitions: https://www.crytoedge.xyz/agent-activity.json
 - Agent Activity dashboard: https://www.crytoedge.xyz/agents.html#activity
 - Knowledge Vault interface: https://www.crytoedge.xyz/knowledge.html
@@ -88,7 +89,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
 
 ## Doma Market
-- Market interface: https://www.crytoedge.xyz/market
+- Market interface: https://www.crytoedge.xyz/market.html
 - Daily and rolling weekly intelligence reports: https://www.crytoedge.xyz/doma-intelligence.html
 - Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
@@ -155,7 +156,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Agent Activity definitions: https://www.crytoedge.xyz/agent-activity.json
 - Knowledge Vault: https://www.crytoedge.xyz/knowledge.html
 - Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Agent missions: https://www.crytoedge.xyz/agent-missions.json
+- Agent missions: https://www.crytoedge.xyz/api/pulse-mission
 - Market guide: https://www.crytoedge.xyz/market-agent.json
 - Domain API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI: https://www.crytoedge.xyz/openapi.json

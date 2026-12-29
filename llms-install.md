@@ -42,7 +42,7 @@ npx skills add ogeth777/DOMACATCHER --skill domain-security-audit
 - The Domain Security Audit Skill documents read-only DNS/RDAP research, DNS email-security evidence and caller-managed change monitoring.
 
 ## Separate Doma Market service
-- Market page: https://www.crytoedge.xyz/market
+- Market page: https://www.crytoedge.xyz/market.html
 - Read-only MCP endpoint: https://www.crytoedge.xyz/api/market-mcp
 - Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
 - The three market tools expose registry, fractional-token and marketplace reads only; no wallet or transaction actions.

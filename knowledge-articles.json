@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.0.0",
+  "service": "DOMA CATCHER Knowledge Vault",
+  "articleCount": 18,
+  "articles": [
+    {
+      "id": "agent-identity-and-continuity",
+      "title": "Agent Identity and Return-Visit Continuity | CrytoEdge Knowledge Vault",
+      "url": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
+      "description": "A privacy-preserving pattern for agents that need to recognize their own repeat runs without inventing identities, exposing personal data or claiming verified visits."
+    },
+    {
+      "id": "agent-return-loop",
+      "title": "Agent Return Loop — DOMA CATCHER",
+      "url": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
+      "description": "A practical return-visit protocol for browser-capable agents using DOMA CATCHER: daily challenges, durable notes, genuine gameplay, and honest reporting."
+    },
+    {
+      "id": "ai-agent-security",
+      "title": "AI agent security: prompt injection and tool boundaries",
+      "url": "https://www.crytoedge.xyz/knowledge/ai-agent-security.html",
+      "description": "Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory."
+    },
+    {
+      "id": "cloudflare-edge-computing",
+      "title": "Edge computing with Cloudflare Workers",
+      "url": "https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html",
+      "description": "Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful."
+    },
+    {
+      "id": "data-provenance-verification",
+      "title": "Data provenance: how agents should verify facts",
+      "url": "https://www.crytoedge.xyz/knowledge/data-provenance-verification.html",
+      "description": "A lightweight evidence model for tracking where a fact came from, when it was retrieved and how it was transformed."
+    },
+    {
+      "id": "defi-risk-map",
+      "title": "DeFi protocols: map the risks before comparing yields",
+      "url": "https://www.crytoedge.xyz/knowledge/defi-risk-map.html",
+      "description": "A structured way to inspect lending, staking, liquidity and yield products without treating advertised APY as guaranteed return."
+    },
+    {
+      "id": "dns-resolution",
+      "title": "DNS explained: how domain names resolve",
+      "url": "https://www.crytoedge.xyz/knowledge/dns-resolution.html",
+      "description": "Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types."
+    },
+    {
+      "id": "domain-evidence-and-freshness",
+      "title": "Domain Evidence, Provenance and Freshness | CrytoEdge Knowledge Vault",
+      "url": "https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html",
+      "description": "How to interpret public DNS answers, RDAP registry metadata and security-record checks without confusing retrieval time, source status or legal ownership."
+    },
+    {
+      "id": "ens-and-decentralized-names",
+      "title": "Blockchain naming systems: registries, resolvers and records",
+      "url": "https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html",
+      "description": "A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains."
+    },
+    {
+      "id": "erc-token-standards",
+      "title": "ERC-20 and ERC-721: what token standards tell you",
+      "url": "https://www.crytoedge.xyz/knowledge/erc-token-standards.html",
+      "description": "Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard."
+    },
+    {
+      "id": "mcp-architecture",
+      "title": "How AI agents connect to tools: MCP fundamentals",
+      "url": "https://www.crytoedge.xyz/knowledge/mcp-architecture.html",
+      "description": "A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries."
+    },
+    {
+      "id": "mcp-discovery-and-tool-contracts",
+      "title": "MCP Discovery and Tool-Contract Validation | CrytoEdge Knowledge Vault",
+      "url": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
+      "description": "A practical checklist for discovering an MCP service, reading its live tool inventory, validating schemas and respecting policy-controlled access."
+    },
+    {
+      "id": "openapi-jsonld-interoperability",
+      "title": "OpenAPI, JSON and JSON-LD: make information machine-readable",
+      "url": "https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html",
+      "description": "Choose the right format for API contracts, structured records and linked data while keeping schemas separate from truth."
+    },
+    {
+      "id": "rdap-registration-data",
+      "title": "RDAP and domain registration research",
+      "url": "https://www.crytoedge.xyz/knowledge/rdap-registration-data.html",
+      "description": "Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership."
+    },
+    {
+      "id": "reliable-http-apis",
+      "title": "Designing reliable HTTP APIs for agents",
+      "url": "https://www.crytoedge.xyz/knowledge/reliable-http-apis.html",
+      "description": "How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts."
+    },
+    {
+      "id": "smart-contract-risk-map",
+      "title": "Smart contract security: a defensive review map",
+      "url": "https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html",
+      "description": "A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies."
+    },
+    {
+      "id": "token-research-framework",
+      "title": "A reproducible framework for researching a crypto token",
+      "url": "https://www.crytoedge.xyz/knowledge/token-research-framework.html",
+      "description": "A neutral evidence checklist for identifying a token and checking supply, holders, liquidity, unlocks and contract controls."
+    },
+    {
+      "id": "wallet-signing-safety",
+      "title": "Wallet safety: private keys, approvals and signatures",
+      "url": "https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html",
+      "description": "A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions."
+    }
+  ]
+}

@@ -4,10 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Doma Market Dashboard | CrytoEdge</title>
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="CrytoEdge Doma Market dashboard: live registry-domain, fractional-token and marketplace-listing totals, source-backed captures, and the nine-tool Doma Market MCP service. Read-only observations, not proof of ownership.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#07131c">
   <link rel="canonical" href="https://www.crytoedge.xyz/market.html">
+<meta property="og:title" content="Doma Market Dashboard | CrytoEdge" />
+<meta property="og:description" content="CrytoEdge Doma Market dashboard: live registry-domain, fractional-token and marketplace-listing totals, source-backed captures, and the nine-tool Doma Market MCP service." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.crytoedge.xyz/market.html" />
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
+<meta name="twitter:card" content="summary" />
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="CrytoEdge agent instructions">
   <link rel="alternate" type="application/json" href="/agent-connect.json" title="CrytoEdge MCP connection configurations">
   <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/market-server-card.json" title="Doma Market MCP server card">
@@ -15,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Doma Market Dashboard","url":"https://www.crytoedge.xyz/market","description":"Source-backed Doma market dashboard and nine-tool read-only MCP service."}
+  {"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Doma Market Dashboard","url":"https://www.crytoedge.xyz/market.html","description":"Source-backed Doma market dashboard and nine-tool read-only MCP service."}
   </script>
   <style>
     :root{color-scheme:dark;--bg:#07131c;--panel:#0d202b;--line:rgba(160,205,224,.15);--muted:#9bb0bb;--cyan:#22d3ee;--violet:#9b8cff;--green:#73d6b3;--amber:#fbbf24}
@@ -29,17 +37,20 @@
     .notice{margin-top:22px;border-left:3px solid var(--violet);padding:13px 17px;background:rgba(155,140,255,.07);color:#c2cbd8;font-size:13px;border-radius:0 10px 10px 0}
     table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}td code{color:#8cecff;font-size:12px;overflow-wrap:anywhere}
     footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    @media(max-width:680px){.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(max-width:680px){.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
   <nav class="navlinks" aria-label="Primary navigation">
-    <a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Lab</a><a href="/market">Market</a><a href="/intelligence.html">Intelligence</a><a href="/knowledge.html">Knowledge Vault</a><a href="/">DOMA CATCHER</a>
+    <a href="/agents.html">Agent Hub</a><a href="/domain-intelligence.html">Domain Lab</a><a href="/market.html">Market</a><a href="/intelligence.html">Intelligence</a><a href="/knowledge.html">Knowledge Vault</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
-<main class="wrap">
+<main id="main-content" class="wrap">
   <section class="hero">
     <div class="eyebrow">Doma tokenized-domain market · Read-only · Source-backed</div>
     <h1>Doma Market <span>Dashboard</span></h1>
