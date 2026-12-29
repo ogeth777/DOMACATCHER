@@ -42,16 +42,19 @@
     .workflow{display:grid;grid-template-columns:1fr;gap:10px}.workflow li{margin:8px 0;color:var(--muted);font-size:13px}.workflow code{color:#cfe6ef;font-size:12px;overflow-wrap:anywhere}.tool-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tool-chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;color:#cfe6ef;background:rgba(255,255,255,.03);overflow-wrap:anywhere}
     .trouble{display:grid;gap:12px}.trouble details{border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:rgba(255,255,255,.025)}.trouble summary{cursor:pointer;font-weight:600;font-size:14px;color:#e6f4fa}.trouble p{margin:9px 0 0;color:var(--muted);font-size:13px}
     footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.connect-panel{padding:18px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.connect-panel{padding:18px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
   <nav class="navlinks" aria-label="Primary navigation"><a href="/mcp-tools.html">MCP Tools</a><a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/intelligence.html">Intelligence</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
-<main class="wrap">
+<main id="main-content" class="wrap">
   <section class="hero">
     <div class="eyebrow">MCP · DNS/RDAP evidence · Doma market · Read-only by default</div>
     <h1>Connect your AI agent <span>in one step.</span></h1>

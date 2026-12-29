@@ -37,13 +37,16 @@
     .changes{padding-left:19px;color:#c5d3e6;margin:10px 0 0;font-size:13px}.changes li{margin:4px 0}.empty{color:var(--muted);border:1px dashed #33445b;border-radius:12px;padding:18px;text-align:center}
     .note{border-left:3px solid #3aa5b7;padding:8px 0 8px 14px;color:var(--muted);font-size:13px}
     footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 0 40px;color:#8998af;font-size:13px}
-    @media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
+@media(max-width:600px){.hero{padding-top:32px}.panel{padding:16px}.nav{gap:10px}}
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"CrytoEdge Domain Watchlist","url":"https://www.crytoedge.xyz/domain-watchlist.html","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"A read-only DNS and RDAP change comparison tool. Snapshots are saved in the current browser only."}
   </script>
 </head>
 <body>
+<a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
   <div class="wrap">
     <header>
       <a class="brand" href="/">CRYPTOEDGE · DOMA CATCHER</a>
@@ -54,7 +57,7 @@
         <a href="/">Play DOMA CATCHER</a>
       </nav>
     </header>
-    <main>
+    <main id="main-content">
       <section class="hero">
         <div class="eyebrow">Read-only · Repeatable domain research</div>
         <h1>Domain Watchlist</h1>
