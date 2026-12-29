@@ -39,12 +39,13 @@ try {
 
       checked += 1;
       const extension = type === 'module' ? '.mjs' : '.js';
-      const tempFile = join(temp, \`inline-\${checked}\${extension}\`);
+      const tempFile = join(temp, 'inline-' + checked + extension);
       writeFileSync(tempFile, code, 'utf8');
       const result = spawnSync(process.execPath, ['--check', tempFile], { encoding: 'utf8' });
       if (result.status !== 0) {
         failures.push(
-          \`\${relative(root, htmlFile)} inline script #\${index + 1}: \${(result.stderr || result.stdout || 'node --check failed').trim()}\`
+          relative(root, htmlFile) + ' inline script #' + (index + 1) + ': ' +
+          (result.stderr || result.stdout || 'node --check failed').trim()
         );
       }
     }
@@ -53,5 +54,5 @@ try {
   rmSync(temp, { recursive: true, force: true });
 }
 
-assert.deepEqual(failures, [], \`Inline JavaScript syntax errors found:\n\${failures.join('\n')}\`);
-console.log(\`PASS inline HTML JavaScript syntax: \${checked} script blocks across \${htmlFiles.length} HTML pages\`);
+assert.deepEqual(failures, [], 'Inline JavaScript syntax errors found:\n' + failures.join('\n'));
+console.log('PASS inline HTML JavaScript syntax: ' + checked + ' script blocks across ' + htmlFiles.length + ' HTML pages');
