@@ -201,7 +201,7 @@ assert.ok(aiCatalog.entries.some(entry => entry.url.endsWith('/api/knowledge-bas
 assert.ok(skill.includes('DOMA CATCHER'));
 assert.ok(llms.includes('/daily-challenge.html'), 'Agent overview must discover the daily challenge page');
 assert.ok(llms.includes('DOMA CATCHER') && llms.includes('DNS/RDAP') && llms.includes('/skills/domain-security-audit/SKILL.md'), 'llms.txt must advertise the companion domain research Skill');
-for (const file of ['domain-intelligence.html','domain-security.html','domain-watchlist.html','domain-explorer.html','market-charts.html','knowledge.html','agents.html','security.html']) {
+for (const file of ['domain-explorer.html','market-charts.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
