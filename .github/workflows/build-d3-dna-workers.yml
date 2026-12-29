@@ -1,0 +1,43 @@
+name: Build D3 DNA Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/d3-dna/**"
+      - "workers/intelligence-mcp/**"
+      - "scripts/build-d3-dna-workers.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/build-d3-dna-workers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build D3 DNA Worker bundles
+        run: npm run build:d3-dna-workers
+      - name: Upload verified bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: crytoedge-d3-dna-workers
+          path: |
+            dist/d3-dna-edge-worker.bundle.mjs
+            dist/d3-dna-edge-worker.bundle.manifest.json
+            dist/intelligence-mcp-worker-dna.bundle.mjs
+            dist/intelligence-mcp-worker-dna.bundle.manifest.json
+          if-no-files-found: error
+          retention-days: 7
