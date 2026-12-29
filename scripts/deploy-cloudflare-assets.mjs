@@ -160,48 +160,97 @@ async function cloudflareRaw(path) {
 }
 
 async function verifyPublicPages() {
+  // Full verification of all important public routes and resources.
+  // Each entry: [url, expectedContentMarker]. Only real, existing public
+  // pages are listed — no fabricated endpoints.
   const checks = [
+    // Home + static assets
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
-    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],
+    // Documentation + discovery
     ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
+    ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
+    ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
+    ["https://www.crytoedge.xyz/agent-sitemap.xml", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/sitemap.xml", "https://www.crytoedge.xyz/"],
+    ["https://www.crytoedge.xyz/robots.txt", "User-agent"],
+    // Skills
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
+    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
+    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
+    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
+    ["https://www.crytoedge.xyz/skills/domain-research/SKILL.md", "Domain Research Skill"],
+    ["https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md", "Domain Research Report Skill"],
+    ["https://www.crytoedge.xyz/skills/domain-history/SKILL.md", "domain-history"],
+    ["https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md", "domain-security-audit"],
+    ["https://www.crytoedge.xyz/skills/domain-verification/SKILL.md", "domain-verification"],
+    ["https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md", "evidence-retrieval"],
+    ["https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md", "intelligence-ledger"],
+    ["https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md", "intelligence-mcp"],
+    // API + MCP metadata
     ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
     ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"],
     ["https://www.crytoedge.xyz/mcp-tools.json", "DOMA CATCHER Production MCP Tool Inventory"],
     ["https://www.crytoedge.xyz/agent-activity.json", "CrytoEdge Agent Activity Measurement API"],
-    ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
-    ["https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html", "Agent Identity and Return-Visit Continuity"],
-    ["https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html", "MCP Discovery and Tool-Contract Validation"],
-    ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
+    ["https://www.crytoedge.xyz/knowledge-articles.json", "DOMA CATCHER Knowledge Vault"],
+    ["https://www.crytoedge.xyz/server.json", "doma-catcher"],
+    ["https://www.crytoedge.xyz/server.market.json", "crytoedge-doma-market"],
+    ["https://www.crytoedge.xyz/server.intelligence.json", "crytoedge-intelligence"],
+    ["https://www.crytoedge.xyz/.well-known/ai-catalog.json", "specVersion"],
+    ["https://www.crytoedge.xyz/.well-known/ard.json", "specVersion"],
+    ["https://www.crytoedge.xyz/.well-known/agentroot.json", "crytoedge.xyz"],
+    ["https://www.crytoedge.xyz/.well-known/poppy.json", "protocol_version"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/server-card.json", "doma-catcher"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json", "crytoedge-doma-market"],
+    ["https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json", "CrytoEdge Intelligence Ledger"],
+    // Agent JSON resources
+    ["https://www.crytoedge.xyz/agent-challenge.json", "Daily DOMA CATCHER challenge"],
+    ["https://www.crytoedge.xyz/agent-quickstart.json", "DOMA CATCHER"],
+    // Market
+    ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
+    ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
+    ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
+    // Domain Intelligence
+    ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
-    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
     ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
+    ["https://www.crytoedge.xyz/intelligence-ledger.html", "Intelligence Ledger"],
+    // Knowledge Vault
+    ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
+    ["https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html", "Agent Identity and Return-Visit Continuity"],
+    ["https://www.crytoedge.xyz/knowledge/agent-return-loop.html", "Agent Return Loop"],
+    ["https://www.crytoedge.xyz/knowledge/ai-agent-security.html", "AI agent security"],
+    ["https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html", "Edge computing with Cloudflare Workers"],
+    ["https://www.crytoedge.xyz/knowledge/data-provenance-verification.html", "Data provenance"],
+    ["https://www.crytoedge.xyz/knowledge/defi-risk-map.html", "DeFi protocols"],
+    ["https://www.crytoedge.xyz/knowledge/dns-resolution.html", "DNS explained"],
+    ["https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html", "Domain Evidence, Provenance and Freshness"],
+    ["https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html", "Blockchain naming systems"],
+    ["https://www.crytoedge.xyz/knowledge/erc-token-standards.html", "ERC-20 and ERC-721"],
+    ["https://www.crytoedge.xyz/knowledge/mcp-architecture.html", "MCP fundamentals"],
+    ["https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html", "MCP Discovery and Tool-Contract Validation"],
+    ["https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html", "OpenAPI, JSON and JSON-LD"],
+    ["https://www.crytoedge.xyz/knowledge/rdap-registration-data.html", "RDAP and domain registration"],
+    ["https://www.crytoedge.xyz/knowledge/reliable-http-apis.html", "Designing reliable HTTP APIs"],
+    ["https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html", "Smart contract security"],
+    ["https://www.crytoedge.xyz/knowledge/token-research-framework.html", "token research"],
+    ["https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html", "Wallet safety"],
+    // Informational pages
+    ["https://www.crytoedge.xyz/methodology.html", "Evidence, not guesses."],
     ["https://www.crytoedge.xyz/privacy.html", "Privacy and data handling"],
     ["https://www.crytoedge.xyz/terms.html", "Terms and service limitations"],
     ["https://www.crytoedge.xyz/help.html", "<h1>Support</h1>"],
     ["https://www.crytoedge.xyz/support.html", "<h1>Support</h1>"],
-    ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
-    ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
-    ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],
-    ["https://www.crytoedge.xyz/agents.html", "Connect your AI agent"],
-    ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
-    ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
-    ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
-    ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
-    ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
-    ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
-    ["https://www.crytoedge.xyz/server.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/ai-catalog.json", "specVersion"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/server-card.json", "doma-catcher"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json", "crytoedge-doma-market"],
-    ["https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json", "CrytoEdge Intelligence Ledger"],
-    ["https://www.crytoedge.xyz/skills/domain-research/SKILL.md", "Domain Research Skill"],
-    ["https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md", "Domain Research Report Skill"]
+    ["https://www.crytoedge.xyz/about.html", "about"],
+    ["https://www.crytoedge.xyz/faq.html", "FAQ"],
+    ["https://www.crytoedge.xyz/daily-challenge.html", "daily"],
+    ["https://www.crytoedge.xyz/agent-analytics.html", "Agent Analytics"]
   ];
   for (const [url, marker] of checks) {
     let verified = false;
@@ -224,6 +273,67 @@ async function verifyPublicPages() {
     if (!verified) throw new Error("Production content verification failed for " + url + ": " + (lastError?.message || "unknown error"));
     console.log("Verified production page: " + url);
   }
+
+  // Separate redirect and canonical URL verification.
+  // - The apex (crytoedge.xyz) must redirect to www.crytoedge.xyz.
+  // - The homepage must declare a canonical URL pointing to itself.
+  const redirectChecks = [
+    { url: "https://crytoedge.xyz/", expectRedirectTo: "www.crytoedge.xyz" }
+  ];
+  for (const { url, expectRedirectTo } of redirectChecks) {
+    let verified = false;
+    let lastError = null;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      try {
+        const response = await fetch(url + "?_deploy_check=" + Date.now() + "_" + attempt, {
+          headers: { "Cache-Control": "no-cache" },
+          redirect: "manual"
+        });
+        if (response.status >= 300 && response.status < 400) {
+          const location = response.headers.get("location") || "";
+          if (location.includes(expectRedirectTo)) {
+            verified = true;
+            break;
+          }
+          throw new Error("Redirect location does not contain expected host: " + location);
+        }
+        throw new Error("Expected HTTP redirect (3xx), got HTTP " + response.status);
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+    if (!verified) throw new Error("Production redirect verification failed for " + url + ": " + (lastError?.message || "unknown error"));
+    console.log("Verified production redirect: " + url + " -> " + expectRedirectTo);
+  }
+
+  // Canonical URL verification: the homepage must declare its own URL as
+  // canonical (no canonical drift, no self-referencing mismatch).
+  let canonicalVerified = false;
+  let canonicalLastError = null;
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    try {
+      const response = await fetch("https://www.crytoedge.xyz/?_deploy_check=" + Date.now() + "_" + attempt, {
+        headers: { "Cache-Control": "no-cache" }
+      });
+      const body = await response.text();
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const canonicalMatch = body.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
+      if (!canonicalMatch) throw new Error("No canonical link element found");
+      if (canonicalMatch[1] !== "https://www.crytoedge.xyz/") {
+        throw new Error("Canonical URL mismatch: expected https://www.crytoedge.xyz/, got " + canonicalMatch[1]);
+      }
+      canonicalVerified = true;
+      break;
+    } catch (error) {
+      canonicalLastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+  if (!canonicalVerified) {
+    throw new Error("Production canonical URL verification failed: " + (canonicalLastError?.message || "unknown error"));
+  }
+  console.log("Verified production canonical URL: https://www.crytoedge.xyz/");
 }
 
 async function deploy() {
