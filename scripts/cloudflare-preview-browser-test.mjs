@@ -147,6 +147,41 @@ try {
       }
       checkedPages += 1;
 
+      if (route === '/daily-challenge.html' && viewport.name === 'desktop') {
+        await page.waitForFunction(
+          () => {
+            const title = document.getElementById('task-title')?.textContent?.trim() || '';
+            return Boolean(title && !title.includes('Preparing your daily objective'));
+          },
+          null,
+          { timeout: 8000 }
+        );
+        const title = await page.locator('#task-title').textContent();
+        assert.ok(title?.trim(), 'Daily Challenge must render a real task title or a clear fallback');
+        assert.equal(await page.locator('#continuity-note').count(), 1, 'Daily Challenge must expose its continuity note');
+        const note = 'Preview-only continuity regression: one genuine next step.';
+        await page.locator('#continuity-note').fill(note);
+        await page.locator('#save-note').click();
+        assert.equal(await page.locator('#note-status').textContent(), 'Saved on this device.');
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(
+          () => {
+            const title = document.getElementById('task-title')?.textContent?.trim() || '';
+            return Boolean(title && !title.includes('Preparing your daily objective'));
+          },
+          null,
+          { timeout: 8000 }
+        );
+        assert.equal(await page.locator('#continuity-note').inputValue(), note,
+          'Daily Challenge continuity note must survive a reload on this device');
+        await page.locator('#clear-note').click();
+        assert.equal(await page.locator('#continuity-note').inputValue(), '',
+          'Daily Challenge clear action must empty the note');
+        assert.equal(await page.locator('#note-status').textContent(), 'Device note cleared.');
+        assert.ok(!await page.evaluate(() => localStorage.getItem('doma-catcher-continuity-note-v1')),
+          'Daily Challenge clear action must remove the localStorage value');
+      }
+
       if (route === '/') {
         await page.locator('.ce-home').waitFor({ state: 'visible' });
         await page.locator('#startScreen').waitFor({ state: 'visible' });
@@ -202,7 +237,7 @@ try {
 
   console.log(
     'PASS Preview browser E2E: ' + checkedPages + ' page/view combinations across ' +
-    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow, accessibility-name/alt/document metadata violations or uncaught JS errors; homepage header/canvas, game start/pause/resume, mocked read-only leaderboard and Escape focus return verified. ' + preview.href
+    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow, accessibility-name/alt/document metadata violations or uncaught JS errors; homepage header/canvas, game start/pause/resume, mocked read-only leaderboard and Escape focus return, plus Daily Challenge local continuity save/reload/clear verified. ' + preview.href
   );
 } finally {
   await browser.close();
