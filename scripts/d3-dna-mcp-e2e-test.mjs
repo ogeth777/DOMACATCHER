@@ -2,20 +2,19 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 
-// Comprehensive end-to-end test for the D3 DNA integration across ALL MCP
-// endpoints, executed in the REAL workerd runtime (not Node module mocks).
+// End-to-end test for the D3 DNA edge Worker protecting the main MCP and the
+// separately-routed Market MCP, executed in the REAL workerd runtime.
 //
 // This test loads the esbuild-built D3 DNA edge Worker bundle into Miniflare
 // and drives it with dispatchFetch. The edge Worker proxies pass-traffic to
-// a single local HTTP origin server that dispatches by path to the correct
-// MCP handler simulation (api/mcp, api/market-mcp, api/intelligence-mcp).
+// distinct ORIGIN and ORIGIN_MARKET service bindings. Both use a local mock
+// origin server, but binding-hit counters prove that each route reaches the
+// intended Worker service. Intelligence MCP has its own wrapped Worker tests.
 //
 // Coverage (per task requirements):
 //   - /api/mcp (Production MCP): initialize, tools/list, tools/call, GET, POST
-//   - /api/market-mcp (Market MCP): initialize, tools/list, tools/call
-//   - /api/intelligence-mcp (Intelligence MCP, via wrapper): initialize,
-//     tools/list, tools/call
-//   - OPTIONS / CORS preflight on all three endpoints
+//   - /api/market-mcp (Market MCP): initialize, tools/list, tools/call, manifest and health
+//   - OPTIONS / CORS preflight on both edge-routed MCP endpoints
 //   - Streamable HTTP (JSON-RPC POST with Accept: application/json, text/event-stream)
 //   - SSE response path (Accept: text/event-stream, GET method)
 //   - MCP session handling (initialize → tools/list with session id)
@@ -72,7 +71,8 @@ const policyServer = createServer((req, res) => {
 
 let prodHits = 0;
 let marketHits = 0;
-let intelHits = 0;
+let mainOriginBindingHits = 0;
+let marketOriginBindingHits = 0;
 
 const originServer = createServer((req, res) => {
   const path = req.url || "";
@@ -87,7 +87,7 @@ const originServer = createServer((req, res) => {
   }
   if (path.startsWith("/api/mcp")) { prodHits++; }
   else if (path.startsWith("/api/market-mcp")) { marketHits++; }
-  else if (path.startsWith("/api/intelligence-mcp")) { intelHits++; }
+  else if (path.startsWith("/api/intelligence-mcp")) { res.end(JSON.stringify({ ok: true, routed: "main-origin-fallback" })); return; }
   else {
     res.end(JSON.stringify({ ok: true, origin: "reached", path }));
     return;
@@ -153,6 +153,18 @@ async function rpc(mf, path, method, params, id, extraHeaders = {}) {
   return { status: res.status, headers: res.headers, body: parsed, raw: text };
 }
 
+async function forwardToLocalOrigin(request) {
+  const incoming = new URL(request.url);
+  const target = "http://127.0.0.1:" + originPort + incoming.pathname + incoming.search;
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  const init = { method: request.method, headers };
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = await request.arrayBuffer();
+  }
+  return fetch(target, init);
+}
+
 async function makeMf(name, envOverrides) {
   const mf = new Miniflare({
     workers: [{
@@ -162,8 +174,17 @@ async function makeMf(name, envOverrides) {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          ORIGIN_URL: { type: "text", value: "http://127.0.0.1:" + originPort },
           ...envOverrides
+        },
+        serviceBindings: {
+          ORIGIN: async (request) => {
+            mainOriginBindingHits++;
+            return forwardToLocalOrigin(request);
+          },
+          ORIGIN_MARKET: async (request) => {
+            marketOriginBindingHits++;
+            return forwardToLocalOrigin(request);
+          }
         },
         manifest: {
           mainModule: "worker.js",
@@ -195,11 +216,15 @@ try {
   // === 1. PRODUCTION MCP: /api/mcp ===
   policyMode = "pass";
   prodHits = 0;
+  mainOriginBindingHits = 0;
+  marketOriginBindingHits = 0;
 
   let r = await rpc(mf, "/api/mcp", "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "e2e", version: "1.0.0" } }, 1);
   assert.equal(r.status, 200, "PROD initialize must pass DNA and reach origin");
   assert.equal(r.headers.get("x-d3-edge"), "pass", "PROD initialize x-d3-edge: pass");
   assert.ok(r.body.result, "PROD initialize must return MCP result");
+  assert.equal(mainOriginBindingHits, 1, "PROD MCP must use ORIGIN service binding");
+  assert.equal(marketOriginBindingHits, 0, "PROD MCP must not use ORIGIN_MARKET");
   results.push("PROD /api/mcp initialize → 200, x-d3-edge: pass, origin reached");
 
   r = await rpc(mf, "/api/mcp", "tools/list", {}, 2);
@@ -230,10 +255,14 @@ try {
   // === 2. MARKET MCP: /api/market-mcp ===
   policyMode = "pass";
   marketHits = 0;
+  const mainBindingsBeforeMarket = mainOriginBindingHits;
+  const marketBindingsBeforeMarket = marketOriginBindingHits;
 
   r = await rpc(mf, "/api/market-mcp", "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "e2e", version: "1.0.0" } }, 10);
   assert.equal(r.status, 200, "MARKET initialize must pass DNA");
   assert.equal(r.headers.get("x-d3-edge"), "pass", "MARKET initialize x-d3-edge: pass");
+  assert.equal(marketOriginBindingHits, marketBindingsBeforeMarket + 1, "Market MCP must use ORIGIN_MARKET service binding");
+  assert.equal(mainOriginBindingHits, mainBindingsBeforeMarket, "Market MCP must not use the main ORIGIN binding");
   results.push("MARKET /api/market-mcp initialize → 200, x-d3-edge: pass");
 
   r = await rpc(mf, "/api/market-mcp", "tools/list", {}, 11);
@@ -246,31 +275,18 @@ try {
   assert.equal(lastPolicyPayload.mcp.tool, "domains.search.v1", "DNA must see MARKET tool name");
   results.push("MARKET /api/market-mcp tools/call → 200, DNA sees tool");
 
+  // The manifest and health routes share the same specific Market MCP route.
+  for (const path of ["/api/market-mcp-tools", "/api/market-mcp-health"]) {
+    const before = marketOriginBindingHits;
+    const response = await mf.dispatchFetch("http://dna.local" + path, { method: "GET" });
+    assert.equal(response.status, 200, path + " must pass through the D3 edge");
+    assert.equal(marketOriginBindingHits, before + 1, path + " must dispatch to ORIGIN_MARKET");
+  }
+  results.push("Market MCP manifest + health paths → ORIGIN_MARKET service binding");
+
   const marketOptRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "OPTIONS" });
   assert.ok(marketOptRes.status === 200 || marketOptRes.status === 204, "MARKET OPTIONS must pass DNA (200 or 204)");
   results.push("MARKET /api/market-mcp OPTIONS/CORS → 200");
-
-  // === 3. INTELLIGENCE MCP: /api/intelligence-mcp ===
-  policyMode = "pass";
-  intelHits = 0;
-
-  r = await rpc(mf, "/api/intelligence-mcp", "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "e2e", version: "1.0.0" } }, 20);
-  assert.equal(r.status, 200, "INTELLIGENCE initialize must pass DNA");
-  assert.equal(r.headers.get("x-d3-edge"), "pass", "INTELLIGENCE initialize x-d3-edge: pass");
-  results.push("INTELLIGENCE /api/intelligence-mcp initialize → 200, x-d3-edge: pass");
-
-  r = await rpc(mf, "/api/intelligence-mcp", "tools/list", {}, 21);
-  assert.equal(r.status, 200, "INTELLIGENCE tools/list must pass DNA");
-  results.push("INTELLIGENCE /api/intelligence-mcp tools/list → 200");
-
-  r = await rpc(mf, "/api/intelligence-mcp", "tools/call", { name: "intel_get_domain_current", arguments: { domain: "example.com" } }, 22);
-  assert.equal(r.status, 200, "INTELLIGENCE tools/call must pass DNA");
-  assert.equal(lastPolicyPayload.mcp.tool, "intel_get_domain_current", "DNA must see INTELLIGENCE tool name");
-  results.push("INTELLIGENCE /api/intelligence-mcp tools/call → 200, DNA sees tool");
-
-  const intelOptRes = await mf.dispatchFetch("http://dna.local/api/intelligence-mcp", { method: "OPTIONS" });
-  assert.ok(intelOptRes.status === 200 || intelOptRes.status === 204, "INTELLIGENCE OPTIONS must pass DNA (200 or 204)");
-  results.push("INTELLIGENCE /api/intelligence-mcp OPTIONS/CORS → 200");
 
   // === 4. MCP SESSION HANDLING ===
   policyMode = "pass";
@@ -294,12 +310,6 @@ try {
   assert.equal(r.status, 403, "MARKET BLOCK must return 403");
   assert.equal(marketHits, beforeBlockMarket, "MARKET BLOCK must NOT reach origin");
   results.push("D3 block (market-mcp) → 403, origin NOT reached");
-
-  const beforeBlockIntel = intelHits;
-  r = await rpc(mf, "/api/intelligence-mcp", "tools/list", {}, 42);
-  assert.equal(r.status, 403, "INTELLIGENCE BLOCK must return 403");
-  assert.equal(intelHits, beforeBlockIntel, "INTELLIGENCE BLOCK must NOT reach origin");
-  results.push("D3 block (intelligence-mcp) → 403, origin NOT reached");
 
   // === 6. D3 PAYMENT (402) — origin NOT reached ===
   policyMode = "payment";
