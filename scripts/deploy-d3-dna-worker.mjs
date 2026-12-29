@@ -557,6 +557,8 @@ async function main() {
     bindingsPreservedNames: deployResult?.bindingsPreservedNames || [],
     keepBindings: deployResult?.keepBindings || [],
     secretBindingsPreservedNames: deployResult?.secretBindingsPreservedNames || [],
+    secretsPreserved: deployResult?.secretsPreserved ?? (deployResult?.secretBindingsPreservedNames || []).length,
+    secretsPreservedNames: deployResult?.secretsPreservedNames || deployResult?.secretBindingsPreservedNames || [],
     dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? preDeployState.dnaApiKeyPresent,
     dnaActive: deployResult?.dnaActive ?? preDeployState.dnaApiKeyPresent,
     preDeploy: preDeployState,

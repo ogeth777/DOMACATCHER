@@ -612,6 +612,9 @@ async function main() {
     bindingsPreservedNames: [...existingBindingNames].sort(),
     keepBindings: plan.keepBindings,
     secretBindingsPreservedNames: plan.secretNames,
+    // Aliases matching the PR #21 secret-preservation output contract.
+    secretsPreserved: plan.secretNames.length,
+    secretsPreservedNames: plan.secretNames,
     dnaApiKeyPresent: deployResult?.dnaApiKeyPresent ?? dnaApiKeyPresentBefore,
     dnaActive: deployResult?.dnaApiKeyPresent ?? dnaApiKeyPresentBefore,
     excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
