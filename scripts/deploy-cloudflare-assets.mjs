@@ -172,6 +172,7 @@ async function verifyPublicPages() {
     // Documentation + discovery
     ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
     ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/docs/connect-ai-agents.md", "Connect CrytoEdge to ChatGPT, Claude and MCP clients"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/agent-connect.json", "crytoedge-doma-catcher"],
     ["https://www.crytoedge.xyz/agent-workflows.json", "recipes"],
