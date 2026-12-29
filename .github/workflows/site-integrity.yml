@@ -31,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Install dependencies
         # dependency versions are exact-pinned in package.json; the lockfile is
         # intentionally not tracked (remote commit rules reject package-lock.json).
@@ -246,7 +246,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Check Cloudflare deployment credentials
         id: credentials
         shell: bash
