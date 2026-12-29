@@ -29,7 +29,10 @@ function marketOrigin() {
 async function getJson(path) {
   const response = await fetch(marketOrigin() + path, {
     headers: { accept: 'application/json', 'cache-control': 'no-cache' },
-    redirect: 'follow'
+    redirect: 'follow',
+    // A hanging upstream must fail into the structured error contract, never
+    // hang the tool call (mirrors the Intelligence 9s fetch budget).
+    signal: AbortSignal.timeout(10000)
   });
   if (!response.ok) {
     const error = new Error('Market route ' + path + ' returned HTTP ' + response.status);

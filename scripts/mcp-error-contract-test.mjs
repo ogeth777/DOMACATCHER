@@ -45,12 +45,22 @@ const analyticsStub = http.createServer((req, res) => {
   });
 });
 
+// A guaranteed-closed port (bind then release) for dead-origin sections —
+// never assume a specific port like 9 is closed on every runner.
+async function closedPort() {
+  const srv = http.createServer();
+  const port = await listen(srv);
+  await new Promise((resolve) => srv.close(resolve));
+  return port;
+}
+
 const upstreamPort = await listen(upstreamStub);
+const DEAD_PORT = await closedPort();
 const analyticsPort = await listen(analyticsStub);
 const ANALYTICS_URL = `http://127.0.0.1:${analyticsPort}/ingest`;
 
 process.env.MARKET_ORIGIN = `http://127.0.0.1:${upstreamPort}`;
-process.env.INTELLIGENCE_ORIGIN = 'http://127.0.0.1:9';
+process.env.INTELLIGENCE_ORIGIN = `http://127.0.0.1:${DEAD_PORT}`;
 process.env.DOMA_ANALYTICS_URL = ANALYTICS_URL;
 process.env.DOMA_ANALYTICS_SECRET = TEST_SECRET;
 
@@ -70,6 +80,21 @@ const intelHandler = (await import(ROOT + 'api/intelligence-mcp.js')).default;
 const market = await startHandler(marketHandler);
 const game = await startHandler(gameHandler);
 const intel = await startHandler(intelHandler);
+
+// Failure diagnostics: GitHub Actions surfaces ::error:: lines as check
+// annotations (readable via the API even when raw logs are unavailable).
+let currentSection = 'startup';
+const recent = [];
+function section(name) { currentSection = name; }
+process.on('uncaughtException', (err) => {
+  const detail = `${String(err && err.message || err).replace(/[\r\n]+/g, ' | ').slice(0, 400)} :: recent: ${recent.join(' || ').slice(0, 900)}`;
+  console.log(`::error title=MCP error-contract failure [${currentSection}]::${detail}`);
+  process.exit(1);
+});
+process.on('unhandledRejection', (err) => {
+  console.log(`::error title=MCP error-contract unhandledRejection [${currentSection}]::${String(err && err.message || err).replace(/[\r\n]+/g, ' | ').slice(0, 500)}`);
+  process.exit(1);
+});
 
 function rpc(method, params = {}, id = 1) {
   return { jsonrpc: '2.0', id, method, params };
@@ -94,6 +119,8 @@ async function call(port, method, body, headers = {}) {
     body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body))
   });
   const text = await res.text();
+  recent.push(`${method} -> ${res.status} ${text.slice(0, 160).replace(/[\r\n]+/g, ' ')}`);
+  if (recent.length > 6) recent.shift();
   return { status: res.status, allow: res.headers.get('allow'), body: parseBody(text), text };
 }
 async function toolCall(port, name, args = {}, headers = {}, id = 3) {
@@ -106,7 +133,9 @@ function toolJson(resp) {
   return JSON.parse(toolText(resp));
 }
 
+// --- 1.
 // --- 1. JSON-RPC 405 contract on all three Node handlers -------------------
+section('section 1');
 for (const [name, svc] of [['market', market], ['game', game], ['intelligence', intel]]) {
   const del = await call(svc.port, 'DELETE');
   assert.equal(del.status, 405, `${name}: DELETE must be 405`);
@@ -119,7 +148,9 @@ for (const [name, svc] of [['market', market], ['game', game], ['intelligence', 
   console.log(`PASS ${name}: DELETE/PUT -> 405 JSON-RPC error with Allow header`);
 }
 
+// --- 2.
 // --- 2. Market: successful call emits analytics (unattributed) -------------
+section('section 2');
 events.length = 0;
 let r = await toolCall(market.port, 'domains.search.v1', { name: 'example' });
 assert.equal(r.status, 200);
@@ -134,7 +165,9 @@ assert.equal(events[0].parsed.properties.session_attributed, false);
 assert.equal(events[0].secretHeader, TEST_SECRET);
 console.log('PASS market: successful call emits mcp_unattributed analytics event with secret header');
 
+// --- 3.
 // --- 3. Market: session-attributed call ------------------------------------
+section('section 3');
 events.length = 0;
 r = await toolCall(market.port, 'tokens.fractional.v1', {}, { 'mcp-session-id': 'test-session-abc' });
 assert.equal(events.length, 1);
@@ -143,15 +176,19 @@ assert.match(events[0].parsed.distinct_id, /^[a-f0-9]{64}$/, 'distinct_id is an 
 assert.equal(events[0].parsed.properties.session_id, events[0].parsed.distinct_id);
 console.log('PASS market: session-attributed call emits HMAC distinct_id + client_class');
 
+// --- 4.
 // --- 4. Market: test-client traffic emits nothing --------------------------
+section('section 4');
 events.length = 0;
 r = await toolCall(market.port, 'domains.search.v1', {}, { 'x-doma-test-client': '1' });
 assert.equal(r.status, 200);
 assert.equal(events.length, 0, 'test-client traffic must never be counted');
 console.log('PASS market: x-doma-test-client traffic emits no analytics event');
 
+// --- 5.
 // --- 5. Market: upstream failure -> structured sanitized error, no event ---
-process.env.MARKET_ORIGIN = 'http://127.0.0.1:9';
+section('section 5');
+process.env.MARKET_ORIGIN = `http://127.0.0.1:${DEAD_PORT}`;
 events.length = 0;
 r = await toolCall(market.port, 'intelligence.snapshot.v1', {});
 assert.equal(r.status, 200);
@@ -169,7 +206,9 @@ assert.ok(!toolText(r).includes('fetch failed'));
 process.env.MARKET_ORIGIN = `http://127.0.0.1:${upstreamPort}`;
 console.log('PASS market: upstream failure -> structured upstream_unavailable, no raw leak, no event');
 
+// --- 6.
 // --- 6. Game handler: client_class emission --------------------------------
+section('section 6');
 events.length = 0;
 r = await toolCall(game.port, 'get_game_overview', {}, { 'mcp-session-id': 'game-session-1' });
 assert.equal(r.status, 200);
@@ -182,7 +221,9 @@ r = await toolCall(game.port, 'get_game_overview', {});
 assert.equal(events.find((e) => e.parsed?.tool_name === 'get_game_overview')?.parsed?.properties?.client_class, 'mcp_unattributed');
 console.log('PASS game: client_class emitted for attributed and unattributed calls');
 
+// --- 7.
 // --- 7. Intelligence: sanitized upstream error + payload client_class ------
+section('section 7');
 r = await toolCall(intel.port, 'intel_get_domain_current', { domain: 'example.com' });
 assert.equal(r.body?.result?.isError, true);
 const intelErr = toolJson(r);
@@ -196,7 +237,9 @@ assert.equal(payload2.properties.client_class, 'mcp_unattributed');
 assert.equal(payload2.distinct_id, null);
 console.log('PASS intelligence: sanitized upstream_unavailable + client_class payload contract');
 
+// --- 8.
 // --- 8. Intelligence Worker fetch: JSON-RPC 405 ----------------------------
+section('section 8');
 const intelWorker = (await import(ROOT + 'workers/intelligence-mcp/worker.js')).default;
 {
   const res = await intelWorker.fetch(new Request('https://www.crytoedge.xyz/api/intelligence-mcp', { method: 'DELETE' }), {});
@@ -207,7 +250,9 @@ const intelWorker = (await import(ROOT + 'workers/intelligence-mcp/worker.js')).
   console.log('PASS intelligence worker: DELETE -> 405 JSON-RPC');
 }
 
+// --- 9.
 // --- 9. Market Pulse worker: unknown routes 404, stable 502 ----------------
+section('section 9');
 const pulseWorker = (await import(ROOT + 'workers/market-pulse/worker.js')).default;
 const kv = { async get() { return null; }, async put() {}, async list() { return { keys: [], list_complete: true }; } };
 const hitsBefore = upstreamHits.length;
