@@ -25,9 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-package-lock
       - name: Build D3 DNA Worker bundles
         run: npm run build:d3-dna-workers
       - name: Upload verified bundles
