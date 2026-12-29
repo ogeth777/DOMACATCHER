@@ -27,6 +27,8 @@ const bundleCode = readFileSync(BUNDLE_PATH, "utf8");
 let policyMode = "pass";
 let policyCallCount = 0;
 let lastPolicyPayload = null;
+let mainOriginBindingHits = 0;
+let marketOriginBindingHits = 0;
 
 const policyServer = createServer((req, res) => {
   let body = "";
@@ -65,6 +67,17 @@ async function closeServer(server) {
   });
 }
 
+async function forwardToLocalOrigin(request, originPort) {
+  const incoming = new URL(request.url);
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  const init = { method: request.method, headers };
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = await request.arrayBuffer();
+  }
+  return fetch("http://127.0.0.1:" + originPort + incoming.pathname + incoming.search, init);
+}
+
 try {
   const { Miniflare } = await import("miniflare");
   const policyPort = await startServer(policyServer);
@@ -78,8 +91,17 @@ try {
         compatibilityFlags: ["nodejs_compat"],
         env: {
           DNA_API_KEY: { type: "text", value: "test-key" },
-          DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" },
-          ORIGIN_URL: { type: "text", value: "http://127.0.0.1:" + originPort }
+          DNA_ENDPOINT: { type: "text", value: "http://127.0.0.1:" + policyPort + "/v1/decision" }
+        },
+        serviceBindings: {
+          ORIGIN: async (request) => {
+            mainOriginBindingHits++;
+            return forwardToLocalOrigin(request, originPort);
+          },
+          ORIGIN_MARKET: async (request) => {
+            marketOriginBindingHits++;
+            return forwardToLocalOrigin(request, originPort);
+          }
         },
         manifest: {
           mainModule: "worker.js",
@@ -98,6 +120,8 @@ try {
   assert.equal(passRes.headers.get("x-d3-edge"), "pass", "pass decision must set x-d3-edge: pass");
   const passBody = await passRes.json();
   assert.equal(passBody.origin, "reached", "pass decision must reach the origin");
+  assert.equal(mainOriginBindingHits, 1, "non-Market traffic must use ORIGIN service binding");
+  assert.equal(marketOriginBindingHits, 0, "non-Market traffic must not use ORIGIN_MARKET");
   assert.equal(policyCallCount > 0, true, "policy endpoint must have been called");
 
   // 2. BLOCK — 403 before origin, x-d3-edge: block.
@@ -107,6 +131,12 @@ try {
   assert.equal(blockRes.headers.get("x-d3-edge"), "block", "block decision must set x-d3-edge: block");
   const blockBody = await blockRes.json();
   assert.equal(blockBody.blocked, true, "block decision must return blocked:true");
+  const marketHitsBeforeBlock = marketOriginBindingHits;
+  policyMode = "block";
+  const blockedMarketRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" });
+  assert.equal(blockedMarketRes.status, 403, "blocked Market MCP request must return 403");
+  assert.equal(blockedMarketRes.headers.get("x-d3-edge"), "block", "blocked Market MCP request must be marked block");
+  assert.equal(marketOriginBindingHits, marketHitsBeforeBlock, "blocked Market MCP must not invoke ORIGIN_MARKET");
 
   // 3. PAYMENT — 402, x-d3-edge: payment-required.
   policyMode = "payment";
@@ -128,6 +158,14 @@ try {
   assert.equal(lastPolicyPayload.mcp.tool, "get_domain_catalog", "DNA must see the MCP tool name");
   assert.equal(lastPolicyPayload.mcp.source, "body", "MCP facts must be extracted from the JSON-RPC body");
 
+
+  // 4b. Market MCP dispatch uses its dedicated ORIGIN_MARKET service binding.
+  const mainHitsBeforeMarket = mainOriginBindingHits;
+  const marketHitsBeforeMarket = marketOriginBindingHits;
+  const marketRes = await mf.dispatchFetch("http://dna.local/api/market-mcp", { method: "GET" });
+  assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
+  assert.equal(marketOriginBindingHits, marketHitsBeforeMarket + 1, "Market MCP must use ORIGIN_MARKET");
+  assert.equal(mainOriginBindingHits, mainHitsBeforeMarket, "Market MCP must not use ORIGIN");
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
   const optionsRes = await mf.dispatchFetch("http://dna.local/api/mcp", { method: "OPTIONS" });
