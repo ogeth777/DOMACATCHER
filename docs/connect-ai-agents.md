@@ -27,6 +27,8 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`
   }
 }
 ```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
 Official instructions: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
 
 ### Claude Code
@@ -44,6 +46,8 @@ claude mcp add --transport http crytoedge-intelligence https://www.crytoedge.xyz
   }
 }
 ```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
 Official instructions: https://docs.claude.com/en/docs/claude-code/mcp
 
 ### Cursor
@@ -57,6 +61,8 @@ File: `.cursor/mcp.json`
   }
 }
 ```
+> **Staged:** the `crytoedge-intelligence` entry is **not yet available in Production**. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (`INTEL_DB` binding + `ENABLE_INTELLIGENCE_LEDGER=true`). The `crytoedge-doma-catcher` and `crytoedge-doma-market` entries are available now. Do not treat the Intelligence entry as a live service.
+
 Official instructions: https://docs.cursor.com/context/mcp
 
 ### Cline

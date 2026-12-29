@@ -114,10 +114,35 @@ assert.ok(guide.includes('https://help.openai.com/en/articles/12584461-connectin
 assert.ok(guide.includes('https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp'), 'Claude instructions must link official Anthropic documentation');
 
 // 6. Live handshake against the real endpoints, using the explicit test-client marker.
-//    A blocked or payment-gated response is an honest, reportable outcome — never a
-//    fabricated success. This test never signs, pays or follows a handoff.
+//    Each endpoint is classified into one of five states: available, staged,
+//    unavailable, policy_blocked, unexpected_failure. A staged endpoint that is
+//    not deployed returns 404 — this is the correct staged outcome, NOT a
+//    successful connection and NOT a failure. A blocked or payment-gated
+//    response is policy_blocked. This test never signs, pays or follows a handoff.
+const EXPECTED_STATE = new Map([
+  ['https://www.crytoedge.xyz/api/mcp', 'available'],
+  ['https://www.crytoedge.xyz/api/market-mcp', 'available'],
+  ['https://www.crytoedge.xyz/api/intelligence-mcp', 'staged']
+]);
+
+function classify(url, status, ok, sample, unreachable) {
+  if (unreachable) return 'unavailable';
+  if (status === 402) return 'policy_blocked';
+  if (status === 401 || status === 403) return 'policy_blocked';
+  if (ok) return 'available';
+  if (status === 404) {
+    // 404 is the correct outcome for a staged endpoint that is not deployed.
+    return EXPECTED_STATE.get(url) === 'staged' ? 'staged' : 'unexpected_failure';
+  }
+  return 'unexpected_failure';
+}
+
 const liveResults = [];
 for (const url of REAL_ENDPOINTS) {
+  let status = null;
+  let ok = false;
+  let sample = '';
+  let unreachable = false;
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -134,17 +159,36 @@ for (const url of REAL_ENDPOINTS) {
         params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'crytoedge-connect-test', version: '1.0.0' } }
       })
     });
+    status = res.status;
+    ok = res.ok;
     const text = await res.text();
-    liveResults.push({ url, status: res.status, ok: res.ok, sample: text.slice(0, 120) });
+    sample = text.slice(0, 120);
   } catch (error) {
-    liveResults.push({ url, status: null, ok: false, sample: String(error?.message || error).slice(0, 120) });
+    unreachable = true;
+    sample = String(error?.message || error).slice(0, 120);
   }
+  const state = classify(url, status, ok, sample, unreachable);
+  const expected = EXPECTED_STATE.get(url);
+  if (unreachable) {
+    // Network egress is blocked in this environment. Report honestly as
+    // unavailable; the strict state check runs only when the endpoint is
+    // actually reachable (i.e. in CI with network access).
+    assert.equal(state, 'unavailable', `${url} reported ${state} while unreachable`);
+  } else if (expected === 'staged') {
+    // A staged endpoint must report staged (404, not deployed) or a policy
+    // block. It must never report available — that would mean the Ledger was
+    // unexpectedly enabled.
+    assert.ok(state === 'staged' || state === 'policy_blocked', `${url} is staged but reported ${state} (HTTP ${status}); a 404 is the expected staged outcome, not a success`);
+    assert.notEqual(state, 'available', `${url} is staged but returned a successful handshake; verify whether the Intelligence Ledger was unexpectedly enabled`);
+  } else {
+    // A deployed endpoint must actually be available. A 404 here is a real
+    // missing-route failure, not a staged state.
+    assert.equal(state, 'available', `${url} is expected to be available but reported ${state} (HTTP ${status})`);
+  }
+  if (status === 402) assert.match(sample + String(status), /402|payment/i, 'a 402 must be identifiable as a payment gate');
+  liveResults.push({ url, status, ok, state, sample });
 }
 assert.equal(liveResults.length, REAL_ENDPOINTS.size, 'every real endpoint must be probed exactly once');
-for (const result of liveResults) {
-  assert.ok(!result.status || result.status === 402 || result.status === 401 || result.status === 403 || result.ok, `${result.url} returned an unexpected status ${result.status}`);
-  if (result.status === 402) assert.match(result.sample + String(result.status), /402|payment/i, 'a 402 must be identifiable as a payment gate');
-}
 console.log('Agent connection configurations verified: 3 services, 6 client profiles, real HTTPS endpoints, no embedded credentials.');
 console.log('Live initialize handshake results (test-client marker):');
-for (const result of liveResults) console.log(`  ${result.url} -> HTTP ${result.status ?? 'unreachable'}${result.ok ? ' (accepted)' : ''}`);
+for (const result of liveResults) console.log(`  ${result.url} -> HTTP ${result.status ?? 'unreachable'} [${result.state}]`);
