@@ -5,6 +5,12 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: 'Explicitly allow production deployment (never auto-runs on push/PR merge)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -114,7 +120,11 @@ jobs:
           node --check scripts/intelligence-mcp-deploy-route-test.mjs
   deploy-production-assets:
     needs: site-integrity
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Production deployment is NEVER automatic. It runs ONLY when this workflow is
+    # dispatched manually with deploy_production=true, AND only against the main
+    # branch. Merging a PR or pushing to main runs the site-integrity checks but
+    # does NOT deploy production assets.
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
