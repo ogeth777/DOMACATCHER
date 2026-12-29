@@ -260,6 +260,20 @@ const SCENARIOS = [
     expectError: /stateless/i
   },
   {
+    name: "APPLY_DEPLOY=1 + DNA_ENABLED=false → refused before version upload",
+    setup: () => {
+      setRoutes([]);
+      setSettings({
+        ...DEFAULT_SETTINGS,
+        bindings: [...DEFAULT_SETTINGS.bindings, { name: "DNA_ENABLED", type: "plain_text", value: "false" }]
+      });
+    },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /DNA_ENABLED=false/
+  },
+  {
     name: "both APPLY_DEPLOY=1 + APPLY_ROUTE=1 → both deploy and route mutate",
     setup: () => { setRoutes([]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1", APPLY_ROUTE: "1" },

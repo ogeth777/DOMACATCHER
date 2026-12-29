@@ -400,6 +400,15 @@ async function applyDeploy(bundleSource, manifest) {
   // Safety guard: the Worker must remain stateless (no D1/KV bindings).
   assertStateless(settings.bindings);
 
+  // Refuse to upload a new version while the existing Worker configuration
+  // explicitly disables DNA. If a route is already attached, deploying this
+  // version would leave live traffic in front of a transparent no-op adapter.
+  const dnaEnabledSetting = findBinding(settings.bindings || [], D3_DNA_ENV.ENABLED);
+  if (dnaEnabledSetting?.value === "false") {
+    throw new Error("Refusing deployment: DNA_ENABLED=false on " + WORKER_NAME +
+      " disables the D3 adapter. Enable DNA before deploying a version that may receive production traffic.");
+  }
+
   // Preserve existing bindings so existing configuration is never silently
   // dropped, with required D3 DNA bindings OVERRIDING stale same-name values
   // (a wrong ORIGIN service or wrong exclusion value must never survive).
