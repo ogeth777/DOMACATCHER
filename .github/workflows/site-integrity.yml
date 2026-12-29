@@ -19,7 +19,7 @@ permissions:
 # branch as the shared concurrency key so only its newest full integrity run
 # remains active; do not reduce the test matrix or cancel other branches.
 concurrency:
-  group: site-integrity-${{ github.event.pull_request.head.ref || github.ref }}
+  group: site-integrity-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
