@@ -68,14 +68,14 @@
         <label for="domains">Enter up to five hostnames, one per line</label>
         <textarea id="domains" spellcheck="false" aria-describedby="domain-hint" placeholder="example.com&#10;example.org&#10;myproject.xyz"></textarea>
         <p class="hint" id="domain-hint">Use hostnames only — no https://, paths or ports. Example domains are for demonstration. No account or wallet is needed.</p>
-        <label class="check"><input id="securityAudit" type="checkbox"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
+        <label class="check"><input id="securityAudit" type="checkbox" aria-label="Run security audit for each domain"> Include DNS security findings (SPF, DMARC, CAA, DS, MTA-STS and TLS reporting)</label>
         <div class="toolbar">
           <button class="primary" id="checkNow" type="button">Check domains</button>
           <button class="secondary" id="loadSaved" type="button">Load saved domains</button>
           <button class="secondary" id="exportSaved" type="button">Export baselines</button>
           <button class="secondary" id="importSaved" type="button">Import baselines</button>
           <button class="secondary" id="forget" type="button">Clear saved baselines</button>
-          <input id="importFile" type="file" accept="application/json,.json" hidden>
+          <input id="importFile" type="file" accept="application/json,.json" hidden aria-hidden="true">
         </div>
         <div id="status" role="status" aria-live="polite">Snapshots are stored locally in this browser, not on the CrytoEdge server. Use Export/Import to move a baseline between browsers or devices.</div>
       </section>

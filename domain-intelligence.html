@@ -47,13 +47,13 @@
       <form class="form" id="lookupForm"><input class="field" id="domainInput" name="domain" value="example.com" placeholder="example.com" aria-label="Domain to look up" autocomplete="url" required><button class="btn primary" id="lookupButton" type="submit">Run DNS + RDAP lookup</button></form>
       <div class="examples" role="group" aria-label="Example domains"><span class="examples-label">Try:</span><button class="example-chip" type="button" data-domain="google.com">google.com</button><button class="example-chip" type="button" data-domain="cloudflare.com">cloudflare.com</button><button class="example-chip" type="button" data-domain="github.com">github.com</button><button class="example-chip" type="button" data-domain="mozilla.org">mozilla.org</button></div>
       <div class="types" aria-label="DNS record types">
-        <label><input type="checkbox" name="recordType" value="A" checked> A</label>
-        <label><input type="checkbox" name="recordType" value="AAAA" checked> AAAA</label>
-        <label><input type="checkbox" name="recordType" value="MX" checked> MX</label>
-        <label><input type="checkbox" name="recordType" value="NS" checked> NS</label>
-        <label><input type="checkbox" name="recordType" value="TXT" checked> TXT</label>
-        <label><input type="checkbox" name="recordType" value="CAA"> CAA</label>
-        <label><input type="checkbox" name="recordType" value="SOA"> SOA</label>
+        <label><input type="checkbox" name="recordType" value="A" aria-label="Show A records" checked> A</label>
+        <label><input type="checkbox" name="recordType" value="AAAA" aria-label="Show AAAA records" checked> AAAA</label>
+        <label><input type="checkbox" name="recordType" value="MX" aria-label="Show MX records" checked> MX</label>
+        <label><input type="checkbox" name="recordType" value="NS" aria-label="Show NS records" checked> NS</label>
+        <label><input type="checkbox" name="recordType" value="TXT" aria-label="Show TXT records" checked> TXT</label>
+        <label><input type="checkbox" name="recordType" value="CAA" aria-label="Show CAA records"> CAA</label>
+        <label><input type="checkbox" name="recordType" value="SOA" aria-label="Show SOA records"> SOA</label>
       </div>
       <p class="small muted">Select 1–5 record types. A lookup is read-only and does not change DNS, registrar data or domain settings.</p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -62,12 +62,12 @@
     <section class="panel" style="margin-top:18px">
       <h2>Call it from an AI agent</h2>
       <p class="muted">Use the MCP tool for structured agent workflows, or call the same-origin JSON endpoint from a normal HTTP client.</p>
-      <div class="copyrow"><strong>MCP tool arguments</strong><button class="copy" data-copy="mcpExample">Copy</button></div>
+      <div class="copyrow"><strong>MCP tool arguments</strong><button type="button" class="copy" data-copy="mcpExample">Copy</button></div>
       <pre class="pre" id="mcpExample">{
   "domain": "example.com",
   "recordTypes": ["A", "AAAA", "MX", "NS", "TXT"]
 }</pre>
-      <div class="copyrow"><strong>HTTP endpoint</strong><button class="copy" data-copy="httpExample">Copy</button></div>
+      <div class="copyrow"><strong>HTTP end<button type="button" class="copy" data-copy="httpExample">"httpExample">Copy</button></div>
       <pre class="pre" id="httpExample">GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com&amp;type=A&amp;type=AAAA&amp;type=MX&amp;type=NS&amp;type=TXT</pre>
       <p class="small">MCP tools: <code>lookup_domain_dns</code>, <code>lookup_domain_rdap</code>, <code>get_domain_snapshot</code>, <code>audit_domain_dns_security</code>, <code>monitor_domain_changes</code>. Contract: <a href="/domain-api.json">domain-api.json</a>.</p>
       <div class="actions"><a class="btn" href="/domain-watchlist.html">Open Domain Watchlist</a><a class="btn" href="/domain-security.html">Run DNS Security Audit</a><a class="btn" href="/domain-api.json">Read API contract</a><a class="btn" href="/api/domain-intel?domain=example.com&type=A&type=AAAA&type=MX&type=NS&type=TXT">Open example JSON</a><a class="btn" href="/agents.html#mcp">Connect MCP</a></div>
