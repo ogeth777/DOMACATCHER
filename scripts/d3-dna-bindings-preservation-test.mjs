@@ -159,6 +159,7 @@ const INTEL_EXCLUDES = [
 ];
 const DNA_REQUIRED = [
   { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
+  { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
   ...INTEL_EXCLUDES
 ];
 
