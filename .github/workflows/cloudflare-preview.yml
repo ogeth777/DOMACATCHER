@@ -69,11 +69,21 @@ jobs:
           WRANGLER_PREVIEW_MESSAGE: "Preview for ${{ github.head_ref }} @ ${{ github.sha }}"
         # --ignore-base-config: the preview deployment uses ONLY the wrangler.jsonc
         # previews block (vars: ENVIRONMENT=preview, no bindings). Without this flag,
-        # wrangler preview inherits the dashboard "Preview base config", which may
-        # carry production-level bindings (D1, service bindings, etc.) — breaking
-        # Preview/Production isolation. With this flag, the preview is guaranteed
-        # to have zero bindings and cannot touch production data or routes.
+        # wrangler preview may inherit the dashboard "Preview base config".
+        # The post-deployment runtime test verifies the effective preview config
+        # and checks that Production API paths are not exposed on the preview URL.
         run: npx wrangler preview --ignore-base-config --name "$WRANGLER_PREVIEW_NAME" --message "$WRANGLER_PREVIEW_MESSAGE"
+
+      - name: Verify deployed Preview runtime isolation
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_PREVIEW_WORKER: domacatcher-preview
+          CF_PREVIEW_BRANCH: ${{ github.head_ref }}
+          CF_PREVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
+          CF_PREVIEW_COMMIT_SHA: ${{ github.sha }}
+        run: node scripts/cloudflare-preview-runtime-test.mjs
 
       - name: Report Preview status
         if: always()

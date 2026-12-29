@@ -38,7 +38,7 @@ assert.ok(
   /wrangler preview.*--ignore-base-config/.test(workflow),
   'Cloudflare Preview workflow must use "wrangler preview --ignore-base-config" to prevent inheriting dashboard Preview base config (which may carry production bindings)'
 );
-console.log('PASS preview workflow: --ignore-base-config present (preview uses only wrangler.jsonc config, not dashboard base config)');
+console.log('PASS preview workflow: --ignore-base-config is required to avoid inheriting the dashboard Preview base config');
 
 // The workflow must NOT use wrangler deploy (production command)
 assert.ok(
@@ -139,4 +139,4 @@ assert.ok(gatesTest.includes('APPLY_DEPLOY'), 'deploy-safety-gates-test must ver
 assert.ok(gatesTest.includes('APPLY_MIGRATIONS'), 'deploy-safety-gates-test must verify APPLY_MIGRATIONS gating');
 console.log('PASS deploy safety gates: APPLY_DEPLOY / APPLY_MIGRATIONS opt-in gating present');
 
-console.log('\nPreview isolation regression test passed: Preview is deterministically isolated from Production.');
+console.log('\nStatic Preview isolation checks passed. Deployed runtime isolation is verified separately by cloudflare-preview-runtime-test.mjs after each successful Preview deployment.');
