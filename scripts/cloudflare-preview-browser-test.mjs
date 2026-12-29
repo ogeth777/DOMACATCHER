@@ -119,7 +119,8 @@ try {
   assert.deepEqual(pageErrors, [], 'No uncaught JavaScript page errors are allowed');
 
   console.log(
-    `PASS Preview browser E2E: ${checkedPages} page/view combinations across ' + routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ${preview.href}`
+    'PASS Preview browser E2E: ' + checkedPages + ' page/view combinations across ' +
+    routes.length + ' HTML routes at desktop 1440px, tablet 1024px, mobile 390px and small mobile 360px; no horizontal overflow or uncaught JS errors; homepage header/canvas and game start/pause/resume verified. ' + preview.href
   );
 } finally {
   await browser.close();
