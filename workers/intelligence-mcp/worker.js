@@ -82,8 +82,17 @@ export default {
     }
 
     try {
-      const handler = makeHandler(env);
-      return await handler.fetch(request);
+    const handler = makeHandler(env);
+    const response = await handler.fetch(request);
+    // The MCP SDK returns its own Response for successful requests, which does
+    // NOT carry our CORS headers (and sets its own cache-control). Override with
+    // our CORS + no-store policy so browser-based cross-origin MCP clients are
+    // not blocked and MCP responses are never cached.
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(CORS_HEADERS)) {
+      headers.set(key, value);
+    }
+    return new Response(response.body, { status: response.status, headers });
     } catch (error) {
       console.error("CrytoEdge Intelligence MCP request failed:", error);
       return new Response(
