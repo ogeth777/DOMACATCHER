@@ -19,6 +19,10 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+      - name: Install dependencies
+        # dependency versions are exact-pinned in package.json; the lockfile is
+        # intentionally not tracked (remote commit rules reject package-lock.json).
+        run: npm install --no-audit --no-fund
       - name: Validate DOMA CATCHER-only site and game catalog
         run: node scripts/site-integrity-test.mjs
       - name: Verify the DOMA CATCHER Agent Skill installs with the official Skills CLI
@@ -68,6 +72,8 @@ jobs:
           node scripts/agent-connect-test.mjs
       - name: Validate the published Skills ecosystem
         run: node scripts/skills-contract-test.mjs
+      - name: Validate public discovery files
+        run: node scripts/discovery-files-test.mjs
       - name: Validate Market Pulse KV history/report indexes
         run: node scripts/market-pulse-history-index-test.mjs
       - name: Validate Cloudflare production asset manifest
@@ -84,6 +90,7 @@ jobs:
           node --check workers/market-pulse/agent-analytics.js
           node --check workers/market-pulse/intelligence-tools.js
           node --check api/intelligence-mcp.js
+          node --check api/market-mcp.js
           node --check scripts/agent-analytics-integration-test.mjs
           node --check scripts/intelligence-analytics-test.mjs
           node --check agent-analytics.js
