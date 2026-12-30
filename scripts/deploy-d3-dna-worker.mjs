@@ -5,6 +5,9 @@ import {
   D3_DNA_WORKER_NAME,
   D3_DNA_ORIGIN_WORKER_NAME,
   D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+  D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
+  D3_DNA_NAV_ORIGIN_WORKER_NAME,
+  D3_DNA_PULSE_ORIGIN_WORKER_NAME,
   D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_HOST,
   D3_DNA_ZONE_NAME,
@@ -288,7 +291,10 @@ async function applyRoute() {
 
   const requiredServices = [
     { name: "ORIGIN", service: D3_DNA_ORIGIN_WORKER_NAME },
-    { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+    { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_DISCOVERY", service: D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_NAV", service: D3_DNA_NAV_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_PULSE", service: D3_DNA_PULSE_ORIGIN_WORKER_NAME }
   ];
   for (const required of requiredServices) {
     const binding = findBinding(liveBindings, required.name);
@@ -300,10 +306,33 @@ async function applyRoute() {
   }
 
   const routes = await zoneRoutes();
+  // Cloudflare selects the most-specific matching route. Any more-specific
+  // www route pointing at a different Worker bypasses DNA even when the broad
+  // www/* route is attached. Re-home every such route behind the D3 edge,
+  // preserving its original behavior through a dedicated service binding.
+  const intelligenceWorkerName = "domacatcher-intelligence-mcp";
+  const supportedOrigins = new Set([
+    D3_DNA_ORIGIN_WORKER_NAME,
+    D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+    D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
+    D3_DNA_NAV_ORIGIN_WORKER_NAME,
+    D3_DNA_PULSE_ORIGIN_WORKER_NAME
+  ]);
+  const bypassRoutes = (routes || []).filter((route) =>
+    typeof route.pattern === "string" &&
+    route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.script !== WORKER_NAME &&
+    route.script !== intelligenceWorkerName
+  );
+  const unsupported = bypassRoutes.filter((route) => !supportedOrigins.has(route.script));
+  if (unsupported.length) {
+    throw new Error("Refusing route mutation: unsupported www origin Workers would bypass D3: " +
+      unsupported.map((route) => route.pattern + " → " + route.script).join(", ") +
+      ". Add an explicit service binding and dispatch mapping before routing them through DNA.");
+  }
   const routeSpecs = [
-    // The Market MCP-specific route must be created/updated independently:
-    // it outranks the pre-existing www.crytoedge.xyz/api/market* route.
     { key: "marketRoute", pattern: D3_DNA_MARKET_ROUTE_PATTERN },
+    ...bypassRoutes.map((route, index) => ({ key: "bypassRoute" + index, pattern: route.pattern })),
     { key: "edgeRoute", pattern: D3_DNA_ROUTE_PATTERN }
   ];
   const before = routeSpecs.map((spec) => ({
@@ -351,6 +380,16 @@ async function applyRoute() {
   const afterRoutes = await zoneRoutes();
   const edgeRoute = routeState(afterRoutes, D3_DNA_ROUTE_PATTERN);
   const marketRoute = routeState(afterRoutes, D3_DNA_MARKET_ROUTE_PATTERN);
+  const remainingBypasses = afterRoutes.filter((route) =>
+    typeof route.pattern === "string" &&
+    route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.script !== WORKER_NAME &&
+    route.script !== intelligenceWorkerName
+  );
+  if (remainingBypasses.length) {
+    throw new Error("Post-route verification failed: www routes still bypass D3: " +
+      remainingBypasses.map((route) => route.pattern + " → " + route.script).join(", "));
+  }
   if (!edgeRoute.verified || !marketRoute.verified) {
     throw new Error("Post-route verification failed: both the site edge route and Market MCP route must point to " +
       WORKER_NAME + ". Edge=" + edgeRoute.action + ", Market MCP=" + marketRoute.action + ".");
@@ -368,8 +407,9 @@ async function applyRoute() {
     marketRoute,
     routeActions,
     routesAfter: afterRoutes
-      .filter((route) => [D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN].includes(route.pattern))
-      .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script }))
+      .filter((route) => typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_HOST + "/"))
+      .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script })),
+    bypassRoutesFixed: routeActions.filter((route) => route.key?.startsWith("bypassRoute")).length
   };
 }
 
@@ -424,6 +464,9 @@ async function applyDeploy(bundleSource, manifest) {
   const requiredBindings = [
     { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
     { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_DISCOVERY", type: "service", service: D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_NAV", type: "service", service: D3_DNA_NAV_ORIGIN_WORKER_NAME },
+    { name: "ORIGIN_PULSE", type: "service", service: D3_DNA_PULSE_ORIGIN_WORKER_NAME },
     { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
     { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
   ];
@@ -518,6 +561,16 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Post-deployment verification failed: ORIGIN_MARKET service binding must point to " +
       D3_DNA_MARKET_ORIGIN_WORKER_NAME + ".");
   }
+  for (const [name, service] of [
+    ["ORIGIN_DISCOVERY", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME],
+    ["ORIGIN_NAV", D3_DNA_NAV_ORIGIN_WORKER_NAME],
+    ["ORIGIN_PULSE", D3_DNA_PULSE_ORIGIN_WORKER_NAME]
+  ]) {
+    const binding = findBinding(deployedBindings, name);
+    if (!binding || binding.type !== "service" || binding.service !== service) {
+      throw new Error("Post-deployment verification failed: " + name + " service binding must point to " + service + ".");
+    }
+  }
 
   // Post-deployment verification: pre-existing bindings must have been
   // preserved (not silently dropped) — INCLUDING secret bindings such as
@@ -560,7 +613,10 @@ async function applyDeploy(bundleSource, manifest) {
     compatibilityFlags,
     bindings: [
       { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
-      { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+      { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+      { name: "ORIGIN_DISCOVERY", type: "service", service: D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME },
+      { name: "ORIGIN_NAV", type: "service", service: D3_DNA_NAV_ORIGIN_WORKER_NAME },
+      { name: "ORIGIN_PULSE", type: "service", service: D3_DNA_PULSE_ORIGIN_WORKER_NAME }
     ],
     bindingsPreserved: existingBindingNames.size,
     bindingsPreservedNames: [...existingBindingNames].sort(),
@@ -665,6 +721,9 @@ async function main() {
     worker: WORKER_NAME,
     originWorker: D3_DNA_ORIGIN_WORKER_NAME,
     marketOriginWorker: D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+    discoveryOriginWorker: D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
+    navOriginWorker: D3_DNA_NAV_ORIGIN_WORKER_NAME,
+    pulseOriginWorker: D3_DNA_PULSE_ORIGIN_WORKER_NAME,
     host: D3_DNA_HOST,
     marketRoutePattern: D3_DNA_MARKET_ROUTE_PATTERN,
     zone: D3_DNA_ZONE_NAME,
