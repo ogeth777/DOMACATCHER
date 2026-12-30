@@ -192,12 +192,17 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 
 
 ## CrytoEdge Intelligence — Ledger staging status
-- Overview: https://www.crytoedge.xyz/intelligence.html
+- Overview (redirects to live Domain Lab): https://www.crytoedge.xyz/intelligence.html
+- Live Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
 - Evidence methodology: https://www.crytoedge.xyz/methodology.html
 - Privacy: https://www.crytoedge.xyz/privacy.html
 - Terms: https://www.crytoedge.xyz/terms.html
 - Support: https://www.crytoedge.xyz/help.html
 - The Intelligence Ledger D1 schema has been provisioned in the EU, but its public Worker routes and scheduled collector are not enabled in Production pending D3 policy-scope review. The database currently contains schema only and no domain observations.
+
+## Service status for agents
+- Machine-readable service status: https://www.crytoedge.xyz/agent-status.json
+- Check this before consuming any endpoint. It marks each service as LIVE or STAGED. Route agent work only to LIVE services; tell the human when a needed capability is STAGED instead of retrying or inventing results.
 - Do not call reserved /api/domain-ledger/* routes, promise server-side history, or use store:true / track:true until a release announcement confirms that the Ledger is live.
 - Existing domain research remains available through /api/domain-intel and /api/domain-security. The existing browser Domain Watchlist remains caller-managed local storage.
 - The future design is shared/public storage, not a private watchlist. Explicit consent, rate limits, caps, first-seen coverage and 365-day history retention are planned but not live.

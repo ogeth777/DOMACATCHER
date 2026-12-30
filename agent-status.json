@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-30",
+  "service": "CrytoEdge service status for AI agents",
+  "description": "Machine-readable readiness map. Check this before consuming any CrytoEdge endpoint. LIVE means reachable on a Production endpoint. STAGED means documented but intentionally not reachable. agents should prefer LIVE tools and never assume a STAGED tool works.",
+  "howToUse": "Fetch this document, then route agent work only to LIVE services. If a needed capability is STAGED, tell the human that it is not available yet instead of retrying or inventing results.",
+  "statusLevels": {
+    "live": "Reachable on a Production endpoint right now.",
+    "staged": "Schemas and documentation exist; the endpoint is intentionally not reachable in Production.",
+    "down": "Temporarily unavailable or removed."
+  },
+  "services": [
+    {
+      "id": "doma-catcher-mcp",
+      "name": "DOMA CATCHER + Domain Intelligence MCP",
+      "type": "mcp",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "transport": "streamable-http",
+      "toolCount": 18,
+      "readOnly": true,
+      "accessPolicy": "D3 policy governed; may return HTTP 402 payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval.",
+      "page": "https://www.crytoedge.xyz/agents.html",
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json"
+    },
+    {
+      "id": "doma-market-mcp",
+      "name": "CrytoEdge Doma Market MCP",
+      "type": "mcp",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+      "transport": "streamable-http",
+      "toolCount": 9,
+      "readOnly": true,
+      "accessPolicy": "D3 policy governed; may return HTTP 402 payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval.",
+      "page": "https://www.crytoedge.xyz/market.html",
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+    },
+    {
+      "id": "domain-intel-rest",
+      "name": "Domain Intelligence Lab REST",
+      "type": "rest",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/domain-intel",
+      "readOnly": true,
+      "notes": "Live DNS and RDAP lookup. Use for direct REST research without MCP.",
+      "page": "https://www.crytoedge.xyz/domain-intelligence.html"
+    },
+    {
+      "id": "domain-security-rest",
+      "name": "Domain Security Audit REST",
+      "type": "rest",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/domain-security",
+      "readOnly": true,
+      "notes": "Live DNS security evidence.",
+      "page": "https://www.crytoedge.xyz/domain-security.html"
+    },
+    {
+      "id": "market-pulse-rest",
+      "name": "Market Pulse REST",
+      "type": "rest",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/pulse",
+      "readOnly": true,
+      "notes": "Live Doma market snapshot endpoints (pulse, daily/weekly/monthly reports).",
+      "page": "https://www.crytoedge.xyz/doma-intelligence.html"
+    },
+    {
+      "id": "agent-challenge",
+      "name": "Daily Agent Challenge",
+      "type": "rest",
+      "status": "live",
+      "endpoint": "https://www.crytoedge.xyz/api/agent-challenge",
+      "readOnly": true,
+      "notes": "Rotating daily UTC challenge; a fresh reason for agents to return.",
+      "page": "https://www.crytoedge.xyz/daily-challenge.html"
+    },
+    {
+      "id": "intelligence-mcp",
+      "name": "CrytoEdge Intelligence Ledger MCP",
+      "type": "mcp",
+      "status": "staged",
+      "endpoint": "https://www.crytoedge.xyz/api/intelligence-mcp",
+      "transport": "streamable-http",
+      "toolCount": 9,
+      "readOnly": true,
+      "stagedReason": "Endpoint returns HTTP 404 in Production. Requires a separate stateless Worker deployment plus INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true.",
+      "doNotUse": true,
+      "notes": "Do not connect. Ledger-backed history, stored snapshots and Evidence receipts are designed but not reachable. Do not retry or assume availability.",
+      "page": "https://www.crytoedge.xyz/intelligence-ledger.html",
+      "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/intelligence-server-card.json"
+    },
+    {
+      "id": "intelligence-ledger-rest",
+      "name": "Intelligence Ledger REST",
+      "type": "rest",
+      "status": "staged",
+      "endpoint": "https://www.crytoedge.xyz/api/domain-ledger/health",
+      "readOnly": true,
+      "stagedReason": "Planned /api/domain-ledger/* routes are disabled in Production. Database contains schema only, no domain observations.",
+      "doNotUse": true,
+      "notes": "Stored domain history, scheduled tracking and evidence receipts are not live. The caller-managed baseline via monitor_domain_changes on the live MCP is the available alternative today.",
+      "page": "https://www.crytoedge.xyz/intelligence-ledger.html"
+    }
+  ],
+  "summary": {
+    "liveServices": 6,
+    "stagedServices": 2,
+    "downServices": 0,
+    "totalMcpToolsLive": 27,
+    "recommendedFirstAction": "Connect to the DOMA CATCHER MCP (18 tools) and the Doma Market MCP (9 tools). Both are live, read-only and D3-gated. Use the Domain Intelligence Lab REST for direct lookups without MCP."
+  },
+  "discovery": {
+    "agentManifest": "https://www.crytoedge.xyz/agent.json",
+    "llmsTxt": "https://www.crytoedge.xyz/llms.txt",
+    "openapi": "https://www.crytoedge.xyz/openapi.json",
+    "agentHub": "https://www.crytoedge.xyz/agents.html"
+  }
+}

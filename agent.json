@@ -91,6 +91,7 @@
     "mcp_tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "agent_activity_manifest": "https://www.crytoedge.xyz/agent-activity.json",
     "agent_activity_dashboard": "https://www.crytoedge.xyz/agents.html#activity",
+    "agent_status": "https://www.crytoedge.xyz/agent-status.json",
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledge_identity_guide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
     "knowledge_mcp_guide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",

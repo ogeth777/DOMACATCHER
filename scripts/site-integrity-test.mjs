@@ -319,7 +319,7 @@ assert.ok(agentActivityPage.includes('id="activity"') && agentActivityPage.inclu
 assert.ok(agentActivityPage.includes('/mcp-tools.json'), 'Agent Hub must link the production MCP tool inventory');
 console.log('Production MCP inventory, Knowledge Vault guides and source-separated Agent Activity dashboard integrity verified');
 
-for (const marker of ['See what changed.','/api/domain-ledger/research','Not live yet','/api/domain-ledger/evidence']) assert.ok(intelligenceLanding.includes(marker), 'Intelligence landing page missing ' + marker);
+for (const marker of ['http-equiv="refresh"','/domain-intelligence.html','noindex','agent-status.json']) assert.ok(intelligenceLanding.includes(marker), 'Intelligence redirect page missing ' + marker);
 for (const marker of ['not enabled in Production','schema only','Market Pulse','local storage']) assert.ok(privacyPage.includes(marker), 'Privacy policy missing ' + marker);
 assert.ok(termsPage.includes('Terms and service limitations') && termsPage.includes('HTTP 402') && termsPage.includes('not been enabled in Production'), 'Terms page missing staging or safety terms');
 assert.ok(supportPage.includes('GitHub Issue') && supportPage.includes('Doma Market MCP health'), 'Support page missing operational help');

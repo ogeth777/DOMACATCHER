@@ -547,6 +547,24 @@
       "representativeQueries": [
         "How can an ERC-8004 agent make verified requests to CrytoEdge?"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:status:agent-status",
+      "displayName": "CrytoEdge Agent Service Status",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/agent-status.json",
+      "version": "1.0.0",
+      "description": "Machine-readable readiness map for AI agents. Marks each CrytoEdge service as LIVE or STAGED so agents route work only to reachable endpoints.",
+      "tags": [
+        "Status",
+        "AI-Agents",
+        "MCP",
+        "Discovery"
+      ],
+      "representativeQueries": [
+        "Which CrytoEdge services are live?",
+        "Is the Intelligence Ledger available?"
+      ]
     }
   ]
 }

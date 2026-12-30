@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "title": "CrytoEdge Intelligence Ledger",
   "description": "Nine read-only domain-intelligence tools: current DNS/RDAP snapshots, paginated history and change events, cross-source verification, evidence receipts and Doma market metrics. STAGED: the /api/intelligence-mcp endpoint itself returns HTTP 404 in Production until a separate stateless Worker is deployed, and stored history additionally requires the INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true. Until enabled, ledger-backed calls return an explicit unavailable response and are never presented as live history. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
-  "websiteUrl": "https://www.crytoedge.xyz/intelligence.html",
+  "websiteUrl": "https://www.crytoedge.xyz/intelligence-ledger.html",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
     "source": "github"
