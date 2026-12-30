@@ -197,7 +197,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md", "intelligence-mcp"],
     // API + MCP metadata
     ["https://www.crytoedge.xyz/domain-api.json", "CrytoEdge Domain Intelligence"],
-    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Domain Intelligence API"],
+    ["https://www.crytoedge.xyz/openapi.json", "CrytoEdge Public API"],
     ["https://www.crytoedge.xyz/mcp-tools.json", "DOMA CATCHER Production MCP Tool Inventory"],
     ["https://www.crytoedge.xyz/agent-activity.json", "CrytoEdge Agent Activity Measurement API"],
     ["https://www.crytoedge.xyz/knowledge-articles.json", "DOMA CATCHER Knowledge Vault"],
