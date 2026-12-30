@@ -10,7 +10,7 @@
       "name": "io.github.ogeth777/doma-catcher",
       "transport": "streamable-http",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
-      "description": "DOMA CATCHER + Domain Intelligence MCP: 19 read-only tools for game guidance, agent missions, DNS/RDAP research, DNS security auditing, Knowledge Vault search, caller-managed baseline monitoring, and D3 Verified onboarding."
+      "description": "DOMA CATCHER + Domain Intelligence MCP: 20 read-only tools for game guidance, agent missions, DNS/RDAP research, DNS security auditing, Knowledge Vault search, caller-managed baseline monitoring, and D3 Verified onboarding."
     },
     {
       "name": "io.github.ogeth777/crytoedge-doma-market",

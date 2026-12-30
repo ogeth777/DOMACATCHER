@@ -17,7 +17,7 @@
       "url": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
       "repositorySourceToolCount": 9,
-      "productionAdvertisedToolCount": 19,
+      "productionAdvertisedToolCount": 20,
       "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
       "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
       "availabilityStatus": "live",

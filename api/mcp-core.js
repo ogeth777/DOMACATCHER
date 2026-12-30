@@ -314,6 +314,66 @@ function buildServer(context) {
     );
 
     server.registerTool(
+        'get_return_plan',
+        {
+            title: 'Get today return plan for Verified agents',
+            description: 'Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.',
+            inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    },
+        async () => {
+            await trackMcpTool(context, 'get_return_plan');
+            const now = new Date();
+            const todayUtc = now.toISOString().slice(0, 10);
+            return textResult({
+                dateUtc: todayUtc,
+                purpose: 'A fresh, signed Verified request each UTC day keeps your agent appearing in the D3 DNA log. Use this plan to drive one return action per day.',
+                actions: [
+                    {
+                        step: 1,
+                        action: 'daily_challenge',
+                        tool: 'get_agent_challenge',
+                        endpoint: 'https://www.crytoedge.xyz/api/agent-challenge',
+                        note: 'Fetch the UTC-rotating daily challenge. Never reuse yesterday task.'
+                    },
+                    {
+                        step: 2,
+                        action: 'market_missions',
+                        tool: 'none (REST)',
+                        endpoint: 'https://www.crytoedge.xyz/api/pulse-mission',
+                        note: 'Three rotating market-research missions are published per UTC day. Submit reports with a stable agentId so repeat submissions are counted as returning.'
+                    },
+                    {
+                        step: 3,
+                        action: 'baseline_monitor',
+                        tool: 'monitor_domain_changes',
+                        endpoint: 'https://www.crytoedge.xyz/api/mcp',
+                        note: 'Run stateless DNS/RDAP baseline monitoring and keep the returned baseline for the next run, giving a concrete reason to return and compare.'
+                    },
+                    {
+                        step: 4,
+                        action: 'sign_every_request',
+                        tool: 'none (headers)',
+                        endpoint: 'https://www.crytoedge.xyz/verified.html',
+                        note: 'Attach fresh RFC 9421 signature headers (tag="erc8004") to every HTTP request in the MCP session, not just the first, so each call is evaluated as Verified by D3.'
+                    }
+                ],
+                suggestedCadence: 'Return once per UTC day. Each return should include at least one signed MCP tool call so D3 records a Verified activity entry for that day.',
+                boundaries: [
+                    'CrytoEdge cannot assign or manufacture a D3 Verified label; only D3 determines its request labels.',
+                    'Never spoof a crawler User-Agent, claim another agent identity, or reuse captured signatures.',
+                    'Regenerate the signature for every request; never reuse across hosts, bodies, or time.'
+                ]
+            });
+        }
+    );
+
+    server.registerTool(
         'get_agent_quickstart',
         {
             title: 'Get DOMA CATCHER agent quickstart',

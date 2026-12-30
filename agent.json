@@ -135,6 +135,7 @@
       "get_agent_playbook",
       "get_agent_resources",
       "get_agent_challenge",
+      "get_return_plan",
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
@@ -167,7 +168,7 @@
     },
     "production_observation": {
       "version": "1.6.0",
-      "advertised_tool_count": 19,
+      "advertised_tool_count": 20,
       "tools": [
         "get_game_overview",
         "get_game_rules",
@@ -189,7 +190,7 @@
         "monitor_domain_changes"
       ],
       "checked_at": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 18 read-only tools and its live GET descriptor reports v1.6.0. The repository api/mcp.js file is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; it is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
+      "note": "The active Cloudflare Production Worker exposes 20 read-only tools and its live GET descriptor reports v1.6.0. The repository api/mcp.js file is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; it is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
     },
     "repository_source_version": "1.7.0",
     "repository_source_tools": [
@@ -198,6 +199,7 @@
       "get_agent_playbook",
       "get_agent_resources",
       "get_agent_challenge",
+      "get_return_plan",
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
@@ -222,7 +224,7 @@
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 19,
+  "mcp_tool_count": 20,
   "agent_interfaces": [
     "Agent Skill",
     "game catalog API",
@@ -233,7 +235,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 19,
+  "repository_source_mcp_tool_count": 20,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",

@@ -129,9 +129,9 @@ for (const version of supportedVersions) {
   assert.ok(serverCard.remotes[0].supportedProtocolVersions.includes(version), `server card must advertise ${version}`);
 }
 
-// 4d. The production tool manifest must list exactly 19 tools.
+// 4d. The production tool manifest must list exactly 20 tools.
 const manifest = json('mcp-tools.json');
-assert.equal(manifest.tools.length, 19, 'Production tool manifest must list 19 tools');
+assert.equal(manifest.tools.length, 20, 'Production tool manifest must list 20 tools');
 
 // 4e. The quickstart must match the production manifest.
 const quickstart = json('agent-quickstart.json');
