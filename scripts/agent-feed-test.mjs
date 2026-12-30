@@ -155,20 +155,22 @@ assert.equal(body.ok, true);
 assert.equal(body.available, false);
 assert.ok(body.reason.includes("D3 Reporting API key"));
 
-// /d3-agents with reporting key but mocked D3 /requests API returning agent rows
-// The worker reads /v1/requests (not /v1/agents) and aggregates per-agent rows
-// shaped as { agent, trust, purposes, time }.
+// /d3-agents uses one D3 /usage?by=agent aggregate, not paginated /requests.
 const agentsEnv = { DB: db, D3_REPORTING_API_KEY: "test-reporting-key" };
-// Re-stub global fetch for the /v1/requests call (prior stub was restored above)
+let d3AgentCalls = 0;
 globalThis.fetch = async (url, init) => {
   const u = new URL(url);
-  if (u.pathname === "/v1/requests") {
+  if (u.pathname === "/v1/usage" && u.searchParams.get("by") === "agent") {
+    d3AgentCalls++;
+    assert.equal(u.searchParams.get("window"), "30d");
+    assert.equal(u.searchParams.get("host"), "www.crytoedge.xyz");
     return new Response(JSON.stringify({
+      window: "30d",
+      host: "www.crytoedge.xyz",
       data: [
-        { agent: "ChatGPT-User", trust: "verified", purposes: ["acting for a person"], time: "2026-12-30T10:00:00Z" },
-        { agent: "ChatGPT-User", trust: "verified", purposes: ["acting for a person"], time: "2026-12-30T10:05:00Z" },
-        { agent: "ClaudeBot", trust: "name_only", purposes: ["training data"], time: "2026-12-30T09:00:00Z" },
-        { agent: "Googlebot", trust: "verified", purposes: ["search indexing"], time: "2026-12-30T08:00:00Z" }
+        { requests: 8, impersonator_requests: 1, untrusted: { agent: "chatgpt-user" } },
+        { requests: 6, impersonator_requests: 0, untrusted: { agent: "claudebot" } },
+        { requests: 3, impersonator_requests: 0, untrusted: { agent: "googlebot" } }
       ]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
@@ -179,16 +181,56 @@ assert.equal(response.status, 200);
 body = await response.json();
 assert.equal(body.ok, true);
 assert.equal(body.available, true);
-assert.ok(body.source.includes("/requests"));
+assert.ok(body.source.includes("/usage?by=agent"));
 assert.equal(body.totalAgentsSeen, 3);
-assert.equal(body.verifiedAgents, 2);
-assert.equal(body.nameOnlyAgents, 1);
-assert.equal(body.unverifiedAgents, 0);
-assert.equal(body.agents[0].label, "ChatGPT-User");
-assert.equal(body.agents[0].trust, "verified");
-assert.equal(body.agents[1].label, "ClaudeBot");
-assert.equal(body.agents[1].trust, "name_only");
+assert.equal(body.requestsScanned, 17);
+assert.equal(body.pagesScanned, 1);
+assert.equal(body.trustBreakdownAvailable, false);
+assert.equal(body.verifiedAgents, null);
+assert.equal(body.nameOnlyAgents, null);
+assert.equal(body.unverifiedAgents, null);
+assert.equal(body.impersonatorAgentLabels, 1);
+assert.equal(body.agents[0].label, "chatgpt-user");
+assert.equal(body.agents[0].requests, 8);
+assert.equal(body.agents[0].impersonatorRequests, 1);
+assert.equal(body.agents[0].trust, "aggregate");
+assert.equal(body.agents[0].verifiedRequests, null);
+assert.equal(body.agents[1].label, "claudebot");
+assert.equal(body.agents[1].trust, "aggregate");
 assert.ok(body.privacy.includes("no IP addresses"));
+assert.equal(d3AgentCalls, 1);
+
+// Successful aggregate is cached, so a dashboard reload does not spend another D3 call.
+response = await request("/d3-agents?days=30", "GET", agentsEnv);
+body = await response.json();
+assert.equal(body.cached, true);
+assert.equal(d3AgentCalls, 1);
+
+// A D3 429 is also cached for Retry-After, preventing refresh loops from worsening throttling.
+let rateLimitedCalls = 0;
+globalThis.fetch = async (url, init) => {
+  const u = new URL(url);
+  if (u.pathname === "/v1/usage" && u.searchParams.get("by") === "agent") {
+    rateLimitedCalls++;
+    return new Response(JSON.stringify({ error: "rate_limited" }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", "Retry-After": "30" }
+    });
+  }
+  return originalFetch(url, init);
+};
+response = await request("/d3-agents?days=7", "GET", agentsEnv);
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.ok, true);
+assert.equal(body.available, false);
+assert.ok(body.reason.includes("HTTP 429"));
+assert.equal(body.retryAfterSeconds, 30);
+assert.equal(rateLimitedCalls, 1);
+response = await request("/d3-agents?days=7", "GET", agentsEnv);
+body = await response.json();
+assert.equal(body.cached, true);
+assert.equal(rateLimitedCalls, 1);
 globalThis.fetch = originalFetch;
 
 console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, privacy-safe D3 Verified request aggregation, and D3 agent classification endpoints.");
