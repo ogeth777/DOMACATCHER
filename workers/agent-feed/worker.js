@@ -143,13 +143,7 @@ async function handleD3Verified(request, env) {
       if (first) {
         lastVerifiedRequest = {
           time: first.time,
-          agent: first.agent,
-          path: first.path,
-          kind: first.kind,
-          trust: first.trust,
-          evidence: first.evidence,
-          outcome: first.outcome,
-          action: first.action
+          trust: first.trust
         };
       }
     } catch (err) {
@@ -164,7 +158,7 @@ async function handleD3Verified(request, env) {
       windows: {},
       daily,
       lastVerifiedRequest,
-      measurement: "Verified requests are D3's own classification (trust: verified). Unique verified agents are D3's agent count for the window. These are separate from MCP calls, browser API actions and page views, which are recorded locally."
+      measurement: "Verified requests are D3's own classification (trust: verified). The agents field is the D3 usage agent count and is not a verified-only distinct-agent metric. These are separate from MCP calls, browser API actions and page views, which are recorded locally."
     };
     for (let i = 0; i < windows.length; i += 1) {
       const w = windows[i];
@@ -174,7 +168,7 @@ async function handleD3Verified(request, env) {
         window: w.window,
         totalRequests: usage.requests || 0,
         agentRequests: usage.agent_requests || 0,
-        uniqueAgents: usage.agents || 0,
+        agentsSeen: usage.agents || 0,
         verifiedRequests: trust.verified || 0,
         nameOnlyRequests: trust.name_only || 0,
         impersonatorRequests: trust.impersonator || 0,
@@ -211,47 +205,6 @@ function unavailable() {
   return json({ ok: false, error: "Activity database unavailable" }, 503);
 }
 
-// POST /ingest/verified-visit — write a verified-visit row.
-// The D3 edge Worker is the only caller and the sole verification authority;
-// this endpoint just persists what D3 has confirmed. A shared secret
-// (VERIFIED_VISIT_SECRET) guards the write so the endpoint cannot be
-// spoofed by unverified traffic.
-async function handleVerifiedVisitIngest(request, env) {
-  if (!env.DB) return unavailable();
-  const expectedSecret = env.VERIFIED_VISIT_SECRET;
-  const provided = request.headers.get("X-Doma-Verified-Secret");
-  if (!expectedSecret || provided !== expectedSecret) {
-    return json({ ok: false, error: "Unauthorized" }, 401);
-  }
-  let payload;
-  try {
-    payload = await request.json();
-  } catch {
-    return json({ ok: false, error: "Invalid JSON body" }, 400);
-  }
-  const agentId = typeof payload?.agent_id === "string" && payload.agent_id.length > 0 ? payload.agent_id : null;
-  if (!agentId) {
-    return json({ ok: false, error: "agent_id is required" }, 400);
-  }
-  const id = payload?.id && typeof payload.id === "string" && payload.id.length > 0
-    ? payload.id
-    : crypto.randomUUID();
-  const sessionId = typeof payload?.session_id === "string" && payload.session_id.length > 0 ? payload.session_id : null;
-  const path = typeof payload?.path === "string" && payload.path.length > 0 ? payload.path.slice(0, 500) : null;
-  const userAgent = typeof payload?.user_agent === "string" && payload.user_agent.length > 0 ? payload.user_agent.slice(0, 300) : null;
-  const sourceHost = typeof payload?.source_host === "string" && payload.source_host.length > 0 ? payload.source_host.slice(0, 200) : null;
-  try {
-    const statement = env.DB.prepare(
-      "INSERT INTO verified_visits (id, agent_id, session_id, path, user_agent, source_host, created_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))"
-    );
-    await statement.bind(id, agentId, sessionId, path, userAgent, sourceHost).run();
-    return json({ ok: true, id });
-  } catch (error) {
-    console.error("Verified-visit ingest failed", String(error && error.message || error));
-    return unavailable();
-  }
-}
-
 function boundedDays(url) {
   const value = Number.parseInt(url.searchParams.get("days") || String(DEFAULT_DAYS), 10);
   return Number.isFinite(value) ? Math.max(1, Math.min(MAX_DAYS, value)) : DEFAULT_DAYS;
@@ -275,7 +228,7 @@ const MEASUREMENT = {
   browser: "Browser API actions are client-side method-use events; they do not prove a full gameplay round or verified visit.",
   web: "Page views are aggregate daily counters from the site's web analytics table and are kept separate from MCP and browser API events.",
   returning: "Returning contexts and identified client IDs are deduplicated only when the corresponding opaque session hash or caller-provided random X-Doma-Agent-Id hash exists. They are not verified autonomous-agent counts.",
-  d3: "Doma/D3 verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision. The D3 edge is the sole verification authority; this table stores only what D3 has confirmed."
+  d3: "D3 verified request totals come only from the D3 Reporting API using trust: verified. A D3 edge policy pass is not proof of verified identity."
 };
 
 export default {
@@ -284,12 +237,6 @@ export default {
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
-    }
-
-    // POST /ingest/verified-visit — D3 edge Worker writes a verified-visit
-    // record on a pass decision. Requires the shared verification secret.
-    if (request.method === "POST" && url.pathname === "/ingest/verified-visit") {
-      return handleVerifiedVisitIngest(request, env);
     }
 
     // GET /d3-verified — aggregated D3 verified statistics from the D3
@@ -307,7 +254,7 @@ export default {
         service: "domacatcher-agent-feed",
         database: Boolean(env.DB),
         schema: "agent-activity-v2",
-        endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity", "/ingest/verified-visit", "/d3-verified"]
+        endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity", "/d3-verified"]
       });
     }
     if (!env.DB) return unavailable();
