@@ -98,6 +98,9 @@ jobs:
           PREVIEW_URL: ${{ steps.runtime-isolation.outputs.preview_url }}
         run: node scripts/cloudflare-preview-browser-test.mjs
 
+      - name: Verify live Production HTTPS and security headers
+        run: node scripts/production-security-headers-smoke.mjs
+
       - name: Report Preview status
         if: always()
         run: |
