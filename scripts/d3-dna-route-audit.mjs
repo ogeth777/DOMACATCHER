@@ -141,9 +141,18 @@ export function auditReport(routes) {
   const edgeFinding = routeFinding(list, "D3 DNA edge route", D3_DNA_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketFinding = routeFinding(list, "D3 DNA Market MCP route", D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketOverrides = marketMcpOverrideFinding(list, errors);
+  // Cloudflare route matching includes the query string. Keep wildcard suffixes
+  // on these public Market resources so cache-busted production checks do not
+  // fall through to the broader /market* handler.
+  const marketStaticFindings = [
+    routeFinding(list, "Doma Market static assets", "www.crytoedge.xyz/market*", D3_DNA_WORKER_NAME, errors),
+    routeFinding(list, "Doma Market Skill asset", "www.crytoedge.xyz/market-skill.md*", D3_DNA_WORKER_NAME, errors),
+    routeFinding(list, "Doma Market agent manifest", "www.crytoedge.xyz/market-agent.json*", D3_DNA_WORKER_NAME, errors),
+    routeFinding(list, "Doma Market server manifest", "www.crytoedge.xyz/market-server.json*", D3_DNA_WORKER_NAME, errors)
+  ];
   const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
   const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
-  findings.push(edgeFinding, marketFinding, exactFinding, wildcardFinding);
+  findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding);
 
   // --- Apex coverage (report only; never mutates, never fails the audit) ---
   const apexRoute = findRoute(list, APEX_HOST + "/*") || findRoute(list, APEX_HOST) || null;
@@ -187,6 +196,7 @@ export function auditReport(routes) {
       edgeRoute: edgeFinding,
       marketMcpRoute: marketFinding,
       marketMcpOverrides: marketOverrides,
+      marketStaticAssets: marketStaticFindings,
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
