@@ -221,7 +221,9 @@ for (const windowId of ['24h', '7d', '30d']) assert.ok(agentAnalyticsPage.includ
 assert.ok(agentAnalyticsPage.includes('id="metric-sessions"') && agentAnalyticsPage.includes('id="metric-unique-agents"') && agentAnalyticsPage.includes('id="metric-mcp-calls"'), 'Agent Analytics must expose sessions, unique agents and MCP calls');
 assert.ok(agentAnalyticsPage.includes('id="tool-bars"') && agentAnalyticsPage.includes('id="daily-chart"') && agentAnalyticsPage.includes('id="reliability"'), 'Agent Analytics must expose tool usage, daily activity and reliability sections');
 for (const toolName of ['intel_get_domain_current','intel_get_domain_history','intel_get_domain_changes','intel_verify_domain','intel_get_evidence','intel_research_domain','intel_get_market_current','intel_get_market_history','intel_get_market_changes']) assert.ok(agentAnalyticsScript.includes(toolName), 'Agent Analytics must render usage for ' + toolName);
-assert.ok(agentAnalyticsScript.includes('Only Doma/D3 can determine verified visits'), 'Agent Analytics must never claim D3 verified visits');
+assert.ok(agentAnalyticsPage.includes('id="metric-d3-verified"') && agentAnalyticsScript.includes('/d3-verified?days='), 'Agent Analytics must display D3-sourced Verified request totals separately from local metrics');
+assert.ok(agentAnalyticsScript.includes('D3 reporting API returned an error') || agentAnalyticsScript.includes('D3 reporting feed unavailable'), 'Agent Analytics must report unavailable D3 data honestly');
+assert.ok(!agentAnalyticsScript.includes('Only Doma/D3 can determine verified visits'), 'Agent Analytics must not use the obsolete blanket-unavailable D3 message');
 assert.ok(!agentAnalyticsScript.includes('innerHTML'), 'Agent Analytics must not inject API responses as HTML');
 assert.ok(!agentAnalyticsPage.includes('href="/theme.css"') && !agentAnalyticsPage.includes('src="/theme.js"'), 'Agent Analytics must not reference missing theme assets');
 assert.ok(agentHub.includes('href="/agent-analytics.html"'), 'Agent Hub must link the Agent Analytics dashboard');
