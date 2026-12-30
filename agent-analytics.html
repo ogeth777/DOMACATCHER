@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
-<meta name="description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries. D3 verified visits are not inferred.">
+<meta name="description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage, daily activity, and live D3 verified request statistics from the D3 Reporting API. Verified, MCP, browser and page-view measures are never combined.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://www.crytoedge.xyz/agent-analytics.html">
 <meta property="og:title" content="Agent Analytics | CrytoEdge" />
 <meta property="og:description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries." />
@@ -29,7 +29,7 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
 .skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.bar-row{grid-template-columns:120px 1fr 70px}.top{align-items:flex-start;flex-direction:column;padding:15px 0}nav{gap:13px}main{padding-top:36px}}
 </style><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Agent Activity","description":"Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries. D3 verified visits are not inferred.","url":"https://www.crytoedge.xyz/agent-analytics.html"}
+{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Agent Activity","description":"Real DOMA CATCHER agent analytics: MCP sessions, tool usage, daily activity, and live D3 verified request statistics from the D3 Reporting API.","url":"https://www.crytoedge.xyz/agent-analytics.html"}
 </script>
 </head>
 <body>
@@ -37,7 +37,7 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
 <header><div class="shell top"><a class="brand" href="/">CRYTO<span>EDGE</span></a><nav aria-label="Primary"><a href="/agents.html">Agent Hub</a><a href="/intelligence-ledger.html">Intelligence Ledger</a><a href="/doma-intelligence.html">Market Intelligence</a><a href="/llms.txt">Agent documentation</a></nav></div></header>
 <main id="main-content" class="shell">
 <p class="eyebrow">Agent Analytics · Real measurements</p><h1>Agent Analytics</h1>
-<p class="intro">Live MCP session, tool-usage and daily-activity measurements from the DOMA CATCHER Agent Activity Feed. Values are never estimated: unavailable measures are shown as unavailable.</p>
+<p class="intro">Live MCP session, tool-usage, daily-activity and D3 verified-request measurements from the DOMA CATCHER Agent Activity Feed. Verified requests come from the D3 Reporting API; MCP calls, browser actions and page views are recorded locally and are never combined into a single agent count.</p>
 <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="status-dot" data-state="loading"></span><span id="status-text">Loading agent analytics…</span></div>
 <div class="windows" role="group" aria-label="Time window">
   <button class="window-btn" type="button" data-window="24h" aria-pressed="false">Last 24 hours</button>
@@ -57,7 +57,19 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
 <section class="section card" aria-labelledby="daily-title"><div class="section-head"><div><p class="eyebrow">Daily activity</p><h2 id="daily-title">Daily MCP and browser activity</h2></div><span class="meta" id="daily-coverage">Coverage pending</span></div><div id="daily-chart" aria-label="Daily activity chart"></div></section>
 <section class="section card" aria-labelledby="errors-title"><div class="section-head"><div><p class="eyebrow">Reliability</p><h2 id="errors-title">Failures and latency</h2></div></div><div id="reliability"></div></section>
 <section class="section card" aria-labelledby="events-title"><div class="section-head"><div><p class="eyebrow">Recent events</p><h2 id="events-title">Latest recorded activity</h2></div></div><div class="table-wrap"><table><thead><tr><th>Recorded (UTC)</th><th>Source</th><th>Event</th><th>Tool</th></tr></thead><tbody id="activity-rows"><tr><td colspan="4" class="loading">Loading recent events…</td></tr></tbody></table></div></section>
-<div class="notice" data-kind="unavailable"><strong>D3 verified visits are not displayed.</strong> Only Doma/D3 can determine visit verification. Session hashes, keyed client IDs, tool calls and page views are separate measurements and are never combined into a single agent count.</div>
+<section class="section" aria-labelledby="d3-title">
+  <div class="section-head"><div><p class="eyebrow">D3 verified requests</p><h2 id="d3-title">Doma/D3 verified request statistics</h2></div><span class="meta" id="d3-source">Source: D3 Reporting API</span></div>
+  <div class="grid" aria-label="D3 verified summary">
+    <article class="card"><div class="metric-label">Verified requests · 24h</div><div class="metric" id="metric-d3-24h">—</div><div class="metric-note">D3 trust: verified</div></article>
+    <article class="card"><div class="metric-label">Verified requests · 7d</div><div class="metric" id="metric-d3-7d">—</div><div class="metric-note">D3 trust: verified</div></article>
+    <article class="card"><div class="metric-label">Verified requests · 30d</div><div class="metric" id="metric-d3-30d">—</div><div class="metric-note">D3 trust: verified</div></article>
+    <article class="card"><div class="metric-label">Unique verified agents · 30d</div><div class="metric" id="metric-d3-agents">—</div><div class="metric-note">D3 agent count, not request count</div></article>
+    <article class="card"><div class="metric-label">Last verified request</div><div class="metric" id="metric-d3-last" style="font-size:14px">—</div><div class="metric-note" id="note-d3-last">Awaiting D3 data</div></article>
+    <article class="card"><div class="metric-label">All requests · 30d</div><div class="metric" id="metric-d3-total-30d">—</div><div class="metric-note">People + agents, D3 Reporting</div></article>
+  </div>
+  <div id="d3-daily-chart" aria-label="Daily verified request chart" style="margin-top:18px"></div>
+  <div class="notice" data-kind="info"><strong>Verified requests are D3's own classification.</strong> They are separate from MCP calls, browser API actions and aggregate page views, which are recorded locally. A verified request is not an MCP tool call.</div>
+</section>
 <section class="section"><p class="meta">Data source: DOMA CATCHER Agent Activity Feed (read-only). This page renders only values returned by that feed.</p></section>
-</main><footer><div class="shell">CrytoEdge · Agent Analytics · Read-only measurements. A tool call or session hash is not a verified Doma Scouts visit.</div></footer>
+</main><footer><div class="shell">CrytoEdge · Agent Analytics · Read-only measurements. Verified requests are D3's classification; MCP calls, browser actions and page views are separate local measures.</div></footer>
 <script type="module" src="/agent-analytics.js"></script></body></html>

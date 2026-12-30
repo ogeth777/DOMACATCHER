@@ -85,6 +85,15 @@
     setValue('note-unique-agents', 'Unavailable');
     setValue('note-mcp-calls', 'Unavailable');
     setValue('tools-total', 'Unavailable');
+    setValue('metric-d3-24h', '—');
+    setValue('metric-d3-7d', '—');
+    setValue('metric-d3-30d', '—');
+    setValue('metric-d3-agents', '—');
+    setValue('metric-d3-last', '—');
+    setValue('note-d3-last', 'Unavailable');
+    setValue('metric-d3-total-30d', '—');
+    const d3Chart = el('d3-daily-chart');
+    if (d3Chart) d3Chart.textContent = 'D3 verified data unavailable.';
     const bars = el('tool-bars');
     if (bars) bars.textContent = 'Tool usage is unavailable because the analytics feed did not respond.';
     const categories = el('category-bars');
@@ -283,6 +292,116 @@
     }
   }
 
+  function formatD3Time(timeStr) {
+    if (!timeStr) return "—";
+    try {
+      const d = new Date(timeStr);
+      if (Number.isNaN(d.getTime())) return timeStr;
+      return d.toISOString().replace("T", " ").replace("Z", " UTC");
+    } catch { return timeStr; }
+  }
+
+  function renderD3Verified(d3) {
+    if (!d3 || !d3.ok) {
+      setValue("metric-d3-24h", "—");
+      setValue("metric-d3-7d", "—");
+      setValue("metric-d3-30d", "—");
+      setValue("metric-d3-agents", "—");
+      setValue("metric-d3-last", "—");
+      setValue("note-d3-last", "D3 verified stats unavailable");
+      setValue("metric-d3-total-30d", "—");
+      const chart = el("d3-daily-chart");
+      if (chart) chart.textContent = "D3 verified daily data unavailable.";
+      return;
+    }
+    const w24 = d3.windows && d3.windows["24h"];
+    const w7 = d3.windows && d3.windows["7d"];
+    const w30 = d3.windows && d3.windows["30d"];
+    setValue("metric-d3-24h", w24 ? String(w24.verifiedRequests) : "—");
+    setValue("metric-d3-7d", w7 ? String(w7.verifiedRequests) : "—");
+    setValue("metric-d3-30d", w30 ? String(w30.verifiedRequests) : "—");
+    setValue("metric-d3-agents", w30 ? String(w30.uniqueAgents) : "—");
+    setValue("metric-d3-total-30d", w30 ? String(w30.totalRequests) : "—");
+    if (d3.lastVerifiedRequest) {
+      setValue("metric-d3-last", formatD3Time(d3.lastVerifiedRequest.time));
+      const agent = d3.lastVerifiedRequest.agent || "unknown";
+      const path = d3.lastVerifiedRequest.path || "";
+      setValue("note-d3-last", agent + (path ? " · " + path : ""));
+    } else {
+      setValue("metric-d3-last", "—");
+      setValue("note-d3-last", "No verified requests in window");
+    }
+    renderD3DailyChart(d3.daily);
+  }
+
+  function renderD3DailyChart(daily) {
+    const container = el("d3-daily-chart");
+    if (!container) return;
+    container.textContent = "";
+    if (!Array.isArray(daily) || daily.length === 0) {
+      container.textContent = "No D3 verified requests recorded in this window.";
+      return;
+    }
+    const rows = daily.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)));
+    const max = rows.reduce((acc, row) => Math.max(acc, Number(row.verifiedRequests) || 0), 0) || 1;
+    const width = 720;
+    const height = 180;
+    const padLeft = 34;
+    const padBottom = 22;
+    const plotWidth = width - padLeft - 10;
+    const plotHeight = height - padBottom - 12;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.setAttribute("class", "chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Daily D3 verified requests");
+    for (let i = 0; i <= 4; i += 1) {
+      const y = 12 + (plotHeight * i) / 4;
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", String(padLeft));
+      line.setAttribute("x2", String(width - 10));
+      line.setAttribute("y1", String(y));
+      line.setAttribute("y2", String(y));
+      line.setAttribute("stroke", "rgba(145,174,220,0.16)");
+      svg.appendChild(line);
+      const tick = document.createElementNS(svgNS, "text");
+      tick.setAttribute("x", String(padLeft - 6));
+      tick.setAttribute("y", String(y + 4));
+      tick.setAttribute("text-anchor", "end");
+      tick.setAttribute("fill", "#aebdd4");
+      tick.setAttribute("font-size", "10");
+      tick.textContent = String(Math.round(max * (1 - i / 4)));
+      svg.appendChild(tick);
+    }
+    const step = rows.length === 1 ? plotWidth : plotWidth / (rows.length - 1);
+    const points = rows.map((row, idx) => {
+      const value = Number(row.verifiedRequests) || 0;
+      const x = padLeft + (rows.length === 1 ? plotWidth / 2 : idx * step);
+      const y = 12 + plotHeight - (value / max) * plotHeight;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    const polyline = document.createElementNS(svgNS, "polyline");
+    polyline.setAttribute("fill", "none");
+    polyline.setAttribute("stroke", "#67e8a5");
+    polyline.setAttribute("stroke-width", "2");
+    polyline.setAttribute("points", points);
+    svg.appendChild(polyline);
+    rows.forEach((row, idx) => {
+      if (rows.length > 12 && idx % Math.ceil(rows.length / 12) !== 0) return;
+      const x = padLeft + (rows.length === 1 ? plotWidth / 2 : idx * step);
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", String(x));
+      label.setAttribute("y", String(height - 6));
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", "#aebdd4");
+      label.setAttribute("font-size", "9");
+      label.textContent = String(row.day).slice(5);
+      svg.appendChild(label);
+    });
+    container.appendChild(svg);
+  }
+
   function renderActivity(activity) {
     const rows = el('activity-rows');
     if (!rows) return;
@@ -324,6 +443,7 @@
     renderDailyChart(model.daily);
     renderReliability(model);
     renderActivity(model.activity);
+    renderD3Verified(model.d3Verified);
     setStatus('Loaded ' + (model.windowDays || '?') + '-day agent analytics window.', 'ok');
   }
 
@@ -336,10 +456,11 @@
     try {
       const res = await fetch(feedBase + '/overview?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } });
       const overview = await res.json();
-      const [daily, tools, activity] = await Promise.all([
+      const [daily, tools, activity, d3Verified] = await Promise.all([
         fetch(feedBase + '/daily?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
         fetch(feedBase + '/tools?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
-        fetch(feedBase + '/activity', { headers: { accept: 'application/json' } }).then((r) => r.json())
+        fetch(feedBase + '/activity', { headers: { accept: 'application/json' } }).then((r) => r.json()),
+        fetch(feedBase + '/d3-verified', { headers: { accept: 'application/json' } }).then((r) => r.json()).catch(() => null)
       ]);
       if (!res.ok || overview?.ok !== true) {
         render({ ok: false, unavailableReason: 'The analytics feed returned HTTP ' + res.status + '.' });
@@ -384,8 +505,9 @@
         unavailable: {
           latency: 'The supported Agent Activity Feed does not expose per-call latency.',
           failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-          d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
-        }
+          d3VerifiedVisits: 'D3 verified requests are reported by the D3 Reporting API and surfaced above.'
+        },
+        d3Verified: d3Verified && d3Verified.ok ? d3Verified : null
       });
     } catch (err) {
       render({ ok: false, unavailableReason: String(err?.message || err).slice(0, 160) });

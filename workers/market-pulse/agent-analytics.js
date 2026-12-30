@@ -21,6 +21,10 @@ export const AGENT_FEED_ENDPOINTS = Object.freeze([
   'activity'
 ]);
 
+// D3 verified statistics come from the agent-feed /d3-verified endpoint, which
+// calls the D3 Reporting API. Separate from the local D1 verified_visits table.
+export const AGENT_FEED_D3_ENDPOINT = 'd3-verified';
+
 export const INTELLIGENCE_TOOL_CATEGORIES = Object.freeze({
   domain_research: ['intel_get_domain_current', 'intel_research_domain'],
   verification: ['intel_verify_domain'],
@@ -141,6 +145,22 @@ export function normalizeAgentAnalytics(raw) {
     },
     daily: Array.isArray(raw.daily?.daily) ? raw.daily.daily : [],
     activity: Array.isArray(raw.activity?.activity) ? raw.activity.activity : [],
+    // d3Verified: authoritative D3 Reporting API statistics (24h/7d/30d
+    // verified request counts, unique agents, daily breakdown, last request).
+    // These are D3's own figures — never inferred from local MCP/browser data.
+    d3Verified: (raw.d3Verified && raw.d3Verified.ok === true)
+      ? {
+          available: true,
+          source: 'd3-reporting-api',
+          host: raw.d3Verified.host || null,
+          windows: raw.d3Verified.windows || {},
+          daily: Array.isArray(raw.d3Verified.daily) ? raw.d3Verified.daily : [],
+          lastVerifiedRequest: raw.d3Verified.lastVerifiedRequest || null,
+          reason: raw.d3Verified.measurement || 'D3 verified requests from the D3 Reporting API.'
+        }
+      : null,
+    // d3VerifiedVisits: local D1 verified_visits table counts (recorded by the
+    // D3 edge Worker bridge). Kept separate from the authoritative D3 stats above.
     d3VerifiedVisits: (raw.overview?.d3VerifiedVisits && raw.overview.d3VerifiedVisits.available === true)
       ? {
           available: true,
@@ -149,12 +169,12 @@ export function normalizeAgentAnalytics(raw) {
             verifiedAgents: num(raw.overview.d3VerifiedVisits.value?.verifiedAgents),
             verifiedSessions: num(raw.overview.d3VerifiedVisits.value?.verifiedSessions)
           },
-          reason: raw.overview.d3VerifiedVisits.reason || 'Doma/D3 verified visits recorded by the D3 DNA edge Worker on pass decisions.'
+          reason: raw.overview.d3VerifiedVisits.reason || 'Local D1 verified-visit table recorded by the D3 edge Worker bridge.'
         }
       : {
           available: false,
           value: null,
-          reason: 'Verified visits are not available from this feed. Only Doma/D3 can determine visit verification.'
+          reason: 'Local verified-visit records are not available from this feed.'
         },
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
@@ -186,13 +206,26 @@ export async function fetchAgentAnalytics(options = {}) {
     return unavailable(String(err?.message || 'network_error').slice(0, 160));
   }
 
+  // D3 verified statistics: best-effort, separate from the local analytics fetch.
+  let d3Verified = null;
+  try {
+    const d3Entry = await feedGet(baseUrl, AGENT_FEED_D3_ENDPOINT, null, fetchImpl, signal);
+    if (d3Entry.ok && d3Entry.body?.ok === true) {
+      d3Verified = d3Entry.body;
+    }
+  } catch (err) {
+    // D3 verified stats are non-fatal: analytics still render from local data.
+    console.error('D3 verified fetch failed:', String(err?.message || 'network_error').slice(0, 160));
+  }
+
   const raw = {
     ok: results.overview?.ok === true,
     overview: results.overview,
     daily: results.daily,
     tools: results.tools,
     retention: results.retention,
-    activity: results.activity
+    activity: results.activity,
+    d3Verified
   };
   const normalized = normalizeAgentAnalytics(raw);
   normalized.httpStatus = results.overview?.status || null;

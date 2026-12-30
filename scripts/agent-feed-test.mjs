@@ -129,10 +129,11 @@ assert.equal(response.status, 200);
 assert.equal(body.ok, true);
 assert.equal(body.id, "test-id-123");
 
-// /health now lists the ingest endpoint.
+// /health now lists the ingest endpoint and d3-verified.
 response = await request("/health");
 body = await response.json();
 assert.ok(body.endpoints.includes("/ingest/verified-visit"), "health must list ingest endpoint");
+assert.ok(body.endpoints.includes("/d3-verified"), "health must list d3-verified endpoint");
 
 response = await request("/overview", "POST");
 assert.equal(response.status, 405);
@@ -140,4 +141,86 @@ response = await worker.fetch(new Request("https://feed.test/overview"), {});
 assert.equal(response.status, 503);
 response = await request("/missing");
 assert.equal(response.status, 404);
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, verified-visit ingest, and D3 verified visit reporting.");
+
+// --- D3 verified statistics endpoint (/d3-verified) ---
+// This endpoint calls the D3 Reporting API (api.d3.com/v1) using
+// D3_REPORTING_API_KEY. We mock global fetch to simulate D3 API responses.
+
+const envWithD3 = { DB: db, VERIFIED_VISIT_SECRET: "test-secret", D3_REPORTING_API_KEY: "d3-key-test" };
+
+// Mock D3 API responses: /usage summary per window, /usage by=time, /requests.
+let d3FetchCalls = 0;
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  d3FetchCalls++;
+  const urlStr = String(url);
+  const u = new URL(urlStr);
+  // /usage?window=...&by=summary
+  if (u.pathname === "/v1/usage" && u.searchParams.get("by") === "summary") {
+    const window = u.searchParams.get("window");
+    const verified = window === "24h" ? 287 : window === "7d" ? 907 : 1500;
+    return new Response(JSON.stringify({
+      window, host: "www.crytoedge.xyz",
+      requests: verified + 100,
+      agent_requests: verified,
+      agents: Math.floor(verified / 5),
+      trust: { verified, name_only: 50, impersonator: 2, no_name: 80 },
+      previous: { requests: verified - 10, agent_requests: verified - 10 }
+    }), { headers: { "content-type": "application/json" } });
+  }
+  // /usage?by=time
+  if (u.pathname === "/v1/usage" && u.searchParams.get("by") === "time") {
+    return new Response(JSON.stringify({
+      window: "30d", host: "www.crytoedge.xyz",
+      data: [
+        { bucket: "2026-12-28", verified: 45, agent_requests: 50, requests: 60 },
+        { bucket: "2026-12-27", verified: 38, agent_requests: 42, requests: 50 }
+      ]
+    }), { headers: { "content-type": "application/json" } });
+  }
+  // /requests?trust=verified&limit=1
+  if (u.pathname === "/v1/requests") {
+    return new Response(JSON.stringify({
+      window: "7d", host: "www.crytoedge.xyz",
+      data: [{
+        time: "2026-12-28T10:15:02Z", host: "www.crytoedge.xyz", method: "GET",
+        path: "/api/mcp", kind: "machine", agent: "gptbot", trust: "verified",
+        evidence: "signature", purposes: ["training"], outcome: "let_in", action: "pass"
+      }],
+      next_cursor: null
+    }), { headers: { "content-type": "application/json" } });
+  }
+  return new Response(JSON.stringify({ error: "not found" }), { status: 404 });
+};
+
+// /d3-verified with key returns real aggregated stats.
+response = await worker.fetch(new Request("https://feed.test/d3-verified"), envWithD3);
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.ok, true);
+assert.equal(body.host, "www.crytoedge.xyz");
+assert.equal(body.windows["24h"].verifiedRequests, 287, "24h verified requests");
+assert.equal(body.windows["7d"].verifiedRequests, 907, "7d verified requests");
+assert.equal(body.windows["30d"].verifiedRequests, 1500, "30d verified requests");
+assert.equal(body.windows["7d"].uniqueAgents, Math.floor(907 / 5), "7d unique agents");
+assert.ok(Array.isArray(body.daily) && body.daily.length === 2, "daily breakdown present");
+assert.equal(body.daily[0].day, "2026-12-28");
+assert.equal(body.daily[0].verifiedRequests, 45);
+assert.equal(body.lastVerifiedRequest.agent, "gptbot");
+assert.equal(body.lastVerifiedRequest.path, "/api/mcp");
+assert.equal(body.lastVerifiedRequest.trust, "verified");
+
+// /d3-verified without key returns 503.
+response = await worker.fetch(new Request("https://feed.test/d3-verified"), env);
+assert.equal(response.status, 503);
+
+// /d3-verified caches: second call is served from cache (cached: true).
+response = await worker.fetch(new Request("https://feed.test/d3-verified"), envWithD3);
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.cached, true, "second call served from cache");
+
+// Restore global fetch
+globalThis.fetch = originalFetch;
+
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, verified-visit ingest, D3 verified statistics (usage API + cache), and D3 verified visit reporting.");
