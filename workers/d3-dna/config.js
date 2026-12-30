@@ -17,6 +17,9 @@ export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
 // route than the site-wide edge route. The D3 edge Worker forwards only the
 // /api/market-mcp* family to this dedicated origin after the policy decision.
 export const D3_DNA_MARKET_ORIGIN_WORKER_NAME = "crytoedge-doma-market";
+export const D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME = "crytoedge-agent-discovery";
+export const D3_DNA_NAV_ORIGIN_WORKER_NAME = "crytoedge-market-nav";
+export const D3_DNA_PULSE_ORIGIN_WORKER_NAME = "crytoedge-market-pulse";
 
 // Zone that owns www.crytoedge.xyz. The DNA edge Worker is attached with a
 // zone route (NOT a custom domain) so DNS records do not change.
@@ -40,7 +43,26 @@ export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
 export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
 
 export function isD3DnaMarketPath(pathname) {
-  return typeof pathname === "string" && pathname.startsWith("/api/market-mcp");
+  return typeof pathname === "string" && pathname.startsWith("/api/market");
+}
+
+export function isD3DnaPulsePath(pathname) {
+  return typeof pathname === "string" && pathname.startsWith("/api/pulse");
+}
+
+export function isD3DnaDiscoveryPath(pathname) {
+  return typeof pathname === "string" && (
+    pathname.startsWith("/agents") ||
+    pathname === "/llms.txt" ||
+    pathname === "/agent-sitemap.xml" ||
+    pathname === "/.well-known/agentroot.json" ||
+    pathname === "/.well-known/ai-catalog.json" ||
+    pathname === "/.well-known/mcp/market-server-card.json"
+  );
+}
+
+export function isD3DnaNavPath(pathname) {
+  return pathname === "/" || pathname === "/theme.js";
 }
 
 // Environment variable names read by @d3-inc/d3-dna-cloudflare-adapter.
