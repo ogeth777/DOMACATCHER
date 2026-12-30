@@ -160,6 +160,8 @@ for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'mar
 for (const skillUrl of skillUrls) {
   assert.ok(agentSitemap.includes(skillUrl), `agent-sitemap.xml must include ${skillUrl}`);
 }
+const publicSitemap = await read('sitemap.xml');
+assert.ok(publicSitemap.includes(HOST + '/d3-verified-agent-requests.md'), 'sitemap.xml must include the D3 Verified guide');
 
 // 11. market-skill.md and market-agent.json must agree with each other and the market manifest.
 const marketSkill = await read('market-skill.md');
