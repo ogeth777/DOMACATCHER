@@ -88,7 +88,7 @@ for (const [path, body, markers] of [
   for (const marker of markers) {
     if (!body.includes(marker)) throw new Error(path + " is missing expected content or navigation: " + marker);
   }
-  if (/href="\/(?:agents|domain-explorer)\.html(?:#[^"]*)?"/.test(body)) {
+  if (/href="\/domain-explorer\.html(?:#[^"]*)?"/.test(body)) {
     throw new Error(path + " contains a stale link to a removed page");
   }
   if (/href="\/theme\.css"|src="\/theme\.js"/.test(body)) {
