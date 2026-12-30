@@ -529,6 +529,24 @@
       "representativeQueries": [
         "Inspect the current Doma Market MCP endpoint, protocol versions and read-only tool inventory."
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:d3-verified-agent-requests",
+      "displayName": "D3 Verified Agent Request Guide",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/d3-verified-agent-requests.md",
+      "version": "1.0.0",
+      "description": "How ERC-8004 agents sign every HTTP request to reach D3's Verified/proven tier.",
+      "tags": [
+        "D3",
+        "ERC-8004",
+        "Verified-Agent",
+        "RFC-9421",
+        "MCP"
+      ],
+      "representativeQueries": [
+        "How can an ERC-8004 agent make verified requests to CrytoEdge?"
+      ]
     }
   ]
 }
