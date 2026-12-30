@@ -187,7 +187,8 @@ try {
   }
   assert.equal(isD3DnaMarketPath("/market", D3_DNA_APEX_HOST), true, "apex /market must preserve its Market Worker origin");
   assert.equal(isD3DnaMarketPath("/api/market/domains", D3_DNA_APEX_HOST), true, "apex Market REST must preserve its Market Worker origin");
-  assert.equal(isD3DnaDiscoveryPath("/market-agent.json"), true, "apex market-agent manifest must preserve discovery origin");
+  assert.equal(isD3DnaDiscoveryPath("/market-agent.json"), false, "market-agent manifest must use the current static main-origin asset");
+  assert.equal(isD3DnaMarketPath("/market-agent.json", D3_DNA_APEX_HOST), false, "apex market-agent manifest must not be sent to the legacy Market Worker");
   assert.equal(isD3DnaNavPath("/"), true, "apex homepage must preserve navigation origin");
   assert.equal(isD3DnaPulsePath("/api/pulse"), true, "apex Market Pulse must preserve pulse origin");
 
