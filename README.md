@@ -7,6 +7,7 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 - Live game: https://www.crytoedge.xyz/
 - Doma Market Intelligence: https://www.crytoedge.xyz/doma-intelligence.html
 - D3 Verified agent request guide: https://www.crytoedge.xyz/d3-verified-agent-requests.md
+- D3 Verified analytics setup: https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md
 - MCP Registry publication instructions: docs/PUBLISH-MCP-REGISTRY.md
 - Daily Doma report: https://www.crytoedge.xyz/api/pulse-daily-report?days=2
 - Weekly Doma report: https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
