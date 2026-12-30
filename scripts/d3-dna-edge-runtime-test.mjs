@@ -39,6 +39,9 @@ let policyCallCount = 0;
 let lastPolicyPayload = null;
 let mainOriginHitCount = 0;
 let marketOriginHitCount = 0;
+let discoveryOriginHitCount = 0;
+let navOriginHitCount = 0;
+let pulseOriginHitCount = 0;
 
 // Override global fetch to intercept policy endpoint and report calls
 const originalFetch = globalThis.fetch;
@@ -88,6 +91,30 @@ function makeEnv() {
       fetch: async (request) => {
         marketOriginHitCount++;
         return new Response(JSON.stringify({ ok: true, origin: "market-reached", path: new URL(request.url).pathname }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    },
+    ORIGIN_DISCOVERY: {
+      fetch: async (request) => {
+        discoveryOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "discovery-reached", path: new URL(request.url).pathname }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    },
+    ORIGIN_NAV: {
+      fetch: async (request) => {
+        navOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "nav-reached", path: new URL(request.url).pathname }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
+    },
+    ORIGIN_PULSE: {
+      fetch: async (request) => {
+        pulseOriginHitCount++;
+        return new Response(JSON.stringify({ ok: true, origin: "pulse-reached", path: new URL(request.url).pathname }), {
           headers: { "content-type": "application/json" }
         });
       }
@@ -185,6 +212,28 @@ try {
   );
   assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
   assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
+
+  // 4c. Agent-facing discovery paths must pass through DNA and retain their original Worker.
+  for (const path of ["/agents.html", "/llms.txt", "/agent-sitemap.xml", "/.well-known/agentroot.json", "/.well-known/ai-catalog.json", "/.well-known/mcp/market-server-card.json"]) {
+    const response = await worker.fetch(new Request("https://dna.local" + path), makeEnv(), makeCtx());
+    assert.equal(response.status, 200, path + " must reach discovery origin");
+    const body = await response.json();
+    assert.equal(body.origin, "discovery-reached", path + " must dispatch to ORIGIN_DISCOVERY");
+  }
+  assert.equal(discoveryOriginHitCount, 6, "all discovery routes must preserve the discovery origin");
+
+  // 4d. Navigation, Market REST and Market Pulse paths must retain their original handlers behind DNA.
+  for (const path of ["/", "/theme.js"]) {
+    const response = await worker.fetch(new Request("https://dna.local" + path), makeEnv(), makeCtx());
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).origin, "nav-reached", path + " must dispatch to ORIGIN_NAV");
+  }
+  assert.equal(navOriginHitCount, 2);
+  const marketRest = await worker.fetch(new Request("https://dna.local/api/market/domains"), makeEnv(), makeCtx());
+  assert.equal((await marketRest.json()).origin, "market-reached", "Market REST must dispatch to ORIGIN_MARKET");
+  const pulse = await worker.fetch(new Request("https://dna.local/api/pulse"), makeEnv(), makeCtx());
+  assert.equal((await pulse.json()).origin, "pulse-reached", "Market Pulse must dispatch to ORIGIN_PULSE");
+  assert.equal(pulseOriginHitCount, 1);
 
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
