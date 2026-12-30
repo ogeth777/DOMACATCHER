@@ -17,7 +17,7 @@ original handlers as service-binding origins.
 
 | Traffic | D3 route family | Pass-through origin |
 | --- | --- | --- |
-| Main pages and DOMA CATCHER MCP | `www.crytoedge.xyz/*` and `crytoedge.xyz/*` | `ORIGIN` → `domacatcher-preview` |
+| Main pages and DOMA CATCHER MCP | `www.crytoedge.xyz/*`; apex non-routed paths canonicalize to www | `ORIGIN` → `domacatcher-preview` |
 | Homepage and premium navigation asset | exact root + `/theme.js` routes | `ORIGIN_NAV` → `crytoedge-market-nav` |
 | Agent Hub, llms.txt, agent sitemap, AgentRoot, AI Catalog and Market server card | existing specific discovery routes | `ORIGIN_DISCOVERY` → `crytoedge-agent-discovery` |
 | Doma Market REST and MCP (`/api/market*`) | broad Market route + MCP-specific route | `ORIGIN_MARKET` → `crytoedge-doma-market` |
