@@ -232,24 +232,25 @@ try {
 
   // 4d. Navigation, Market REST and Market Pulse paths must retain their original handlers behind DNA.
   for (const path of ["/", "/theme.js"]) {
-    const response = await worker.fetch(new Request("https://dna.local" + path), makeEnv(), makeCtx());
+    const response = await worker.fetch(new Request("https://www.crytoedge.xyz" + path), makeEnv(), makeCtx());
     assert.equal(response.status, 200);
     assert.equal((await response.json()).origin, "nav-reached", path + " must dispatch to ORIGIN_NAV");
   }
   assert.equal(navOriginHitCount, 2);
-  const marketRest = await worker.fetch(new Request("https://dna.local/api/market/domains"), makeEnv(), makeCtx());
+  const marketRest = await worker.fetch(new Request("https://www.crytoedge.xyz/api/market/domains"), makeEnv(), makeCtx());
   assert.equal((await marketRest.json()).origin, "market-reached", "Market REST must dispatch to ORIGIN_MARKET");
-  const pulse = await worker.fetch(new Request("https://dna.local/api/pulse"), makeEnv(), makeCtx());
+  const pulse = await worker.fetch(new Request("https://www.crytoedge.xyz/api/pulse"), makeEnv(), makeCtx());
   assert.equal((await pulse.json()).origin, "pulse-reached", "Market Pulse must dispatch to ORIGIN_PULSE");
   assert.equal(pulseOriginHitCount, 1);
 
   // Apex host follows the same D3 policy gate while retaining legacy handlers.
-  const apexMarketPage = await worker.fetch(new Request("https://dna.local/market"), makeEnv(), makeCtx());
+  const apexMarketPage = await worker.fetch(new Request("https://crytoedge.xyz/market"), makeEnv(), makeCtx());
   assert.equal((await apexMarketPage.json()).origin, "market-reached", "apex /market must dispatch to ORIGIN_MARKET");
-  const apexMarketManifest = await worker.fetch(new Request("https://dna.local/market-agent.json"), makeEnv(), makeCtx());
+  const apexMarketManifest = await worker.fetch(new Request("https://crytoedge.xyz/market-agent.json"), makeEnv(), makeCtx());
   assert.equal((await apexMarketManifest.json()).origin, "reached", "apex market-agent manifest must use the current static main-origin asset");
-  const apexHome = await worker.fetch(new Request("https://dna.local/"), makeEnv(), makeCtx());
-  assert.equal((await apexHome.json()).origin, "nav-reached", "apex homepage must dispatch to ORIGIN_NAV");
+  const apexHome = await worker.fetch(new Request("https://crytoedge.xyz/?source=agent"), makeEnv(), makeCtx());
+  assert.equal(apexHome.status, 301, "apex homepage must preserve canonical redirect after D3 policy");
+  assert.equal(apexHome.headers.get("location"), "https://www.crytoedge.xyz/?source=agent", "apex redirect must preserve the query string");
 
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
