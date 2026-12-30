@@ -158,9 +158,9 @@ assert.equal(body.windows["7d"].agentsSeen, Math.floor(907 / 5), "7d unique agen
 assert.ok(Array.isArray(body.daily) && body.daily.length === 2, "daily breakdown present");
 assert.equal(body.daily[0].day, "2026-12-28");
 assert.equal(body.daily[0].verifiedRequests, 45);
-assert.equal(body.lastVerifiedRequest.agent, "gptbot");
-assert.equal(body.lastVerifiedRequest.path, "/api/mcp");
-assert.equal(body.lastVerifiedRequest.trust, "verified");
+assert.equal(body.lastVerifiedRequest.time, "2026-12-28T10:15:02Z", "last verified timestamp");
+assert.equal(body.lastVerifiedRequest.agent, undefined, "agent identity must not be exposed");
+assert.equal(body.lastVerifiedRequest.path, undefined, "request path must not be exposed");
 
 // /d3-verified without key returns 503.
 response = await worker.fetch(new Request("https://feed.test/d3-verified"), env);
