@@ -61,6 +61,10 @@ export async function fetch(url, options = {}) {
   return new Response(JSON.stringify({ success: true, result: [
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-skill.md*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-agent.json*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-server.json*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
   ], errors: [] }), { status: 200, headers: { "content-type": "application/json" } });
