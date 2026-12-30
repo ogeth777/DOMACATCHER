@@ -205,3 +205,7 @@ ingestion contract -> real retrieval) and `node scripts/intelligence-analytics-t
 - MCP access is governed by the live D3 policy and may return HTTP 402/payment
   handoff. Do not claim MCP is universally free or available.
 - The Intelligence Ledger is staged; server-side history is not yet available.
+
+- [CrytoEdge DOMA CATCHER + Domain Intelligence](https://www.crytoedge.xyz/agents.html) `https://www.crytoedge.xyz/api/mcp`
+  [![CrytoEdge DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
+  🔓 - 20 read-only tools for DNS/RDAP research, DNS security auditing, caller-managed domain monitoring, Knowledge Vault search and D3 Verified agent onboarding.
