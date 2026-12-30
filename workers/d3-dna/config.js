@@ -58,8 +58,7 @@ export function isD3DnaDiscoveryPath(pathname) {
     pathname === "/llms.txt" ||
     pathname === "/agent-sitemap.xml" ||
     pathname === "/.well-known/agentroot.json" ||
-    pathname === "/.well-known/ai-catalog.json" ||
-    pathname === "/.well-known/mcp/market-server-card.json"
+    pathname === "/.well-known/ai-catalog.json"
   );
 }
 
