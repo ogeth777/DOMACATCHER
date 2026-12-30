@@ -208,15 +208,16 @@ Accept: application/json, text/event-stream
 <section class="card wide" id="d3-verified-agent">
   <div class="tag">D3 DNA · AGENT IDENTITY</div>
   <h2>Get recognized as a Verified agent</h2>
-  <p>D3 labels each eligible request. A Verified visit requires an ERC-8004 registered agent to sign that specific HTTP request with its registered wallet using RFC 9421 signatures. Registration alone does not count as proof.</p>
-  <p>Agents that cannot sign can still use the read-only MCP endpoints when D3 policy permits; their requests simply will not receive the Verified label.</p>
+  <p>D3 marks a request <strong>Verified</strong> only when the agent's identity is proven: a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an address inside the operator's published IP ranges. A User-Agent name or ERC-8004 registration alone is not proof.</p>
+  <p>CrytoEdge cannot assign this label or turn an unsigned third-party agent into a Verified agent. Agents can still use the read-only MCP services when D3 policy permits; unsigned requests may receive another identity label.</p>
   <ul>
-    <li>Sign every Streamable HTTP MCP request, including requests with a POST body.</li>
-    <li>Cover <code>@authority</code>; add <code>content-digest</code> for request bodies.</li>
-    <li>Use the canonical <code>www.crytoedge.xyz</code> host and a fresh signature.</li>
-    <li>Do not send <code>x-doma-test-client</code>; it is reserved for CI.</li>
+    <li>For Web Bot Auth, the agent operator publishes its signing-key directory and the agent signs each request.</li>
+    <li>For ERC-8004, register the wallet and sign each request with <code>tag="erc8004"</code>.</li>
+    <li>For either signature method, use the canonical <code>www.crytoedge.xyz</code> host, cover the required RFC 9421 components, and create a fresh signature for every MCP HTTP request.</li>
+    <li>Some agents are verified by D3 against their operator's published IP ranges; site owners cannot invent or self-assign those ranges.</li>
+    <li>Never send <code>x-doma-test-client</code>; it is reserved for CI and excluded from production agent telemetry.</li>
   </ul>
-  <p><a href="/d3-verified-agent-requests.md">Read the D3 Verified request guide ↗</a> · <a href="https://ai.d3.com/docs/erc8004">Official ERC-8004 documentation ↗</a></p>
+  <p><a href="/d3-verified-agent-requests.md">Read the D3 Verified request guide ↗</a> · <a href="https://ai.d3.com/docs/erc8004">ERC-8004 signing ↗</a> · <a href="https://ai.d3.com/docs/how-it-works">How D3 verifies agents ↗</a></p>
 </section>
 </main>
 <footer><div class="wrap"><span>© CrytoEdge · Public agent resources</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/help.html">Support</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
