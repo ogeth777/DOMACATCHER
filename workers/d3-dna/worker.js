@@ -20,10 +20,11 @@ import { isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPa
 
 const baseWorker = {
   async fetch(request, env) {
-    const pathname = new URL(request.url).pathname;
-    const bindingName = isD3DnaMarketPath(pathname) ? "ORIGIN_MARKET"
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    const bindingName = isD3DnaDiscoveryPath(pathname) ? "ORIGIN_DISCOVERY"
+      : isD3DnaMarketPath(pathname, url.hostname) ? "ORIGIN_MARKET"
       : isD3DnaPulsePath(pathname) ? "ORIGIN_PULSE"
-      : isD3DnaDiscoveryPath(pathname) ? "ORIGIN_DISCOVERY"
       : isD3DnaNavPath(pathname) ? "ORIGIN_NAV"
       : "ORIGIN";
     const origin = env[bindingName];
