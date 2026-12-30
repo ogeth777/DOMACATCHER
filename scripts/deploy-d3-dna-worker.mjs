@@ -241,15 +241,26 @@ async function validateRoute() {
   const routes = await zoneRoutes();
   const edgeRoute = routeState(routes, D3_DNA_ROUTE_PATTERN);
   const marketRoute = routeState(routes, D3_DNA_MARKET_ROUTE_PATTERN);
+  const intelligenceWorkerName = "domacatcher-intelligence-mcp";
+  const bypassRoutes = (routes || []).filter((route) =>
+    typeof route.pattern === "string" &&
+    route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.pattern !== D3_DNA_ROUTE_PATTERN &&
+    route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
+    route.script !== WORKER_NAME &&
+    route.script !== intelligenceWorkerName
+  );
+  const baseVerified = edgeRoute.verified && marketRoute.verified;
   return {
     pattern: D3_DNA_ROUTE_PATTERN,
-    action: combinedRouteAction(edgeRoute, marketRoute),
-    verified: edgeRoute.verified && marketRoute.verified,
+    action: bypassRoutes.length ? "bypass-detected" : combinedRouteAction(edgeRoute, marketRoute),
+    verified: baseVerified && bypassRoutes.length === 0,
     changed: false,
     edgeRoute,
     marketRoute,
+    bypassRoutes: bypassRoutes.map((route) => ({ id: route.id, pattern: route.pattern, script: route.script })),
     routesAfter: (routes || [])
-      .filter((route) => [D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN].includes(route.pattern))
+      .filter((route) => typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_HOST + "/"))
       .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script }))
   };
 }
@@ -717,7 +728,7 @@ async function main() {
       script: WORKER_NAME,
       changed: false,
       verified: false,
-      note: "CLOUDFLARE_ZONE_ID not set — the site edge and Market MCP routes were not checked. APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID is required to attach both."
+      note: "CLOUDFLARE_ZONE_ID not set — the www route coverage was not checked. APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID is required to attach D3 to all specific www routes."
     };
   }
 
