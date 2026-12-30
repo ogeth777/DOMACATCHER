@@ -76,7 +76,28 @@ export async function fetch(url, options = {}) {
     { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" },
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/llms.txt", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-history", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-mission", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/theme.js", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-server.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-agent.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/agentroot.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-skill.md", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-weekly-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-monthly-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-daily-report*", script: "domacatcher-d3-dna" }
   ], errors: [] }), { status: 200, headers: { "content-type": "application/json" } });
 }
 `);
@@ -105,13 +126,13 @@ globalThis.fetch = fetch;
   assert.equal(liveOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(liveOut.coverage.www.intelligenceExact.status, "VERIFIED");
   assert.equal(liveOut.coverage.www.intelligenceWildcard.status, "VERIFIED");
-  assert.equal(liveOut.coverage.apex.dnaCoverage, "NOT_VERIFIED", "absent apex route must be NOT_VERIFIED, never claimed covered");
-  assert.equal(liveOut.apexVerified, false);
+  assert.equal(liveOut.coverage.apex.dnaCoverage, "VERIFIED_EDGE_ROUTE", "apex route must be protected by the D3 edge");
+  assert.equal(liveOut.apexVerified, true);
   const liveCalls = JSON.parse(readFileSync(callsPath, "utf8"));
   assert.ok(liveCalls.length >= 1, "mock must have recorded the routes read");
   assert.ok(liveCalls.every((c) => c.method === "GET"), "audit must issue GET only, got: " + JSON.stringify(liveCalls));
   assert.ok(liveCalls.every((c) => c.url.includes("/zones/zone/workers/routes")), "audit must read zone routes");
-  console.log("Test 2 PASS: mock live audit — GET-only, www edge + Market MCP + Intelligence VERIFIED, apex honestly NOT_VERIFIED, no account ID needed");
+  console.log("Test 2 PASS: mock live audit — GET-only, www edge + Market MCP + Intelligence + apex VERIFIED, no account ID needed");
 
   // --- Test 3: pure auditReport fixtures (www defects + apex matrix) ---
   const { auditReport, hasCredentials } = await import("./d3-dna-route-audit.mjs");
@@ -183,20 +204,24 @@ globalThis.fetch = fetch;
     "wrong-script Intelligence route must be an error");
   assert.equal(wrongIntel.coverage.www.intelligenceWildcard.status, "MISMATCH");
 
-  const apexCovered = auditReport([...goodRoutes, { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" }]);
-  assert.deepEqual(apexCovered.errors, [], "all routes correct + apex covered → no errors");
+  const apexCovered = auditReport(goodRoutes);
+  assert.deepEqual(apexCovered.errors, [], "all www and apex routes through D3 → no errors");
   assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_EDGE_ROUTE");
   assert.equal(apexCovered.coverage.apex.verified, true);
 
-  const apexOther = auditReport([...goodRoutes, { pattern: "crytoedge.xyz/*", script: "some-other-worker" }]);
-  assert.deepEqual(apexOther.errors, [], "apex-to-other is reported, not a www audit failure");
+  const apexOther = auditReport(goodRoutes.map((r) =>
+    r.pattern === "crytoedge.xyz/*" ? { ...r, script: "some-other-worker" } : r));
+  assert.ok(apexOther.errors.some((e) => e.includes("D3 DNA apex edge route") && e.includes("MISMATCH")),
+    "apex route outside D3 must fail the audit");
   assert.equal(apexOther.coverage.apex.dnaCoverage, "NOT_COVERED");
   assert.equal(apexOther.coverage.apex.verified, false);
 
-  const apexAbsent = auditReport(goodRoutes);
+  const apexAbsent = auditReport(goodRoutes.filter((r) => r.pattern !== "crytoedge.xyz/*"));
+  assert.ok(apexAbsent.errors.some((e) => e.includes("D3 DNA apex edge route") && e.includes("MISSING")),
+    "missing apex D3 route must fail the audit");
   assert.equal(apexAbsent.coverage.apex.dnaCoverage, "NOT_VERIFIED");
-  assert.equal(apexAbsent.coverage.apex.edgeRoute, null);
-  console.log("Test 3 PASS: auditReport fixtures — missing/wrong edge, Market MCP and Intelligence routes error; apex matrix VERIFIED_EDGE_ROUTE / NOT_COVERED / NOT_VERIFIED");
+  assert.equal(apexAbsent.coverage.apex.edgeRoute.status, "MISSING");
+  console.log("Test 3 PASS: auditReport fixtures — missing/wrong edge, Market MCP and Intelligence routes error; apex required: VERIFIED_EDGE_ROUTE / NOT_COVERED / NOT_VERIFIED");
 
   cleanup();
   console.log("\nD3 DNA route audit test passed: behavioral no-creds + mock-live GET-only runs and pure coverage-matrix fixtures (www verified, apex honest).");
