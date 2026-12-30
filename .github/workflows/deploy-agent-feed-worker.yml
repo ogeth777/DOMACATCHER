@@ -71,3 +71,12 @@ jobs:
             exit 1
           fi
           echo "Agent Feed /health verified: HTTP $HEALTH"
+
+          D3_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-verified?days=30")
+          echo "$D3_JSON" | jq -e '.ok == true and .available == true and (.verifiedRequests | type == "number")' >/dev/null || {
+            echo "::error::D3 Reporting API did not return an available verified aggregate."
+            echo "$D3_JSON" | jq '{ok, available, source, host, window, reason}'
+            exit 1
+          }
+          echo "$D3_JSON" | jq '{source, host, window, verifiedRequests, agentRequests, agentsSeen, lastVerifiedAt, fetchedAt}'
+          echo "Agent Feed D3 verified aggregate confirmed."
