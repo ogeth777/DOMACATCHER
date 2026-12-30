@@ -40,5 +40,11 @@
     "governedBy": "D3 DNA",
     "paymentGate": "MCP requests may return HTTP 402 or a payment handoff. Stop and ask the human; never follow payment URLs, sign or pay automatically."
   },
-  "verification": "Use live tools/list as the authoritative source for current tool names and schemas. A manifest is a discovery aid, not proof of a successful MCP connection or a verified agent visit."
+  "verification": "Use live tools/list as the authoritative source for current tool names and schemas. A manifest is a discovery aid, not proof of a successful MCP connection or a verified agent visit.",
+  "documentation": [
+    {
+      "title": "D3 Verified agent request guide",
+      "url": "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
+    }
+  ]
 }
