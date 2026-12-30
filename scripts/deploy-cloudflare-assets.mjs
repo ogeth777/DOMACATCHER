@@ -105,6 +105,8 @@ async function buildAssets() {
     "skills/weekly-doma-changes/SKILL.md",
     "skills/check-dns-drift/SKILL.md",
     "skills/domain-research/SKILL.md",
+    "skills/d3-verified-agent/SKILL.md",
+    "skills/domain-security-audit/SKILL.md",
     "skills/domain-verification/SKILL.md",
     "skills/domain-history/SKILL.md",
     "skills/evidence-retrieval/SKILL.md",
@@ -190,6 +192,7 @@ async function verifyPublicPages() {
     // Skills
     ["https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md", "CrytoEdge Domain Intelligence Skill"],
+    ["https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md", "D3 Verified Agent"],
     ["https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md", "Vet a tokenized domain"],
     ["https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md", "Review weekly Doma changes"],
     ["https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md", "Check DNS drift"],

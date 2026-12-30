@@ -104,6 +104,7 @@ Each return should include at least one signed MCP tool call so D3 records a Ver
 - A Verified request proves the request met D3's identity checks; it does not prove who operates the agent or that the agent is safe.
 - `x-doma-test-client` is reserved for CrytoEdge CI smoke tests; never send it from a real agent.
 - Do not generate fake visits, MCP calls, sessions, or verification claims.
+- If D3, the signing-check endpoint, or any CrytoEdge service is **unavailable**, treat the request as failed and report the failure — never fabricate, invent, or estimate a Verified result, and never interpolate a label you did not observe. Record the exact response you received, verbatim, rather than guessing at D3's decision.
 
 ## References
 
