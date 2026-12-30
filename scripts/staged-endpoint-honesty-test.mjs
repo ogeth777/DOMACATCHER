@@ -87,7 +87,28 @@ try {
     }
   }
 
-  // 8. server.intelligence.json manifest must exist but NOT be claimed as published.
+  // 8. The D3 edge route mutation must be enabled only in the guarded
+  // production deployment workflow (the deploy script still enforces all
+  // live preconditions before creating either route).
+  const d3WorkflowForRoutes = readFileSync(new URL(".github/workflows/build-d3-dna-workers.yml", ROOT), "utf8");
+  assert.ok(d3WorkflowForRoutes.includes("Deploy D3 edge Worker and attach verified DNA routes"),
+    "Production D3 workflow must identify the route-attaching edge deployment");
+  assert.ok(d3WorkflowForRoutes.includes('APPLY_ROUTE: "1"'),
+    "Production D3 workflow must explicitly attach the guarded site and Market MCP routes");
+
+  // 8. The deployment workflow must keep the staged service gated until its
+  // separate Worker and D3 secret are actually provisioned.
+  const d3Workflow = readFileSync(new URL(".github/workflows/build-d3-dna-workers.yml", ROOT), "utf8");
+  assert.ok(d3Workflow.includes("id: intelligence-preflight"),
+    "D3 deployment workflow must preflight the Intelligence Worker");
+  assert.ok(d3Workflow.includes('b.get("name") == "DNA_API_KEY" and b.get("type") == "secret_text"'),
+    "D3 deployment workflow must require a DNA_API_KEY secret_text binding");
+  assert.ok(d3Workflow.includes("if: steps.intelligence-preflight.outputs.ready == 'true'"),
+    "Intelligence Worker deployment must run only after successful provisioning preflight");
+  assert.ok(d3Workflow.includes('HTTP_CODE" = "404"'),
+    "A missing Intelligence Worker must leave the endpoint staged instead of failing deployment");
+
+  // 9. server.intelligence.json manifest must exist but NOT be claimed as published.
   const intManifest = JSON.parse(readFileSync(new URL("server.intelligence.json", ROOT), "utf8"));
   assert.equal(intManifest.version, "1.0.0");
   assert.ok(hasStagingLanguage(intManifest.description) ||
