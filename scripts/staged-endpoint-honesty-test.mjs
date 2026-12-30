@@ -92,8 +92,8 @@ try {
   const d3Workflow = readFileSync(new URL("../.github/workflows/build-d3-dna-workers.yml", ROOT), "utf8");
   assert.ok(d3Workflow.includes("id: intelligence-preflight"),
     "D3 deployment workflow must preflight the Intelligence Worker");
-  assert.ok(d3Workflow.includes('DNA_API_KEY') && d3Workflow.includes('type\"') === false,
-    "D3 deployment workflow must check for the DNA secret binding by name");
+  assert.ok(d3Workflow.includes('b.get("name") == "DNA_API_KEY" and b.get("type") == "secret_text"'),
+    "D3 deployment workflow must require a DNA_API_KEY secret_text binding");
   assert.ok(d3Workflow.includes("if: steps.intelligence-preflight.outputs.ready == 'true'"),
     "Intelligence Worker deployment must run only after successful provisioning preflight");
   assert.ok(d3Workflow.includes('HTTP_CODE" = "404"'),
