@@ -395,6 +395,10 @@ try {
   };
 
   // === 9. HEADER/COOKIE EXCLUSION — X-Doma-MCP-Secret not sent to DNA ===
+  // Note: x-doma-test-client: 1 now bypasses the D3 gate entirely (CI/verification
+  // probe), so the exclusion test uses a distinct header value to verify that
+  // sensitive headers are stripped from the DNA payload without triggering the
+  // bypass. The test-client header itself is covered by the bypass test above.
   policyMode = "pass";
   allPolicyPayloads.length = 0;
 
@@ -405,7 +409,7 @@ try {
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
         "x-doma-mcp-secret": "super-secret-value",
-        "x-doma-test-client": "1",
+        "x-doma-test-client": "2",
         "cookie": "session=abc123; token=secret"
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: 80, method: "tools/list", params: {} })
