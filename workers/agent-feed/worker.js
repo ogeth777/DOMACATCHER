@@ -115,6 +115,18 @@ export default {
         if (!usage || typeof usage !== "object" || !usage.trust || !Number.isFinite(Number(usage.trust.verified))) {
           throw new Error("D3 Usage API returned an unexpected response shape.");
         }
+        let daily = [];
+        try {
+          const timeUsage = await apiFetch("/usage", { window, host: D3_REPORT_HOST, by: "time" });
+          if (Array.isArray(timeUsage.data)) {
+            daily = timeUsage.data.map((bucket) => ({
+              day: bucket.bucket,
+              verifiedRequests: Number(bucket.trust?.verified ?? bucket.verified ?? bucket.verified_requests ?? 0)
+            })).filter((bucket) => typeof bucket.day === "string");
+          }
+        } catch (error) {
+          console.error("D3 usage time breakdown unavailable", String(error && error.message || error));
+        }
         let lastVerifiedAt = null;
         try {
           const latest = await apiFetch("/requests", {
@@ -142,7 +154,7 @@ export default {
           agentRequests: Number(usage.agent_requests || 0),
           agentsSeen: Number(usage.agents || 0),
           lastVerifiedAt,
-          daily: [],
+          daily,
           fetchedAt: new Date().toISOString(),
           privacy: "Aggregate counts only. Individual request paths, IP addresses, agent labels and request records are never returned."
         };
