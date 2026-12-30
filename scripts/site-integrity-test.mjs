@@ -27,6 +27,9 @@ const css = await read('../style.css');
 const catalog = await read('../domain-catalog.js');
 const catalogApi = await read('../api/domain-catalog.js');
 const mcp = await read('../api/mcp.js');
+// Tool registration lives in api/mcp-core.js (shared by the Node entry and the
+// Worker bundle); the wrapper api/mcp.js only wires the Node handler.
+const mcpCore = await read('../api/mcp-core.js');
 const dbIndexesMigration = await read('../migrations/0002_agent_activity_indexes.sql');
 assert.ok(dbIndexesMigration.includes('agent_activity_agent_created_idx'), 'D1 migration must index per-agent activity timelines');
 assert.ok(dbIndexesMigration.includes('agent_activity_agent_id_idx'), 'D1 migration must index recent per-agent activity');
@@ -113,7 +116,7 @@ assert.ok(game.includes('DOMACatcherAgent') && game.includes('gameCanvas'), 'Gam
 assert.ok(css.includes('#gameCanvas') || css.includes('canvas'), 'Game stylesheet must style the game canvas');
 assert.ok(catalog.includes('legendary') && catalog.includes('danger'), 'Shared game catalog must include rewards and hazards');
 assert.ok(catalogApi.includes('searchPublicDomainCatalog'), 'Game catalog API must remain functional');
-assert.ok(mcp.includes('get_game_overview') && mcp.includes('get_game_rules') && mcp.includes('search_domain_catalog'), 'Game MCP tools must remain');
+assert.ok(mcpCore.includes('get_game_overview') && mcpCore.includes('get_game_rules') && mcpCore.includes('search_domain_catalog'), 'Game MCP tools must remain');
 const navigationLinks = [
   ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],
   ['FRONTIER EPOCH 1', 'https://frontier.d3.com/r/84xwyxy58ctog'],
@@ -155,7 +158,7 @@ assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools mus
 assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must identify the repository handler tool list (now full 18-tool parity with production)');
 assert.equal(quickstart.mcp.serverVersion, '1.6.0', 'Quickstart must advertise the live Production Worker version');
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
-const registeredMcpTools = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+const registeredMcpTools = [...mcpCore.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
 assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the repository handler tools (full 18-tool parity with production)');

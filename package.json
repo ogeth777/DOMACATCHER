@@ -9,8 +9,9 @@
     "test:d3-dna": "node scripts/build-d3-dna-workers.mjs && node scripts/cloudflare-bindings-test.mjs && node scripts/d3-dna-edge-runtime-test.mjs && node scripts/d3-dna-intelligence-mcp-runtime-test.mjs && node scripts/d3-dna-deploy-route-test.mjs && node scripts/d3-dna-mcp-e2e-test.mjs && node scripts/d3-dna-intelligence-mcp-deploy-bundle-test.mjs && node scripts/d3-dna-routing-test.mjs && node scripts/d3-dna-route-audit-test.mjs && node scripts/d3-dna-bindings-preservation-test.mjs",
     "audit:d3-dna-routes": "node scripts/d3-dna-route-audit.mjs",
     "build": "node scripts/build-intelligence-mcp-worker.mjs",
-    "build:intelligence-mcp-worker": "node scripts/build-intelligence-mcp-worker.mjs",
-    "build:d3-dna-workers": "node scripts/build-d3-dna-workers.mjs"
+  "build:intelligence-mcp-worker": "node scripts/build-intelligence-mcp-worker.mjs",
+  "build:d3-dna-workers": "node scripts/build-d3-dna-workers.mjs",
+  "build:knowledge-index": "node scripts/build-knowledge-index.mjs"
   },
   "dependencies": {
     "@d3-inc/d3-dna-cloudflare-adapter": "0.13.0",
