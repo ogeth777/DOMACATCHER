@@ -16,7 +16,7 @@
       "type": "skill",
       "id": "doma-catcher",
       "name": "DOMA CATCHER Agent Skill",
-      "description": "Discover DOMA CATCHER, inspect live game state, use documented browser controls and report genuine gameplay observations.",
+      "description": "Explore the Doma community browser game, use read-only APIs and MCP tools when policy permits, complete documented agent missions and retrieve source-linked technical references.",
       "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
     },
     {
