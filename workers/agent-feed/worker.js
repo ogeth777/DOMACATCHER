@@ -119,7 +119,7 @@ export default {
           const payload = await response.json();
           if (!Array.isArray(payload.data)) throw new Error("D3 Requests API returned an unexpected data shape.");
           for (const item of payload.data) {
-            if (item && item.trust === "verified" && typeof item.time === "string") records.push(item);
+            if (item && item.trust === "verified" && typeof item.time === "string" && Number.isFinite(new Date(item.time).getTime())) records.push(item);
           }
           pagesFetched += 1;
           cursor = typeof payload.next_cursor === "string" && payload.next_cursor ? payload.next_cursor : null;
