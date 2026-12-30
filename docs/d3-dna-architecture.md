@@ -9,25 +9,26 @@ middleware that evaluates eligible requests before their origin Worker runs.
 
 ## Production route placement
 
-Cloudflare selects the most-specific matching Worker route. The dedicated
-Market MCP rule must therefore be more specific than the pre-existing
-`www.crytoedge.xyz/api/market*` route, and the general edge rule must remain
-the fallback for other www paths.
+Cloudflare selects the most-specific matching Worker route. A broad
+`www.crytoedge.xyz/*` route alone is not sufficient: every more-specific
+www route must also point to the D3 edge, or it bypasses DNA. The deploy script
+now inventories and re-homes all existing specific www routes while preserving
+their original handlers as service-binding origins.
 
-| Traffic | Route | D3 Worker / placement | Pass-through origin |
-| --- | --- | --- | --- |
-| Main site and DOMA CATCHER MCP (`/api/mcp`, 18 tools) | `www.crytoedge.xyz/*` | `domacatcher-d3-dna` | `ORIGIN` service binding → `domacatcher-preview` |
-| Market MCP endpoint, manifest and health family (`/api/market-mcp*`) | `www.crytoedge.xyz/api/market-mcp*` (more specific than `/api/market*`) | `domacatcher-d3-dna` | `ORIGIN_MARKET` service binding → `crytoedge-doma-market` |
-| Intelligence MCP (`/api/intelligence-mcp` + wildcard, 9 tools) | exact + wildcard routes | `domacatcher-intelligence-mcp` | `withD3Edge(baseWorker)` in `workers/intelligence-mcp/worker-dna.js` |
+| Traffic | D3 route family | Pass-through origin |
+| --- | --- | --- |
+| Main pages and DOMA CATCHER MCP | `www.crytoedge.xyz/*` | `ORIGIN` → `domacatcher-preview` |
+| Homepage and premium navigation asset | exact root + `/theme.js` routes | `ORIGIN_NAV` → `crytoedge-market-nav` |
+| Agent Hub, llms.txt, agent sitemap, AgentRoot, AI Catalog and Market server card | existing specific discovery routes | `ORIGIN_DISCOVERY` → `crytoedge-agent-discovery` |
+| Doma Market REST and MCP (`/api/market*`) | broad Market route + MCP-specific route | `ORIGIN_MARKET` → `crytoedge-doma-market` |
+| Market Pulse endpoints (`/api/pulse*`) | existing specific pulse routes | `ORIGIN_PULSE` → `crytoedge-market-pulse` |
+| Intelligence MCP (`/api/intelligence-mcp` + wildcard, 9 planned tools) | exact + wildcard routes | `domacatcher-intelligence-mcp`, independently wrapped with `withD3Edge` |
 
-The edge dispatches by request pathname **after** the D3 policy decision. A
-blocked or payment-required request never invokes either service binding.
-The `/api/market-mcp*` rule is intentionally narrow: other Market REST routes
-such as `/api/market/domains`, `/api/market/tokens` and `/api/market/listings`
-remain on their existing Worker route and are **not claimed as D3-protected**
-by this integration. Similarly, the Agent Discovery, Market Pulse, navigation
-and other more-specific Worker routes are not covered by the broad edge rule
-unless they have their own D3 wrapper or specific edge route.
+After D3 approves a request, the edge dispatches by pathname to the original
+Worker using a Cloudflare service binding. The response is preserved. A block
+or payment-required decision occurs before any origin is invoked. The read-only
+route audit now fails if **any** more-specific www route points outside the D3
+edge, except the separately wrapped Intelligence MCP Worker.
 
 Shared configuration (Worker names, www host, route patterns, env names and
 exclusions) is in `workers/d3-dna/config.js`; Intelligence route semantics
@@ -45,9 +46,9 @@ remain in `workers/intelligence-mcp/route-config.js`.
 - Policy endpoint unreachable → fail-open by default; `DNA_FAIL_MODE=closed`
   blocks instead. Both modes are runtime-tested.
 
-The edge E2E test runs the real bundled adapter in Miniflare and uses distinct
-mock service bindings for the main and Market MCP origins. The Intelligence
-Worker wrapper is covered by its own runtime and deployment-bundle tests.
+The edge runtime test runs the real bundled adapter and exercises the main,
+Market, Agent Discovery, navigation and Market Pulse service bindings. The
+Intelligence Worker wrapper is covered by its own runtime and deployment-bundle tests.
 These tests establish behavior in the local workerd runtime; they do not prove
 that Production routes have been attached or that D3 has marked a visit
 verified.
@@ -70,15 +71,15 @@ in `scripts/d3-dna-mcp-e2e-test.mjs`, not by config strings.
 modes:
 
 1. **Validate** (default): local bundle validation and Cloudflare GET reads.
-   It reports Worker state, secret presence by name, both origin bindings and
-   the two required route states. No API mutations.
+   It reports Worker state, secret presence by name, all five origin bindings
+   and every specific www route that still bypasses D3. No API mutations.
 2. **Deploy** (`APPLY_DEPLOY=1`): uploads the Worker bundle and deploys a
-   version at 100%; writes `ORIGIN`, `ORIGIN_MARKET` and exclusion bindings.
+   version at 100%; writes the five origin service bindings and exclusion bindings.
    It does not touch zone routes.
-3. **Route** (`APPLY_ROUTE=1`): creates/updates both
-   `www.crytoedge.xyz/*` and `www.crytoedge.xyz/api/market-mcp*`. Before
-   the first mutation it verifies the Worker exists, remains stateless, has
-   the `DNA_API_KEY` secret and both correctly targeted service bindings.
+3. **Route** (`APPLY_ROUTE=1`): creates/updates the broad edge route and
+   moves every existing more-specific www route to the D3 edge. Before the
+   first mutation it verifies the Worker exists, remains stateless, has the
+   `DNA_API_KEY` secret and all five correctly targeted service bindings.
    It does not upload or deploy a Worker version.
 
 Zone-route changes use the Cloudflare Zones API (`/zones/{zone_id}/workers/routes`).
@@ -110,7 +111,10 @@ audit. Apex coverage (`crytoedge.xyz`) is reported separately as
 route is inferred from a www route.
 
 Without Cloudflare zone credentials the audit reports `NOT VERIFIED` and
-exits 0. No external D3 verified visit is inferred from a route audit.
+exits 0. No external D3 verified visit is inferred from a route audit. A
+successful route audit proves only that requests are sent through D3; it does
+not manufacture a Verified identity. D3 assigns that label only when the
+agent's request signature or operator-published IP address proves its origin.
 
 ## Production rollout — explicit approval required
 
