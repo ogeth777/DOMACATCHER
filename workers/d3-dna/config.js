@@ -43,8 +43,9 @@ export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
 export function isD3DnaMarketPath(pathname, hostname = "") {
   if (typeof pathname !== "string") return false;
   if (pathname.startsWith("/api/market")) return true;
+  const staticMarketAssets = ["/market-agent.json", "/market-server.json", "/market-skill.md"];
   return hostname === D3_DNA_APEX_HOST && pathname.startsWith("/market") &&
-    !isD3DnaDiscoveryPath(pathname);
+    !staticMarketAssets.includes(pathname);
 }
 
 export function isD3DnaPulsePath(pathname) {
@@ -58,10 +59,7 @@ export function isD3DnaDiscoveryPath(pathname) {
     pathname === "/agent-sitemap.xml" ||
     pathname === "/.well-known/agentroot.json" ||
     pathname === "/.well-known/ai-catalog.json" ||
-    pathname === "/.well-known/mcp/market-server-card.json" ||
-    pathname === "/market-agent.json" ||
-    pathname === "/market-server.json" ||
-    pathname === "/market-skill.md"
+    pathname === "/.well-known/mcp/market-server-card.json"
   );
 }
 
