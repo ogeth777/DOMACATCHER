@@ -330,13 +330,13 @@ jobs:
           fi
           rm -f "$SETTINGS_FILE"
       - name: Deploy main MCP Worker (DNA wrapper + routes)
-        if: steps.main-mcp-preflight.outputs.ready == 'true' || steps.main-mcp-preflight.outputs.ready == 'bootstrap'
+        if: steps.main-mcp-preflight.outputs.ready == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ steps.credentials.outputs.zone_id }}
           APPLY_DEPLOY: "1"
-          APPLY_ROUTE: ${{ steps.main-mcp-preflight.outputs.ready == 'true' && '1' || '0' }}
+          APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set +e
@@ -350,6 +350,12 @@ jobs:
             echo "::error::Last 2000 chars: $(echo "$OUTPUT" | tail -c 2000)"
             exit $EXIT_CODE
           fi
+      - name: Main MCP Worker bootstrap instructions
+        if: steps.main-mcp-preflight.outputs.ready == 'bootstrap'
+        run: |
+          echo "::notice::The domacatcher-mcp Worker does not exist yet. The CI API token cannot create Workers (405 Method not allowed for this authentication scheme)."
+          echo "::notice::Create the Worker manually once — with the nodejs_compat flag and a DNA_API_KEY secret_text binding — then re-run this workflow (or set ready=true via manual provisioning) to deploy the bundled version and attach routes."
+          echo "::notice::Until then, /api/mcp continues to be served by the existing domacatcher-preview Worker (unchanged)."
       - name: Verify live main MCP endpoint (POST initialize + tools/list)
         if: steps.main-mcp-preflight.outputs.ready == 'true'
         env:
