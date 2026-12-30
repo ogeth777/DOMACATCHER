@@ -60,7 +60,7 @@
   <section class="hero">
     <div class="eyebrow">MCP · DNS/RDAP evidence · Doma market · Read-only by default</div>
     <h1>Connect your AI agent <span>in one step.</span></h1>
-    <p>CrytoEdge gives agents real, source-backed work: research public DNS and RDAP evidence, audit DNS security, track domain changes over time, retrieve immutable evidence receipts and query Doma tokenized-domain market data. Copy a connection config, verify it with a live test, then run a workflow that ends in cited evidence.</p>
+    <p>CrytoEdge gives agents source-backed work across two live MCP services: research public DNS and RDAP, audit DNS security, compare caller-managed domain baselines, explore the Doma tokenized-domain market and read the Knowledge Vault. Ledger-backed history, cross-source verification and immutable Evidence receipts are designed and documented, but remain staged until the separate Intelligence MCP Worker and Ledger are enabled.</p>
     <div class="actions">
       <a class="btn" href="#connect">Connect an AI agent</a>
       <a class="btn secondary" href="/agent-connect.json">Copy-ready connection configs</a>
@@ -70,11 +70,11 @@
 
   <section class="connect-panel" id="connect" aria-labelledby="connect-title">
     <h2 id="connect-title">Connect your AI agent</h2>
-    <p>Add one remote Streamable HTTP server to any compatible MCP client, then confirm it with a live initialize handshake. All three services are read-only. MCP access is governed by D3 policy.</p>
+    <p>Connect either or both live Streamable HTTP services, then confirm each with a live initialize handshake and tools/list. The Intelligence MCP is listed for transparency but is staged and intentionally excluded from ready-to-use client configs. All available MCP tools are read-only; access is governed by D3 policy.</p>
     <div class="endpoint-list">
       <div class="endpoint"><div><strong>DOMA CATCHER + Domain Intelligence</strong><code>https://www.crytoedge.xyz/api/mcp</code></div><button class="copy-endpoint" type="button" data-copy="https://www.crytoedge.xyz/api/mcp">Copy URL</button></div>
       <div class="endpoint"><div><strong>Doma Market Intelligence</strong><code>https://www.crytoedge.xyz/api/market-mcp</code></div><button class="copy-endpoint" type="button" data-copy="https://www.crytoedge.xyz/api/market-mcp">Copy URL</button></div>
-      <div class="endpoint"><div><strong>CrytoEdge Intelligence Ledger</strong><span class="badge">STAGED · requires enablement</span><code>https://www.crytoedge.xyz/api/intelligence-mcp</code></div><button class="copy-endpoint" type="button" data-copy="https://www.crytoedge.xyz/api/intelligence-mcp">Copy URL</button></div>
+      <div class="endpoint"><div><strong>CrytoEdge Intelligence MCP</strong><span class="badge">STAGED · HTTP 404 · do not connect yet</span><code>https://www.crytoedge.xyz/api/intelligence-mcp</code><small>Planned: 9 read-only tools. Requires a separate Worker and routes; persistent history/Evidence also require INTEL_DB and ENABLE_INTELLIGENCE_LEDGER=true.</small></div><span class="activity-note">Not available</span></div>
     </div>
     <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
 
@@ -98,24 +98,24 @@
     <p class="activity-note">MCP access is subject to D3 policy. If a client receives HTTP 402 or a payment handoff, stop and ask the account owner; do not pay, sign or follow payment URLs automatically.</p>
   </section>
 
-  <div class="section-head"><h2>What the tools actually do</h2><p>Every name below is a real tool served by a published endpoint.</p></div>
+  <div class="section-head"><h2>What the tools actually do</h2><p>LIVE means available on a Production endpoint. STAGED means schemas and documentation exist, but the service is not reachable yet.</p></div>
   <section class="grid" aria-label="Tool capabilities">
-    <article class="card"><div class="tag">Domain intelligence</div><h3>Research public evidence</h3><p>Collect public DNS answers, RDAP registration metadata, DNS email-security and CAA evidence with source and retrieval timestamps preserved.</p><div class="links"><a href="/domain-intelligence.html">Open Domain Lab ↗</a><a href="/api/domain-intel?domain=example.com">Try read-only API ↗</a><a href="/skills/domain-intelligence/SKILL.md">Skill ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_domain_current</span><span class="tool-chip">intel_research_domain</span><span class="tool-chip">lookup_domain_dns</span><span class="tool-chip">lookup_domain_rdap</span></div></article>
-    <article class="card"><div class="tag">Verification · Evidence</div><h3>Verify and cite</h3><p>Cross-check normalized DNS, RDAP and DNSSEC observations into explicit classifications, then retrieve the immutable receipt by Evidence ID.</p><div class="links"><a href="/skills/domain-verification/SKILL.md">Verification skill ↗</a><a href="/skills/evidence-retrieval/SKILL.md">Evidence skill ↗</a><a href="/methodology.html">Methodology ↗</a></div><div class="tool-list"><span class="tool-chip">intel_verify_domain</span><span class="tool-chip">intel_get_evidence</span><span class="tool-chip">audit_domain_dns_security</span></div></article>
-    <article class="card"><div class="tag">History · Change events</div><h3>Return and compare</h3><p>Paginated snapshots and facet change events give an agent a reason to come back: compare a fresh observation with stored history instead of re-deriving it.</p><div class="links"><a href="/skills/domain-history/SKILL.md">History skill ↗</a><a href="/domain-watchlist.html">Caller-managed watchlist ↗</a><a href="/intelligence.html">Ledger overview ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_domain_history</span><span class="tool-chip">intel_get_domain_changes</span><span class="tool-chip">monitor_domain_changes</span></div></article>
-    <article class="card"><div class="tag">Doma · Market intelligence</div><h3>Investigate market changes</h3><p>Compare registry-domain, fractional-token and marketplace-listing totals across captures and inspect per-facet change events with source timestamps.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market.html">Open market ↗</a></div><div class="tool-list"><span class="tool-chip">intel_get_market_current</span><span class="tool-chip">intel_get_market_history</span><span class="tool-chip">intel_get_market_changes</span></div></article>
+    <article class="card"><div class="tag">Domain intelligence <span class="badge">LIVE · 18-tool service</span></div><h3>Research public evidence</h3><p>Collect public DNS answers, RDAP registration metadata and DNS-security evidence with source and retrieval timestamps. Use the live game/domain MCP or the public REST routes.</p><div class="links"><a href="/domain-intelligence.html">Open Domain Lab ↗</a><a href="/api/domain-intel?domain=example.com">Try read-only API ↗</a><a href="/skills/domain-intelligence/SKILL.md">Skill ↗</a></div><div class="tool-list"><span class="tool-chip">lookup_domain_dns</span><span class="tool-chip">lookup_domain_rdap</span><span class="tool-chip">get_domain_snapshot</span><span class="tool-chip">audit_domain_dns_security</span></div></article>
+    <article class="card"><div class="tag">Verification · Evidence <span class="badge">STAGED</span></div><h3>Cross-source verification and receipts</h3><p>Planned Ledger capability: compare normalized DNS, RDAP and DNSSEC observations into explicit classifications and retrieve immutable Evidence receipts. These two Ledger-backed tools are not yet callable in Production.</p><div class="links"><a href="/skills/domain-verification/SKILL.md">Verification skill ↗</a><a href="/skills/evidence-retrieval/SKILL.md">Evidence skill ↗</a><a href="/methodology.html">Methodology ↗</a></div><div class="tool-list"><span class="tool-chip">intel_verify_domain · staged</span><span class="tool-chip">intel_get_evidence · staged</span></div></article>
+    <article class="card"><div class="tag">Baseline monitoring <span class="badge">LIVE + STAGED</span></div><h3>Return and compare</h3><p>Live today: compare public DNS/RDAP against a baseline supplied and retained by the calling agent. Planned Ledger history and stored change events are not yet available in Production.</p><div class="links"><a href="/skills/domain-history/SKILL.md">History skill ↗</a><a href="/domain-watchlist.html">Caller-managed watchlist ↗</a><a href="/intelligence.html">Ledger status ↗</a></div><div class="tool-list"><span class="tool-chip">monitor_domain_changes · live</span><span class="tool-chip">intel_get_domain_history · staged</span><span class="tool-chip">intel_get_domain_changes · staged</span></div></article>
+    <article class="card"><div class="tag">Doma · Market intelligence <span class="badge">LIVE · 9-tool service</span></div><h3>Investigate market data</h3><p>Search registry domains, inspect fractional-token metrics and marketplace listings, then query source-backed snapshots, history and daily/weekly reports.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market.html">Open market ↗</a></div><div class="tool-list"><span class="tool-chip">domains.search.v1</span><span class="tool-chip">tokens.fractional.v1</span><span class="tool-chip">marketplace.listings.v1</span><span class="tool-chip">intelligence.history.v1</span><span class="tool-chip">intelligence.health.v1</span></div></article>
   </section>
 
-  <div class="section-head"><h2>Practical agent workflows</h2><p>Each workflow uses real endpoints and tools and ends in cited, reproducible evidence.</p></div>
+  <div class="section-head"><h2>Practical agent workflows</h2><p>Live workflows use the two available MCP services. Ledger-dependent steps are explicitly marked STAGED and must not be called until enabled.</p></div>
   <section class="card">
     <ol class="workflow">
-      <li><b>Investigate a domain.</b> Call <code>intel_get_domain_current</code> (or GET <code>/api/domain-intel</code>) for DNS + RDAP, then <code>/api/domain-security</code> for email-security and CAA evidence. Record source URLs and retrieval timestamps.</li>
-      <li><b>Compare DNS and RDAP.</b> Call <code>intel_verify_domain</code> to get an explicit classification (<code>match</code>, <code>mismatch</code>, <code>partial_match</code>, <code>insufficient_data</code>, <code>unavailable</code>, <code>incomplete</code>) plus per-check provenance.</li>
-      <li><b>Detect domain changes.</b> Keep a caller-managed baseline with <code>monitor_domain_changes</code>, or read stored history with <code>intel_get_domain_history</code> and <code>intel_get_domain_changes</code> since a snapshot ID or ISO timestamp.</li>
-      <li><b>Retrieve historical evidence.</b> Resolve an Evidence ID with <code>intel_get_evidence</code> and include the receipt in the report so the claim is independently checkable.</li>
+      <li><b>Investigate a domain (LIVE).</b> Call <code>get_domain_snapshot</code>, <code>lookup_domain_dns</code> and <code>lookup_domain_rdap</code> on the 18-tool service, or GET <code>/api/domain-intel</code>; then use <code>/api/domain-security</code> or <code>audit_domain_dns_security</code>. Record source URLs and retrieval timestamps.</li>
+      <li><b>Compare DNS and RDAP (STAGED).</b> The planned <code>intel_verify_domain</code> tool will provide explicit classifications and per-check provenance after the Intelligence MCP and Ledger are enabled. Until then, compare the live DNS and RDAP responses manually; do not claim a Ledger-backed verification result.</li>
+      <li><b>Detect domain changes.</b> <span class="badge">LIVE</span> Keep a caller-managed baseline with <code>monitor_domain_changes</code>; the service does not store it or poll in the background. Stored history via <code>intel_get_domain_history</code> and <code>intel_get_domain_changes</code> is STAGED.</li>
+      <li><b>Retrieve historical evidence (STAGED).</b> The <code>intel_get_evidence</code> receipt lookup is not yet available. Do not invent an Evidence ID or describe a generated receipt as a live Ledger record.</li>
       <li><b>Verify tokenized-domain information.</b> Use the <code>vet-tokenized-domain</code> skill: compare Doma catalogue data with live DNS/RDAP and never treat tokenization as proof of ownership.</li>
-      <li><b>Investigate market changes.</b> Read <code>intel_get_market_current</code>, page through <code>intel_get_market_history</code>, then explain only the deltas that appear in <code>intel_get_market_changes</code>.</li>
-      <li><b>Produce a cited research report.</b> Use the <code>domain-research-report</code> skill to assemble a source-separated report with exact queries, timestamps, evidence IDs and explicit unavailable fields.</li>
+      <li><b>Investigate market changes (LIVE).</b> Use the Doma Market MCP: <code>domains.search.v1</code>, <code>tokens.fractional.v1</code>, <code>marketplace.listings.v1</code>, <code>intelligence.snapshot.v1</code> and <code>intelligence.history.v1</code>. Keep registry, token and listing measures separate.</li>
+      <li><b>Produce a cited research report.</b> Use the <code>domain-research-report</code> skill with live DNS, RDAP, DNS-security and Market sources. Evidence IDs and stored change receipts may be included only after the staged Ledger is enabled; otherwise state that they are unavailable.</li>
     </ol>
   </section>
 
@@ -210,14 +210,153 @@ Accept: application/json, text/event-stream
 
 <script type="application/json" id="mcp-client-configs">
 [
-  {"id":"claude-desktop","client":"Claude Desktop","configFile":"~/Library/Application Support/Claude/claude_desktop_config.json","documentation":"https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"},"crytoedge-intelligence":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/intelligence-mcp"}}},"stagedWarning":"The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."},
-  {"id":"claude-code","client":"Claude Code","configFile":".mcp.json (project) or claude mcp add (user)","documentation":"https://docs.claude.com/en/docs/claude-code/mcp","cli":"claude mcp add --transport http crytoedge-doma-catcher https://www.crytoedge.xyz/api/mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"http","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"http","url":"https://www.crytoedge.xyz/api/market-mcp"},"crytoedge-intelligence":{"type":"http","url":"https://www.crytoedge.xyz/api/intelligence-mcp"}}},"stagedWarning":"The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."},
-  {"id":"cursor","client":"Cursor","configFile":".cursor/mcp.json","documentation":"https://docs.cursor.com/context/mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"url":"https://www.crytoedge.xyz/api/market-mcp"},"crytoedge-intelligence":{"url":"https://www.crytoedge.xyz/api/intelligence-mcp"}}},"stagedWarning":"The crytoedge-intelligence entry is STAGED and not yet available in Production. The endpoint returns HTTP 404 until the Intelligence Ledger is enabled (INTEL_DB binding + ENABLE_INTELLIGENCE_LEDGER=true). Do not treat it as a live service; the doma-catcher and doma-market entries are available."},
-  {"id":"cline","client":"Cline","configFile":"cline_mcp_settings.json","documentation":"https://docs.cline.bot/mcp/configuring-mcp-servers","cli":"cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp","disabled":false,"autoApprove":[]},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
-  {"id":"openai-chatgpt","client":"ChatGPT (custom MCP connector)","configFile":"ChatGPT web → Plugins → + → Add custom MCP server","documentation":"https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt","config":{"name":"CrytoEdge DOMA CATCHER","url":"https://www.crytoedge.xyz/api/mcp","authentication":"none-required-by-crytoedge"},"workspaceNote":"Workspace roles and admin policy control who may create, test and publish a connection. Availability varies by plan."},
-  {"id":"windsurf","client":"Windsurf","configFile":".windsurf/mcp.json","documentation":"https://docs.windsurf.com/windsurf/cascade/mcp","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
-  {"id":"vscode","client":"VS Code","configFile":".vscode/mcp.json","documentation":"https://code.visualstudio.com/docs/copilot/customization/mcp-servers","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"http","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"http","url":"https://www.crytoedge.xyz/api/market-mcp"}}}},
-  {"id":"generic-http","client":"Any MCP client with Streamable HTTP support","configFile":"client-specific","documentation":"https://modelcontextprotocol.io/specification/2025-06-18/basic/transports","config":{"mcpServers":{"crytoedge-doma-catcher":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"},"crytoedge-doma-market":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/market-mcp"}}}}
+  {
+    "id": "claude-desktop",
+    "client": "Claude Desktop",
+    "configFile": "~/Library/Application Support/Claude/claude_desktop_config.json",
+    "documentation": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "claude-code",
+    "client": "Claude Code",
+    "configFile": ".mcp.json (project) or claude mcp add (user)",
+    "documentation": "https://docs.claude.com/en/docs/claude-code/mcp",
+    "cli": "claude mcp add --transport http crytoedge-doma-catcher https://www.crytoedge.xyz/api/mcp",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "http",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "type": "http",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "cursor",
+    "client": "Cursor",
+    "configFile": ".cursor/mcp.json",
+    "documentation": "https://docs.cursor.com/context/mcp",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "cline",
+    "client": "Cline",
+    "configFile": "cline_mcp_settings.json",
+    "documentation": "https://docs.cline.bot/mcp/configuring-mcp-servers",
+    "cli": "cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --yes",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/mcp",
+          "disabled": false,
+          "autoApprove": []
+        },
+        "crytoedge-doma-market": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "openai-chatgpt",
+    "client": "ChatGPT (custom MCP connector)",
+    "configFile": "ChatGPT web → Plugins → + → Add custom MCP server",
+    "documentation": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+    "config": {
+      "name": "CrytoEdge DOMA CATCHER",
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "authentication": "none-required-by-crytoedge"
+    },
+    "workspaceNote": "Workspace roles and admin policy control who may create, test and publish a connection. Availability varies by plan."
+  },
+  {
+    "id": "windsurf",
+    "client": "Windsurf",
+    "configFile": ".windsurf/mcp.json",
+    "documentation": "https://docs.windsurf.com/windsurf/cascade/mcp",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "vscode",
+    "client": "VS Code",
+    "configFile": ".vscode/mcp.json",
+    "documentation": "https://code.visualstudio.com/docs/copilot/customization/mcp-servers",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "http",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "type": "http",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  },
+  {
+    "id": "generic-http",
+    "client": "Any MCP client with Streamable HTTP support",
+    "configFile": "client-specific",
+    "documentation": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",
+    "config": {
+      "mcpServers": {
+        "crytoedge-doma-catcher": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/mcp"
+        },
+        "crytoedge-doma-market": {
+          "type": "streamableHttp",
+          "url": "https://www.crytoedge.xyz/api/market-mcp"
+        }
+      }
+    },
+    "stagedWarning": "Only the DOMA CATCHER and Doma Market MCP URLs in this config are live. CrytoEdge Intelligence MCP is staged and intentionally excluded from this ready-to-connect config because /api/intelligence-mcp currently returns HTTP 404. Wait until the Agent Hub marks it LIVE before adding it."
+  }
 ]
 </script>
 
