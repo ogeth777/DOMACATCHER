@@ -138,7 +138,6 @@ try {
     ["/agent-sitemap.xml", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
     ["/.well-known/agentroot.json", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
     ["/.well-known/ai-catalog.json", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
-    ["/.well-known/mcp/market-server-card.json", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
     ["/", D3_DNA_NAV_ORIGIN_WORKER_NAME, isD3DnaNavPath],
     ["/theme.js", D3_DNA_NAV_ORIGIN_WORKER_NAME, isD3DnaNavPath],
     ["/api/pulse", D3_DNA_PULSE_ORIGIN_WORKER_NAME, isD3DnaPulsePath]
