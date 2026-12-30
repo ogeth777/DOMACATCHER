@@ -131,7 +131,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Daily source-separated series: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/daily?days=7
 - Top tools: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/tools?days=30
 - Return signals: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/retention?days=30
-- D3 verified request statistics: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/d3-verified (aggregated from the D3 Reporting API `/usage` endpoint; 24h/7d/30d windows, daily breakdown, unique verified agents, last verified request; 60s cache)
+- D3 verified request statistics: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/d3-verified (aggregated from the D3 Reporting API `/usage` endpoint; 24h/7d/30d windows, daily breakdown, D3 usage agent count (not verified-only), last verified timestamp only; 60s cache)
 - MCP calls, browser API actions and aggregate page views are distinct measures. Stable client IDs exist only when a caller supplies a random UUID in `X-Doma-Agent-Id`. Doma/D3 verified requests come from the D3 Reporting API, not from local page views or MCP calls, and are never combined with local metrics.
 
 ## Agent continuity and return visits
