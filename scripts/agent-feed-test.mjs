@@ -40,6 +40,7 @@ const env = { DB: db };
 async function request(path, method = "GET", requestEnv = env) {
   return worker.fetch(new Request("https://feed.test" + path, { method }), requestEnv);
 }
+let body;
 let response = await request("/health");
 assert.equal(response.status, 200);
 body = await response.json();
@@ -48,7 +49,7 @@ assert.equal(body.d3ReportingConfigured, false);
 assert.ok(body.endpoints.includes("/d3-verified"));
 
 response = await request("/overview?days=30");
-let body = await response.json();
+body = await response.json();
 assert.equal(response.status, 200);
 assert.equal(body.observed.mcpToolCalls, 8);
 assert.equal(body.observed.browserApiActions, 3);
