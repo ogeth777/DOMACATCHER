@@ -98,7 +98,7 @@ assert.equal(response.status, 404);
 // This endpoint calls the D3 Reporting API (api.d3.com/v1) using
 // D3_REPORTING_API_KEY. We mock global fetch to simulate D3 API responses.
 
-const envWithD3 = { DB: db, VERIFIED_VISIT_SECRET: "test-secret", D3_REPORTING_API_KEY: "d3-key-test" };
+const envWithD3 = { DB: db, D3_REPORTING_API_KEY: "d3-key-test" };
 
 // Mock D3 API responses: /usage summary per window, /usage by=time, /requests.
 let d3FetchCalls = 0;
@@ -175,4 +175,4 @@ assert.equal(body.cached, true, "second call served from cache");
 // Restore global fetch
 globalThis.fetch = originalFetch;
 
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, verified-visit ingest, D3 verified statistics (usage API + cache), and D3 verified visit reporting.");
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, and D3 Reporting API verified statistics (usage API + cache).");
