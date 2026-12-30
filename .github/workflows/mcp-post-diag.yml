@@ -11,6 +11,10 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Capture POST initialize response and commit report
         shell: bash
         run: |
@@ -42,11 +46,14 @@ jobs:
             echo
           } > "$OUT" 2>&1
           cat "$OUT"
-          # Commit report back to repo via API
-          SHA=$(git rev-parse HEAD)
-          BODYSTR=$(jq -Rs '{message: ("diag: MCP POST initialize report\n\n" + .), content: (. | @base64)}' "$OUT")
+          # Commit report back to repo via Contents API (no local git state needed)
+          ENC=$(jq -Rs '. | @base64' "$OUT")
+          MSG=$(jq -Rs '"diag: MCP POST initialize report\\n\\n" + .' "$OUT")
+          BODYSTR=$(jq -n --arg content "$ENC" --arg msg "$MSG" '{message: $msg, content: $content}')
           curl -sS -X POST \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -d "$BODYSTR" \
             "https://api.github.com/repos/ogeth777/DOMACATCHER/contents/mcp-post-diag-report.txt?ref=arena/69a7214f-domacatcher"
+          echo
+          echo "COMMIT_DONE"
