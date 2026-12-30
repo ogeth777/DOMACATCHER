@@ -295,3 +295,5 @@ console.log('\nMCP protocol compat test passed: loopback 2025-11-25 + 2026-07-28
 process.exit(0);
 
 // smoke workflow trigger probe
+
+// trigger smoke re-run
