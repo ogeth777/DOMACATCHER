@@ -440,7 +440,10 @@ jobs:
           TOOLS_CODE=$(echo "$TOOLS_RESP" | tail -1)
           TOOLS_BODY=$(echo "$TOOLS_RESP" | sed '$d')
           echo "tools/list HTTP $TOOLS_CODE"
-          TOOL_COUNT=$(echo "$TOOLS_BODY" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d.get('result',{}).get('tools',[])))" 2>/dev/null || echo "0")
+          # The MCP SDK returns SSE (text/event-stream) by default for Streamable
+          # HTTP. Parse both SSE (data: lines) and plain JSON, mirroring the
+          # mcp-smoke-test rpc() helper. Node.js is available in this job.
+          TOOL_COUNT=$(echo "$TOOLS_BODY" | node -e 'const b=require("fs").readFileSync(0,"utf8");let m=null;for(const l of b.split("\n").reverse()){if(l.startsWith("data:")){try{m=JSON.parse(l.slice(5).trim());break}catch{}}if(!m){try{m=JSON.parse(b)}catch{}}}console.log(m&&m.result&&Array.isArray(m.result.tools)?m.result.tools.length:0);' 2>/dev/null || echo "0")
           echo "tool count: $TOOL_COUNT"
           if [ "$INIT_CODE" != "200" ] || [ "$TOOLS_CODE" != "200" ] || [ "$TOOL_COUNT" != "18" ]; then
             echo "::error::Main MCP live verification failed: initialize=$INIT_CODE tools/list=$TOOLS_CODE toolCount=$TOOL_COUNT"
