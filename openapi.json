@@ -12,6 +12,10 @@
     {
       "url": "https://www.crytoedge.xyz",
       "description": "Production"
+    },
+    {
+      "url": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev",
+      "description": "Production Agent Activity feed (read-only)"
     }
   ],
   "tags": [
@@ -758,6 +762,206 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Health and configuration status for the Agent Activity feed.",
+        "operationId": "agentFeed_health",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/overview": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate local MCP, browser API, page-view and retention metrics. These are separate measurements and are not D3 Verified counts.",
+        "operationId": "agentFeed_overview",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/daily": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Daily aggregate local activity metrics.",
+        "operationId": "agentFeed_daily",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate activity grouped by source.",
+        "operationId": "agentFeed_sources",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/tools": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate MCP tool usage.",
+        "operationId": "agentFeed_tools",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/retention": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate returning-session and client retention metrics; client identifiers are not D3 verified identities.",
+        "operationId": "agentFeed_retention",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/activity": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Recent activity events. Does not expose D3 individual request records.",
+        "operationId": "agentFeed_activity",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/d3-verified": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate D3 Verified HTTP request totals from the D3 Usage API. Returns verified request counts, optional daily buckets and a timestamp only; no individual request records or agent identifiers.",
+        "operationId": "agentFeed_d3Verified",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
