@@ -34,7 +34,7 @@
     },
     {
       "path": "/d3-verified?days=30",
-      "purpose": "Aggregate verified HTTP request counts for the canonical www host from the D3 DNA Requests API. Requires a separate read-only D3 Reporting API key with Usage read access; never returns individual request records or identifiers."
+      "purpose": "Aggregate verified HTTP request counts for the canonical www host from the D3 Reporting API (/usage). Requires a separate read-only D3 Reporting API key with Usage read access; never returns individual request records or identifiers."
     }
   ],
   "measurementDefinitions": {

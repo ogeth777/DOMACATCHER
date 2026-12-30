@@ -22,7 +22,8 @@ export const AGENT_FEED_ENDPOINTS = Object.freeze([
 ]);
 
 // D3 verified statistics come from the agent-feed /d3-verified endpoint, which
-// calls the D3 Reporting API. Separate from the local D1 verified_visits table.
+// calls the D3 Reporting API. This is the authoritative source for trust:
+// verified metrics; no local bridge table is involved.
 export const AGENT_FEED_D3_ENDPOINT = 'd3-verified';
 
 export const INTELLIGENCE_TOOL_CATEGORIES = Object.freeze({
@@ -159,8 +160,10 @@ export function normalizeAgentAnalytics(raw) {
           reason: raw.d3Verified.measurement || 'D3 verified requests from the D3 Reporting API.'
         }
       : null,
-    // d3VerifiedVisits: local D1 verified_visits table counts (recorded by the
-    // D3 edge Worker bridge). Kept separate from the authoritative D3 stats above.
+    // d3VerifiedVisits: the /overview endpoint reports this field as
+    // unavailable — D3 verified request totals come only from the D3
+    // Reporting API via /d3-verified. Kept separate from the authoritative
+    // d3Verified stats above.
     d3VerifiedVisits: (raw.overview?.d3VerifiedVisits && raw.overview.d3VerifiedVisits.available === true)
       ? {
           available: true,
@@ -169,12 +172,12 @@ export function normalizeAgentAnalytics(raw) {
             verifiedAgents: num(raw.overview.d3VerifiedVisits.value?.verifiedAgents),
             verifiedSessions: num(raw.overview.d3VerifiedVisits.value?.verifiedSessions)
           },
-          reason: raw.overview.d3VerifiedVisits.reason || 'Legacy local bridge data is not authoritative and is intentionally not surfaced.'
+          reason: raw.overview.d3VerifiedVisits.reason || 'Local bridge data is not authoritative; use the D3 Reporting API.'
         }
       : {
           available: false,
           value: null,
-          reason: 'Local verified-visit bridge is disabled; use the D3 Reporting API endpoint.'
+          reason: 'D3 verified request totals come from the D3 Reporting API via /d3-verified; edge policy passes are not proof of verified identity.'
         },
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',

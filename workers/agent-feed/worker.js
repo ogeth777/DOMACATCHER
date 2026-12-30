@@ -50,7 +50,7 @@ const MEASUREMENT = {
   browser: "Browser API actions are client-side method-use events; they do not prove a full gameplay round or verified visit.",
   web: "Page views are aggregate daily counters from the site's web analytics table and are kept separate from MCP and browser API events.",
   returning: "Returning contexts and identified client IDs are deduplicated only when the corresponding opaque session hash or caller-provided random X-Doma-Agent-Id hash exists. They are not verified autonomous-agent counts.",
-  d3: "D3 Verified request totals are fetched separately from the D3 DNA Requests API at /d3-verified; they are not stored in this database."
+  d3: "D3 Verified request totals are fetched separately from the D3 Reporting API (/usage) at /d3-verified; they are not stored in this database."
 };
 
 export default {
