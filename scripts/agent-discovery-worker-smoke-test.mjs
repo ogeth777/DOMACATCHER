@@ -6,10 +6,11 @@
 const ORIGIN = process.env.PRODUCTION_ORIGIN || "https://www.crytoedge.xyz";
 const headers = {
   "x-doma-test-client": "1",
-  "user-agent": "CrytoEdge-Agent-Discovery-Smoke/1.0"
+  "user-agent": "CrytoEdge-Agent-Discovery-Smoke/1.0",
+  "cache-control": "no-cache"
 };
 const checks = [
-  ["/agents.html", "9 read-only MCP tools"],
+  ["/agents.html", "intelligence.rolling-30-day-report.v1"],
   ["/llms.txt", "https://www.crytoedge.xyz/market-server.json"],
   ["/agent-sitemap.xml", "https://www.crytoedge.xyz/market-server.json"],
   ["/.well-known/agentroot.json", "api/market-mcp"],
