@@ -16,6 +16,7 @@
     'intel_get_market_changes'
   ];
   const TOOL_CATEGORIES = {
+    // Intelligence (staged) tools
     intel_get_domain_current: 'domain_research',
     intel_research_domain: 'domain_research',
     intel_verify_domain: 'verification',
@@ -24,13 +25,39 @@
     intel_get_domain_changes: 'evidence',
     intel_get_market_current: 'market',
     intel_get_market_history: 'market',
-    intel_get_market_changes: 'market'
+    intel_get_market_changes: 'market',
+    // Production DOMA CATCHER tools — game & catalog
+    get_game_overview: 'game',
+    get_game_rules: 'game',
+    get_agent_playbook: 'game',
+    get_agent_resources: 'game',
+    get_agent_challenge: 'game',
+    get_agent_quickstart: 'game',
+    get_agent_missions: 'game',
+    get_domain_catalog: 'catalog',
+    search_domain_catalog: 'catalog',
+    get_domain_catalog_stats: 'catalog',
+    // Production DOMA CATCHER tools — DNS/RDAP research
+    lookup_domain_dns: 'dns_research',
+    lookup_domain_rdap: 'dns_research',
+    get_domain_snapshot: 'dns_research',
+    audit_domain_dns_security: 'dns_research',
+    monitor_domain_changes: 'monitoring',
+    // Production DOMA CATCHER tools — knowledge
+    list_knowledge_categories: 'knowledge',
+    search_knowledge: 'knowledge',
+    get_knowledge_article: 'knowledge'
   };
   const CATEGORY_LABELS = {
     domain_research: 'Domain research',
     verification: 'Domain verification',
     evidence: 'Evidence & history',
     market: 'Market intelligence',
+    game: 'Game & missions',
+    catalog: 'Domain catalog',
+    dns_research: 'DNS/RDAP research',
+    monitoring: 'Change monitoring',
+    knowledge: 'Knowledge Vault',
     other: 'Other tools'
   };
 
@@ -141,11 +168,32 @@
     if (!bars || !rows) return;
     bars.textContent = '';
     rows.textContent = '';
+    // Build a complete ordered list: all production + Intelligence tools
+    // that have usage, plus any unknown tool, sorted by calls descending.
     const byName = new Map(toolUsage.tools.map((row) => [row.tool, row]));
-    const ordered = INTELLIGENCE_TOOLS.map((name) => byName.get(name) || {
-      tool: name, calls: 0, identifiedSessions: 0, stableClientIds: 0, lastCalledAt: null,
-      category: TOOL_CATEGORIES[name], isIntelligenceTool: true
-    });
+    const knownNames = [
+      ...INTELLIGENCE_TOOLS,
+      'get_game_overview', 'get_game_rules', 'get_agent_playbook',
+      'get_agent_resources', 'get_agent_challenge', 'get_agent_quickstart',
+      'get_agent_missions', 'get_domain_catalog', 'search_domain_catalog',
+      'get_domain_catalog_stats', 'lookup_domain_dns', 'lookup_domain_rdap',
+      'get_domain_snapshot', 'audit_domain_dns_security',
+      'monitor_domain_changes', 'list_knowledge_categories',
+      'search_knowledge', 'get_knowledge_article'
+    ];
+    const ordered = knownNames
+      .map((name) => byName.get(name) || {
+        tool: name, calls: 0, identifiedSessions: 0, stableClientIds: 0,
+        lastCalledAt: null, category: TOOL_CATEGORIES[name], isIntelligenceTool: INTELLIGENCE_TOOLS.includes(name)
+      })
+      .filter((row) => row.calls > 0 || row.identifiedSessions > 0 || row.stableClientIds > 0)
+      .sort((a, b) => b.calls - a.calls);
+    // Include any tool the feed returned that we did not enumerate above.
+    for (const row of toolUsage.tools) {
+      if (!ordered.find((r) => r.tool === row.tool)) {
+        ordered.push({ ...row, category: TOOL_CATEGORIES[row.tool] || 'other' });
+      }
+    }
     const max = ordered.reduce((acc, row) => Math.max(acc, row.calls), 0);
     for (const row of ordered) renderBarRow(bars, row.tool, row.calls, max);
 
@@ -166,9 +214,9 @@
       }
       rows.appendChild(tr);
     }
-    const others = toolUsage.tools.filter((row) => !row.isIntelligenceTool);
-    if (others.length) {
-      for (const row of others) {
+    const remaining = toolUsage.tools.filter((row) => !ordered.find((r) => r.tool === row.tool));
+    if (remaining.length) {
+      for (const row of remaining) {
         const tr = document.createElement('tr');
         const cells = [row.tool, CATEGORY_LABELS.other, String(row.calls), String(row.identifiedSessions), String(row.stableClientIds), row.lastCalledAt || '—'];
         for (const value of cells) {
