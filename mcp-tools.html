@@ -97,10 +97,10 @@
   </div>
   <section class="grid" id="tools-grid" aria-label="MCP tools"></section>
 
-  <div class="section-head"><h2>Additional MCP Servers</h2><p>Two more read-only MCP services</p></div>
+  <div class="section-head"><h2>Additional MCP services</h2><p>One additional live server and one staged service (not yet connectable)</p></div>
   <section class="grid">
-    <article class="card"><div class="tag">Market · 9 tools</div><h3>Doma Market MCP</h3><p>Live Doma tokenized-domain catalog, fractional-token metrics, marketplace listings and source-backed snapshots, history and reports.</p><div class="links"><a href="/api/market-mcp">Endpoint ↗</a><a href="/.well-known/mcp/market-server-card.json">Server card ↗</a></div></article>
-    <article class="card"><div class="tag">Intelligence · 9 tools · STAGED</div><h3>CrytoEdge Intelligence MCP</h3><p>Domain intelligence tools for DNS/RDAP comparison, change detection, history, evidence receipts and tokenized-domain verification. Staged — returns HTTP 404 until deployed.</p><div class="links"><a href="/.well-known/mcp/intelligence-server-card.json">Server card ↗</a><a href="/intelligence.html">Status ↗</a></div></article>
+    <article class="card"><div class="tag">Market · 9 tools <span class="badge">LIVE</span></div><h3>Doma Market MCP</h3><p>Live Doma tokenized-domain catalog, fractional-token metrics, marketplace listings and source-backed snapshots, history and reports.</p><div class="links"><a href="/api/market-mcp">Endpoint ↗</a><a href="/.well-known/mcp/market-server-card.json">Server card ↗</a></div></article>
+    <article class="card"><div class="tag">Intelligence · 9 planned tools <span class="badge">STAGED</span></div><h3>CrytoEdge Intelligence MCP</h3><p>Planned DNS/RDAP verification, stored history, change events and Evidence receipts. The endpoint currently returns HTTP 404; no Intelligence MCP tools are reachable in Production. Deployment of the separate Worker/routes is required, then the D1 Ledger must be enabled for persisted history and Evidence.</p><div class="links"><a href="/.well-known/mcp/intelligence-server-card.json">Planned server card ↗</a><a href="/intelligence.html">Status ↗</a></div></article>
   </section>
 </main>
 <footer><div class="wrap"><span>© CrytoEdge · MCP Tool Catalog</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/help.html">Support</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
