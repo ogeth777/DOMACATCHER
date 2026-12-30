@@ -77,11 +77,7 @@ const ingestionServer = http.createServer((req, res) => {
         stableClientIdsObserved: 0,
         stableClientIdsSeenOnMultipleUtcDays: 0
       },
-      d3VerifiedVisits: {
-        available: true,
-        value: { verifiedVisits: 3, verifiedAgents: 2, verifiedSessions: 1 },
-        reason: 'Doma/D3 verified visits recorded by the D3 DNA edge Worker on pass decisions.'
-      }
+      d3VerifiedVisits: { available: false, value: null, reason: "Legacy bridge data is not authoritative." }
     });
   }
   if (url.pathname === '/daily') {
@@ -117,15 +113,15 @@ const ingestionServer = http.createServer((req, res) => {
       ok: true,
       host: 'www.crytoedge.xyz',
       windows: {
-        '24h': { window: '24h', totalRequests: 287, agentRequests: 287, uniqueAgents: 12, verifiedRequests: 287, nameOnlyRequests: 5, impersonatorRequests: 1, noNameRequests: 10, previous: null },
-        '7d': { window: '7d', totalRequests: 907, agentRequests: 907, uniqueAgents: 25, verifiedRequests: 907, nameOnlyRequests: 12, impersonatorRequests: 2, noNameRequests: 20, previous: null },
-        '30d': { window: '30d', totalRequests: 1500, agentRequests: 1500, uniqueAgents: 40, verifiedRequests: 1500, nameOnlyRequests: 20, impersonatorRequests: 3, noNameRequests: 30, previous: null }
+        '24h': { window: '24h', totalRequests: 287, agentRequests: 287, agentsSeen: 12, verifiedRequests: 287, nameOnlyRequests: 5, impersonatorRequests: 1, noNameRequests: 10, previous: null },
+        '7d': { window: '7d', totalRequests: 907, agentRequests: 907, agentsSeen: 25, verifiedRequests: 907, nameOnlyRequests: 12, impersonatorRequests: 2, noNameRequests: 20, previous: null },
+        '30d': { window: '30d', totalRequests: 1500, agentRequests: 1500, agentsSeen: 40, verifiedRequests: 1500, nameOnlyRequests: 20, impersonatorRequests: 3, noNameRequests: 30, previous: null }
       },
       daily: [
         { day: '2026-12-28', verifiedRequests: 45, agentRequests: 50, requests: 60 },
         { day: '2026-12-27', verifiedRequests: 38, agentRequests: 42, requests: 50 }
       ],
-      lastVerifiedRequest: { time: '2026-12-28T10:15:02Z', agent: 'gptbot', path: '/api/mcp', kind: 'machine', trust: 'verified', evidence: 'signature', outcome: 'let_in', action: 'pass' },
+      lastVerifiedRequest: { time: '2026-12-28T10:15:02Z', trust: 'verified' },
       measurement: 'Verified requests are D3 own classification.'
     });
   }
@@ -254,18 +250,16 @@ try {
   assert.equal(analytics.toolUsage.byCategory.evidence, 3);
   assert.equal(analytics.toolUsage.byCategory.market, 3);
   assert.equal(analytics.daily.length >= 1, true);
-  assert.equal(analytics.d3VerifiedVisits.available, true, 'D3 verified visits must be surfaced when the feed reports them');
-  assert.equal(analytics.d3VerifiedVisits.value.verifiedVisits, 3, 'verified visit count must be passed through');
-  assert.equal(analytics.d3VerifiedVisits.value.verifiedAgents, 2, 'verified agent count must be passed through');
+  assert.equal(analytics.d3VerifiedVisits.available, false, 'legacy bridge rows must not be presented as D3 verified visits');
   assert.ok(analytics.d3Verified, 'D3 Reporting API stats must be surfaced');
   assert.equal(analytics.d3Verified.available, true, 'D3 verified stats must be available');
   assert.equal(analytics.d3Verified.source, 'd3-reporting-api', 'D3 stats must be labelled by source');
   assert.equal(analytics.d3Verified.windows['24h'].verifiedRequests, 287, '24h verified requests must be passed through');
   assert.equal(analytics.d3Verified.windows['7d'].verifiedRequests, 907, '7d verified requests must be passed through');
   assert.equal(analytics.d3Verified.windows['30d'].verifiedRequests, 1500, '30d verified requests must be passed through');
-  assert.equal(analytics.d3Verified.windows['30d'].uniqueAgents, 40, 'unique verified agents must be passed through');
+  assert.equal(analytics.d3Verified.windows['30d'].agentsSeen, 40, 'D3 usage agent count must be passed through without verified-only claim');
   assert.ok(Array.isArray(analytics.d3Verified.daily) && analytics.d3Verified.daily.length === 2, 'D3 daily breakdown must be passed through');
-  assert.equal(analytics.d3Verified.lastVerifiedRequest.agent, 'gptbot', 'last verified request agent must be passed through');
+  assert.equal(analytics.d3Verified.lastVerifiedRequest.time, '2026-12-28T10:15:02Z', 'last verified timestamp must be passed through without identity details');
   assert.match(analytics.unavailable.latency, /does not expose/);
   assert.match(analytics.unavailable.failures, /does not expose/);
   assert.equal(analytics.activity.length, CALLS.length);

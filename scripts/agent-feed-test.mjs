@@ -16,8 +16,7 @@ function fakeDb() {
         },
         async first() {
           calls.push({ kind: "first", sql, params: this.params });
-          if (sql.includes("verified_visits")) return { verified_visits: 5, verified_agents: 3, verified_sessions: 2 };
-          if (sql.includes("browser_api_actions")) return { browser_api_actions: 3 };
+                  if (sql.includes("browser_api_actions")) return { browser_api_actions: 3 };
           if (sql.includes("page_views")) return { page_views: 21 };
           if (sql.includes("returning_sessions")) return { sessions: 2, returning_sessions: 1, client_ids: 1, returning_client_ids: 1, identified_sessions: 2, stable_client_ids: 1 };
           if (sql.includes("active_days")) return { active_days: 4 };
@@ -41,7 +40,7 @@ function fakeDb() {
 }
 
 const db = fakeDb();
-const env = { DB: db, VERIFIED_VISIT_SECRET: "test-secret" };
+const env = { DB: db };
 async function request(path, method = "GET", headers = {}) {
   return worker.fetch(new Request("https://feed.test" + path, { method, headers }), env);
 }
@@ -56,10 +55,7 @@ assert.equal(body.observed.mcpToolCalls, 8);
 assert.equal(body.observed.browserApiActions, 3);
 assert.equal(body.observed.aggregatePageViews, 21);
 assert.equal(body.returnSignals.stableClientIdsSeenOnMultipleUtcDays, 1);
-assert.equal(body.d3VerifiedVisits.available, true);
-assert.equal(body.d3VerifiedVisits.value.verifiedVisits, 5);
-assert.equal(body.d3VerifiedVisits.value.verifiedAgents, 3);
-assert.equal(body.d3VerifiedVisits.value.verifiedSessions, 2);
+assert.equal(body.d3VerifiedVisits.available, false, "legacy bridge rows must not be presented as D3 verified visits");
 
 response = await request("/daily?days=7");
 body = await response.json();
@@ -85,54 +81,10 @@ response = await request("/activity");
 body = await response.json();
 assert.equal(body.activity[0].source, "mcp");
 
-// --- Verified-visit ingest endpoint ---
-
-// POST /ingest/verified-visit with correct secret inserts a row.
-response = await worker.fetch(new Request("https://feed.test/ingest/verified-visit", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "X-Doma-Verified-Secret": "test-secret"
-  },
-  body: JSON.stringify({ agent_id: "agent-123", session_id: "sess-456" })
-}), env);
-body = await response.json();
-assert.equal(response.status, 200);
-assert.equal(body.ok, true);
-assert.equal(typeof body.id, "string");
-assert.ok(body.id.length > 0);
-
-// POST /ingest/verified-visit with wrong secret is rejected.
-response = await request("/ingest/verified-visit", "POST", {
-  "Content-Type": "application/json",
-  "X-Doma-Verified-Secret": "wrong-secret"
-});
-assert.equal(response.status, 401);
-
-// POST /ingest/verified-visit without secret is rejected.
-response = await request("/ingest/verified-visit", "POST", {
-  "Content-Type": "application/json"
-});
-assert.equal(response.status, 401);
-
-// POST /ingest/verified-visit with valid payload and explicit id.
-response = await worker.fetch(new Request("https://feed.test/ingest/verified-visit", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "X-Doma-Verified-Secret": "test-secret"
-  },
-  body: JSON.stringify({ id: "test-id-123", agent_id: "agent-789", session_id: "sess-abc" })
-}), env);
-body = await response.json();
-assert.equal(response.status, 200);
-assert.equal(body.ok, true);
-assert.equal(body.id, "test-id-123");
-
-// /health now lists the ingest endpoint and d3-verified.
+// /health lists only supported read-only analytics endpoints.
 response = await request("/health");
 body = await response.json();
-assert.ok(body.endpoints.includes("/ingest/verified-visit"), "health must list ingest endpoint");
+assert.ok(!body.endpoints.includes("/ingest/verified-visit"), "unsafe bridge endpoint must not be exposed");
 assert.ok(body.endpoints.includes("/d3-verified"), "health must list d3-verified endpoint");
 
 response = await request("/overview", "POST");
@@ -146,7 +98,7 @@ assert.equal(response.status, 404);
 // This endpoint calls the D3 Reporting API (api.d3.com/v1) using
 // D3_REPORTING_API_KEY. We mock global fetch to simulate D3 API responses.
 
-const envWithD3 = { DB: db, VERIFIED_VISIT_SECRET: "test-secret", D3_REPORTING_API_KEY: "d3-key-test" };
+const envWithD3 = { DB: db, D3_REPORTING_API_KEY: "d3-key-test" };
 
 // Mock D3 API responses: /usage summary per window, /usage by=time, /requests.
 let d3FetchCalls = 0;
@@ -202,13 +154,13 @@ assert.equal(body.host, "www.crytoedge.xyz");
 assert.equal(body.windows["24h"].verifiedRequests, 287, "24h verified requests");
 assert.equal(body.windows["7d"].verifiedRequests, 907, "7d verified requests");
 assert.equal(body.windows["30d"].verifiedRequests, 1500, "30d verified requests");
-assert.equal(body.windows["7d"].uniqueAgents, Math.floor(907 / 5), "7d unique agents");
+assert.equal(body.windows["7d"].agentsSeen, Math.floor(907 / 5), "7d unique agents");
 assert.ok(Array.isArray(body.daily) && body.daily.length === 2, "daily breakdown present");
 assert.equal(body.daily[0].day, "2026-12-28");
 assert.equal(body.daily[0].verifiedRequests, 45);
-assert.equal(body.lastVerifiedRequest.agent, "gptbot");
-assert.equal(body.lastVerifiedRequest.path, "/api/mcp");
-assert.equal(body.lastVerifiedRequest.trust, "verified");
+assert.equal(body.lastVerifiedRequest.time, "2026-12-28T10:15:02Z", "last verified timestamp");
+assert.equal(body.lastVerifiedRequest.agent, undefined, "agent identity must not be exposed");
+assert.equal(body.lastVerifiedRequest.path, undefined, "request path must not be exposed");
 
 // /d3-verified without key returns 503.
 response = await worker.fetch(new Request("https://feed.test/d3-verified"), env);
@@ -223,4 +175,4 @@ assert.equal(body.cached, true, "second call served from cache");
 // Restore global fetch
 globalThis.fetch = originalFetch;
 
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, verified-visit ingest, D3 verified statistics (usage API + cache), and D3 verified visit reporting.");
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, and D3 Reporting API verified statistics (usage API + cache).");

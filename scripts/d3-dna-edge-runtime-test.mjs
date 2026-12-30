@@ -79,7 +79,6 @@ function makeEnv() {
   return {
     DNA_API_KEY: "test-key",
     DNA_ENDPOINT: "http://policy.local/v1/decision",
-    VERIFIED_VISIT_SECRET: "test-verified-secret",
     ORIGIN: {
       fetch: async (request) => {
         mainOriginHitCount++;
@@ -214,64 +213,6 @@ try {
   assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
   assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
 
-  // 4c. Verified-visit bridge: on pass, AGENT_FEED is called with the secret
-  // and the request identity. On block, AGENT_FEED is NOT called.
-  const agentFeedHitsBeforePass = agentFeedHitCount;
-  policyMode = "pass";
-  agentFeedHitCount = 0;
-  agentFeedLastBody = null;
-  agentFeedLastSecret = null;
-  const bridgeCtx = makeCtx();
-  const bridgePassRes = await worker.fetch(
-    new Request("http://dna.local/api/mcp", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-doma-agent-id": "agent-123",
-        "mcp-session-id": "session-456"
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "test_tool", arguments: {} } })
-    }),
-    makeEnv(),
-    bridgeCtx
-  );
-  await bridgeCtx._asyncAll();
-  assert.equal(bridgePassRes.status, 200, "bridge pass request must reach origin");
-  assert.equal(agentFeedHitCount, 1, "on pass, AGENT_FEED must be called exactly once");
-  assert.equal(agentFeedLastSecret, "test-verified-secret", "AGENT_FEED call must carry the verified-visit secret header");
-  assert.equal(agentFeedLastBody.agent_id, "agent-123", "verified-visit body must include the agent id");
-  assert.equal(agentFeedLastBody.session_id, "session-456", "verified-visit body must include the session id");
-  assert.equal(agentFeedLastBody.path, "/api/mcp", "verified-visit body must include the request path");
-
-  // 4d. On block, AGENT_FEED is NOT called.
-  agentFeedHitCount = 0;
-  policyMode = "block";
-  const bridgeBlockCtx = makeCtx();
-  const bridgeBlockRes = await worker.fetch(
-    new Request("http://dna.local/api/mcp", { method: "GET" }),
-    makeEnv(),
-    bridgeBlockCtx
-  );
-  await bridgeBlockCtx._asyncAll();
-  assert.equal(bridgeBlockRes.status, 403, "bridge block request must return 403");
-  assert.equal(agentFeedHitCount, 0, "on block, AGENT_FEED must NOT be called");
-
-  // 4e. On no-op (DNA_API_KEY unset), AGENT_FEED is NOT called.
-  agentFeedHitCount = 0;
-  const noKeyBridgeEnv = makeEnv();
-  delete noKeyBridgeEnv.DNA_API_KEY;
-  delete noKeyBridgeEnv.DNA_ENDPOINT;
-  const bridgeNoOpCtx = makeCtx();
-  const bridgeNoOpRes = await worker.fetch(
-    new Request("http://dna.local/api/mcp", { method: "GET" }),
-    noKeyBridgeEnv,
-    bridgeNoOpCtx
-  );
-  await bridgeNoOpCtx._asyncAll();
-  assert.equal(bridgeNoOpRes.headers.get("x-d3-edge"), "disabled", "bridge no-op must set x-d3-edge: disabled");
-  assert.equal(agentFeedHitCount, 0, "on no-op, AGENT_FEED must NOT be called");
-
-
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
   const optionsRes = await worker.fetch(
@@ -352,7 +293,7 @@ try {
   unlinkSync(tmpBundlePath);
 
   console.log(
-    "D3 DNA edge Worker runtime test passed (Node.js): pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, fail-open, fail-closed, no-op (DNA_API_KEY unset), and verified-visit bridge (AGENT_FEED written on pass, not on block/no-op) all verified."
+    "D3 DNA edge Worker runtime test passed (Node.js): pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, fail-open, fail-closed, no-op (DNA_API_KEY unset), and D3 edge routing and policy outcomes verified."
   );
   process.exit(0);
 } catch (error) {

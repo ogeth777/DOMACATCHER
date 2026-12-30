@@ -2,8 +2,8 @@ import { INTELLIGENCE_TOOL_NAMES } from './intelligence-tools.js';
 
 // The supported read-only analytics retrieval surface is the existing DOMA CATCHER
 // Agent Activity Feed Worker (D1-backed). It reports MCP tool calls, identified
-// sessions and stable client IDs, and it exposes Doma/D3 verified visits recorded
-// by the D3 DNA edge Worker when it makes a pass policy decision. Per-call
+// sessions and stable client IDs. D3 verified-request metrics are sourced only
+// from the D3 Reporting API; edge policy passes are not verified identities. Per-call
 // latency and failure reasons are still not available from the feed.
 export const AGENT_FEED_DEFAULT_BASE_URL = 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev';
 
@@ -94,7 +94,7 @@ function unavailable(reason) {
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision; this feed surfaces those counts.'
+      d3VerifiedVisits: 'D3 verified request counts are available from the D3 Reporting API only; local bridge rows are not authoritative.'
     }
   };
 }
@@ -169,17 +169,17 @@ export function normalizeAgentAnalytics(raw) {
             verifiedAgents: num(raw.overview.d3VerifiedVisits.value?.verifiedAgents),
             verifiedSessions: num(raw.overview.d3VerifiedVisits.value?.verifiedSessions)
           },
-          reason: raw.overview.d3VerifiedVisits.reason || 'Local D1 verified-visit table recorded by the D3 edge Worker bridge.'
+          reason: raw.overview.d3VerifiedVisits.reason || 'Legacy local bridge data is not authoritative and is intentionally not surfaced.'
         }
       : {
           available: false,
           value: null,
-          reason: 'Local verified-visit records are not available from this feed.'
+          reason: 'Local verified-visit bridge is disabled; use the D3 Reporting API endpoint.'
         },
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision; this feed surfaces those counts.'
+      d3VerifiedVisits: 'D3 verified request totals come only from the D3 Reporting API; edge policy passes are not proof of verified identity.'
     }
   };
 }
