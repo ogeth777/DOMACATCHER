@@ -13,7 +13,7 @@ const checks = [
   ["/llms.txt", "https://www.crytoedge.xyz/market-server.json"],
   ["/agent-sitemap.xml", "https://www.crytoedge.xyz/market-server.json"],
   ["/.well-known/agentroot.json", "api/market-mcp"],
-  ["/.well-known/ai-catalog.json", "api/market-mcp"]
+  ["/.well-known/ai-catalog.json", "market-server.json"]
 ];
 const failures = [];
 for (const [path, marker] of checks) {
