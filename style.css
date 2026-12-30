@@ -1223,3 +1223,140 @@ kbd {
     .ce-home-socials .ce-agent-entry { padding: 7px 9px; font-size: 8px; letter-spacing: .04em; }
     .ce-home-socials .ce-agent-entry span { display: none; }
 }
+
+
+/* ============================================================
+   START SCREEN FIX + AI AGENT QUICK CONNECT
+   ============================================================ */
+/* The original rise-in keyframes replaced translateX(-50%), which
+   moved the centered start card to the right after its animation.
+   Keep the horizontal centering transform through the entire animation. */
+#startScreen.active {
+    left: 50%;
+    animation: rise-in-centered .55s var(--ease-out) both;
+}
+@keyframes rise-in-centered {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(22px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+}
+
+/* Compact agent entry point directly on the game start screen. */
+.agent-onboarding-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin: 13px auto 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(81, 209, 239, .24);
+    border-radius: 15px;
+    background:
+        linear-gradient(105deg, rgba(20, 120, 151, .13), rgba(95, 67, 158, .17) 58%, rgba(35, 18, 67, .28)),
+        rgba(8, 14, 31, .72);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 8px 24px rgba(0,0,0,.13);
+    text-align: left;
+}
+.agent-onboarding-copy {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+.agent-onboarding-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #74e6de;
+    font: 800 8px/1.2 var(--font-mono);
+    letter-spacing: .18em;
+}
+.agent-onboarding-eyebrow i {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: #54edc0;
+    box-shadow: 0 0 9px rgba(84,237,192,.75);
+}
+.agent-onboarding-copy strong {
+    color: #eff7ff;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.35;
+}
+.agent-onboarding-copy small {
+    color: #8398b8;
+    font-size: 8px;
+    line-height: 1.4;
+    letter-spacing: .015em;
+}
+.agent-onboarding-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 5px;
+}
+.agent-onboarding-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 9px;
+    border: 1px solid rgba(132, 157, 204, .22);
+    border-radius: 999px;
+    color: #b6c8e7;
+    background: rgba(255,255,255,.035);
+    font: 800 7px/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease, color .18s ease;
+}
+.agent-onboarding-actions a:hover {
+    transform: translateY(-1px);
+    border-color: rgba(94, 224, 255, .6);
+    background: rgba(34, 211, 238, .1);
+    color: #f3fbff;
+}
+.agent-onboarding-actions .agent-onboarding-primary {
+    gap: 5px;
+    border-color: rgba(86, 220, 246, .42);
+    background: linear-gradient(100deg, rgba(28, 180, 207, .22), rgba(126, 91, 220, .3));
+    color: #eafaff;
+}
+.agent-onboarding-primary span {
+    color: #85ecff;
+    font-size: 10px;
+}
+@media (max-width: 640px) {
+    .agent-onboarding-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 11px;
+        padding: 10px;
+    }
+    .agent-onboarding-copy strong { font-size: 10px; }
+    .agent-onboarding-copy small { font-size: 7.5px; }
+    .agent-onboarding-actions {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+    }
+    .agent-onboarding-actions a {
+        min-width: 0;
+        padding: 0 6px;
+        font-size: 6.5px;
+    }
+}
+@media (max-height: 900px) and (min-width: 641px) {
+    #startScreen { top: 126px; padding-top: 20px; padding-bottom: 16px; }
+    #startScreen .start-feature-row { margin-top: 15px; margin-bottom: 15px; }
+    .agent-onboarding-card { margin-top: 10px; padding-top: 8px; padding-bottom: 8px; }
+}
