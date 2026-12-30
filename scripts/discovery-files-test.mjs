@@ -134,6 +134,7 @@ for (const skillUrl of skillUrls) {
 }
 assert.ok(catalogUrls.has(HOST + '/agent-connect.json'), 'AI Catalog must discover the connection catalog');
 assert.ok(catalogUrls.has(HOST + '/market-agent.json'), 'AI Catalog must discover the market machine guide');
+assert.ok(catalogUrls.has(HOST + '/market-server.json'), 'AI Catalog must discover the current server manifest');
 
 // 9. llms.txt must link every installable skill and the three MCP endpoints.
 const llms = await read('llms.txt');
