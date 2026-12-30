@@ -369,14 +369,11 @@ jobs:
             echo "::error::Post-provisioning settings verification failed (HTTP $VERIFY_CODE): $VERIFY_BODY"
             exit 1
           fi
-          echo "$VERIFY_BODY" | python3 -c "
-import json, sys
-payload = json.load(sys.stdin)
-bindings = (payload.get('result') or {}).get('bindings', [])
-ok = any(b.get('name') == 'DNA_API_KEY' and b.get('type') == 'secret_text' for b in bindings)
-print('DNA_API_KEY secret_text binding present:', ok)
-sys.exit(0 if ok else 1)
-" || { echo "::error::DNA_API_KEY secret_text binding not detected after provisioning."; exit 1; }
+          if ! echo "$VERIFY_BODY" | jq -e '.result.bindings[] | select(.name == "DNA_API_KEY" and .type == "secret_text")' >/dev/null; then
+            echo "::error::DNA_API_KEY secret_text binding not detected after provisioning."
+            exit 1
+          fi
+          echo "DNA_API_KEY secret_text binding present: true"
           echo "::notice::DNA_API_KEY secret_text binding provisioned on domacatcher-mcp (value never printed). Re-running deploy+routes on next workflow run."
           echo "provisioned=true" >> "$GITHUB_OUTPUT"
       - name: Deploy main MCP Worker (DNA wrapper + routes)
