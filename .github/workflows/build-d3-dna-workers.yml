@@ -279,15 +279,23 @@ jobs:
         shell: bash
         run: |
           # The main MCP Worker must carry its own DNA_API_KEY secret_text binding
-          # so withD3Edge() enforces real D3 policy on /api/mcp. Without it the
-          # adapter is a transparent no-op and the endpoint would be exposed
-          # without policy coverage. Report readiness honestly; never deploy a
-          # non-DNA main MCP Worker.
+          # so withD3Edge() enforces real D3 policy on /api/mcp. Three states:
+          #   ready    — Worker exists AND DNA_API_KEY secret_text binding is present:
+          #               safe to deploy the Worker AND attach production routes.
+          #   bootstrap — Worker does not exist yet (HTTP 404): safe to deploy the
+          #               Worker (create it) but NOT attach routes until the operator
+          #               adds the DNA_API_KEY secret. Never attach a route to a
+          #               Worker without the D3 secret — that would expose /api/mcp
+          #               without policy coverage.
+          #   blocked  — Worker exists but DNA_API_KEY is missing: skip deploy+routes
+          #               entirely (attaching routes here would expose the endpoint
+          #               without D3 enforcement). The operator must add the secret
+          #               first, then re-run.
           SETTINGS_FILE=$(mktemp)
           HTTP_CODE=$(curl --silent --show-error --output "$SETTINGS_FILE" --write-out "%{http_code}" --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/domacatcher-mcp/settings" || printf "000")
           if [ "$HTTP_CODE" = "404" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Main MCP Worker does not exist yet; first deployment will bootstrap it (bindings bootstrapped, secrets must be added by the operator before routes attach)."
+            echo "ready=bootstrap" >> "$GITHUB_OUTPUT"
+            echo "::notice::Main MCP Worker does not exist yet; first deployment will create it (no routes attached until DNA_API_KEY secret is added)."
             rm -f "$SETTINGS_FILE"
             exit 0
           fi
@@ -314,21 +322,21 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "Main MCP Worker exists and its D3 DNA secret is provisioned."
           elif [ "$READINESS" = "missing_dna_api_key" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Main MCP Worker exists but DNA_API_KEY secret_text binding is not configured. Deploying the Worker without routes; add the secret before APPLY_ROUTE=1."
+            echo "ready=blocked" >> "$GITHUB_OUTPUT"
+            echo "::notice::Main MCP Worker exists but DNA_API_KEY secret_text binding is missing. Skipping deploy+routes — add the secret, then re-run with APPLY_DEPLOY=1 APPLY_ROUTE=1."
           else
             echo "::error::Cloudflare returned an invalid main MCP Worker settings response."
             exit 1
           fi
           rm -f "$SETTINGS_FILE"
       - name: Deploy main MCP Worker (DNA wrapper + routes)
-        if: steps.main-mcp-preflight.outputs.ready == 'true'
+        if: steps.main-mcp-preflight.outputs.ready == 'true' || steps.main-mcp-preflight.outputs.ready == 'bootstrap'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ steps.credentials.outputs.zone_id }}
           APPLY_DEPLOY: "1"
-          APPLY_ROUTE: "1"
+          APPLY_ROUTE: ${{ steps.main-mcp-preflight.outputs.ready == 'true' && '1' || '0' }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set +e
