@@ -305,15 +305,7 @@ export default {
             stableClientIdsObserved: retention?.client_ids || 0,
             stableClientIdsSeenOnMultipleUtcDays: retention?.returning_client_ids || 0
           },
-          d3VerifiedVisits: {
-            available: true,
-            value: {
-              verifiedVisits: verifiedVisits?.verified_visits || 0,
-              verifiedAgents: verifiedVisits?.verified_agents || 0,
-              verifiedSessions: verifiedVisits?.verified_sessions || 0
-            },
-            reason: MEASUREMENT.d3
-          },
+          d3VerifiedVisits: { available: false, value: null, reason: "Use /d3-verified; legacy bridge rows are not authoritative D3 verification." },
           measurement: MEASUREMENT
         });
       }
