@@ -231,11 +231,12 @@ jobs:
           node --check workers/intelligence-mcp/worker-dna.js
   deploy-production-assets:
     needs: site-integrity
-    # Production deployment is NEVER automatic. It runs ONLY when this workflow is
-    # dispatched manually with deploy_production=true, AND only against the main
-    # branch. Merging a PR or pushing to main runs the site-integrity checks but
-    # does NOT deploy production assets.
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true' && github.ref == 'refs/heads/main'
+    # Deploy only from main, and only after the complete site-integrity job succeeds.
+    # PRs never touch Production. A push to main performs the guarded asset-only
+    # deploy automatically; manual workflow_dispatch remains an explicit option.
+    # The deploy script still refuses runtime drift and verifies every public
+    # resource, bindings, browser behavior, and read-only APIs after deployment.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_production == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
