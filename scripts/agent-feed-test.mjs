@@ -37,21 +37,72 @@ function fakeDb() {
 
 const db = fakeDb();
 const env = { DB: db };
-async function request(path, method = "GET") {
-  return worker.fetch(new Request("https://feed.test" + path, { method }), env);
+async function request(path, method = "GET", requestEnv = env) {
+  return worker.fetch(new Request("https://feed.test" + path, { method }), requestEnv);
 }
+let body;
 let response = await request("/health");
 assert.equal(response.status, 200);
-assert.equal((await response.json()).schema, "agent-activity-v2");
+body = await response.json();
+assert.equal(body.schema, "agent-activity-v2");
+assert.equal(body.d3ReportingConfigured, false);
+assert.ok(body.endpoints.includes("/d3-verified"));
 
 response = await request("/overview?days=30");
-let body = await response.json();
+body = await response.json();
 assert.equal(response.status, 200);
 assert.equal(body.observed.mcpToolCalls, 8);
 assert.equal(body.observed.browserApiActions, 3);
 assert.equal(body.observed.aggregatePageViews, 21);
 assert.equal(body.returnSignals.stableClientIdsSeenOnMultipleUtcDays, 1);
 assert.equal(body.d3VerifiedVisits.available, false);
+
+response = await request("/d3-verified?days=30");
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.ok, true);
+assert.equal(body.available, false);
+assert.match(body.reason, /separate D3 Reporting API key/i);
+
+const originalFetch = globalThis.fetch;
+let d3Calls = 0;
+let d3AuthHeader = "";
+let d3Urls = [];
+globalThis.fetch = async (input, init = {}) => {
+  d3Calls += 1;
+  d3Urls.push(new URL(String(input)));
+  d3AuthHeader = new Headers(init.headers).get("authorization");
+  const payload = d3Calls === 1
+    ? { data: [
+        { time: "2026-12-29T10:00:00Z", trust: "verified", evidence: "signature" },
+        { time: "2026-12-29T11:00:00Z", trust: "verified", evidence: "signature" },
+        { time: "2026-12-29T12:00:00Z", trust: "claimed", evidence: "signature" }
+      ], next_cursor: null }
+    : { data: [], next_cursor: null };
+  return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
+};
+try {
+  const d3Env = { DB: db, D3_REPORTING_API_KEY: "test-d3-reporting-secret" };
+  response = await request("/d3-verified?days=7", "GET", d3Env);
+  body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.available, true);
+  assert.equal(body.verifiedRequests, 2, "only D3 trust=verified records are counted");
+  assert.deepEqual(body.daily, [{ day: "2026-12-29", verifiedRequests: 2 }]);
+  assert.equal(body.host, "www.crytoedge.xyz");
+  assert.equal(body.truncated, false);
+  assert.equal(d3AuthHeader, "Bearer test-d3-reporting-secret");
+  assert.equal(d3Urls[0].searchParams.get("host"), "www.crytoedge.xyz");
+  assert.equal(d3Urls[0].searchParams.get("trust"), "verified");
+  assert.equal(d3Urls[0].searchParams.get("window"), "7d");
+  assert.ok(!JSON.stringify(body).includes("test-d3-reporting-secret"), "D3 reporting key must never be returned");
+  response = await request("/d3-verified?days=7", "GET", d3Env);
+  body = await response.json();
+  assert.equal(body.cached, true);
+  assert.equal(d3Calls, 1, "D3 requests should be cached to protect the provider rate limit");
+} finally {
+  globalThis.fetch = originalFetch;
+}
 
 response = await request("/daily?days=7");
 body = await response.json();
@@ -83,4 +134,4 @@ response = await worker.fetch(new Request("https://feed.test/overview"), {});
 assert.equal(response.status, 503);
 response = await request("/missing");
 assert.equal(response.status, 404);
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals and D3 verification caveats.");
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals and privacy-safe D3 Verified request aggregation.");

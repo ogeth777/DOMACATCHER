@@ -7,6 +7,10 @@ const corsHeaders = {
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 90;
+const D3_API_BASE = "https://api.d3.com/v1/requests";
+const D3_REPORT_HOST = "www.crytoedge.xyz";
+const D3_CACHE_TTL_MS = 60_000;
+const d3VerifiedCache = new Map();
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -46,7 +50,7 @@ const MEASUREMENT = {
   browser: "Browser API actions are client-side method-use events; they do not prove a full gameplay round or verified visit.",
   web: "Page views are aggregate daily counters from the site's web analytics table and are kept separate from MCP and browser API events.",
   returning: "Returning contexts and identified client IDs are deduplicated only when the corresponding opaque session hash or caller-provided random X-Doma-Agent-Id hash exists. They are not verified autonomous-agent counts.",
-  d3: "Doma/D3 verified visit status is not available in this database. Only Doma/D3 can determine visit verification."
+  d3: "D3 Verified request totals are fetched separately from the D3 DNA Requests API at /d3-verified; they are not stored in this database."
 };
 
 export default {
@@ -65,9 +69,93 @@ export default {
         service: "domacatcher-agent-feed",
         database: Boolean(env.DB),
         schema: "agent-activity-v2",
-        endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity"]
+        d3ReportingConfigured: Boolean(env.D3_REPORTING_API_KEY),
+      endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity", "/d3-verified"]
       });
     }
+    if (url.pathname === "/d3-verified") {
+      const days = boundedDays(url);
+      const window = days <= 1 ? "24h" : (days <= 7 ? "7d" : "30d");
+      if (!env.D3_REPORTING_API_KEY) {
+        return json({
+          ok: true,
+          available: false,
+          source: "D3 DNA Requests API",
+          host: D3_REPORT_HOST,
+          window,
+          reason: "A separate D3 Reporting API key with Usage read access is required. Do not reuse the site-traffic DNA_API_KEY."
+        });
+      }
+      const cached = d3VerifiedCache.get(window);
+      if (cached && cached.expiresAt > Date.now()) {
+        return json({ ...cached.payload, cached: true });
+      }
+      try {
+        const records = [];
+        let cursor = null;
+        let pagesFetched = 0;
+        do {
+          const endpoint = new URL(D3_API_BASE);
+          endpoint.searchParams.set("window", window);
+          endpoint.searchParams.set("host", D3_REPORT_HOST);
+          endpoint.searchParams.set("trust", "verified");
+          endpoint.searchParams.set("limit", "100");
+          if (cursor) endpoint.searchParams.set("cursor", cursor);
+          const response = await fetch(endpoint, {
+            headers: {
+              Authorization: "Bearer " + env.D3_REPORTING_API_KEY,
+              Accept: "application/json"
+            },
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!response.ok) {
+            const status = response.status;
+            const safeReason = status === 401 ? "D3 rejected the reporting key. Check that it is active and belongs to the correct organization."
+              : status === 403 ? "The D3 reporting key lacks Usage read access for organization Requests."
+              : status === 429 ? "D3 rate limit reached. Retry after the provider's limit resets."
+              : "D3 Requests API returned HTTP " + status + ".";
+            return json({ ok: false, available: false, source: "D3 DNA Requests API", host: D3_REPORT_HOST, window, reason: safeReason }, status === 429 ? 429 : 502);
+          }
+          const payload = await response.json();
+          if (!Array.isArray(payload.data)) throw new Error("D3 Requests API returned an unexpected data shape.");
+          for (const item of payload.data) {
+            if (item && item.trust === "verified" && typeof item.time === "string" && Number.isFinite(new Date(item.time).getTime())) records.push(item);
+          }
+          pagesFetched += 1;
+          cursor = typeof payload.next_cursor === "string" && payload.next_cursor ? payload.next_cursor : null;
+        } while (cursor && pagesFetched < 10);
+
+        const byDay = new Map();
+        let lastVerifiedAt = null;
+        for (const item of records) {
+          const timestamp = new Date(item.time);
+          if (!Number.isFinite(timestamp.getTime())) continue;
+          const day = timestamp.toISOString().slice(0, 10);
+          byDay.set(day, (byDay.get(day) || 0) + 1);
+          if (!lastVerifiedAt || timestamp.getTime() > Date.parse(lastVerifiedAt)) lastVerifiedAt = timestamp.toISOString();
+        }
+        const payload = {
+          ok: true,
+          available: true,
+          source: "D3 DNA Requests API",
+          host: D3_REPORT_HOST,
+          window,
+          verifiedRequests: records.length,
+          lastVerifiedAt,
+          daily: [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, count]) => ({ day, verifiedRequests: count })),
+          pagesFetched,
+          truncated: Boolean(cursor),
+          fetchedAt: new Date().toISOString(),
+          privacy: "Aggregate counts only. Individual request paths, IP addresses, agent labels and request records are never returned."
+        };
+        d3VerifiedCache.set(window, { payload, expiresAt: Date.now() + D3_CACHE_TTL_MS });
+        return json({ ...payload, cached: false });
+      } catch (error) {
+        console.error("D3 verified request query failed", String(error && error.message || error));
+        return json({ ok: false, available: false, source: "D3 DNA Requests API", host: D3_REPORT_HOST, window, reason: "D3 Requests API could not be reached. Check the reporting key and retry." }, 502);
+      }
+    }
+
     if (!env.DB) return unavailable();
 
     try {
@@ -113,7 +201,7 @@ export default {
             stableClientIdsObserved: retention?.client_ids || 0,
             stableClientIdsSeenOnMultipleUtcDays: retention?.returning_client_ids || 0
           },
-          d3VerifiedVisits: { available: false, value: null, reason: MEASUREMENT.d3 },
+          d3VerifiedVisits: { available: false, value: null, reason: "Use /d3-verified for D3-sourced counts; this overview contains only site-local metrics." },
           measurement: MEASUREMENT
         });
       }
