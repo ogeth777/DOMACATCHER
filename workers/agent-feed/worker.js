@@ -80,79 +80,97 @@ export default {
         return json({
           ok: true,
           available: false,
-          source: "D3 DNA Requests API",
+          source: "D3 Usage API",
           host: D3_REPORT_HOST,
           window,
           reason: "A separate D3 Reporting API key with Usage read access is required. Do not reuse the site-traffic DNA_API_KEY."
         });
       }
       const cached = d3VerifiedCache.get(window);
-      if (cached && cached.expiresAt > Date.now()) {
-        return json({ ...cached.payload, cached: true });
-      }
+      if (cached && cached.expiresAt > Date.now()) return json({ ...cached.payload, cached: true });
+      const apiFetch = async (path, params) => {
+        const endpoint = new URL("https://api.d3.com/v1" + path);
+        for (const [key, value] of Object.entries(params)) endpoint.searchParams.set(key, String(value));
+        const response = await fetch(endpoint, {
+          headers: { Authorization: "Bearer " + env.D3_REPORTING_API_KEY, Accept: "application/json" },
+          signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) {
+          const status = response.status;
+          const reason = status === 401 ? "D3 rejected the reporting key. Check that it is active and belongs to the correct organization."
+            : status === 403 ? "The D3 reporting key lacks Usage read access."
+            : status === 429 ? "D3 rate limit reached. Retry after the provider's limit resets."
+            : "D3 API returned HTTP " + status + ".";
+          const error = new Error(reason);
+          error.status = status;
+          throw error;
+        }
+        return response.json();
+      };
       try {
-        const records = [];
-        let cursor = null;
-        let pagesFetched = 0;
-        do {
-          const endpoint = new URL(D3_API_BASE);
-          endpoint.searchParams.set("window", window);
-          endpoint.searchParams.set("host", D3_REPORT_HOST);
-          endpoint.searchParams.set("trust", "verified");
-          endpoint.searchParams.set("limit", "100");
-          if (cursor) endpoint.searchParams.set("cursor", cursor);
-          const response = await fetch(endpoint, {
-            headers: {
-              Authorization: "Bearer " + env.D3_REPORTING_API_KEY,
-              Accept: "application/json"
-            },
-            signal: AbortSignal.timeout(10000)
-          });
-          if (!response.ok) {
-            const status = response.status;
-            const safeReason = status === 401 ? "D3 rejected the reporting key. Check that it is active and belongs to the correct organization."
-              : status === 403 ? "The D3 reporting key lacks Usage read access for organization Requests."
-              : status === 429 ? "D3 rate limit reached. Retry after the provider's limit resets."
-              : "D3 Requests API returned HTTP " + status + ".";
-            return json({ ok: false, available: false, source: "D3 DNA Requests API", host: D3_REPORT_HOST, window, reason: safeReason }, status === 429 ? 429 : 502);
+        // /usage is the authoritative aggregated Overview endpoint. It avoids
+        // paging through /requests, whose cursor expires after 24 hours and
+        // whose result set is capped at 1,000 matching requests.
+        const usage = await apiFetch("/usage", { window, host: D3_REPORT_HOST });
+        if (!usage || typeof usage !== "object" || !usage.trust || !Number.isFinite(Number(usage.trust.verified))) {
+          throw new Error("D3 Usage API returned an unexpected response shape.");
+        }
+        let daily = [];
+        try {
+          const timeUsage = await apiFetch("/usage", { window, host: D3_REPORT_HOST, by: "time" });
+          if (Array.isArray(timeUsage.data)) {
+            daily = timeUsage.data.map((bucket) => ({
+              day: bucket.bucket,
+              verifiedRequests: Number(bucket.trust?.verified ?? bucket.verified ?? bucket.verified_requests ?? 0)
+            })).filter((bucket) => typeof bucket.day === "string");
           }
-          const payload = await response.json();
-          if (!Array.isArray(payload.data)) throw new Error("D3 Requests API returned an unexpected data shape.");
-          for (const item of payload.data) {
-            if (item && item.trust === "verified" && typeof item.time === "string" && Number.isFinite(new Date(item.time).getTime())) records.push(item);
-          }
-          pagesFetched += 1;
-          cursor = typeof payload.next_cursor === "string" && payload.next_cursor ? payload.next_cursor : null;
-        } while (cursor && pagesFetched < 10);
-
-        const byDay = new Map();
+        } catch (error) {
+          console.error("D3 usage time breakdown unavailable", String(error && error.message || error));
+        }
         let lastVerifiedAt = null;
-        for (const item of records) {
-          const timestamp = new Date(item.time);
-          if (!Number.isFinite(timestamp.getTime())) continue;
-          const day = timestamp.toISOString().slice(0, 10);
-          byDay.set(day, (byDay.get(day) || 0) + 1);
-          if (!lastVerifiedAt || timestamp.getTime() > Date.parse(lastVerifiedAt)) lastVerifiedAt = timestamp.toISOString();
+        try {
+          const latest = await apiFetch("/requests", {
+            window,
+            host: D3_REPORT_HOST,
+            trust: "verified",
+            limit: 1
+          });
+          const item = Array.isArray(latest.data) ? latest.data[0] : null;
+          if (item && typeof item.time === "string" && Number.isFinite(Date.parse(item.time))) {
+            lastVerifiedAt = new Date(item.time).toISOString();
+          }
+        } catch (error) {
+          // The aggregate count remains authoritative if the optional timestamp
+          // lookup fails; never substitute a local estimate.
+          console.error("D3 latest verified request lookup failed", String(error && error.message || error));
         }
         const payload = {
           ok: true,
           available: true,
-          source: "D3 DNA Requests API",
+          source: "D3 Usage API",
           host: D3_REPORT_HOST,
           window,
-          verifiedRequests: records.length,
+          verifiedRequests: Number(usage.trust.verified),
+          agentRequests: Number(usage.agent_requests || 0),
+          agentsSeen: Number(usage.agents || 0),
           lastVerifiedAt,
-          daily: [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, count]) => ({ day, verifiedRequests: count })),
-          pagesFetched,
-          truncated: Boolean(cursor),
+          daily,
           fetchedAt: new Date().toISOString(),
           privacy: "Aggregate counts only. Individual request paths, IP addresses, agent labels and request records are never returned."
         };
         d3VerifiedCache.set(window, { payload, expiresAt: Date.now() + D3_CACHE_TTL_MS });
         return json({ ...payload, cached: false });
       } catch (error) {
-        console.error("D3 verified request query failed", String(error && error.message || error));
-        return json({ ok: false, available: false, source: "D3 DNA Requests API", host: D3_REPORT_HOST, window, reason: "D3 Requests API could not be reached. Check the reporting key and retry." }, 502);
+        console.error("D3 verified usage query failed", String(error && error.message || error));
+        const status = error.status || 502;
+        return json({
+          ok: false,
+          available: false,
+          source: "D3 Usage API",
+          host: D3_REPORT_HOST,
+          window,
+          reason: error.message || "D3 Usage API could not be reached. Check the reporting key and retry."
+        }, status === 429 ? 429 : 502);
       }
     }
 
