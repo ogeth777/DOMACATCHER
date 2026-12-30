@@ -179,94 +179,118 @@ export default {
     }
 
     if (url.pathname === "/d3-agents") {
-      const days = boundedDays(url);
-      const window = days <= 1 ? "24h" : (days <= 7 ? "7d" : "30d");
+      const requestedDays = boundedDays(url);
+      // D3 Reporting API supports windows up to 30d (not 90d).
+      const window = requestedDays <= 1 ? "24h" : (requestedDays <= 7 ? "7d" : "30d");
+      const effectiveDays = window === "24h" ? 1 : Number.parseInt(window, 10);
       if (!env.D3_REPORTING_API_KEY) {
         return json({
-          ok: true,
-          available: false,
-          source: "D3 Reporting API",
-          host: D3_REPORT_HOST,
-          window,
-          reason: "A separate D3 Reporting API key with Agents read access is required. Do not reuse the site-traffic DNA_API_KEY."
+          ok: true, available: false, source: "D3 Reporting API", host: D3_REPORT_HOST, window,
+          reason: "D3_REPORTING_API_KEY is not configured on this Worker. A separate D3 key with Usage: Read is required."
         });
       }
       const apiFetch = async (path, params) => {
         const endpoint = new URL("https://api.d3.com/v1" + path);
-        for (const [key, value] of Object.entries(params)) endpoint.searchParams.set(key, String(value));
+        for (const [key, value] of Object.entries(params)) {
+          if (value !== undefined && value !== null) endpoint.searchParams.set(key, String(value));
+        }
         const response = await fetch(endpoint, {
           headers: { Authorization: "Bearer " + env.D3_REPORTING_API_KEY, Accept: "application/json" },
           signal: AbortSignal.timeout(8000)
         });
+        const body = await response.text();
+        let data;
+        try { data = body ? JSON.parse(body) : {}; } catch { data = { message: "D3 returned a non-JSON response." }; }
         if (!response.ok) {
-          const status = response.status;
-          const reason = status === 401 ? "D3 rejected the reporting key. Check that it is active and belongs to the correct organization."
-            : status === 403 ? "The D3 reporting key lacks Agents read access."
-            : status === 429 ? "D3 rate limit reached. Retry after the provider's limit resets."
-            : "D3 API returned HTTP " + status + ".";
-          const error = new Error(reason);
-          error.status = status;
+          const detail = typeof data.message === "string" ? data.message
+            : typeof data.error === "string" ? data.error
+            : Array.isArray(data.errors) ? data.errors.map((item) => item.message || item.code).join("; ")
+            : "";
+          const error = new Error("D3 /requests returned HTTP " + response.status + (detail ? ": " + detail : "."));
+          error.status = response.status;
           throw error;
         }
-        return response.json();
+        return data;
       };
       const d3AgentsCache = d3VerifiedCache;
       const cacheKey = "agents:" + window;
       try {
         const cached = d3AgentsCache.get(cacheKey);
         if (cached && cached.expiresAt > Date.now()) return json({ ...cached.payload, cached: true });
-        // GET /agents lists the distinct agents observed for the host in the window,
-        // each with its best-known trust classification. This is the authoritative
-        // source for "which real agents visited" and their Verified/Name-only/
-        // Impersonator/No-name label. Counts come from D3, never from local state.
-        const agents = await apiFetch("/agents", { window, host: D3_REPORT_HOST });
-        if (!agents || typeof agents !== "object") {
-          throw new Error("D3 Agents API returned an unexpected response shape.");
-        }
-        const list = Array.isArray(agents) ? agents : (Array.isArray(agents.data) ? agents.data : (Array.isArray(agents.agents) ? agents.agents : []));
-        const normalized = list.map((item) => {
-          const label = item.label || item.name || item.agent || item.user_agent || "unknown";
-          const trust = item.trust || item.tier || item.verified_tier || "unverified";
+        // /agents is the global catalogue and does NOT list visitors. Use /requests,
+        // which returns the actual observed agent slug and per-request trust decision.
+        const totals = new Map();
+        let cursor = undefined;
+        let pages = 0;
+        let truncated = false;
+        do {
+          const page = await apiFetch("/requests", {
+            window, host: D3_REPORT_HOST, kind: "agent", limit: 100, cursor
+          });
+          if (!page || !Array.isArray(page.data)) {
+            throw new Error("D3 /requests returned an unexpected response shape.");
+          }
+          for (const item of page.data) {
+            const slug = String(item.agent || "").trim();
+            if (!slug) continue;
+            const entry = totals.get(slug) || {
+              label: slug, slug, requests: 0, verifiedRequests: 0,
+              nameOnlyRequests: 0, impersonatorRequests: 0, unverifiedRequests: 0,
+              purposes: new Set(), lastSeen: null
+            };
+            entry.requests++;
+            const trust = String(item.trust || "unverified").toLowerCase();
+            if (trust === "verified" || trust === "proven") entry.verifiedRequests++;
+            else if (trust === "impersonator" || trust === "spoofed") entry.impersonatorRequests++;
+            else if (trust === "name_only" || trust === "claimed" || trust === "derived") entry.nameOnlyRequests++;
+            else entry.unverifiedRequests++;
+            for (const purpose of (Array.isArray(item.purposes) ? item.purposes : [])) entry.purposes.add(String(purpose));
+            if (!entry.lastSeen || String(item.time || "") > entry.lastSeen) entry.lastSeen = item.time || null;
+            totals.set(slug, entry);
+          }
+          cursor = page.next_cursor || undefined;
+          pages++;
+          if (pages >= 10 && cursor) truncated = true;
+        } while (cursor && pages < 10);
+
+        const normalized = Array.from(totals.values()).map((item) => {
+          const { purposes, ...rest } = item;
+          const trustCounts = [
+            ["verified", item.verifiedRequests],
+            ["name_only", item.nameOnlyRequests],
+            ["impersonator", item.impersonatorRequests],
+            ["unverified", item.unverifiedRequests]
+          ].sort((a, b) => b[1] - a[1]);
           return {
-            label,
-            trust,
-            requests: Number(item.requests || item.request_count || item.count || 0),
-            verifiedRequests: Number(item.verified_requests || item.verified_count || 0),
-            lastSeen: item.last_seen || item.lastSeen || item.last_at || null
+            ...rest,
+            purposes: Array.from(purposes),
+            trust: trustCounts[0][1] === item.requests ? trustCounts[0][0] : "mixed"
           };
-        });
-        const verified = normalized.filter((a) => a.trust === "verified" || a.trust === "proven");
-        const nameOnly = normalized.filter((a) => a.trust === "name-only" || a.trust === "claimed");
+        }).sort((a, b) => b.requests - a.requests);
+        const verified = normalized.filter((a) => a.verifiedRequests > 0);
+        const nameOnly = normalized.filter((a) => a.nameOnlyRequests > 0);
         const payload = {
-          ok: true,
-          available: true,
-          source: "D3 Reporting API",
-          host: D3_REPORT_HOST,
-          window,
+          ok: true, available: true, source: "D3 Reporting API /requests",
+          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
           totalAgentsSeen: normalized.length,
           verifiedAgents: verified.length,
           nameOnlyAgents: nameOnly.length,
-          unverifiedAgents: normalized.length - verified.length - nameOnly.length,
+          impersonatorAgents: normalized.filter((a) => a.impersonatorRequests > 0).length,
+          unverifiedAgents: normalized.filter((a) => a.unverifiedRequests > 0).length,
+          requestsScanned: normalized.reduce((sum, item) => sum + item.requests, 0),
+          pagesScanned: pages, truncated,
           agents: normalized,
           fetchedAt: new Date().toISOString(),
-          privacy: "Aggregate and per-agent trust labels only. No IP addresses, request paths or request records are returned."
+          privacy: "D3-sourced per-agent aggregates only; no IP addresses or raw request paths are returned."
         };
         d3AgentsCache.set(cacheKey, { payload, expiresAt: Date.now() + D3_CACHE_TTL_MS });
         return json({ ...payload, cached: false });
       } catch (error) {
         console.error("D3 agents query failed", String(error && error.message || error));
-        // Report the endpoint as healthy (200) with an honest availability flag
-        // rather than a 5xx. A D3 rejection (e.g. the reporting key lacks
-        // Agents read access) is a data-availability state, not an endpoint
-        // failure, and must not break the health check or fabricate a count.
-        const reason = error.message || "D3 Agents API could not be reached. Check the reporting key and retry.";
         return json({
-          ok: true,
-          available: false,
-          source: "D3 Reporting API",
-          host: D3_REPORT_HOST,
-          window,
-          reason
+          ok: true, available: false, source: "D3 Reporting API /requests",
+          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
+          reason: error.message || "D3 Reporting API could not be reached. Check the reporting key and retry."
         }, 200);
       }
     }
