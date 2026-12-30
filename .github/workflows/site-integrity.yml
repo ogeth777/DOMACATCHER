@@ -287,3 +287,5 @@ jobs:
         run: node scripts/production-browser-e2e.mjs
       - name: Verify live production resources and read-only APIs
         run: node scripts/production-resource-smoke-test.mjs
+      - name: Verify production browser security response headers
+        run: node scripts/production-security-headers-smoke.mjs
