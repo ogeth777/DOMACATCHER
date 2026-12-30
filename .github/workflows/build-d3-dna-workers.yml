@@ -351,6 +351,7 @@ jobs:
           PROVIDED=$(curl --silent --show-error --write-out "\n%{http_code}" \
             --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             --header "Content-Type: application/json" \
+            --request PUT \
             --data "{\"name\":\"DNA_API_KEY\",\"text\":\"$D3_DNA_API_KEY\",\"type\":\"secret_text\"}" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/domacatcher-mcp/secrets")
           PROVIDED_CODE=$(echo "$PROVIDED" | tail -1)
