@@ -235,6 +235,14 @@ try {
   assert.equal((await pulse.json()).origin, "pulse-reached", "Market Pulse must dispatch to ORIGIN_PULSE");
   assert.equal(pulseOriginHitCount, 1);
 
+  // Apex host follows the same D3 policy gate while retaining legacy handlers.
+  const apexMarketPage = await worker.fetch(new Request("https://dna.local/market"), makeEnv(), makeCtx());
+  assert.equal((await apexMarketPage.json()).origin, "market-reached", "apex /market must dispatch to ORIGIN_MARKET");
+  const apexDiscovery = await worker.fetch(new Request("https://dna.local/market-agent.json"), makeEnv(), makeCtx());
+  assert.equal((await apexDiscovery.json()).origin, "discovery-reached", "apex market-agent manifest must dispatch to ORIGIN_DISCOVERY");
+  const apexHome = await worker.fetch(new Request("https://dna.local/"), makeEnv(), makeCtx());
+  assert.equal((await apexHome.json()).origin, "nav-reached", "apex homepage must dispatch to ORIGIN_NAV");
+
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
   const optionsRes = await worker.fetch(
