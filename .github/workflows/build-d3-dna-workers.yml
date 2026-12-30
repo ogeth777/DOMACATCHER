@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "workers/d3-dna/**"
+      - "workers/agent-discovery/**"
       - "workers/intelligence-mcp/**"
+      - "scripts/deploy-agent-discovery-worker.mjs"
+      - "scripts/agent-discovery-worker-smoke-test.mjs"
       - "scripts/build-d3-dna-workers.mjs"
       - "package.json"
       - "package-lock.json"
@@ -41,8 +44,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  deploy-d3-edge:
+  deploy-agent-discovery:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Deploy Agent Discovery Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APPLY_DEPLOY: "1"
+        run: node scripts/deploy-agent-discovery-worker.mjs
+      - name: Verify live Agent Discovery resources
+        run: node scripts/agent-discovery-worker-smoke-test.mjs
+
+  deploy-d3-edge:
+    needs: [build, deploy-agent-discovery]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
