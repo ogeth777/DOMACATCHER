@@ -105,7 +105,7 @@ try {
     return pathPattern.endsWith("*") ? pathPattern.length - 1 : pathPattern.length;
   };
   const resolveMostSpecific = (pathname) => routes
-    .filter((route) => routePatternCapturesPath(route.pattern, pathname))
+    .filter((route) => route.pattern.startsWith(D3_DNA_HOST + "/") && routePatternCapturesPath(route.pattern, pathname))
     .sort((a, b) => literalPrefixLength(a.pattern) - literalPrefixLength(b.pattern))
     .at(-1);
 
