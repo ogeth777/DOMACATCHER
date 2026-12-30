@@ -511,6 +511,24 @@
         "Find the connection configuration for ChatGPT, Claude or Cursor.",
         "Look up the canonical MCP endpoints and client profiles."
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:data:doma-market-server-manifest",
+      "displayName": "Doma Market MCP Server Manifest",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/market-server.json",
+      "version": "1.1.0",
+      "description": "Machine-readable inventory of the current nine read-only Doma Market MCP tools, protocol versions and access policy.",
+      "tags": [
+        "MCP",
+        "Doma",
+        "AI-Agents",
+        "Read-Only",
+        "Server-Manifest"
+      ],
+      "representativeQueries": [
+        "Inspect the current Doma Market MCP endpoint, protocol versions and read-only tool inventory."
+      ]
     }
   ]
 }

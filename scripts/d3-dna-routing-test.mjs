@@ -53,6 +53,13 @@ try {
     D3_DNA_ROUTE_PATTERN,
     D3_DNA_MARKET_ROUTE_PATTERN,
     D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+    D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
+    D3_DNA_NAV_ORIGIN_WORKER_NAME,
+    D3_DNA_PULSE_ORIGIN_WORKER_NAME,
+    isD3DnaMarketPath,
+    isD3DnaPulsePath,
+    isD3DnaDiscoveryPath,
+    isD3DnaNavPath,
     D3_DNA_HOST,
     D3_DNA_APEX_HOST
   } = d3Config;
@@ -73,32 +80,38 @@ try {
   }
 
   // === 2: Cloudflare route precedence for the separate Market MCP origin ===
-  // Existing live route (observed on Cloudflare): www.crytoedge.xyz/api/market*
-  // → crytoedge-doma-market. The new route is deliberately narrower and also
-  // targets the D3 edge Worker. Cloudflare documents that the most-specific
-  // matching pattern wins; this local test models trailing-wildcard prefix
-  // matching and chooses the longest literal prefix. It does NOT claim to
-  // prove the live route has been attached — the read-only route audit does that.
+  // Every explicit www route that previously bypassed the broad edge is now
+  // expected to point to D3. The edge preserves each original Worker through
+  // a dedicated service binding after the policy decision.
   const existingMarketRoute = D3_DNA_HOST + "/api/market*";
   const routes = [
     { pattern: D3_DNA_ROUTE_PATTERN, script: D3_DNA_WORKER_NAME, label: "D3 site edge" },
-    { pattern: existingMarketRoute, script: D3_DNA_MARKET_ORIGIN_WORKER_NAME, label: "existing Market Worker" },
+    { pattern: existingMarketRoute, script: D3_DNA_WORKER_NAME, label: "D3 Market REST edge" },
     { pattern: D3_DNA_MARKET_ROUTE_PATTERN, script: D3_DNA_WORKER_NAME, label: "D3 Market MCP edge" },
+    { pattern: D3_DNA_HOST + "/", script: D3_DNA_WORKER_NAME, label: "D3 homepage edge" },
+    { pattern: D3_DNA_HOST + "/theme.js", script: D3_DNA_WORKER_NAME, label: "D3 navigation asset edge" },
+    { pattern: D3_DNA_HOST + "/agents*", script: D3_DNA_WORKER_NAME, label: "D3 Agent Hub edge" },
+    { pattern: D3_DNA_HOST + "/llms.txt", script: D3_DNA_WORKER_NAME, label: "D3 llms edge" },
+    { pattern: D3_DNA_HOST + "/agent-sitemap.xml", script: D3_DNA_WORKER_NAME, label: "D3 agent sitemap edge" },
+    { pattern: D3_DNA_HOST + "/.well-known/agentroot.json", script: D3_DNA_WORKER_NAME, label: "D3 AgentRoot edge" },
+    { pattern: D3_DNA_HOST + "/.well-known/ai-catalog.json", script: D3_DNA_WORKER_NAME, label: "D3 AI Catalog edge" },
+    { pattern: D3_DNA_HOST + "/.well-known/mcp/market-server-card.json", script: D3_DNA_WORKER_NAME, label: "D3 MCP discovery edge" },
+    { pattern: D3_DNA_HOST + "/api/pulse*", script: D3_DNA_WORKER_NAME, label: "D3 Market Pulse edge" },
     { pattern: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, script: INTELLIGENCE_MCP_WORKER_NAME, label: "Intelligence exact" },
     { pattern: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, script: INTELLIGENCE_MCP_WORKER_NAME, label: "Intelligence wildcard" }
   ];
   const literalPrefixLength = (pattern) => {
-    const pathPattern = pattern.slice(D3_DNA_HOST.length);
+    const pathPattern = pattern.slice(pattern.indexOf("/"));
     return pathPattern.endsWith("*") ? pathPattern.length - 1 : pathPattern.length;
   };
   const resolveMostSpecific = (pathname) => routes
-    .filter((route) => routePatternCapturesPath(route.pattern, pathname))
+    .filter((route) => route.pattern.startsWith(D3_DNA_HOST + "/") && routePatternCapturesPath(route.pattern, pathname))
     .sort((a, b) => literalPrefixLength(a.pattern) - literalPrefixLength(b.pattern))
     .at(-1);
 
   assert.ok(
     literalPrefixLength(D3_DNA_MARKET_ROUTE_PATTERN) > literalPrefixLength(existingMarketRoute),
-    "D3 Market MCP route must have a longer literal prefix than the existing api/market* route"
+    "D3 Market MCP route must have a longer literal prefix than the broad api/market* route"
   );
   for (const path of ["/api/market-mcp", "/api/market-mcp-tools", "/api/market-mcp-health", "/api/market-mcp/nested"]) {
     assert.equal(edgeCaptures(path), true, path + " must also match the general D3 edge route");
@@ -109,21 +122,37 @@ try {
     results.push(path + " → most-specific Market MCP route → D3 edge → ORIGIN_MARKET (" + D3_DNA_MARKET_ORIGIN_WORKER_NAME + ")");
   }
 
-  // Ordinary Market REST endpoints intentionally remain on the existing Market
-  // Worker; they are not claimed as D3-protected by the narrow Market MCP route.
+  // Ordinary Market REST endpoints now enter D3 too, then dispatch to the
+  // original Market Worker only after the policy decision.
   for (const path of ["/api/market/domains", "/api/market/tokens", "/api/market/listings"]) {
     const winner = resolveMostSpecific(path);
-    assert.equal(winner?.pattern, existingMarketRoute, path + " must remain on the existing Market route");
-    assert.equal(winner?.script, D3_DNA_MARKET_ORIGIN_WORKER_NAME, path + " must not be captured by the Market MCP route");
-    results.push(path + " → existing Market Worker route (not covered by the new D3 MCP rule)");
+    assert.equal(winner?.pattern, existingMarketRoute, path + " must resolve to the broad D3 Market route");
+    assert.equal(winner?.script, D3_DNA_WORKER_NAME, path + " must enter the D3 edge");
+    assert.equal(isD3DnaMarketPath(path), true, path + " must dispatch to ORIGIN_MARKET");
+    results.push(path + " → D3 edge → ORIGIN_MARKET (" + D3_DNA_MARKET_ORIGIN_WORKER_NAME + ")");
+  }
+
+  const preservedOrigins = [
+    ["/agents.html", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
+    ["/llms.txt", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
+    ["/agent-sitemap.xml", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
+    ["/.well-known/agentroot.json", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
+    ["/.well-known/ai-catalog.json", D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, isD3DnaDiscoveryPath],
+    ["/", D3_DNA_NAV_ORIGIN_WORKER_NAME, isD3DnaNavPath],
+    ["/theme.js", D3_DNA_NAV_ORIGIN_WORKER_NAME, isD3DnaNavPath],
+    ["/api/pulse", D3_DNA_PULSE_ORIGIN_WORKER_NAME, isD3DnaPulsePath]
+  ];
+  for (const [path, origin, dispatch] of preservedOrigins) {
+    const winner = resolveMostSpecific(path);
+    assert.equal(winner?.script, D3_DNA_WORKER_NAME, path + " must be protected by D3");
+    assert.equal(dispatch(path), true, path + " must dispatch to " + origin);
+    results.push(path + " → D3 edge → " + origin);
   }
 
   // Other site traffic uses the broad D3 edge route, while Intelligence is
   // separately wrapped and its more-specific exact/wildcard routes take priority.
   const edgePaths = [
     "/api/mcp",
-    "/",
-    "/api/pulse",
     "/api/domain-catalog",
     "/api/intelligence-mcp-other",
     "/game.js",
@@ -135,6 +164,39 @@ try {
     assert.equal(winner?.pattern, D3_DNA_ROUTE_PATTERN, path + " must resolve to the general D3 edge route");
     results.push(path + " → general D3 DNA edge Worker — exactly one DNA check");
   }
+
+  // Apex has its own explicit edge route as well; the more-specific legacy
+  // Worker routes are re-homed behind D3 and dispatched to their original origins.
+  const apexRoutes = [
+    { pattern: "crytoedge.xyz/", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/agents*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/api/market*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/api/pulse*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-agent.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-server.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-skill.md", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/agent-sitemap.xml", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/llms.txt", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/theme.js", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/agentroot.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/ai-catalog.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/mcp/market-server-card.json", script: D3_DNA_WORKER_NAME }
+  ];
+  const resolveApex = (pathname) => apexRoutes
+    .filter((route) => routePatternCapturesPath(route.pattern, pathname))
+    .sort((a, b) => literalPrefixLength(a.pattern) - literalPrefixLength(b.pattern))
+    .at(-1);
+  for (const path of ["/", "/agents.html", "/market", "/market-agent.json", "/api/market/domains", "/api/pulse"]) {
+    assert.equal(resolveApex(path)?.script, D3_DNA_WORKER_NAME, path + " on apex must enter D3");
+    results.push("crytoedge.xyz" + path + " → D3 edge");
+  }
+  assert.equal(isD3DnaMarketPath("/market", D3_DNA_APEX_HOST), true, "apex /market must preserve its Market Worker origin");
+  assert.equal(isD3DnaMarketPath("/api/market/domains", D3_DNA_APEX_HOST), true, "apex Market REST must preserve its Market Worker origin");
+  assert.equal(isD3DnaDiscoveryPath("/market-agent.json"), false, "market-agent manifest must use the current static main-origin asset");
+  assert.equal(isD3DnaMarketPath("/market-agent.json", D3_DNA_APEX_HOST), false, "apex market-agent manifest must not be sent to the legacy Market Worker");
+  assert.equal(isD3DnaNavPath("/"), true, "apex homepage must preserve navigation origin");
+  assert.equal(isD3DnaPulsePath("/api/pulse"), true, "apex Market Pulse must preserve pulse origin");
 
   // === 3: protected + sibling paths never captured by Intelligence routes ===
   for (const protectedPath of INTELLIGENCE_MCP_PROTECTED_PATHS) {
@@ -161,7 +223,10 @@ try {
   assert.equal(D3_DNA_ROUTE_PATTERN, "www.crytoedge.xyz/*");
   assert.equal(D3_DNA_MARKET_ROUTE_PATTERN, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(D3_DNA_MARKET_ORIGIN_WORKER_NAME, "crytoedge-doma-market");
-  results.push("Worker names and edge/Market route patterns match the deployment contract");
+  assert.equal(D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, "crytoedge-agent-discovery");
+  assert.equal(D3_DNA_NAV_ORIGIN_WORKER_NAME, "crytoedge-market-nav");
+  assert.equal(D3_DNA_PULSE_ORIGIN_WORKER_NAME, "crytoedge-market-pulse");
+  results.push("Worker names and www edge + apex override route patterns match the deployment contract");
 
   // === 5: built artifacts exist (content/behavior proven by builder + runtime tests) ===
   for (const bundle of ["../dist/d3-dna-edge-worker.bundle.mjs", "../dist/intelligence-mcp-worker-dna.bundle.mjs"]) {

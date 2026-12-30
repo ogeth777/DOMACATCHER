@@ -92,6 +92,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Market interface: https://www.crytoedge.xyz/market.html
 - Daily and rolling weekly intelligence reports: https://www.crytoedge.xyz/doma-intelligence.html
 - Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
+- Server manifest: https://www.crytoedge.xyz/market-server.json
 - MCP server card: https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
 - MCP endpoint: https://www.crytoedge.xyz/api/market-mcp
 - Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`

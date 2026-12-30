@@ -23,6 +23,7 @@ const PUBLIC_FILES = [
   'agent-sitemap.xml',
   'market-skill.md',
   'market-agent.json',
+  'market-server.json',
   'market.html',
   'agent-workflows.json',
   'agent-quickstart.json',
@@ -133,6 +134,7 @@ for (const skillUrl of skillUrls) {
 }
 assert.ok(catalogUrls.has(HOST + '/agent-connect.json'), 'AI Catalog must discover the connection catalog');
 assert.ok(catalogUrls.has(HOST + '/market-agent.json'), 'AI Catalog must discover the market machine guide');
+assert.ok(catalogUrls.has(HOST + '/market-server.json'), 'AI Catalog must discover the current server manifest');
 
 // 9. llms.txt must link every installable skill and the three MCP endpoints.
 const llms = await read('llms.txt');
@@ -146,7 +148,7 @@ assert.ok(llms.includes('HTTP 402'), 'llms.txt must document the D3 payment gate
 
 // 10. agent-sitemap.xml must include the new public files.
 const agentSitemap = await read('agent-sitemap.xml');
-for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json',
+for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json', 'market-server.json',
   '.well-known/agentroot.json', '.well-known/ai-catalog.json', '.well-known/mcp/server-card.json',
   '.well-known/mcp/market-server-card.json', '.well-known/mcp/intelligence-server-card.json']) {
   assert.ok(agentSitemap.includes(HOST + '/' + path), `agent-sitemap.xml must include /${path}`);
@@ -158,12 +160,29 @@ for (const skillUrl of skillUrls) {
 // 11. market-skill.md and market-agent.json must agree with each other and the market manifest.
 const marketSkill = await read('market-skill.md');
 const marketAgent = await json('market-agent.json');
+const marketServer = await json('market-server.json');
+const discoveryWorker = await read('workers/agent-discovery/worker.js');
+assert.ok(discoveryWorker.includes('9 read-only MCP tools'), 'Agent Discovery card must advertise the current nine read-only tools');
+for (const tool of marketManifest.tools) {
+  assert.ok(discoveryWorker.includes(tool.name), 'Agent Discovery Worker must publish live tool ' + tool.name);
+}
+assert.equal(marketServer.version, '1.1.0', 'server manifest version must match the published server card');
+assert.ok(discoveryWorker.includes('"version":"1.1.0"'), 'Agent Discovery Worker JSON cards must use the current 1.1.0 market server version');
+assert.ok(!discoveryWorker.includes('currently exposes these three tools'), 'Agent Discovery Skill must not publish the stale three-tool inventory');
+assert.ok(discoveryWorker.includes('https://www.crytoedge.xyz/market-server.json'), 'Agent Discovery resources must link the server manifest');
+assert.ok(!discoveryWorker.includes('verifiable research missions'), 'Market Pulse card must not imply mission submissions are verified visits');
 assert.ok(marketSkill.includes(HOST + '/api/market-mcp'), 'market-skill.md must document the market MCP endpoint');
+assert.ok(marketSkill.includes(HOST + '/market-server.json'), 'market-skill.md must link the server manifest');
+assert.equal(marketAgent.resources.serverManifest, HOST + '/market-server.json', 'market-agent.json must link the server manifest');
 assert.ok(marketSkill.includes('domains.search.v1') && marketSkill.includes('intelligence.health.v1'), 'market-skill.md must document market tools');
 assert.ok(marketSkill.includes('HTTP 402'), 'market-skill.md must document the D3 payment gate');
 assert.equal(marketAgent.mcp.endpoint, HOST + '/api/market-mcp', 'market-agent.json must point at the market MCP');
 assert.deepEqual(marketAgent.mcp.tools.slice().sort(), marketManifest.tools.map((t) => t.name).slice().sort(), 'market-agent.json tools must match the market manifest');
 assert.equal(marketAgent.readOnly, true, 'market-agent.json must declare read-only access');
+assert.equal(marketServer.endpoint, HOST + '/api/market-mcp', 'market-server.json must point at the canonical market MCP');
+assert.deepEqual(marketServer.tools.slice().sort(), marketManifest.tools.map((t) => t.name).slice().sort(), 'market-server.json tools must match the live manifest');
+assert.equal(marketServer.access.readOnly, true, 'market-server.json must declare read-only access');
+assert.ok(llms.includes(HOST + '/market-server.json'), 'llms.txt must link the current market server manifest');
 
 // 12. robots.txt must allow the discovery surfaces.
 const robots = await read('robots.txt');

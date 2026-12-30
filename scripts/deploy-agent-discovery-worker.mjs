@@ -1,0 +1,67 @@
+import { readFile } from "node:fs/promises";
+import { planVersionBindings, missingBindingNames } from "./cloudflare-bindings.mjs";
+
+const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const WORKER_NAME = "crytoedge-agent-discovery";
+const API_BASE = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID;
+
+if (!ACCOUNT_ID || !API_TOKEN) throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
+
+async function request(path, options = {}) {
+  const headers = { Authorization: "Bearer " + API_TOKEN, ...(options.headers || {}) };
+  const response = await fetch(API_BASE + path, { method: options.method || "GET", headers, body: options.body });
+  const raw = await response.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; } catch { throw new Error("Cloudflare returned non-JSON: " + raw.slice(0, 500)); }
+  if (!response.ok || data.success === false) throw new Error("Cloudflare API failed (" + response.status + "): " + JSON.stringify(data.errors || data).slice(0, 1200));
+  return data.result;
+}
+
+const settings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
+const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
+const source = await readFile(new URL("../workers/agent-discovery/worker.js", import.meta.url), "utf8");
+const plan = planVersionBindings(bindings, []);
+
+const APPLY_DEPLOY = process.env.APPLY_DEPLOY === "1";
+if (!APPLY_DEPLOY) {
+  console.log(JSON.stringify({
+    validateOnly: true,
+    worker: WORKER_NAME,
+    bindingsPreserved: plan.preservedNames.length,
+    keepBindings: plan.keepBindings,
+    sourceBytes: Buffer.byteLength(source),
+    note: "Validate-only: no deployment was made. Set APPLY_DEPLOY=1 to deploy."
+  }, null, 2));
+  process.exit(0);
+}
+
+const metadata = {
+  main_module: "worker.js",
+  compatibility_date: settings.compatibility_date || "2026-12-27",
+  compatibility_flags: settings.compatibility_flags || [],
+  bindings: plan.bindings,
+  keep_bindings: plan.keepBindings,
+  usage_model: settings.usage_model || "standard",
+  tags: settings.tags || [],
+  logpush: settings.logpush === true,
+  placement: settings.placement || {}
+};
+const form = new FormData();
+form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+form.append("worker.js", new Blob([source], { type: "application/javascript+module" }), "worker.js");
+await request("/workers/scripts/" + WORKER_NAME, { method: "PUT", body: form });
+
+const deployments = await request("/workers/scripts/" + WORKER_NAME + "/deployments?per_page=1");
+const latest = deployments.deployments?.[0];
+if (!latest?.versions?.length || Math.abs(latest.versions.reduce((sum, item) => sum + item.percentage, 0) - 100) > 0.001) {
+  throw new Error("Upload returned but latest Worker deployment does not account for 100% traffic.");
+}
+const afterSettings = await request("/workers/scripts/" + WORKER_NAME + "/settings");
+const afterBindings = Array.isArray(afterSettings.bindings) ? afterSettings.bindings : [];
+const droppedBindings = missingBindingNames(plan.preservedNames, afterBindings);
+if (droppedBindings.length > 0) {
+  throw new Error("Post-deployment verification failed: pre-existing bindings were dropped: " + droppedBindings.join(", "));
+}
+console.log("Deployed " + WORKER_NAME + "; all " + plan.preservedNames.length +
+  " pre-existing binding names preserved; deployment " + latest.id + " routes 100% traffic.");

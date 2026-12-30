@@ -1,0 +1,44 @@
+{
+  "name": "CrytoEdge Doma Market",
+  "version": "1.1.0",
+  "title": "CrytoEdge Doma Market Intelligence",
+  "description": "Nine read-only MCP tools for Doma tokenized-domain search, fractional-token market data, marketplace listings and source-backed daily intelligence reports.",
+  "website": "https://www.crytoedge.xyz/market.html",
+  "repository": "https://github.com/ogeth777/DOMACATCHER",
+  "transport": "streamable-http",
+  "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+  "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+  "toolManifest": "https://www.crytoedge.xyz/api/market-mcp-tools",
+  "protocolVersions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05",
+    "2024-10-07"
+  ],
+  "tools": [
+    "domains.search.v1",
+    "tokens.fractional.v1",
+    "marketplace.listings.v1",
+    "intelligence.snapshot.v1",
+    "intelligence.history.v1",
+    "intelligence.daily-report.v1",
+    "intelligence.weekly-report.v1",
+    "intelligence.rolling-30-day-report.v1",
+    "intelligence.health.v1"
+  ],
+  "access": {
+    "readOnly": true,
+    "walletRequired": false,
+    "signatureRequired": false,
+    "transactionsSupported": false,
+    "purchaseToolsExposed": false,
+    "swapToolsExposed": false,
+    "bridgeToolsExposed": false
+  },
+  "policy": {
+    "governedBy": "D3 DNA",
+    "paymentGate": "MCP requests may return HTTP 402 or a payment handoff. Stop and ask the human; never follow payment URLs, sign or pay automatically."
+  },
+  "verification": "Use live tools/list as the authoritative source for current tool names and schemas. A manifest is a discovery aid, not proof of a successful MCP connection or a verified agent visit."
+}

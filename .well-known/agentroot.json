@@ -16,7 +16,7 @@
       "type": "skill",
       "id": "doma-catcher",
       "name": "DOMA CATCHER Agent Skill",
-      "description": "Discover DOMA CATCHER, inspect live game state, use documented browser controls and report genuine gameplay observations.",
+      "description": "Explore the Doma community browser game, use read-only APIs and MCP tools when policy permits, complete documented agent missions and retrieve source-linked technical references.",
       "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
     },
     {
@@ -30,12 +30,14 @@
       "type": "mcp",
       "id": "doma-market-mcp",
       "name": "CrytoEdge Doma Market MCP Server",
-      "description": "Read-only Streamable HTTP MCP for searching the Doma tokenized-domain registry, inspecting fractional-token market data and browsing marketplace listings. No wallet, purchase, swap, bridge, signing or transaction actions are exposed.",
+      "description": "Nine read-only Doma Market MCP tools for live tokenized-domain search, fractional-token market data, marketplace listings and source-backed intelligence reports. No wallet, purchase, swap, bridge, signing or transaction actions.",
       "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
       "transport": "streamable-http",
       "server_card": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
       "tool_count": 9,
-      "server_version": "1.1.0"
+      "server_version": "1.1.0",
+      "server_manifest": "https://www.crytoedge.xyz/market-server.json",
+      "tools_manifest": "https://www.crytoedge.xyz/api/market-mcp-tools"
     },
     {
       "type": "skill",

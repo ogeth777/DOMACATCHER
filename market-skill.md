@@ -11,6 +11,7 @@ Use this skill for read-only Doma market intelligence: searching the tokenized-d
 
 - MCP endpoint (Streamable HTTP, read-only): `https://www.crytoedge.xyz/api/market-mcp`
 - Machine guide: `https://www.crytoedge.xyz/market-agent.json`
+- Server manifest: `https://www.crytoedge.xyz/market-server.json`
 - Server card: `https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json`
 - Tool manifest: `https://www.crytoedge.xyz/api/market-mcp-tools`
 - Market page: `https://www.crytoedge.xyz/market.html`

@@ -217,6 +217,7 @@ async function verifyPublicPages() {
     // Market
     ["https://www.crytoedge.xyz/market-skill.md", "Doma Market"],
     ["https://www.crytoedge.xyz/market-agent.json", "CrytoEdge Doma Market"],
+    ["https://www.crytoedge.xyz/market-server.json", "Nine read-only MCP tools"],
     ["https://www.crytoedge.xyz/market.html", "Doma Market Dashboard"],
     // Domain Intelligence
     ["https://www.crytoedge.xyz/doma-intelligence.html", "Rolling 7-day market report"],
