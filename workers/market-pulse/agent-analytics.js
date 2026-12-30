@@ -179,7 +179,7 @@ export function normalizeAgentAnalytics(raw) {
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision; this feed surfaces those counts.'
+      d3VerifiedVisits: 'D3 verified request totals come only from the D3 Reporting API; edge policy passes are not proof of verified identity.'
     }
   };
 }
