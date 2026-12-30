@@ -62,7 +62,6 @@ jobs:
           echo "--- response body (first 2000 chars) ---"
           head -c 2000 /tmp/doma-mcp-post2.json || true
           echo
-<<<<<<< HEAD
           echo "=== DIAG_DONE ==="
       - name: Upload MCP POST diagnostic artifact
         if: always()
