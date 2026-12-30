@@ -1,0 +1,29 @@
+=== descriptor check ===
+descriptor HTTP: 200 expected version: 1.6.0
+{"service":"doma-catcher","transport":"Streamable HTTP","endpoint":"https://www.crytoedge.xyz/api/mcp","version":"1.6.0","tools":18,"note":"Send JSON-RPC requests with POST."}
+
+=== protocol-compat-test probe ===
+PASS SSE parser: multi-line data, CRLF, comments, spacing
+PASS api/mcp loopback: 2025-11-25 initialize/list/call + 2026-07-28 discover/list/call
+PASS api/market-mcp loopback: 2025-11-25 initialize/list + 2026-07-28 discover/list (9 tools)
+PASS api/intelligence-mcp loopback: legacy initialize + 2026-07-28 discover/list (9 tools)
+Manifest advertised protocol versions: 2025-11-25; 2026-07-28 claimed: false
+PASS production legacy smoke: initialize + tools/list (18 tools) at https://www.crytoedge.xyz/api/mcp
+INFO production 2026-07-28 NOT SUPPORTED (discover HTTP 200, code -32601). Repo manifests do not claim it; loopback handlers do support it.
+
+MCP protocol compat test passed: loopback 2025-11-25 + 2026-07-28 (discover/list/call) verified against real SDK handlers; production smoke handled separately and honestly.
+PROBE_EXIT: 0
+
+=== mcp-smoke-test ===
+Production mission, Knowledge Vault and Domain Intelligence tools passed read-only smoke checks
+{
+  "server": {
+    "name": "doma-catcher",
+    "version": "1.6.0"
+  },
+  "toolCount": 18,
+  "catalogEntries": 38,
+  "legendaryResults": 3,
+  "status": "PASS"
+}
+SMOKE_EXIT: 0
