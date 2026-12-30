@@ -5,7 +5,7 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 - **Registry name:** `io.github.ogeth777/doma-catcher`
 - **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
 - **Registry manifest version:** `1.6.0`
-- **Production-observed MCP inventory:** 18 advertised read-only tools (checked 2026-12-27)
+- **Production-observed MCP inventory:** 20 advertised read-only tools (checked 2026-12-27)
 - **Repository source:** `api/mcp.js` currently describes a separate 9-tool source implementation at version `1.7.0`; it is not a drop-in replacement for the deployed Worker runtime.
 - **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
 
@@ -27,7 +27,7 @@ After a successful run, verify the listing at https://registry.modelcontextproto
 
 ## Important implementation notes
 
-- The 18-tool inventory is an observation of the active production Worker runtime, not a claim that the repository's 9-tool source file reproduces that runtime.
+- The 20-tool inventory is an observation of the active production Worker runtime, not a claim that the repository's 9-tool source file reproduces that runtime.
 - Do not replace the deployed Worker with `api/mcp.js` without first reconciling its implementation and bindings.
 - Publishing adds discoverable server metadata; it does not itself generate agent visits.
 - The Registry listing does not prove Doma Scouts visits, distinct agent users, or successful autonomous gameplay.

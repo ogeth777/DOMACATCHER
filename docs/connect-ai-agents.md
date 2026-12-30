@@ -6,7 +6,7 @@ Machine-readable connection catalog: [agent-connect.json](../agent-connect.json)
 
 | Service | Endpoint | Transport | Tools | Status |
 | --- | --- | --- | --- | --- |
-| DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 18 advertised in Production | D3 policy-gated |
+| DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 20 advertised in Production | D3 policy-gated |
 | Doma Market Intelligence | https://www.crytoedge.xyz/api/market-mcp | Streamable HTTP | 9 | D3 policy-gated |
 | CrytoEdge Intelligence MCP + Ledger | https://www.crytoedge.xyz/api/intelligence-mcp | Streamable HTTP | 0 reachable (9 planned) | STAGED: endpoint returns HTTP 404; separate Worker/routes required. Stored history and Evidence also require `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true`. |
 
