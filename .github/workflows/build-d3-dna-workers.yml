@@ -356,10 +356,13 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/domacatcher-mcp/secrets")
           PROVIDED_CODE=$(echo "$PROVIDED" | tail -1)
           PROVIDED_BODY=$(echo "$PROVIDED" | sed '$d')
-          if [ "$PROVIDED_CODE" != "200" ]; then
+          # Cloudflare returns 201 Created on a successful PUT secret creation,
+          # 200 when updating an existing secret. Accept both.
+          if [ "$PROVIDED_CODE" != "200" ] && [ "$PROVIDED_CODE" != "201" ]; then
             echo "::error::Secret provisioning failed (HTTP $PROVIDED_CODE): $PROVIDED_BODY"
             exit 1
           fi
+          echo "Secret provisioning succeeded (HTTP $PROVIDED_CODE)."
           # Verify the binding is present by name (values are never returned).
           VERIFY=$(curl --silent --show-error --write-out "\n%{http_code}" \
             --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \

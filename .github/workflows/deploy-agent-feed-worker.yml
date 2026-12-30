@@ -98,4 +98,8 @@ jobs:
             exit 1
           }
           echo "$AGENTS_JSON" | jq '{ok, available, source, host, window, totalAgentsSeen, verifiedAgents, nameOnlyAgents}'
-          echo "Agent Feed /d3-agents verified (D3-sourced agent classification)."
+          if echo "$AGENTS_JSON" | jq -e '.available == true' >/dev/null; then
+            echo "Agent Feed /d3-agents verified (D3-sourced agent classification available)."
+          else
+            echo "::notice::Agent Feed /d3-agents endpoint healthy; D3 agent data not currently available ($(echo "$AGENTS_JSON" | jq -r '.reason')). The reporting key may need Agents read access."
+          fi

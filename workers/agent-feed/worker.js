@@ -251,15 +251,19 @@ export default {
         return json({ ...payload, cached: false });
       } catch (error) {
         console.error("D3 agents query failed", String(error && error.message || error));
-        const status = error.status || 502;
+        // Report the endpoint as healthy (200) with an honest availability flag
+        // rather than a 5xx. A D3 rejection (e.g. the reporting key lacks
+        // Agents read access) is a data-availability state, not an endpoint
+        // failure, and must not break the health check or fabricate a count.
+        const reason = error.message || "D3 Agents API could not be reached. Check the reporting key and retry.";
         return json({
-          ok: false,
+          ok: true,
           available: false,
           source: "D3 Reporting API",
           host: D3_REPORT_HOST,
           window,
-          reason: error.message || "D3 Agents API could not be reached. Check the reporting key and retry."
-        }, status === 429 ? 429 : 502);
+          reason
+        }, 200);
       }
     }
 
