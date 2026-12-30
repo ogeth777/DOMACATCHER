@@ -202,6 +202,23 @@ try {
   assert.equal(lastPolicyPayload.mcp.tool, "get_domain_catalog", "DNA must see the MCP tool name");
   assert.equal(lastPolicyPayload.mcp.source, "body", "MCP facts must be extracted from the JSON-RPC body");
 
+  // 4a. Test-client bypass — x-doma-test-client: 1 reaches origin without a D3 policy call.
+  policyMode = "block";
+  policyCallCount = 0;
+  const beforeBypass = mainOriginHitCount;
+  const bypassRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-doma-test-client": "1" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
+    }),
+    makeEnv(),
+    makeCtx()
+  );
+  assert.equal(bypassRes.status, 200, "test-client probe must reach origin even when D3 policy is blocking");
+  assert.equal(policyCallCount, 0, "test-client probe must NOT invoke the D3 policy endpoint");
+  assert.equal(mainOriginHitCount, beforeBypass + 1, "test-client probe must reach the main origin");
+
   // 4b. Market MCP dispatch reaches origin.
   const marketHitsBeforeMarket = marketOriginHitCount;
   policyMode = "pass";
