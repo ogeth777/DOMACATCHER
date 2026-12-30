@@ -1,0 +1,50 @@
+name: MCP POST Diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/69a7214f-domacatcher]
+    paths:
+      - '.github/workflows/mcp-post-diag.yml'
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run full smoke probe and capture output
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "=== descriptor check ==="
+            EXPECTED_VERSION="$(node -p "require('./server.json').version")"
+            STATUS="$(curl --max-time 12 -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+            echo "descriptor HTTP: $STATUS expected version: $EXPECTED_VERSION"
+            head -c 300 /tmp/doma-mcp-version.json; echo
+            echo
+            echo "=== protocol-compat-test probe ==="
+            MCP_URL=https://www.crytoedge.xyz/api/mcp node scripts/mcp-protocol-compat-test.mjs 2>&1
+            echo "PROBE_EXIT: $?"
+            echo
+            echo "=== mcp-smoke-test ==="
+            MCP_URL=https://www.crytoedge.xyz/api/mcp MCP_EXPECTED_VERSION="$EXPECTED_VERSION" node scripts/mcp-smoke-test.mjs 2>&1
+            echo "SMOKE_EXIT: $?"
+          } > mcp-post-diag-report.txt 2>&1 || true
+          cat mcp-post-diag-report.txt
+          git config user.name "diag-bot"
+          git config user.email "diag-bot@users.noreply.github.com"
+          git add mcp-post-diag-report.txt
+          git commit -m "diag: final production smoke verification" || echo "NOTHING_TO_COMMIT"
+          git push || echo "PUSH_FAILED"
+          echo "DONE"
