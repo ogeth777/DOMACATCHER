@@ -61,13 +61,15 @@ function isWorkerRuntimePath(path) {
   // changes must not block the main Worker asset-only sync, which never deploys
   // runtime modules. The dedicated workflows deploy and verify them separately.
   //
-  // api/* runtime (mcp-core.js, mcp.js, market-mcp.js, intelligence-mcp.js,
-  // domain-catalog.js) is bundled into the SEPARATE MCP Workers
-  // (domacatcher-mcp, crytoedge-doma-market, domacatcher-intelligence-mcp, etc.)
-  // deployed by build-d3-dna-workers.yml. The domacatcher-preview Worker this
-  // asset sync targets serves only "/", "/theme.js" and static assets, so api/
-  // source changes are deployed by that dedicated workflow and must not gate the
-  // asset-only sync here.
+  // api/* runtime (mcp-core.js, mcp.js, market-mcp.js, intelligence-mcp.js) and
+  // the root MCP source modules it imports (domain-catalog.js,
+  // domain-intelligence.js, domain-watchlist.js, knowledge-base.js) are bundled
+  // into the SEPARATE MCP Workers (domacatcher-mcp, crytoedge-doma-market,
+  // domacatcher-intelligence-mcp, etc.) deployed by build-d3-dna-workers.yml.
+  // package.json is project metadata, not a Worker runtime module. The
+  // domacatcher-preview Worker this asset sync targets serves only "/",
+  // "/theme.js" and static assets, so none of these source/metadata changes are
+  // deployed by this asset-only sync and must not gate it here.
   if (
     path.startsWith("api/") ||
     path.startsWith("workers/agent-feed/") ||
@@ -77,8 +79,10 @@ function isWorkerRuntimePath(path) {
     path.startsWith("workers/intelligence-mcp/") ||
     path.startsWith("workers/main-mcp/")
   ) return false;
-  return path.startsWith("workers/") ||
-    ["domain-catalog.js", "domain-intelligence.js", "domain-watchlist.js", "knowledge-base.js", "package.json"].includes(path);
+  // Safety net: any other workers/ tree that is not a known dedicated Worker
+  // above is treated as potential preview-Worker runtime and blocks the sync,
+  // so unrecognized runtime changes fail closed rather than slipping through.
+  return path.startsWith("workers/");
 }
 
 async function buildAssets() {
