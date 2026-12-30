@@ -268,7 +268,7 @@ export default {
 
       if (url.pathname === "/overview") {
         const days = boundedDays(url);
-        const [mcp, browser, pageViews, retention, activeDays, verifiedVisits] = await Promise.all([
+        const [mcp, browser, pageViews, retention, activeDays] = await Promise.all([
           first(env.DB,
             "SELECT COUNT(*) AS tool_calls, COUNT(DISTINCT session_hash) AS identified_sessions, SUM(CASE WHEN session_hash IS NULL THEN 1 ELSE 0 END) AS calls_without_session_id, COUNT(DISTINCT agent_id_hash) AS identified_client_ids FROM agent_activity WHERE source = 'mcp' AND event_name = 'mcp_tool_called' AND created_at >= datetime('now', ?)",
             "-" + days + " days"),
@@ -283,9 +283,6 @@ export default {
             "-" + days + " days", "-" + days + " days"),
           first(env.DB,
             "SELECT COUNT(DISTINCT day) AS active_days FROM web_analytics_daily WHERE day >= date('now', ?)",
-            "-" + days + " days"),
-          first(env.DB,
-            "SELECT COUNT(*) AS verified_visits, COUNT(DISTINCT agent_id) AS verified_agents, COUNT(DISTINCT session_id) AS verified_sessions FROM verified_visits WHERE created_at >= datetime('now', ?)",
             "-" + days + " days")
         ]);
         return json({
