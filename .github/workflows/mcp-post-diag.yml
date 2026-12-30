@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Capture POST initialize response and commit report
+      - name: Capture and commit report
         shell: bash
         run: |
           BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"diag","version":"1.0"}}}'
@@ -23,37 +23,26 @@ jobs:
           {
             echo "=== POST with x-doma-test-client: 1 ==="
             curl --max-time 15 -sS -D - -o /tmp/diag-body1.json -w '\nHTTP_STATUS:%{http_code}\n' \
-              -X POST \
-              -H 'content-type: application/json' \
-              -H 'accept: application/json, text/event-stream' \
-              -H 'mcp-protocol-version: 2025-11-25' \
-              -H 'x-doma-test-client: 1' \
-              -d "$BODY" \
+              -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -H 'mcp-protocol-version: 2025-11-25' -H 'x-doma-test-client: 1' -d "$BODY" \
               'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_1"
-            echo "--- body1 ---"
-            head -c 1500 /tmp/diag-body1.json || true
-            echo
+            echo "--- body1 ---"; head -c 1500 /tmp/diag-body1.json || true; echo
             echo "=== POST WITHOUT x-doma-test-client ==="
             curl --max-time 15 -sS -D - -o /tmp/diag-body2.json -w '\nHTTP_STATUS:%{http_code}\n' \
-              -X POST \
-              -H 'content-type: application/json' \
-              -H 'accept: application/json, text/event-stream' \
-              -H 'mcp-protocol-version: 2025-11-25' \
-              -d "$BODY" \
+              -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -H 'mcp-protocol-version: 2025-11-25' -d "$BODY" \
               'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_2"
-            echo "--- body2 ---"
-            head -c 1500 /tmp/diag-body2.json || true
-            echo
+            echo "--- body2 ---"; head -c 1500 /tmp/diag-body2.json || true; echo
           } > "$OUT" 2>&1
           cat "$OUT"
-          # Commit report back to repo via Contents API (no local git state needed)
+          echo "TOKEN_SET=${GITHUB_TOKEN:+yes}"
           ENC=$(jq -Rs '. | @base64' "$OUT")
-          MSG=$(jq -Rs '"diag: MCP POST initialize report\\n\\n" + .' "$OUT")
-          BODYSTR=$(jq -n --arg content "$ENC" --arg msg "$MSG" '{message: $msg, content: $content}')
-          curl -sS -X POST \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
+          RESP=$(curl -sS -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            -d "$BODYSTR" \
-            "https://api.github.com/repos/ogeth777/DOMACATCHER/contents/mcp-post-diag-report.txt?ref=arena/69a7214f-domacatcher"
+            -d "{\"message\":\"diag: MCP POST initialize report\",\"content\":\"$ENC\"}" \
+            "https://api.github.com/repos/ogeth777/DOMACATCHER/contents/mcp-post-diag-report.txt?ref=arena/69a7214f-domacatcher")
+          echo "API_RESPONSE:"
+          echo "$RESP" | head -c 800
           echo
-          echo "COMMIT_DONE"
+          echo "DONE"
