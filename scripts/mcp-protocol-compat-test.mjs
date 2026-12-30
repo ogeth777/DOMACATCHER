@@ -250,7 +250,6 @@ if (endpoint) {
   let reachable = true;
   try {
     const probe = await rpc('initialize', { params: { protocolVersion: LEGACY_VERSION, capabilities: {}, clientInfo: CLIENT_INFO } });
-    console.error(`DEBUG production initialize raw: status=${probe.status}; body=${String(probe.raw).slice(0, 800)}`);
     if ([401, 402, 403].includes(probe.status)) {
       throw new Error(`PRODUCTION STOP: ${endpoint} answered HTTP ${probe.status} (access/payment gate). Do not bypass, pay, sign, or retry through another identity.`);
     }
