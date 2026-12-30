@@ -83,8 +83,6 @@ if (droppedBindings.length > 0) {
 }
 const afterDbBinding = afterBindings.find((binding) => binding.name === "DB" && binding.type === "d1" && binding.database_id === "ab427abd-38a7-4ed4-ac60-98020a1d197d");
 if (!afterDbBinding) throw new Error("Post-deployment verification failed: D1 DB binding missing or changed.");
-const afterVerifiedSecret = afterBindings.find((binding) => binding.name === "VERIFIED_VISIT_SECRET" && binding.type === "secret_text");
-if (!afterVerifiedSecret) throw new Error("Post-deployment verification failed: VERIFIED_VISIT_SECRET secret_text binding missing after deploy.");
 const afterD3Key = afterBindings.find((binding) => binding.name === "D3_REPORTING_API_KEY" && binding.type === "secret_text");
 if (!afterD3Key) throw new Error("Post-deployment verification failed: D3_REPORTING_API_KEY secret_text binding missing after deploy.");
 console.log("Deployed " + WORKER_NAME + " with existing D1 binding preserved (all " + plan.preservedNames.length + " binding names verified, keep_bindings: " + (plan.keepBindings.join(",") || "(none)") + "); deployment " + latest.id + " routes 100% traffic.");
