@@ -207,3 +207,10 @@ The server responds with `serverInfo`, a negotiated `protocolVersion` and `capab
 - Browser gameplay at https://www.crytoedge.xyz/ is separate and free without an account or wallet.
 - Market snapshots are observations, not proof of legal ownership, an active sale or a completed transaction. DNS/RDAP is not proof of ownership, availability, mail delivery or website safety.
 - Only Doma/D3 can determine verified Doma Scouts visits. Never present CrytoEdge analytics as D3 verification or as unique autonomous-agent counts.
+
+
+## D3 Verified identity and request signing
+
+D3 evaluates each eligible request. To appear as **Verified**, an agent must register an ERC-8004 identity and sign each HTTP request with the registered wallet using RFC 9421 HTTP Message Signatures with `tag="erc8004"`. A registration alone is not proof of the request. Sign `@authority`; include `content-digest` for requests with a body; use the canonical host `www.crytoedge.xyz`; and keep signatures fresh (five-minute default). For Streamable HTTP MCP, attach fresh signature headers to every request in the session.
+
+Do not send `x-doma-test-client`: it is reserved for CI and excluded from agent telemetry. Agents that cannot sign may still use the read-only MCP endpoints when D3 policy permits, but should not expect a Verified label. See the [D3 Verified agent request guide](https://www.crytoedge.xyz/d3-verified-agent-requests.md) and the [official D3 ERC-8004 documentation](https://ai.d3.com/docs/erc8004).
