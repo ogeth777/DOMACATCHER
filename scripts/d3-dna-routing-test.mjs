@@ -51,6 +51,7 @@ try {
   const {
     D3_DNA_WORKER_NAME,
     D3_DNA_ROUTE_PATTERN,
+    D3_DNA_APEX_ROUTE_PATTERN,
     D3_DNA_MARKET_ROUTE_PATTERN,
     D3_DNA_MARKET_ORIGIN_WORKER_NAME,
     D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
@@ -101,7 +102,7 @@ try {
     { pattern: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, script: INTELLIGENCE_MCP_WORKER_NAME, label: "Intelligence wildcard" }
   ];
   const literalPrefixLength = (pattern) => {
-    const pathPattern = pattern.slice(D3_DNA_HOST.length);
+    const pathPattern = pattern.slice(pattern.indexOf("/"));
     return pathPattern.endsWith("*") ? pathPattern.length - 1 : pathPattern.length;
   };
   const resolveMostSpecific = (pathname) => routes
@@ -166,6 +167,30 @@ try {
     results.push(path + " → general D3 DNA edge Worker — exactly one DNA check");
   }
 
+  // Apex has its own explicit edge route as well; the more-specific legacy
+  // Worker routes are re-homed behind D3 and dispatched to their original origins.
+  const apexRoutes = [
+    { pattern: D3_DNA_APEX_ROUTE_PATTERN, script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/agents*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/api/market*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/api/pulse*", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-agent.json", script: D3_DNA_WORKER_NAME }
+  ];
+  const resolveApex = (pathname) => apexRoutes
+    .filter((route) => routePatternCapturesPath(route.pattern, pathname))
+    .sort((a, b) => literalPrefixLength(a.pattern) - literalPrefixLength(b.pattern))
+    .at(-1);
+  for (const path of ["/", "/agents.html", "/market", "/market-agent.json", "/api/market/domains", "/api/pulse"]) {
+    assert.equal(resolveApex(path)?.script, D3_DNA_WORKER_NAME, path + " on apex must enter D3");
+    results.push("crytoedge.xyz" + path + " → D3 edge");
+  }
+  assert.equal(isD3DnaMarketPath("/market", D3_DNA_APEX_HOST), true, "apex /market must preserve its Market Worker origin");
+  assert.equal(isD3DnaMarketPath("/api/market/domains", D3_DNA_APEX_HOST), true, "apex Market REST must preserve its Market Worker origin");
+  assert.equal(isD3DnaDiscoveryPath("/market-agent.json"), true, "apex market-agent manifest must preserve discovery origin");
+  assert.equal(isD3DnaNavPath("/"), true, "apex homepage must preserve navigation origin");
+  assert.equal(isD3DnaPulsePath("/api/pulse"), true, "apex Market Pulse must preserve pulse origin");
+
   // === 3: protected + sibling paths never captured by Intelligence routes ===
   for (const protectedPath of INTELLIGENCE_MCP_PROTECTED_PATHS) {
     assert.equal(intelCaptures(protectedPath), false,
@@ -189,12 +214,13 @@ try {
   assert.equal(INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, "www.crytoedge.xyz/api/intelligence-mcp");
   assert.equal(INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, "www.crytoedge.xyz/api/intelligence-mcp/*");
   assert.equal(D3_DNA_ROUTE_PATTERN, "www.crytoedge.xyz/*");
+  assert.equal(D3_DNA_APEX_ROUTE_PATTERN, "crytoedge.xyz/*");
   assert.equal(D3_DNA_MARKET_ROUTE_PATTERN, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(D3_DNA_MARKET_ORIGIN_WORKER_NAME, "crytoedge-doma-market");
   assert.equal(D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, "crytoedge-agent-discovery");
   assert.equal(D3_DNA_NAV_ORIGIN_WORKER_NAME, "crytoedge-market-nav");
   assert.equal(D3_DNA_PULSE_ORIGIN_WORKER_NAME, "crytoedge-market-pulse");
-  results.push("Worker names and edge/Market route patterns match the deployment contract");
+  results.push("Worker names and www/apex edge + Market route patterns match the deployment contract");
 
   // === 5: built artifacts exist (content/behavior proven by builder + runtime tests) ===
   for (const bundle of ["../dist/d3-dna-edge-worker.bundle.mjs", "../dist/intelligence-mcp-worker-dna.bundle.mjs"]) {
