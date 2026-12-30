@@ -466,6 +466,41 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "postLeaderboardScore",
+        "summary": "Submit a DOMA CATCHER score",
+        "description": "Submits a non-negative game score under a nickname. The leaderboard keeps each nickname's best score. Body: { nickname, score }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nickname": { "type": "string", "description": "Display nickname for the leaderboard entry." },
+                  "score": { "type": "integer", "minimum": 0, "description": "Non-negative game score." }
+                },
+                "required": ["nickname", "score"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Score accepted; returns the saved leaderboard entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/knowledge-base": {
