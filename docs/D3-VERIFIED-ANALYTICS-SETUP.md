@@ -1,0 +1,43 @@
+# D3 Verified analytics setup
+
+The Agent Analytics page reads the site's verified-request count from D3's organization Requests API. The existing `DNA_API_KEY` used by the D3 edge adapter is a site-traffic key and is not sufficient to read organization requests. Do not reuse it or broaden its permissions.
+
+## Create a separate read-only D3 key
+
+1. Sign in to the [D3 dashboard](https://dashboard.d3.com).
+2. Open **API keys** and choose **Create key**.
+3. Choose **Reporting** (or **Custom access**).
+4. Grant **Usage: Read**. This is the permission D3 documents for `GET /requests`.
+5. Set **Site traffic: No access** for this reporting-only key.
+6. Do not grant DNS, Rules, Sites, Earnings, or Activity permissions.
+7. Name it `CrytoEdge verified analytics (read-only)`, create it, and copy the key once.
+
+Official references:
+- [D3 API authentication and key permissions](https://ai.d3.com/docs/api/authentication)
+- [D3 list_requests filters and response](https://ai.d3.com/docs/mcp-server/list-requests)
+
+## Store it in Cloudflare
+
+Add the key as a Worker secret on the existing Agent Activity Feed Worker:
+
+- Worker: `domacatcher-agent-feed`
+- Secret name: `D3_REPORTING_API_KEY`
+- Value: the newly created D3 Reporting key
+
+Using Wrangler:
+
+```bash
+npx wrangler secret put D3_REPORTING_API_KEY --name domacatcher-agent-feed
+```
+
+Do not replace or edit `DNA_API_KEY` on `domacatcher-d3-dna`. They serve different purposes.
+
+## What the public analytics endpoint exposes
+
+`GET https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/d3-verified?days=30`
+
+The Worker calls D3 `GET /v1/requests` with `host=www.crytoedge.xyz` and `trust=verified`, follows at most ten 100-record pages, and caches each time window in memory for 60 seconds.
+
+It returns aggregate request counts, daily counts, the latest verified-request timestamp and whether the 1,000-record page cap was reached. It does **not** expose individual request records, paths, IP addresses, agent labels, or the reporting key. If the secret is not configured, the endpoint reports `available: false`; it never fabricates a zero.
+
+This is a count of Verified HTTP requests, not unique agents. D3 remains the source of truth for request identity and trust classification. The Agent Activity feed's MCP sessions, client IDs, browser actions and page views remain separate metrics.
