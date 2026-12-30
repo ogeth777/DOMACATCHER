@@ -214,13 +214,21 @@ try {
   assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
 
   // 4c. Agent-facing discovery paths must pass through DNA and retain their original Worker.
-  for (const path of ["/agents.html", "/llms.txt", "/agent-sitemap.xml", "/.well-known/agentroot.json", "/.well-known/ai-catalog.json", "/.well-known/mcp/market-server-card.json"]) {
+  for (const path of ["/agents.html", "/llms.txt", "/agent-sitemap.xml", "/.well-known/agentroot.json", "/.well-known/ai-catalog.json"]) {
     const response = await worker.fetch(new Request("https://dna.local" + path), makeEnv(), makeCtx());
     assert.equal(response.status, 200, path + " must reach discovery origin");
     const body = await response.json();
     assert.equal(body.origin, "discovery-reached", path + " must dispatch to ORIGIN_DISCOVERY");
   }
-  assert.equal(discoveryOriginHitCount, 6, "all discovery routes must preserve the discovery origin");
+  assert.equal(discoveryOriginHitCount, 5, "all discovery routes must preserve the discovery origin");
+
+  // Market manifests and the MCP server card must use the current static
+  // nine-tool assets, not stale constants in the legacy discovery Worker.
+  for (const path of ["/.well-known/mcp/market-server-card.json", "/market-agent.json", "/market-server.json", "/market-skill.md"]) {
+    const response = await worker.fetch(new Request("https://dna.local" + path), makeEnv(), makeCtx());
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).origin, "reached", path + " must use the current static main-origin asset");
+  }
 
   // 4d. Navigation, Market REST and Market Pulse paths must retain their original handlers behind DNA.
   for (const path of ["/", "/theme.js"]) {
@@ -238,8 +246,8 @@ try {
   // Apex host follows the same D3 policy gate while retaining legacy handlers.
   const apexMarketPage = await worker.fetch(new Request("https://dna.local/market"), makeEnv(), makeCtx());
   assert.equal((await apexMarketPage.json()).origin, "market-reached", "apex /market must dispatch to ORIGIN_MARKET");
-  const apexDiscovery = await worker.fetch(new Request("https://dna.local/market-agent.json"), makeEnv(), makeCtx());
-  assert.equal((await apexDiscovery.json()).origin, "discovery-reached", "apex market-agent manifest must dispatch to ORIGIN_DISCOVERY");
+  const apexMarketManifest = await worker.fetch(new Request("https://dna.local/market-agent.json"), makeEnv(), makeCtx());
+  assert.equal((await apexMarketManifest.json()).origin, "reached", "apex market-agent manifest must use the current static main-origin asset");
   const apexHome = await worker.fetch(new Request("https://dna.local/"), makeEnv(), makeCtx());
   assert.equal((await apexHome.json()).origin, "nav-reached", "apex homepage must dispatch to ORIGIN_NAV");
 
