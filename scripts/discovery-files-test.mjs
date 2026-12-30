@@ -163,7 +163,11 @@ const marketAgent = await json('market-agent.json');
 const marketServer = await json('market-server.json');
 const discoveryWorker = await read('workers/agent-discovery/worker.js');
 assert.ok(discoveryWorker.includes('9 read-only MCP tools'), 'Agent Discovery card must advertise the current nine read-only tools');
-assert.ok(discoveryWorker.includes('intelligence.rolling-30-day-report.v1'), 'Agent Discovery card must list all nine live tools');
+for (const tool of marketManifest.tools) {
+  assert.ok(discoveryWorker.includes(tool.name), 'Agent Discovery Worker must publish live tool ' + tool.name);
+}
+assert.equal(marketServer.version, '1.1.0', 'server manifest version must match the published server card');
+assert.ok(discoveryWorker.includes('"version":"1.1.0"'), 'Agent Discovery Worker JSON cards must use the current 1.1.0 market server version');
 assert.ok(!discoveryWorker.includes('currently exposes these three tools'), 'Agent Discovery Skill must not publish the stale three-tool inventory');
 assert.ok(discoveryWorker.includes('https://www.crytoedge.xyz/market-server.json'), 'Agent Discovery resources must link the server manifest');
 assert.ok(!discoveryWorker.includes('verifiable research missions'), 'Market Pulse card must not imply mission submissions are verified visits');
