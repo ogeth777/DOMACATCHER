@@ -47,6 +47,13 @@ for (const client of connect.clients) {
   assert.ok(!/"(authorization|api[_-]?key|token|secret)"/i.test(serialized), `${client.id} must not embed credentials`);
 }
 
+// Staged Intelligence is catalogued for discovery, but never put into client configs.
+assert.equal(connect.clients.filter(client => JSON.stringify(client.config).includes('/api/intelligence-mcp')).length, 0,
+  'ready-to-connect client configs must exclude the staged Intelligence endpoint');
+assert.ok(connect.clients.every(client => client.stagedWarning),
+  'each client profile must explain the staged-service boundary');
+assert.deepEqual(connect.recommendedSetup.connectNow, ['doma-catcher', 'doma-market']);
+
 // 3. Published server cards must match the catalog and the real inventory.
 assert.equal(serverCard.name, 'io.github.ogeth777/doma-catcher');
 assert.equal(serverCard.remotes[0].url, 'https://www.crytoedge.xyz/api/mcp');
