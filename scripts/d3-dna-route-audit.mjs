@@ -133,7 +133,7 @@ export function auditReport(routes) {
   const errors = [];
   const list = Array.isArray(routes) ? routes : [];
 
-  // --- www coverage: D3 DNA edge + Intelligence exact/wildcard ---
+  // --- www coverage: D3 DNA edge; Intelligence MCP routes are optional while staged ---
   const edgeFinding = routeFinding(list, "D3 DNA edge route", D3_DNA_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketFinding = routeFinding(list, "D3 DNA Market MCP route", D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketOverrides = marketMcpOverrideFinding(list, errors);
@@ -146,8 +146,23 @@ export function auditReport(routes) {
     routeFinding(list, "Doma Market agent manifest", "www.crytoedge.xyz/market-agent.json*", D3_DNA_WORKER_NAME, errors),
     routeFinding(list, "Doma Market server manifest", "www.crytoedge.xyz/market-server.json*", D3_DNA_WORKER_NAME, errors)
   ];
-  const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
-  const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
+  const intelligenceErrors = [];
+  const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, intelligenceErrors);
+  const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, intelligenceErrors);
+  const intelligenceExactPresent = Boolean(findRoute(list, INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT));
+  const intelligenceWildcardPresent = Boolean(findRoute(list, INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD));
+  let intelligenceStatus;
+  if (!intelligenceExactPresent && !intelligenceWildcardPresent) {
+    // The public Intelligence MCP is deliberately staged pending D3 policy
+    // review. Absence of both routes is expected; a partial route pair is not.
+    exactFinding.status = "STAGED_NOT_ROUTED";
+    wildcardFinding.status = "STAGED_NOT_ROUTED";
+    intelligenceStatus = "STAGED_NOT_ROUTED";
+  } else {
+    errors.push(...intelligenceErrors);
+    intelligenceStatus = exactFinding.status === "VERIFIED" && wildcardFinding.status === "VERIFIED"
+      ? "VERIFIED" : "PARTIAL_OR_MISMATCH";
+  }
   // A broad www route does NOT protect a more-specific route whose script
   // points at another Worker. Audit every www and apex override. Apex is
   // intentionally protected only on its existing explicit routes so the
@@ -224,7 +239,8 @@ export function auditReport(routes) {
       marketStaticAssets: marketStaticFindings,
       bypassingRoutes: wwwBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       intelligenceExact: exactFinding,
-      intelligenceWildcard: wildcardFinding
+      intelligenceWildcard: wildcardFinding,
+      intelligenceStatus
     },
     apex: {
       host: APEX_HOST,

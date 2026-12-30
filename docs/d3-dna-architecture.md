@@ -107,11 +107,13 @@ drop `DNA_API_KEY`; the deploy script derives and verifies it.
 
 `scripts/d3-dna-route-audit.mjs` is read-only and uses only
 `GET /zones/{id}/workers/routes`. With credentials it verifies the www edge route, the Market MCP specific
-route, the Intelligence exact and wildcard routes, and every explicit apex
-route. Missing or mismatched www routes fail the audit; any more-specific
-www/apex route that bypasses DNA also fails. Apex's non-routed paths are
-expected to canonicalize to www and are verified by the Production redirect
-smoke test.
+route, and every explicit apex route. Intelligence MCP exact/wildcard routes
+are required only when that endpoint is activated; when both are absent the
+audit reports STAGED_NOT_ROUTED, matching the pending D3 policy review. A
+partial or mismatched pair fails. Missing or mismatched www routes fail the
+audit; any more-specific www/apex route that bypasses DNA also fails. Apex's
+non-routed paths are expected to canonicalize to www and are verified by the
+Production redirect smoke test.
 
 Without Cloudflare zone credentials the audit reports `NOT VERIFIED` and
 exits 0. No external D3 verified visit is inferred from a route audit. A
