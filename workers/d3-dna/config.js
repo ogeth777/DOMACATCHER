@@ -26,8 +26,8 @@ export const D3_DNA_PULSE_ORIGIN_WORKER_NAME = "crytoedge-market-pulse";
 export const D3_DNA_HOST = "www.crytoedge.xyz";
 export const D3_DNA_ZONE_NAME = "crytoedge.xyz";
 
-// Apex hostname. Both apex and www receive explicit D3 edge routes. More
-// specific legacy routes are re-homed behind the same edge with service bindings.
+// Apex hostname. Existing explicit apex Worker routes are re-homed behind the
+// D3 edge individually. Other apex paths keep the canonical redirect to www.
 export const D3_DNA_APEX_HOST = "crytoedge.xyz";
 
 // Route patterns that put the DNA edge Worker in front of both hostnames.
