@@ -129,13 +129,13 @@ jobs:
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: |
+          set -o pipefail
           node scripts/deploy-intelligence-mcp-worker.mjs 2>&1 | tee /tmp/mcp-deploy.log
-          EXIT_CODE=${PIPESTATUS[0]}
-          if [ "$EXIT_CODE" -ne 0 ]; then
-            echo "=== Deploy failed with exit code $EXIT_CODE ==="
-            echo "=== Output ==="
-            cat /tmp/mcp-deploy.log
-            exit $EXIT_CODE
-          fi
-          echo "=== Deploy succeeded ==="
-          cat /tmp/mcp-deploy.log
+      - name: Upload MCP deploy log (diagnostic)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-deploy-log
+          path: /tmp/mcp-deploy.log
+          if-no-files-found: ignore
+          retention-days: 7
