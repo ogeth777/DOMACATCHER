@@ -37,17 +37,22 @@ for (const tool of manifestTools) {
   }
 }
 
-// 2. Verify api/mcp.js registers all 9 game/catalog tools
-const mcpJs = readFileSync(`${root}/api/mcp.js`, 'utf8');
+// 2. Verify the DOMA CATCHER MCP handler registers all 18 game/catalog/knowledge/
+//    domain tools. Tool registration lives in api/mcp-core.js (the shared
+//    Worker-compatible core); api/mcp.js is the thin Node wrapper.
+const mcpJs = readFileSync(`${root}/api/mcp-core.js`, 'utf8');
 const gameTools = ['get_game_overview', 'get_game_rules', 'get_agent_playbook',
   'get_agent_resources', 'get_agent_challenge', 'get_agent_quickstart',
-  'get_domain_catalog', 'search_domain_catalog', 'get_domain_catalog_stats'];
+  'get_domain_catalog', 'search_domain_catalog', 'get_domain_catalog_stats',
+  'get_agent_missions', 'list_knowledge_categories', 'search_knowledge',
+  'get_knowledge_article', 'lookup_domain_dns', 'lookup_domain_rdap',
+  'get_domain_snapshot', 'audit_domain_dns_security', 'monitor_domain_changes'];
 
 for (const toolName of gameTools) {
   if (mcpJs.includes(`'${toolName}'`) || mcpJs.includes(`"${toolName}"`)) {
     passed++;
   } else {
-    failures.push(`api/mcp.js missing tool registration: ${toolName}`);
+    failures.push(`api/mcp-core.js missing tool registration: ${toolName}`);
   }
 }
 

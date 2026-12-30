@@ -4,17 +4,24 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Real reproducible Cloudflare Worker bundle builder for the D3 DNA edge
-// Worker and the D3 DNA-wrapped Intelligence MCP Worker.
+// Worker, the D3 DNA-wrapped Intelligence MCP Worker, and the D3 DNA-wrapped
+// main DOMA CATCHER MCP Worker.
 //
-// Two bundles are produced:
+// Three bundles are produced:
 //   1. dist/d3-dna-edge-worker.bundle.mjs
 //      Standalone DNA edge Worker (workers/d3-dna/worker.js). Attached to the
 //      zone with a route www.crytoedge.xyz/* and proxies pass-traffic to the
 //      main domacatcher-preview Worker via a service binding (ORIGIN).
 //   2. dist/intelligence-mcp-worker-dna.bundle.mjs
-//      The Intelligence MCP Worker wrapped with withD3Edge() (workers/intelligence-mcp/worker-dna.js).
-//      Its own zone routes are more specific than the edge Worker's /* route,
-//      so it runs its own DNA check via withD3Edge().
+//      The Intelligence MCP Worker wrapped with withD3Edge()
+//      (workers/intelligence-mcp/worker-dna.js). Its own zone routes are more
+//      specific than the edge Worker's /* route, so it runs its own DNA check
+//      via withD3Edge().
+//   3. dist/main-mcp-worker-dna.bundle.mjs
+//      The main DOMA CATCHER MCP Worker (18 tools) wrapped with withD3Edge()
+//      (workers/main-mcp/worker-dna.js). Its own zone routes (/api/mcp and
+//      /api/mcp/*) are more specific than the edge Worker's /* route, so it
+//      runs its own DNA check via withD3Edge().
 //
 // Platform: neutral with node:* externalised. Cloudflare Workers provide
 // node:crypto and node:process natively via the nodejs_compat flag. No
@@ -48,6 +55,14 @@ const TARGETS = [
     outFile: new URL("../dist/intelligence-mcp-worker-dna.bundle.mjs", import.meta.url),
     manifestFile: new URL("../dist/intelligence-mcp-worker-dna.bundle.manifest.json", import.meta.url),
     sourceEntry: "workers/intelligence-mcp/worker-dna.js",
+    compatFlag: "nodejs_compat"
+  },
+  {
+    name: "main-mcp-worker-dna",
+    entry: new URL("../workers/main-mcp/worker-dna.js", import.meta.url),
+    outFile: new URL("../dist/main-mcp-worker-dna.bundle.mjs", import.meta.url),
+    manifestFile: new URL("../dist/main-mcp-worker-dna.bundle.manifest.json", import.meta.url),
+    sourceEntry: "workers/main-mcp/worker-dna.js",
     compatFlag: "nodejs_compat"
   }
 ];
@@ -108,12 +123,14 @@ async function buildTarget(target) {
     }
   }
 
-  // Allowed external node: imports: node:crypto and node:process only.
+  // Allowed external node: imports: node:crypto, node:process and node:url only
+  // (node:url is used by domain-intelligence.js for domainToASCII normalisation,
+  // which Cloudflare Workers provide via nodejs_compat).
   const nodeImports = [...bundleText.matchAll(/from\s+["'](node:[a-z]+)["']/g)].map((m) => m[1]);
-  const allowedNode = new Set(["node:crypto", "node:process"]);
+  const allowedNode = new Set(["node:crypto", "node:process", "node:url"]);
   for (const imp of nodeImports) {
     if (!allowedNode.has(imp)) {
-      throw new Error(`${target.name} bundle contains unexpected node: import: ${imp} (allowed: node:crypto, node:process)`);
+      throw new Error(`${target.name} bundle contains unexpected node: import: ${imp} (allowed: node:crypto, node:process, node:url)`);
     }
   }
 
@@ -126,6 +143,15 @@ async function buildTarget(target) {
   }
   if (target.name === "intelligence-mcp-worker-dna" && !bundleText.includes("createIntelligenceMcpServer")) {
     throw new Error(`${target.name} bundle missing createIntelligenceMcpServer`);
+  }
+  if (target.name === "main-mcp-worker-dna" && !bundleText.includes("withD3Edge")) {
+    throw new Error(`${target.name} bundle missing withD3Edge wrapper`);
+  }
+  if (target.name === "main-mcp-worker-dna" && !bundleText.includes("buildServer")) {
+    throw new Error(`${target.name} bundle missing buildServer (18-tool DOMA CATCHER MCP handler)`);
+  }
+  if (target.name === "main-mcp-worker-dna" && !bundleText.includes("registerTool")) {
+    throw new Error(`${target.name} bundle missing registerTool (MCP tool registration)`);
   }
 
   await mkdir(dirname(fileURLToPath(OUT_DIR)), { recursive: true });

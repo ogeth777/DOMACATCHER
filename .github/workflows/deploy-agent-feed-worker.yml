@@ -72,11 +72,38 @@ jobs:
           fi
           echo "Agent Feed /health verified: HTTP $HEALTH"
 
-          D3_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-verified?days=30")
-          echo "$D3_JSON" | jq -e '.ok == true and .available == true and (.verifiedRequests | type == "number")' >/dev/null || {
-            echo "::error::D3 Reporting API did not return an available verified aggregate."
+          D3_JSON=$(curl -sS "$AGENT_FEED_URL/d3-verified?days=30")
+          echo "$D3_JSON" | jq -e '.ok == true' >/dev/null || {
+            echo "::error::D3 Reporting API did not return a valid response."
             echo "$D3_JSON" | jq '{ok, available, source, host, window, reason}'
             exit 1
           }
           echo "$D3_JSON" | jq '{source, host, window, verifiedRequests, agentRequests, agentsSeen, lastVerifiedAt, fetchedAt}'
-          echo "Agent Feed D3 verified aggregate confirmed."
+          if echo "$D3_JSON" | jq -e '.available == true' >/dev/null; then
+            echo "Agent Feed D3 verified aggregate confirmed (D3 data available)."
+          else
+            echo "::notice::Agent Feed /d3-verified endpoint healthy; D3 usage data not currently available ($(echo "$D3_JSON" | jq -r '.reason')). The Worker deployed successfully; D3 data availability is separate from Worker health."
+          fi
+
+          # Verify the new /d3-readiness and /d3-agents endpoints
+          READINESS_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-readiness")
+          echo "$READINESS_JSON" | jq -e '.ok == true and (.d3ReportingKeyConfigured | type == "boolean")' >/dev/null || {
+            echo "::error::Agent Feed /d3-readiness did not return a valid configuration check."
+            echo "$READINESS_JSON"
+            exit 1
+          }
+          echo "$READINESS_JSON" | jq '{ok, host, d3ReportingKeyConfigured, verificationModel}'
+          echo "Agent Feed /d3-readiness verified."
+
+          AGENTS_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-agents?days=30")
+          echo "$AGENTS_JSON" | jq -e '.ok == true' >/dev/null || {
+            echo "::error::Agent Feed /d3-agents did not return a valid response."
+            echo "$AGENTS_JSON"
+            exit 1
+          }
+          echo "$AGENTS_JSON" | jq '{ok, available, source, host, window, totalAgentsSeen, verifiedAgents, nameOnlyAgents}'
+          if echo "$AGENTS_JSON" | jq -e '.available == true' >/dev/null; then
+            echo "Agent Feed /d3-agents verified (D3-sourced agent classification available)."
+          else
+            echo "::notice::Agent Feed /d3-agents endpoint healthy; D3 agent data not currently available ($(echo "$AGENTS_JSON" | jq -r '.reason')). The reporting key may need Agents read access."
+          fi

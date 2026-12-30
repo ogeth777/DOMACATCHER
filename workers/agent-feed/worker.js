@@ -70,7 +70,7 @@ export default {
         database: Boolean(env.DB),
         schema: "agent-activity-v2",
         d3ReportingConfigured: Boolean(env.D3_REPORTING_API_KEY),
-      endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity", "/d3-verified"]
+      endpoints: ["/overview", "/daily", "/sources", "/tools", "/retention", "/activity", "/d3-verified", "/d3-agents", "/d3-readiness"]
       });
     }
     if (url.pathname === "/d3-verified") {
@@ -162,16 +162,155 @@ export default {
         return json({ ...payload, cached: false });
       } catch (error) {
         console.error("D3 verified usage query failed", String(error && error.message || error));
-        const status = error.status || 502;
+        // Report the endpoint as healthy (200) with an honest availability flag
+        // rather than a 5xx. A transient D3 rejection or rate limit is a
+        // data-availability state, not an endpoint failure, and must not break
+        // the health check or fabricate a count.
+        const reason = error.message || "D3 Usage API could not be reached. Check the reporting key and retry.";
         return json({
-          ok: false,
+          ok: true,
           available: false,
           source: "D3 Usage API",
           host: D3_REPORT_HOST,
           window,
-          reason: error.message || "D3 Usage API could not be reached. Check the reporting key and retry."
-        }, status === 429 ? 429 : 502);
+          reason
+        }, 200);
       }
+    }
+
+    if (url.pathname === "/d3-agents") {
+      const requestedDays = boundedDays(url);
+      // D3 Reporting API supports windows up to 30d (not 90d).
+      const window = requestedDays <= 1 ? "24h" : (requestedDays <= 7 ? "7d" : "30d");
+      const effectiveDays = window === "24h" ? 1 : Number.parseInt(window, 10);
+      if (!env.D3_REPORTING_API_KEY) {
+        return json({
+          ok: true, available: false, source: "D3 Reporting API", host: D3_REPORT_HOST, window,
+          reason: "D3_REPORTING_API_KEY is not configured on this Worker. A separate D3 key with Usage: Read is required."
+        });
+      }
+      const apiFetch = async (path, params) => {
+        const endpoint = new URL("https://api.d3.com/v1" + path);
+        for (const [key, value] of Object.entries(params)) {
+          if (value !== undefined && value !== null) endpoint.searchParams.set(key, String(value));
+        }
+        const response = await fetch(endpoint, {
+          headers: { Authorization: "Bearer " + env.D3_REPORTING_API_KEY, Accept: "application/json" },
+          signal: AbortSignal.timeout(8000)
+        });
+        const body = await response.text();
+        let data;
+        try { data = body ? JSON.parse(body) : {}; } catch { data = { message: "D3 returned a non-JSON response." }; }
+        if (!response.ok) {
+          const detail = typeof data.message === "string" ? data.message
+            : typeof data.error === "string" ? data.error
+            : Array.isArray(data.errors) ? data.errors.map((item) => item.message || item.code).join("; ")
+            : "";
+          const error = new Error("D3 /requests returned HTTP " + response.status + (detail ? ": " + detail : "."));
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      };
+      const d3AgentsCache = d3VerifiedCache;
+      const cacheKey = "agents:" + window;
+      try {
+        const cached = d3AgentsCache.get(cacheKey);
+        if (cached && cached.expiresAt > Date.now()) return json({ ...cached.payload, cached: true });
+        // /agents is the global catalogue and does NOT list visitors. Use /requests,
+        // which returns the actual observed agent slug and per-request trust decision.
+        const totals = new Map();
+        let cursor = undefined;
+        let pages = 0;
+        let truncated = false;
+        do {
+          const page = await apiFetch("/requests", {
+            window, host: D3_REPORT_HOST, kind: "agent", limit: 100, cursor
+          });
+          if (!page || !Array.isArray(page.data)) {
+            throw new Error("D3 /requests returned an unexpected response shape.");
+          }
+          for (const item of page.data) {
+            const slug = String(item.agent || "").trim();
+            if (!slug) continue;
+            const entry = totals.get(slug) || {
+              label: slug, slug, requests: 0, verifiedRequests: 0,
+              nameOnlyRequests: 0, impersonatorRequests: 0, unverifiedRequests: 0,
+              purposes: new Set(), lastSeen: null
+            };
+            entry.requests++;
+            const trust = String(item.trust || "unverified").toLowerCase();
+            if (trust === "verified" || trust === "proven") entry.verifiedRequests++;
+            else if (trust === "impersonator" || trust === "spoofed") entry.impersonatorRequests++;
+            else if (trust === "name_only" || trust === "claimed" || trust === "derived") entry.nameOnlyRequests++;
+            else entry.unverifiedRequests++;
+            for (const purpose of (Array.isArray(item.purposes) ? item.purposes : [])) entry.purposes.add(String(purpose));
+            if (!entry.lastSeen || String(item.time || "") > entry.lastSeen) entry.lastSeen = item.time || null;
+            totals.set(slug, entry);
+          }
+          cursor = page.next_cursor || undefined;
+          pages++;
+          if (pages >= 10 && cursor) truncated = true;
+        } while (cursor && pages < 10);
+
+        const normalized = Array.from(totals.values()).map((item) => {
+          const { purposes, ...rest } = item;
+          const trustCounts = [
+            ["verified", item.verifiedRequests],
+            ["name_only", item.nameOnlyRequests],
+            ["impersonator", item.impersonatorRequests],
+            ["unverified", item.unverifiedRequests]
+          ].sort((a, b) => b[1] - a[1]);
+          return {
+            ...rest,
+            purposes: Array.from(purposes),
+            trust: trustCounts[0][1] === item.requests ? trustCounts[0][0] : "mixed"
+          };
+        }).sort((a, b) => b.requests - a.requests);
+        const verified = normalized.filter((a) => a.verifiedRequests > 0);
+        const nameOnly = normalized.filter((a) => a.nameOnlyRequests > 0);
+        const payload = {
+          ok: true, available: true, source: "D3 Reporting API /requests",
+          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
+          totalAgentsSeen: normalized.length,
+          verifiedAgents: verified.length,
+          nameOnlyAgents: nameOnly.length,
+          impersonatorAgents: normalized.filter((a) => a.impersonatorRequests > 0).length,
+          unverifiedAgents: normalized.filter((a) => a.unverifiedRequests > 0).length,
+          requestsScanned: normalized.reduce((sum, item) => sum + item.requests, 0),
+          pagesScanned: pages, truncated,
+          agents: normalized,
+          fetchedAt: new Date().toISOString(),
+          privacy: "D3-sourced per-agent aggregates only; no IP addresses or raw request paths are returned."
+        };
+        d3AgentsCache.set(cacheKey, { payload, expiresAt: Date.now() + D3_CACHE_TTL_MS });
+        return json({ ...payload, cached: false });
+      } catch (error) {
+        console.error("D3 agents query failed", String(error && error.message || error));
+        return json({
+          ok: true, available: false, source: "D3 Reporting API /requests",
+          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
+          reason: error.message || "D3 Reporting API could not be reached. Check the reporting key and retry."
+        }, 200);
+      }
+    }
+
+    if (url.pathname === "/d3-readiness") {
+      // Readiness reflects whether the host is registered with D3 and the edge
+      // adapter can make policy decisions. It is a configuration check, not a
+      // visit or verification claim.
+      const ready = Boolean(env.D3_REPORTING_API_KEY);
+      return json({
+        ok: true,
+        source: "D3 Reporting API (local configuration check)",
+        host: D3_REPORT_HOST,
+        d3ReportingKeyConfigured: ready,
+        edgeAdapter: "@d3-inc/d3-dna-cloudflare-adapter@0.13.0",
+        verificationModel: "D3 labels a request Verified only with a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an operator-published IP range accepted by D3. A User-Agent name alone is not proof.",
+        note: ready
+          ? "A D3 Reporting API key is configured; /d3-agents and /d3-verified can query live D3 data for this host."
+          : "No D3 Reporting API key configured; /d3-agents and /d3-verified report available:false until one is set on this Worker."
+      });
     }
 
     if (!env.DB) return unavailable();

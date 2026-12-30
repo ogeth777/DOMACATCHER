@@ -1,0 +1,83 @@
+// DOMA CATCHER main MCP server — Cloudflare Worker entry.
+//
+// Serves the full 18-tool DOMA CATCHER MCP server (get_game_overview,
+// search_domain_catalog, lookup_domain_dns, ... audit_domain_dns_security)
+// as a stateless Cloudflare Worker at /api/mcp. The tool registration logic
+// and all Worker-compatible helpers are imported unchanged from
+// api/mcp-core.js (shared with the Node http handler). No AsyncLocalStorage,
+// no node:fs, no toNodeHandler — per-request context is derived from
+// mcpCtx.requestInfo, matching the intelligence-mcp Worker pattern.
+//
+// CORS headers are applied post-response because the MCP SDK returns its own
+// Response for successful requests which does not carry our headers.
+
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { buildServer, trackingContextFromRequest } from "../../api/mcp-core.js";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID, x-doma-test-client",
+  "Access-Control-Expose-Headers": "MCP-Protocol-Version, MCP-Session-Id",
+  "Cache-Control": "no-store"
+};
+
+// Per-request factory: one server instance per request, context from requestInfo.
+function makeHandler() {
+  return createMcpHandler((mcpCtx) =>
+    buildServer(trackingContextFromRequest(mcpCtx?.requestInfo))
+  );
+}
+
+export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+    if (request.method !== "GET" && request.method !== "POST") {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "Method not allowed." },
+          id: null
+        }),
+        {
+          status: 405,
+          headers: {
+            ...CORS_HEADERS,
+            Allow: "GET, POST, OPTIONS",
+            "Content-Type": "application/json"
+          }
+        }
+      );
+    }
+
+    try {
+      const handler = makeHandler();
+      const response = await handler.fetch(request);
+      // The MCP SDK returns its own Response for successful requests, which does
+      // NOT carry our CORS headers (and sets its own cache-control). Override
+      // with our CORS + no-store policy so browser-based cross-origin MCP
+      // clients are not blocked and MCP responses are never cached.
+      return new Response(response.body, {
+        status: response.status,
+        headers: { ...CORS_HEADERS, ...response.headers }
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error || "Unknown error");
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32603, message: "DOMA CATCHER MCP request failed." },
+          id: null,
+          detail: message
+        }),
+        {
+          status: 500,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+        }
+      );
+    }
+  }
+};
