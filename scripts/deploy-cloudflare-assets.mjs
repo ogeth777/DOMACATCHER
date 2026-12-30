@@ -57,9 +57,15 @@ function changedFilesSince(commitSha) {
 }
 
 function isWorkerRuntimePath(path) {
-  // The agent-feed service is a separate Worker with its own deployment lifecycle;
-  // changing it must not block static-asset syncs for the DOMA CATCHER game Worker.
-  if (path.startsWith("workers/agent-feed/") || path.startsWith("workers/market-pulse/")) return false;
+  // These services have independent, explicit deployment workflows. Their source
+  // changes must not block the main Worker asset-only sync, which never deploys
+  // runtime modules. The dedicated workflows deploy and verify them separately.
+  if (
+    path.startsWith("workers/agent-feed/") ||
+    path.startsWith("workers/market-pulse/") ||
+    path.startsWith("workers/d3-dna/") ||
+    path.startsWith("workers/agent-discovery/")
+  ) return false;
   return path.startsWith("api/") ||
     path.startsWith("workers/") ||
     ["domain-catalog.js", "domain-intelligence.js", "domain-watchlist.js", "knowledge-base.js", "package.json"].includes(path);
