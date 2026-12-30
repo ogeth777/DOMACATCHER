@@ -232,7 +232,7 @@ export function auditReport(routes) {
       routeCount: apexSpecificRoutes.length,
       bypassingRoutes: apexBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       dnaCoverage: apexDnaCoverage,
-      verified: apexDnaCoverage === "VERIFIED_EDGE_ROUTE",
+      verified: apexDnaCoverage === "VERIFIED_SPECIFIC_ROUTES",
       note: apexNote
     }
   };
