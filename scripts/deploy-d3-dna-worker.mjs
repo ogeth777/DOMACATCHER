@@ -17,6 +17,7 @@ import {
   D3_DNA_EXCLUDE_HEADERS,
   D3_DNA_EXCLUDE_COOKIES
 } from "../workers/d3-dna/config.js";
+import { MAIN_MCP_WORKER_NAME } from "../workers/main-mcp/route-config.js";
 import {
   planVersionBindings,
   missingBindingNames,
@@ -250,7 +251,8 @@ async function validateRoute() {
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
     !canonicalPatterns.has(route.pattern) &&
     route.script !== WORKER_NAME &&
-    route.script !== intelligenceWorkerName
+    route.script !== intelligenceWorkerName &&
+    route.script !== MAIN_MCP_WORKER_NAME
   );
   const apexSpecificRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_APEX_HOST + "/")
@@ -346,7 +348,8 @@ async function applyRoute() {
     route.pattern !== D3_DNA_ROUTE_PATTERN &&
     route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
-    route.script !== intelligenceWorkerName
+    route.script !== intelligenceWorkerName &&
+    route.script !== MAIN_MCP_WORKER_NAME
   );
   const unsupported = bypassRoutes.filter((route) => !supportedOrigins.has(route.script));
   if (unsupported.length) {
@@ -411,7 +414,8 @@ async function applyRoute() {
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
     !canonicalPatterns.has(route.pattern) &&
     route.script !== WORKER_NAME &&
-    route.script !== intelligenceWorkerName
+    route.script !== intelligenceWorkerName &&
+    route.script !== MAIN_MCP_WORKER_NAME
   );
   if (remainingBypasses.length) {
     throw new Error("Post-route verification failed: routes still bypass D3 on www/apex: " +
