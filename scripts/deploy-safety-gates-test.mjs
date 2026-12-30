@@ -56,7 +56,8 @@ function ok(result) { return json({ success: true, result }); }
 const AGENT_FEED_SETTINGS = {
   bindings: [
     { name: "DB", type: "d1", database_id: "ab427abd-38a7-4ed4-ac60-98020a1d197d" },
-    { name: "FEED_TEST_SECRET", type: "secret_text" }
+    { name: "FEED_TEST_SECRET", type: "secret_text" },
+    { name: "D3_REPORTING_API_KEY", type: "secret_text" }
   ],
   compatibility_date: "2026-12-20",
   compatibility_flags: [],
