@@ -164,9 +164,6 @@ const marketServer = await json('market-server.json');
 const discoveryWorker = await read('workers/agent-discovery/worker.js');
 const agentHubHtml = await read('agents.html');
 assert.ok(agentHubHtml.includes('<section class="grid" aria-label="Tool capabilities">'), 'Agent Hub must expose the capability grid for live discovery injection');
-for (const tool of marketManifest.tools) {
-  assert.ok(discoveryWorker.includes(tool.name), 'Agent Discovery Worker must publish live tool ' + tool.name);
-}
 assert.ok(discoveryWorker.includes('9 read-only MCP tools'), 'Agent Discovery card must advertise the current nine read-only tools');
 for (const tool of marketManifest.tools) {
   assert.ok(discoveryWorker.includes(tool.name), 'Agent Discovery Worker must publish live tool ' + tool.name);
