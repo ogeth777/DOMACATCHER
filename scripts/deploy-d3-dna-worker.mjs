@@ -424,7 +424,7 @@ async function applyRoute() {
     routesAfter: afterRoutes
       .filter((route) => typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_HOST + "/"))
       .map((route) => ({ id: route.id, pattern: route.pattern, script: route.script })),
-    bypassRoutesFixed: routeActions.filter((route) => route.key?.startsWith("bypassRoute")).length
+    bypassRoutesFixed: routeActions.filter((route) => bypassRoutes.some((bypass) => bypass.pattern === route.pattern) && route.changed).length
   };
 }
 
