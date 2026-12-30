@@ -13,9 +13,9 @@ export const D3_DNA_WORKER_NAME = "domacatcher-d3-dna";
 // edge Worker proxies pass-traffic to it via a Cloudflare service binding.
 export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
 
-// The Market MCP is served by its own Worker and has a more-specific public
-// route than the site-wide edge route. The D3 edge Worker forwards only the
-// /api/market-mcp* family to this dedicated origin after the policy decision.
+// Doma Market REST/MCP is served by its own Worker. The D3 edge Worker
+// forwards /api/market* on both hosts and apex /market* pages to this origin
+// after the policy decision; the canonical www /market page remains static.
 export const D3_DNA_MARKET_ORIGIN_WORKER_NAME = "crytoedge-doma-market";
 export const D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME = "crytoedge-agent-discovery";
 export const D3_DNA_NAV_ORIGIN_WORKER_NAME = "crytoedge-market-nav";
@@ -26,21 +26,18 @@ export const D3_DNA_PULSE_ORIGIN_WORKER_NAME = "crytoedge-market-pulse";
 export const D3_DNA_HOST = "www.crytoedge.xyz";
 export const D3_DNA_ZONE_NAME = "crytoedge.xyz";
 
-// Apex hostname. The DNA edge route is attached for www only; apex DNA
-// coverage is whatever the zone's DNS/redirect setup does — the route audit
-// reports it honestly (NOT VERIFIED unless an apex edge route to the DNA
-// Worker actually exists) and never mutates it.
+// Apex hostname. Both apex and www receive explicit D3 edge routes. More
+// specific legacy routes are re-homed behind the same edge with service bindings.
 export const D3_DNA_APEX_HOST = "crytoedge.xyz";
 
-// Route pattern that puts the DNA edge Worker in front of the whole site.
+// Route patterns that put the DNA edge Worker in front of both hostnames.
 // Cloudflare matches routes most-specific-first, so the Intelligence MCP's own
-// routes (www.crytoedge.xyz/api/intelligence-mcp and .../*) still win for those
-// paths; the Intelligence MCP Worker is wrapped with withD3Edge() directly.
+// www routes still win for those paths; that Worker is wrapped with withD3Edge().
 export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
 export const D3_DNA_APEX_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
 
-// Must outrank the existing www.crytoedge.xyz/api/market* route so Market MCP
-// requests are checked by DNA before reaching the Market Worker.
+// Dedicated Market MCP pattern retained for explicit coverage and query-safe
+// matching; the broader /api/market* route is also migrated to the same edge.
 export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
 
 export function isD3DnaMarketPath(pathname, hostname = "") {
