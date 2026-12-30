@@ -114,6 +114,10 @@ globalThis.fetch = fetch;
   const goodRoutes = [
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-skill.md*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-agent.json*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/market-server.json*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
   ];
