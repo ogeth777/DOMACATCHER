@@ -167,13 +167,15 @@ export function auditReport(routes) {
     route.script !== D3_DNA_WORKER_NAME &&
     route.script !== INTELLIGENCE_MCP_WORKER_NAME
   );
+  const wwwBypassingRoutes = bypassingRoutes.filter((route) => route.pattern.startsWith(D3_DNA_HOST + "/"));
+  const apexBypassingRoutes = bypassingRoutes.filter((route) => route.pattern.startsWith(APEX_HOST + "/"));
   for (const route of bypassingRoutes) {
-    errors.push("Specific www route " + route.pattern + " points to " + route.script +
+    errors.push("Specific route " + route.pattern + " points to " + route.script +
       ", bypassing D3 DNA. Preserve its origin behind the D3 edge service bindings.");
   }
   findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding, apexFinding,
     ...bypassingRoutes.map((route) => ({
-      name: "Unprotected specific www route",
+      name: "Unprotected specific route",
       pattern: route.pattern,
       script: route.script,
       expectedScript: D3_DNA_WORKER_NAME + " (or the separately D3-wrapped Intelligence Worker)",
@@ -184,9 +186,13 @@ export function auditReport(routes) {
   const apexRoute = findRoute(list, D3_DNA_APEX_ROUTE_PATTERN) || null;
   let apexDnaCoverage;
   let apexNote;
-  if (apexRoute && apexRoute.script === D3_DNA_WORKER_NAME) {
+  if (apexRoute && apexRoute.script === D3_DNA_WORKER_NAME && apexBypassingRoutes.length === 0) {
     apexDnaCoverage = "VERIFIED_EDGE_ROUTE";
-    apexNote = "Apex edge route points to the D3 DNA Worker; apex traffic receives the same edge DNA check.";
+    apexNote = "Apex edge route and all more-specific apex routes point through the D3 DNA edge.";
+  } else if (apexRoute && apexRoute.script === D3_DNA_WORKER_NAME) {
+    apexDnaCoverage = "NOT_COVERED";
+    apexNote = "The apex edge route is present, but one or more more-specific apex routes bypass D3: " +
+      apexBypassingRoutes.map((route) => route.pattern).join(", ");
   } else if (apexRoute) {
     apexDnaCoverage = "NOT_COVERED";
     apexNote = "The apex edge route points to " + apexRoute.script + ", not the D3 DNA Worker; apex traffic does not receive the edge DNA check.";
@@ -198,7 +204,7 @@ export function auditReport(routes) {
     name: "Apex (crytoedge.xyz) coverage",
     pattern: apexRoute ? apexRoute.pattern : "(none found)",
     script: apexRoute ? apexRoute.script : null,
-    expectedScript: "report only — apex coverage is a zone/DNS concern, not mutated here",
+    expectedScript: D3_DNA_WORKER_NAME + " (all apex routes must pass through D3)",
     status: apexRoute ? apexDnaCoverage : "NOT_VERIFIED"
   });
 
@@ -223,13 +229,14 @@ export function auditReport(routes) {
       marketMcpRoute: marketFinding,
       marketMcpOverrides: marketOverrides,
       marketStaticAssets: marketStaticFindings,
-      bypassingRoutes: bypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
+      bypassingRoutes: wwwBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
     apex: {
       host: APEX_HOST,
       edgeRoute: apexFinding,
+      bypassingRoutes: apexBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       dnaCoverage: apexDnaCoverage,
       verified: apexDnaCoverage === "VERIFIED_EDGE_ROUTE",
       note: apexNote
@@ -282,11 +289,12 @@ async function main() {
     status: errors.length === 0 ? "VERIFIED" : "FAILED",
     host: D3_DNA_HOST,
     apexHost: APEX_HOST,
-    // www route verification is what `verified` means; apex is reported separately.
+    // Both canonical www and apex hosts are required to be routed through D3.
     apexVerified: coverage.apex.verified,
     routePatterns: {
       d3DnaEdge: D3_DNA_ROUTE_PATTERN,
       d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
+      d3DnaApex: D3_DNA_APEX_ROUTE_PATTERN,
       intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
       intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
     },
