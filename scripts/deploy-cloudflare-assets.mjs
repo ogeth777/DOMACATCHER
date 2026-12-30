@@ -431,19 +431,21 @@ async function deploy() {
     throw new Error("Could not recover the current Worker main module (" + mainModule + "); refusing to replace the production runtime.");
   }
 
-  // keep_bindings names binding TYPES inherited from the previous upload.
-  // Derive it from the deployed version's actual bindings (minus "assets",
-  // which is provided explicitly below) instead of a hardcoded subset: any
-  // other type present in production (kv_namespace, service, ...) would
-  // otherwise be silently dropped from the new version, and a secret type
-  // not listed (secret_text/secret_key) would lose every secret. Secret
-  // values are never read here — only types/names from version metadata.
-  const runtime = currentVersion.resources?.script_runtime || {};
-  let keepBindings = deriveKeepBindings(runtime.bindings || [], ["assets"]);
-  if (keepBindings.length === 0) {
-    console.log("Warning: deployed version metadata listed no bindings; falling back to d1/secret_text/plain_text keep_bindings. Post-deploy verification below will fail loudly if any binding was dropped.");
-    keepBindings = ["d1", "secret_text", "plain_text"];
+  // Cloudflare exposes live binding names/types through the Worker Settings
+  // endpoint. Version metadata may omit inherited bindings (including ASSETS),
+  // so do not use resources.script_runtime.bindings as the source of truth.
+  // Only binding TYPES are passed to keep_bindings; secret values are never read.
+  const settings = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/settings");
+  if (!Array.isArray(settings.bindings)) {
+    throw new Error("Could not read the current Worker Settings bindings; refusing to publish assets without a preservation baseline.");
   }
+  const currentBindings = settings.bindings;
+  if (!currentBindings.some((binding) => binding.name === "ASSETS" && binding.type === "assets")) {
+    throw new Error("Current Worker Settings do not expose the expected ASSETS binding; refusing to replace the production asset configuration.");
+  }
+  const runtime = currentVersion.resources?.script_runtime || {};
+  const keepBindings = deriveKeepBindings(currentBindings, ["assets"]);
+  const beforeBindingNames = currentBindings.map((binding) => binding.name).filter(Boolean);
   const versionMetadata = {
     main_module: mainModule,
     compatibility_date: runtime.compatibility_date,
@@ -490,24 +492,28 @@ async function deploy() {
     throw new Error("Deployment was created but the latest Worker rollout is not confirmed at 100% after 10 checks. Latest deployment: " + (latestDeploymentId || "unknown"));
   }
 
-  // Post-deployment binding verification: every binding NAME on the version
-  // deployed before this sync (secrets included — names only, values are
-  // never returned or printed) must still exist on the new version, and the
-  // explicit ASSETS binding must be present. This catches a keep_bindings
-  // inheritance failure that page checks alone would miss (e.g. a dropped
-  // secret_text would break MCP/D1 authentication-path code paths later).
-  const deployedVersion = await cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id);
-  const afterBindings = deployedVersion.resources?.script_runtime?.bindings || [];
-  const beforeBindingNames = (runtime.bindings || []).map((b) => b.name).filter(Boolean);
+  // Post-deployment verification uses the same Cloudflare Settings endpoint
+  // as the pre-deploy snapshot. Version metadata represents static assets in
+  // resources.script_runtime.assets; inherited named bindings are not required
+  // to appear in resources.script_runtime.bindings.
+  const [deployedVersion, deployedSettings] = await Promise.all([
+    cloudflareJson("/workers/scripts/" + WORKER_NAME + "/versions/" + version.id),
+    cloudflareJson("/workers/scripts/" + WORKER_NAME + "/settings")
+  ]);
+  const deployedRuntime = deployedVersion.resources?.script_runtime || {};
+  if (!deployedRuntime.assets || typeof deployedRuntime.assets !== "object") {
+    throw new Error("Post-deployment verification failed: Worker static asset configuration is missing from version metadata.");
+  }
+  const afterBindings = Array.isArray(deployedSettings.bindings) ? deployedSettings.bindings : [];
   const droppedBindings = missingBindingNames(beforeBindingNames, afterBindings);
   if (droppedBindings.length > 0) {
-    throw new Error("Post-deployment verification failed: pre-existing bindings were silently dropped: " +
+    throw new Error("Post-deployment verification failed: pre-existing Settings binding names were silently dropped: " +
       droppedBindings.join(", ") + ". Existing configuration must be preserved.");
   }
-  if (!afterBindings.some((b) => b.name === "ASSETS" && b.type === "assets")) {
-    throw new Error("Post-deployment verification failed: ASSETS binding missing on the deployed version.");
+  if (!afterBindings.some((binding) => binding.name === "ASSETS" && binding.type === "assets")) {
+    throw new Error("Post-deployment verification failed: ASSETS binding missing from the deployed Worker Settings.");
   }
-  console.log("Verified all " + beforeBindingNames.length + " pre-existing binding names preserved on the new version (keep_bindings: " + keepBindings.join(",") + ").");
+  console.log("Verified all " + beforeBindingNames.length + " pre-existing Worker Settings binding names preserved (keep_bindings: " + keepBindings.join(",") + ").");
 
   await verifyPublicPages();
   execFileSync("node", ["scripts/production-resource-smoke-test.mjs"], { stdio: "inherit" });
