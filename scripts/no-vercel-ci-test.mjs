@@ -108,10 +108,17 @@ assert.ok(previewWorkflow.includes('wrangler preview'), 'Cloudflare Preview work
 assert.ok(previewWorkflow.includes('--ignore-base-config'), 'Cloudflare Preview workflow must use --ignore-base-config');
 console.log('PASS CI/CD: Cloudflare Preview workflow uses wrangler preview with --ignore-base-config');
 
-// Production deploy must be gated
+// Production deploy must run only from main after all integrity checks succeed.
+// PRs never deploy. Main pushes deploy the guarded static assets; manual dispatch
+// remains available through the deploy_production opt-in.
 const siteIntegrity = await read('.github/workflows/site-integrity.yml');
-assert.ok(siteIntegrity.includes('deploy_production'), 'Production deploy must be gated behind workflow_dispatch + deploy_production');
+assert.ok(siteIntegrity.includes('deploy_production'), 'Manual production deploy opt-in must remain available');
+assert.ok(siteIntegrity.includes("needs: site-integrity"), 'Production deploy must depend on the complete site-integrity job');
 assert.ok(siteIntegrity.includes("github.ref == 'refs/heads/main'"), 'Production deploy must only run on main branch');
-console.log('PASS CI/CD: Production deployment is manually gated (workflow_dispatch + deploy_production + main)');
+assert.ok(siteIntegrity.includes("github.event_name == 'push'"), 'A successful push to main must publish verified static assets');
+assert.ok(siteIntegrity.includes("github.event.inputs.deploy_production == 'true'"), 'Manual workflow dispatch must still require explicit production opt-in');
+assert.ok(siteIntegrity.includes("APPLY_DEPLOY: \"1\""), 'Production asset deployment must retain its explicit APPLY_DEPLOY gate');
+assert.ok(siteIntegrity.includes("node scripts/deploy-cloudflare-assets.mjs"), 'Production deploy must use the guarded Cloudflare asset-only deployment script');
+console.log('PASS CI/CD: Production asset deployment runs on main only after Site Integrity; PRs are excluded and manual opt-in remains available');
 
 console.log('\nRepository CI/CD configuration is Vercel-free. This test cannot inspect or disconnect external GitHub App integrations; owner-side Vercel disconnection must be verified separately.');
