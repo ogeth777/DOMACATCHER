@@ -742,7 +742,7 @@ async function main() {
       script: WORKER_NAME,
       changed: false,
       verified: false,
-      note: "CLOUDFLARE_ZONE_ID not set — www/apex route coverage was not checked. APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID is required to attach D3 to both hosts and all specific routes."
+      note: "CLOUDFLARE_ZONE_ID not set — www/apex route coverage was not checked. APPLY_ROUTE=1 with CLOUDFLARE_ZONE_ID is required to attach D3 to the www edge and every explicit apex override."
     };
   }
 
