@@ -154,8 +154,6 @@ try {
   // separately wrapped and its more-specific exact/wildcard routes take priority.
   const edgePaths = [
     "/api/mcp",
-    "/",
-    "/api/pulse",
     "/api/domain-catalog",
     "/api/intelligence-mcp-other",
     "/game.js",
