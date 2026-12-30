@@ -139,6 +139,7 @@ if (MAIN_MCP_ROUTE_PATTERNS.some((p) => routePatternCapturesPath(p, MAIN_MCP_PAT
 // --- Cloudflare API helpers -------------------------------------------------
 
 async function request(path, options = {}) {
+  const method = options.method || "GET";
   const url = path.startsWith("http") ? path : BASE + path;
   const response = await fetch(url, {
     ...options,
@@ -154,9 +155,9 @@ async function request(path, options = {}) {
   const raw = await response.text();
   let payload;
   try { payload = raw ? JSON.parse(raw) : {}; }
-  catch { throw new Error("Cloudflare returned non-JSON (" + response.status + "): " + raw.slice(0, 800)); }
+  catch { throw new Error("Cloudflare returned non-JSON (" + method + " " + path + ", status " + response.status + "): " + raw.slice(0, 800)); }
   if (!response.ok || payload.success === false) {
-    throw new Error("Cloudflare API request failed (" + response.status + "): " +
+    throw new Error("Cloudflare API request failed (" + method + " " + path + ", status " + response.status + "): " +
       JSON.stringify(payload.errors || payload).slice(0, 1800));
   }
   return payload.result;
