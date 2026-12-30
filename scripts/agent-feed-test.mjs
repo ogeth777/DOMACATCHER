@@ -95,8 +95,8 @@ try {
   assert.equal(d3AuthHeader, "Bearer test-d3-reporting-secret");
   assert.equal(d3Urls[0].searchParams.get("host"), "www.crytoedge.xyz");
   assert.equal(d3Urls[0].pathname, "/v1/usage");
-  assert.equal(d3Urls[1].searchParams.get("trust"), "verified");
-  assert.equal(d3Urls[1].searchParams.get("limit"), "1");
+  assert.equal(d3Urls[2].searchParams.get("trust"), "verified");
+  assert.equal(d3Urls[2].searchParams.get("limit"), "1");
   assert.equal(d3Urls[0].searchParams.get("window"), "7d");
   assert.ok(!JSON.stringify(body).includes("test-d3-reporting-secret"), "D3 reporting key must never be returned");
   response = await request("/d3-verified?days=7", "GET", d3Env);
