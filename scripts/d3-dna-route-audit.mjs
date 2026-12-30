@@ -6,15 +6,11 @@
 // route, binding, secret or DNS record.
 //
 // It verifies:
-//   1. The exact live route patterns and the Worker script names they point to,
-//      for BOTH the D3 DNA edge route (www.crytoedge.xyz/*) and the Intelligence
-//      MCP routes (exact + wildcard) — reported as a structured www coverage
-//      matrix.
-//   2. Apex (crytoedge.xyz) coverage: reports whether an apex edge route to
-//      the DNA Worker exists. Apex coverage is otherwise a zone/DNS concern
-//      (redirects/proxying are not routes and are never mutated here), so an
-//      absent apex route is reported as NOT VERIFIED — never claimed as
-//      covered, and never failed (the advertised MCP endpoints live on www).
+//   1. The exact live route patterns and Worker targets for both www and apex.
+//   2. The required D3 edge routes on both hosts, plus the independently wrapped
+//      Intelligence MCP routes (exact + wildcard).
+//   3. Every more-specific www/apex route, to detect overrides that would
+//      silently bypass the broad D3 edge route.
 //   3. No Intelligence route captures a sibling path (/api/intelligence-mcp-other)
 //      or any protected path, using the same local route-semantics logic as the
 //      config.
@@ -22,7 +18,7 @@
 // If the credentials needed for a zones read (CLOUDFLARE_API_TOKEN +
 // CLOUDFLARE_ZONE_ID) are unavailable, the script reports NOT VERIFIED and
 // exits 0 — absence of credentials is an environment condition, not a routing
-// defect. A live www mismatch IS a defect and exits 1.
+// defect. A live www or apex mismatch IS a defect and exits 1.
 //
 // This is a MANUAL / CI-safe audit tool. It is safe to run in any environment:
 // with creds it audits live routes; without creds it reports NOT VERIFIED.
