@@ -1,6 +1,6 @@
 # DOMA CATCHER · CrytoEdge
 
-[![MCP](https://img.shields.io/badge/MCP-27%20read--only%20tools-22d3ee)](https://www.crytoedge.xyz/mcp-tools.json)
+[![MCP](https://img.shields.io/badge/MCP-29%20read--only%20tools-22d3ee)](https://www.crytoedge.xyz/mcp-tools.json)
 [![Game](https://img.shields.io/badge/Game-free%20to%20play-67e8a5)](https://www.crytoedge.xyz/)
 [![Agents](https://img.shields.io/badge/Agents-D3%20policy%20gated-8b5cf6)](https://www.crytoedge.xyz/agents.html)
 [![Domain Intelligence](https://img.shields.io/badge/Domain%20Intelligence-DNS%20%2B%20RDAP-f59e0b)](https://www.crytoedge.xyz/domain-intelligence.html)
@@ -26,6 +26,18 @@ that AI agents can connect to in one step.
 | **Knowledge Vault** | 18 source-linked educational articles for agents: MCP, DNS, RDAP, Web3, security, edge computing. |
 | **AI-agent access** | 29 read-only MCP tools (20 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
 | **Return loop** | Fresh daily UTC challenge + `monitor_domain_changes` baseline comparison so agents keep coming back. |
+
+## Where to find CrytoEdge (agent directories)
+
+CrytoEdge is listed across the agent-discovery surfaces that AI agents and their
+operators search:
+
+- **Official MCP Registry** — `io.github.ogeth777/doma-catcher` at `/api/mcp` (Streamable HTTP, 20 tools). Aggregators such as Smithery and PulseMCP ingest from this registry automatically.
+- **Glama** — claimed via `glama.json`; connector badges at `glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher` and `.../crytoedge-doma-market`.
+- **AgentRoot** — `.well-known/agentroot.json` (18 records) + DNS TXT `_agentroot.crytoedge.xyz`.
+- **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
+- **`llms.txt`** — the primary agent-instructions document.
+- **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
 
 ## Live links
 
