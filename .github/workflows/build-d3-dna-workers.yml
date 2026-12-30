@@ -136,7 +136,7 @@ jobs:
           OUTPUT=$(node scripts/deploy-intelligence-mcp-worker.mjs 2>&1)
           EXIT_CODE=$?
           set -e
-          printf '%s\\n' "$OUTPUT"
+          printf '%s\n' "$OUTPUT"
           if [ "$EXIT_CODE" -ne 0 ]; then
             echo "::error::Intelligence MCP deploy failed with exit code $EXIT_CODE"
             echo "::error::Output: $OUTPUT"
