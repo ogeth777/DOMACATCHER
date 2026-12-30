@@ -51,7 +51,6 @@ try {
   const {
     D3_DNA_WORKER_NAME,
     D3_DNA_ROUTE_PATTERN,
-    D3_DNA_APEX_ROUTE_PATTERN,
     D3_DNA_MARKET_ROUTE_PATTERN,
     D3_DNA_MARKET_ORIGIN_WORKER_NAME,
     D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME,
@@ -170,12 +169,20 @@ try {
   // Apex has its own explicit edge route as well; the more-specific legacy
   // Worker routes are re-homed behind D3 and dispatched to their original origins.
   const apexRoutes = [
-    { pattern: D3_DNA_APEX_ROUTE_PATTERN, script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/", script: D3_DNA_WORKER_NAME },
     { pattern: "crytoedge.xyz/agents*", script: D3_DNA_WORKER_NAME },
     { pattern: "crytoedge.xyz/api/market*", script: D3_DNA_WORKER_NAME },
     { pattern: "crytoedge.xyz/market*", script: D3_DNA_WORKER_NAME },
     { pattern: "crytoedge.xyz/api/pulse*", script: D3_DNA_WORKER_NAME },
-    { pattern: "crytoedge.xyz/market-agent.json", script: D3_DNA_WORKER_NAME }
+    { pattern: "crytoedge.xyz/market-agent.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-server.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/market-skill.md", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/agent-sitemap.xml", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/llms.txt", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/theme.js", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/agentroot.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/ai-catalog.json", script: D3_DNA_WORKER_NAME },
+    { pattern: "crytoedge.xyz/.well-known/mcp/market-server-card.json", script: D3_DNA_WORKER_NAME }
   ];
   const resolveApex = (pathname) => apexRoutes
     .filter((route) => routePatternCapturesPath(route.pattern, pathname))
@@ -215,13 +222,12 @@ try {
   assert.equal(INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, "www.crytoedge.xyz/api/intelligence-mcp");
   assert.equal(INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, "www.crytoedge.xyz/api/intelligence-mcp/*");
   assert.equal(D3_DNA_ROUTE_PATTERN, "www.crytoedge.xyz/*");
-  assert.equal(D3_DNA_APEX_ROUTE_PATTERN, "crytoedge.xyz/*");
   assert.equal(D3_DNA_MARKET_ROUTE_PATTERN, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(D3_DNA_MARKET_ORIGIN_WORKER_NAME, "crytoedge-doma-market");
   assert.equal(D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME, "crytoedge-agent-discovery");
   assert.equal(D3_DNA_NAV_ORIGIN_WORKER_NAME, "crytoedge-market-nav");
   assert.equal(D3_DNA_PULSE_ORIGIN_WORKER_NAME, "crytoedge-market-pulse");
-  results.push("Worker names and www/apex edge + Market route patterns match the deployment contract");
+  results.push("Worker names and www edge + apex override route patterns match the deployment contract");
 
   // === 5: built artifacts exist (content/behavior proven by builder + runtime tests) ===
   for (const bundle of ["../dist/d3-dna-edge-worker.bundle.mjs", "../dist/intelligence-mcp-worker-dna.bundle.mjs"]) {
