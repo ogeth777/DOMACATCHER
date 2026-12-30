@@ -31,6 +31,10 @@ const checks = [
   ["/game.js", "javascript"],
   ["/style.css", "text/css"],
   ["/agent.json", "application/json"],
+  ["/market-agent.json", "application/json"],
+  ["/market-server.json", "application/json"],
+  ["/.well-known/mcp/market-server-card.json", "application/json"],
+  ["/market-skill.md", "CrytoEdge Doma Market Skill"],
   ["/agent-quickstart.json", "application/json"],
   ["/llms.txt", "text/plain"],
   ["/robots.txt", "text/plain"],
@@ -158,6 +162,15 @@ if (!robots.includes("Sitemap: https://www.crytoedge.xyz/sitemap.xml") ||
 }
 for (const path of ["/sitemap.xml", "/agent-sitemap.xml"]) {
   if (!result.get(path).body.includes("<urlset")) throw new Error(path + " is not a valid sitemap document");
+}
+const marketServer = JSON.parse(result.get("/market-server.json").body);
+if (marketServer.endpoint !== "https://www.crytoedge.xyz/api/market-mcp" ||
+    marketServer.tools?.length !== 9 || marketServer.access?.readOnly !== true) {
+  throw new Error("Production Doma Market server manifest is missing the current nine read-only tools");
+}
+const marketCard = JSON.parse(result.get("/.well-known/mcp/market-server-card.json").body);
+if (marketCard.tools?.length !== 9 || marketCard.version !== "1.1.0") {
+  throw new Error("Production Doma Market MCP server card is stale or does not expose all nine tools");
 }
 if (!result.get("/agent-sitemap.xml").body.includes("https://www.crytoedge.xyz/doma-intelligence.html")) {
   throw new Error("Production Agent Sitemap is missing the Doma Intelligence report page");
