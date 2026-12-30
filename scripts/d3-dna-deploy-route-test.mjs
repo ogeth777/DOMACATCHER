@@ -376,12 +376,12 @@ const SCENARIOS = [
     expectError: /ORIGIN_DISCOVERY service binding/
   },
   {
-    name: "APPLY_ROUTE=1 + unknown www origin → refused rather than silently breaking it",
+    name: "APPLY_ROUTE=1 + unknown www/apex origin → refused rather than silently breaking it",
     setup: () => { setRoutes([{ id: "unknown-route", pattern: "www.crytoedge.xyz/special*", script: "unknown-worker" }]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
     expectMutating: 0,
     expectSuccess: false,
-    expectError: /unsupported www origin Workers/
+    expectError: /unsupported www\/apex origin Workers/
   },
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
