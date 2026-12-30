@@ -152,7 +152,28 @@ export function auditReport(routes) {
   ];
   const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
   const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
-  findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding);
+
+  // The broad www/* edge route does NOT protect a more-specific route whose
+  // script points at another Worker. Audit every live www route, not only the
+  // hand-picked MCP patterns, and fail closed on any unwrapped origin.
+  const bypassingRoutes = list.filter((route) =>
+    typeof route.pattern === "string" &&
+    route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.script !== D3_DNA_WORKER_NAME &&
+    route.script !== INTELLIGENCE_MCP_WORKER_NAME
+  );
+  for (const route of bypassingRoutes) {
+    errors.push("Specific www route " + route.pattern + " points to " + route.script +
+      ", bypassing D3 DNA. Preserve its origin behind the D3 edge service bindings.");
+  }
+  findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding,
+    ...bypassingRoutes.map((route) => ({
+      name: "Unprotected specific www route",
+      pattern: route.pattern,
+      script: route.script,
+      expectedScript: D3_DNA_WORKER_NAME + " (or the separately D3-wrapped Intelligence Worker)",
+      status: "BYPASSES_D3"
+    })));
 
   // --- Apex coverage (report only; never mutates, never fails the audit) ---
   const apexRoute = findRoute(list, APEX_HOST + "/*") || findRoute(list, APEX_HOST) || null;
@@ -197,6 +218,7 @@ export function auditReport(routes) {
       marketMcpRoute: marketFinding,
       marketMcpOverrides: marketOverrides,
       marketStaticAssets: marketStaticFindings,
+      bypassingRoutes: bypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding
     },
