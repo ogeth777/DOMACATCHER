@@ -90,11 +90,14 @@ for (const client of connect.clients) {
   assert.ok(!/"(authorization|api[_-]?key|token|secret)"/i.test(serialized), `${client.id} must not embed credentials`);
 }
 
-// 3c. Staged endpoint must have visible warnings in client configs that include it.
+// 3c. Ready-to-connect client configs must never include the staged HTTP 404 endpoint.
 const stagedClients = connect.clients.filter(c => JSON.stringify(c.config).includes('/api/intelligence-mcp'));
-for (const client of stagedClients) {
-  assert.ok(client.stagedWarning, `${client.id} includes the staged Intelligence endpoint and must have a stagedWarning`);
+assert.equal(stagedClients.length, 0, 'copy-ready client configs must include only the two live Production endpoints');
+for (const client of connect.clients) {
+  assert.ok(client.stagedWarning, `${client.id} must explain that Intelligence MCP is staged and excluded`);
 }
+assert.deepEqual(connect.recommendedSetup.connectNow, ['doma-catcher', 'doma-market']);
+assert.deepEqual(connect.recommendedSetup.staged, ['crytoedge-intelligence']);
 
 // 3d. The Agent Hub must embed the same client configs.
 const hub = read('agents.html');
