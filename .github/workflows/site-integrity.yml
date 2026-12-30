@@ -217,6 +217,9 @@ jobs:
           node --check scripts/preview-config-test.mjs
           node --check scripts/migrate-intelligence-ledger.mjs
           node --check scripts/deploy-d3-dna-worker.mjs
+          node --check scripts/deploy-agent-discovery-worker.mjs
+          node --check scripts/agent-discovery-worker-smoke-test.mjs
+          node --check workers/agent-discovery/worker.js
           node --check scripts/d3-dna-edge-runtime-test.mjs
           node --check scripts/d3-dna-intelligence-mcp-runtime-test.mjs
           node --check scripts/d3-dna-deploy-route-test.mjs
