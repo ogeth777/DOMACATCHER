@@ -1360,3 +1360,66 @@ kbd {
     #startScreen .start-feature-row { margin-top: 15px; margin-bottom: 15px; }
     .agent-onboarding-card { margin-top: 10px; padding-top: 8px; padding-bottom: 8px; }
 }
+
+
+/* Mobile navigation: keep the brand and Agent Hub on row one,
+   then place campaign links on their own full-width row. */
+@media (max-width: 640px) {
+    .ce-home-wrap { padding: 0 10px; margin-top: 9px; }
+    .ce-home-nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand socials"
+            "campaigns campaigns";
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 7px;
+        padding: 8px 10px;
+        width: 100%;
+        min-width: 0;
+    }
+    .ce-home-brand {
+        grid-area: brand;
+        min-width: 0;
+        gap: 8px;
+    }
+    .ce-home-brand img { width: 32px; height: 32px; flex: 0 0 32px; }
+    .ce-home-brand-copy { min-width: 0; }
+    .ce-home-brand-copy strong {
+        font-size: 10px;
+        letter-spacing: .025em;
+        white-space: nowrap;
+    }
+    .ce-home-socials {
+        grid-area: socials;
+        display: flex;
+        min-width: 0;
+        margin: 0;
+        justify-content: flex-end;
+    }
+    .ce-home-socials .ce-agent-entry {
+        margin: 0;
+        padding: 7px 9px;
+        font-size: 7.5px;
+        letter-spacing: .035em;
+    }
+    .ce-home-campaigns {
+        grid-area: campaigns;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        gap: 6px;
+    }
+    .ce-home-campaigns .ce-home-link {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 8px;
+        letter-spacing: .04em;
+    }
+    .stats-panel { top: 100px; }
+    #startScreen { top: 154px; }
+}
