@@ -17,9 +17,10 @@ jobs:
           fetch-depth: 0
       - name: Capture and commit report
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"diag","version":"1.0"}}}'
-          OUT=/tmp/diag-report.txt
           {
             echo "=== POST with x-doma-test-client: 1 ==="
             curl --max-time 15 -sS -D - -o /tmp/diag-body1.json -w '\nHTTP_STATUS:%{http_code}\n' \
@@ -33,16 +34,11 @@ jobs:
               -H 'mcp-protocol-version: 2025-11-25' -d "$BODY" \
               'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_2"
             echo "--- body2 ---"; head -c 1500 /tmp/diag-body2.json || true; echo
-          } > "$OUT" 2>&1
-          cat "$OUT"
-          echo "TOKEN_SET=${GITHUB_TOKEN:+yes}"
-          ENC=$(jq -Rs '. | @base64' "$OUT")
-          RESP=$(curl -sS -X POST \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -d "{\"message\":\"diag: MCP POST initialize report\",\"content\":\"$ENC\"}" \
-            "https://api.github.com/repos/ogeth777/DOMACATCHER/contents/mcp-post-diag-report.txt?ref=arena/69a7214f-domacatcher")
-          echo "API_RESPONSE:"
-          echo "$RESP" | head -c 800
-          echo
-          echo "DONE"
+          } > mcp-post-diag-report.txt 2>&1
+          cat mcp-post-diag-report.txt
+          git config user.name "diag-bot"
+          git config user.email "diag-bot@users.noreply.github.com"
+          git add mcp-post-diag-report.txt
+          git commit -m "diag: MCP POST initialize report" || echo "NOTHING_TO_COMMIT"
+          git push
+          echo "PUSH_DONE"
