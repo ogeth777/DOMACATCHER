@@ -1,9 +1,10 @@
 # Publishing CrytoEdge MCP Servers to Public Registries
 
 This document prepares the CrytoEdge MCP servers for publication to the official
-MCP Registry and other suitable catalogs. **Nothing is published from this
-repository.** Publication requires running the `mcp-publisher` CLI against
-`main` after merge, with authenticated namespace ownership.
+MCP Registry and other suitable catalogs. **Nothing is published automatically.**
+Publication is opt-in: after the changes are merged, an operator must manually
+run the GitHub Actions workflow or the `mcp-publisher` CLI with authenticated
+namespace ownership.
 
 ## Servers and manifests
 
@@ -43,7 +44,21 @@ Field limits enforced by the schema:
 The `mcp-publisher` CLI validates against the schema and rejects over-limit
 values before submission.
 
-## Publication steps (run manually after merge, on `main`)
+## Recommended: publish through GitHub Actions
+
+After the manifests and endpoint checks are merged to `main`:
+
+1. Open the repository's **Actions** tab.
+2. Select **Publish CrytoEdge MCP Servers to MCP Registry**.
+3. Choose **Run workflow** on `main`.
+
+The workflow validates both publishable manifests, checks the live Production
+MCP resources, authenticates with GitHub Actions OIDC and publishes both
+DOMA CATCHER and Doma Market. It is idempotent for versions already marked
+active/latest in the official Registry. It never publishes the staged
+Intelligence manifest.
+
+## CLI fallback (run manually after merge, on `main`)
 
 ### 1. Install the publisher
 
@@ -96,14 +111,20 @@ each published version as immutable. To update metadata or the remote URL,
 bump `version` in both the manifest and any corresponding package, then
 re-publish. Prereleases (`1.0.0-1`) sort before the release they belong to.
 
+## D3 Verified status is separate from Registry publication
+
+A Registry listing helps MCP clients discover the endpoints, but it does not
+make visits Verified. D3 assigns that label only when the agent signs each
+request with its registered ERC-8004 wallet using RFC 9421 signatures. See
+[d3-verified-agent-requests.md](../d3-verified-agent-requests.md).
+
 ## Other catalogs
 
-Beyond the official MCP Registry, the servers are suitable for:
+Glama imports the official MCP Registry and refreshes its index periodically.
+After a successful official publication, check
+https://glama.ai/mcp/servers for the listings. Do not claim a directory listing
+until it is visible there.
 
-- **Glama** — submit via https://glama.ai/mcp/servers. Glama accepts
-  `server.json`-style manifests with a `remotes` entry; the endpoint must be
-  publicly reachable.
-
-No submissions are made from this repository. Confirm real publication only
-after the registry returns a success response for the specific server name and
-version.
+No publication is performed merely by merging this repository. Confirm real
+publication only after the official Registry returns an active version for the
+specific server name and version.

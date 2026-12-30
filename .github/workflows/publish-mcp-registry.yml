@@ -1,4 +1,4 @@
-name: Publish DOMA CATCHER to MCP Registry
+name: Publish CrytoEdge MCP Servers to MCP Registry
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: doma-catcher-mcp-registry-publish
+  group: crytoedge-mcp-registry-publish
   cancel-in-progress: false
 
 jobs:
@@ -52,14 +52,20 @@ jobs:
       - name: Verify production market, Pulse report routing and read-only resources
         run: node scripts/production-resource-smoke-test.mjs
 
+      - name: Validate all MCP Registry manifests and staged-endpoint honesty
+        run: node scripts/mcp-registry-manifest-test.mjs
+
       - name: Install official MCP Registry publisher
         run: |
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" -o mcp-publisher.tar.gz
           tar -xzf mcp-publisher.tar.gz mcp-publisher
           chmod +x ./mcp-publisher
 
-      - name: Validate remote server manifest
+      - name: Validate DOMA CATCHER remote server manifest
         run: ./mcp-publisher validate server.json
+
+      - name: Validate Doma Market remote server manifest
+        run: ./mcp-publisher validate server.market.json
 
       - name: Authenticate with GitHub Actions OIDC
         run: ./mcp-publisher login github-oidc
@@ -84,4 +90,26 @@ jobs:
             echo "Registry already contains active latest ${SERVER_NAME}@${SERVER_VERSION}; skipping immutable duplicate publish."
           else
             ./mcp-publisher publish server.json
+          fi
+
+      - name: Publish Doma Market remote MCP server
+        shell: bash
+        run: |
+          SERVER_NAME="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("server.market.json", "utf8")).name)')"
+          SERVER_VERSION="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("server.market.json", "utf8")).version)')"
+          ENCODED_NAME="${SERVER_NAME//\//%2F}"
+          VERSION_URL="https://registry.modelcontextprotocol.io/v0.1/servers/${ENCODED_NAME}/versions/${SERVER_VERSION}"
+
+          if curl -fsS "${VERSION_URL}" -o registry-market-version.json; then
+            node -e '
+              const response = JSON.parse(require("fs").readFileSync("registry-market-version.json", "utf8"));
+              const official = response._meta?.["io.modelcontextprotocol.registry/official"];
+              if (official?.status !== "active" || official?.isLatest !== true) {
+                console.error("The existing Doma Market Registry version is not active and latest.");
+                process.exit(1);
+              }
+            '
+            echo "Registry already contains active latest ${SERVER_NAME}@${SERVER_VERSION}; skipping immutable duplicate publish."
+          else
+            ./mcp-publisher publish server.market.json
           fi

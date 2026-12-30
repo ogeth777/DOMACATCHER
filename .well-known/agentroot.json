@@ -17,7 +17,8 @@
       "id": "doma-catcher",
       "name": "DOMA CATCHER Agent Skill",
       "description": "Explore the Doma community browser game, use read-only APIs and MCP tools when policy permits, complete documented agent missions and retrieve source-linked technical references.",
-      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md"
+      "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
+      "d3_verification_guide": "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
     },
     {
       "type": "skill",
@@ -37,7 +38,8 @@
       "tool_count": 9,
       "server_version": "1.1.0",
       "server_manifest": "https://www.crytoedge.xyz/market-server.json",
-      "tools_manifest": "https://www.crytoedge.xyz/api/market-mcp-tools"
+      "tools_manifest": "https://www.crytoedge.xyz/api/market-mcp-tools",
+      "d3_verification_guide": "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
     },
     {
       "type": "skill",

@@ -129,3 +129,8 @@ edge and Intelligence wrapper versions, and explicitly run the route attach
 steps after confirming the service bindings and route preconditions. This
 work does not change DNS, custom domains, existing Worker routes, D1/KV
 data, migrations, `ENABLE_INTELLIGENCE_LEDGER`, or gameplay/`game.js`.
+
+
+## D3 Verified agent identity
+
+D3 evaluates each eligible request and labels it Verified, Name only, Impersonator or No name. CrytoEdge cannot set the label. An ERC-8004 registration alone does not make a request Verified: the agent must sign each HTTP request with its registered wallet using RFC 9421 HTTP Message Signatures (`tag=erc8004`), cover `@authority`, include `content-digest` for request bodies and use a fresh signature. See the [D3 Verified agent request guide](https://www.crytoedge.xyz/d3-verified-agent-requests.md) and [official D3 ERC-8004 documentation](https://ai.d3.com/docs/erc8004).

@@ -13,10 +13,15 @@ const checks = [
   ["/agents.html", "intelligence.rolling-30-day-report.v1"],
   ["/agents.html", "market-server.json"],
   ["/agents.html", "not D3 Verified agent visits"],
+  ["/agents.html", "d3-verified-agent-requests.md"],
   ["/llms.txt", "https://www.crytoedge.xyz/market-server.json"],
+  ["/llms.txt", "d3-verified-agent-requests.md"],
   ["/agent-sitemap.xml", "https://www.crytoedge.xyz/market-server.json"],
+  ["/agent-sitemap.xml", "d3-verified-agent-requests.md"],
   ["/.well-known/agentroot.json", "api/market-mcp"],
-  ["/.well-known/ai-catalog.json", "market-server.json"]
+  ["/.well-known/agentroot.json", "d3_verification_guide"],
+  ["/.well-known/ai-catalog.json", "market-server.json"],
+  ["/.well-known/ai-catalog.json", "d3-verified-agent-requests.md"]
 ];
 const failures = [];
 for (const [path, marker] of checks) {
@@ -34,4 +39,4 @@ if (failures.length) {
   for (const failure of failures) console.error("  ✗ " + failure);
   process.exit(1);
 }
-console.log("PASS Agent discovery Worker: 7/7 live checks expose current nine-tool Doma Market and honest verification metadata.");
+console.log("PASS Agent discovery Worker: 12/12 live checks expose current nine-tool Doma Market and D3 Verified request guidance.");
