@@ -320,13 +320,11 @@
     setValue("metric-d3-24h", w24 ? String(w24.verifiedRequests) : "—");
     setValue("metric-d3-7d", w7 ? String(w7.verifiedRequests) : "—");
     setValue("metric-d3-30d", w30 ? String(w30.verifiedRequests) : "—");
-    setValue("metric-d3-agents", w30 ? String(w30.uniqueAgents) : "—");
+    setValue("metric-d3-agents", w30 ? String(w30.agentsSeen) : "—");
     setValue("metric-d3-total-30d", w30 ? String(w30.totalRequests) : "—");
     if (d3.lastVerifiedRequest) {
       setValue("metric-d3-last", formatD3Time(d3.lastVerifiedRequest.time));
-      const agent = d3.lastVerifiedRequest.agent || "unknown";
-      const path = d3.lastVerifiedRequest.path || "";
-      setValue("note-d3-last", agent + (path ? " · " + path : ""));
+      setValue("note-d3-last", "Timestamp only · individual request details hidden");
     } else {
       setValue("metric-d3-last", "—");
       setValue("note-d3-last", "No verified requests in window");
