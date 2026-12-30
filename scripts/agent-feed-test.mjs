@@ -74,7 +74,9 @@ globalThis.fetch = async (input, init = {}) => {
   d3AuthHeader = new Headers(init.headers).get("authorization");
   const url = new URL(String(input));
   const payload = url.pathname.endsWith("/usage")
-    ? { window: "7d", host: "www.crytoedge.xyz", requests: 12, agent_requests: 9, agents: 4, trust: { verified: 2, name_only: 5, impersonator: 1, no_name: 4 } }
+    ? (url.searchParams.get("by") === "time"
+      ? { data: [{ bucket: "2026-12-29", trust: { verified: 2 } }] }
+      : { window: "7d", host: "www.crytoedge.xyz", requests: 12, agent_requests: 9, agents: 4, trust: { verified: 2, name_only: 5, impersonator: 1, no_name: 4 } })
     : { data: [{ time: "2026-12-29T11:00:00Z", trust: "verified" }], next_cursor: null };
   return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
 };
@@ -100,7 +102,7 @@ try {
   response = await request("/d3-verified?days=7", "GET", d3Env);
   body = await response.json();
   assert.equal(body.cached, true);
-  assert.equal(d3Calls, 2, "D3 requests should be cached to protect the provider rate limit");
+  assert.equal(d3Calls, 3, "D3 requests should be cached to protect the provider rate limit");
 } finally {
   globalThis.fetch = originalFetch;
 }
