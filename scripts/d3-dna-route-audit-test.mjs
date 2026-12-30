@@ -61,10 +61,20 @@ export async function fetch(url, options = {}) {
   return new Response(JSON.stringify({ success: true, result: [
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-skill.md*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-agent.json*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-server.json*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/theme.js", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/agents*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/llms.txt", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/agentroot.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
   ], errors: [] }), { status: 200, headers: { "content-type": "application/json" } });
@@ -114,14 +124,29 @@ globalThis.fetch = fetch;
   const goodRoutes = [
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-skill.md*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-agent.json*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/market-server.json*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/theme.js", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/agents*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/llms.txt", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/agentroot.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
   ];
 
+  const missedAgentRoute = auditReport([...goodRoutes, { pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" }]);
+  assert.ok(missedAgentRoute.errors.some((e) => e.includes("bypassing D3 DNA") && e.includes("/agents*")),
+    "any specific agent-facing route outside the D3 edge must fail the audit");
+  assert.ok(missedAgentRoute.coverage.www.bypassingRoutes.some((r) => r.pattern.endsWith("/agents*")),
+    "audit coverage must list the exact bypass route");
   const missingEdge = auditReport(goodRoutes.filter((route) => route.pattern !== "www.crytoedge.xyz/*"));
   assert.ok(missingEdge.errors.some((e) => e.includes("D3 DNA edge route") && e.includes("MISSING")),
     "missing edge route must be an error: " + missingEdge.errors.join("; "));
