@@ -1,7 +1,7 @@
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, X-Doma-Verified-Secret",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
   "X-Content-Type-Options": "nosniff"
 };
 
@@ -90,7 +90,7 @@ async function d3ApiFetch(apiKey, path, params) {
 }
 
 // GET /d3-verified — aggregated D3 verified statistics from the D3 Reporting API.
-// Returns per-window verified request counts, unique verified agents, daily
+// Returns per-window verified request counts, D3 usage agent totals, daily
 // breakdown, and the time of the last verified request. Uses /usage (aggregated,
 // no pagination) to avoid the /requests pagination that caused 30-day 502s.
 async function handleD3Verified(request, env) {
@@ -138,7 +138,7 @@ async function handleD3Verified(request, env) {
     // request timestamp and the agent that sent it.
     let lastVerifiedRequest = null;
     try {
-      const reqPage = await d3ApiFetch(apiKey, "/requests", { host, trust: "verified", limit: 1 });
+      const reqPage = await d3ApiFetch(apiKey, "/requests", { host, trust: "verified", window: "30d", limit: 1 });
       const first = Array.isArray(reqPage && reqPage.data) && reqPage.data.length > 0 ? reqPage.data[0] : null;
       if (first) {
         lastVerifiedRequest = {
@@ -151,7 +151,7 @@ async function handleD3Verified(request, env) {
     }
 
     // Build the response. verifiedRequests comes from trust.verified (D3's own
-    // verified classification). uniqueVerifiedAgents comes from the /usage
+    // verified classification). agentsSeen is the overall /usage agent count.
     // agent count. These are D3's authoritative figures — never inferred.
     const result = {
       host,
