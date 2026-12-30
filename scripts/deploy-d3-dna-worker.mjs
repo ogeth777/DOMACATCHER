@@ -321,6 +321,8 @@ async function applyRoute() {
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.pattern !== D3_DNA_ROUTE_PATTERN &&
+    route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName
   );
@@ -383,6 +385,8 @@ async function applyRoute() {
   const remainingBypasses = afterRoutes.filter((route) =>
     typeof route.pattern === "string" &&
     route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    route.pattern !== D3_DNA_ROUTE_PATTERN &&
+    route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName
   );
