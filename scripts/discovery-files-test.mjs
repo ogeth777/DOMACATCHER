@@ -152,7 +152,7 @@ assert.ok(llms.includes(HOST + '/d3-verified-agent-requests.md'), 'llms.txt must
 
 // 10. agent-sitemap.xml must include the new public files.
 const agentSitemap = await read('agent-sitemap.xml');
-for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json', 'market-server.json', 'd3-verified-agent-requests.md',
+for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json', 'market-server.json', 'd3-verified-agent-requests.md', 'docs/D3-VERIFIED-ANALYTICS-SETUP.md',
   '.well-known/agentroot.json', '.well-known/ai-catalog.json', '.well-known/mcp/server-card.json',
   '.well-known/mcp/market-server-card.json', '.well-known/mcp/intelligence-server-card.json']) {
   assert.ok(agentSitemap.includes(HOST + '/' + path), `agent-sitemap.xml must include /${path}`);
@@ -171,6 +171,12 @@ const discoveryWorker = await read('workers/agent-discovery/worker.js');
 const agentHubHtml = await read('agents.html');
 assert.ok(agentHubHtml.includes('<section class="grid" aria-label="Tool capabilities">'), 'Agent Hub must expose the capability grid for live discovery injection');
 assert.ok(agentHubHtml.includes('d3-verified-agent-requests.md'), 'Agent Hub must link the D3 Verified request guide');
+const analyticsHtml = await read('agent-analytics.html');
+assert.ok(analyticsHtml.includes('metric-d3-verified'), 'Agent Analytics must expose a separate D3 Verified requests metric');
+assert.ok(analyticsHtml.includes('/docs/D3-VERIFIED-ANALYTICS-SETUP.md'), 'Agent Analytics must link the read-only D3 reporting setup guide');
+const d3AnalyticsGuide = await read('docs/D3-VERIFIED-ANALYTICS-SETUP.md');
+assert.ok(d3AnalyticsGuide.includes('Usage: Read'), 'D3 analytics setup must request least-privilege Usage read access');
+assert.ok(d3AnalyticsGuide.includes('D3_REPORTING_API_KEY'), 'D3 analytics setup must document the Worker secret name');
 assert.ok(discoveryWorker.includes('9 read-only MCP tools'), 'Agent Discovery card must advertise the current nine read-only tools');
 for (const tool of marketManifest.tools) {
   assert.ok(discoveryWorker.includes(tool.name), 'Agent Discovery Worker must publish live tool ' + tool.name);
