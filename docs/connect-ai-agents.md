@@ -8,9 +8,9 @@ Machine-readable connection catalog: [agent-connect.json](../agent-connect.json)
 | --- | --- | --- | --- | --- |
 | DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 18 advertised in Production | D3 policy-gated |
 | Doma Market Intelligence | https://www.crytoedge.xyz/api/market-mcp | Streamable HTTP | 9 | D3 policy-gated |
-| CrytoEdge Intelligence Ledger | https://www.crytoedge.xyz/api/intelligence-mcp | Streamable HTTP | 9 | Staged: requires `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true` |
+| CrytoEdge Intelligence MCP + Ledger | https://www.crytoedge.xyz/api/intelligence-mcp | Streamable HTTP | 0 reachable (9 planned) | STAGED: endpoint returns HTTP 404; separate Worker/routes required. Stored history and Evidence also require `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true`. |
 
-All three are read-only. None requires CrytoEdge-issued credentials. Do not invent an API key, bearer token or authorization header: the CrytoEdge endpoints do not define one.
+The two live services are read-only. The Intelligence MCP is not yet reachable and is intentionally excluded from all ready-to-connect client configs below. The staged design is also read-only. The two live endpoints do not require CrytoEdge-issued credentials. Do not invent an API key, bearer token or authorization header: the endpoints do not define one.
 
 ## Copy-ready client configurations
 
@@ -21,9 +21,14 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
-    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" },
-    "crytoedge-intelligence": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+    "crytoedge-doma-catcher": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    },
+    "crytoedge-doma-market": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/market-mcp"
+    }
   }
 }
 ```
@@ -35,14 +40,18 @@ Official instructions: https://support.claude.com/en/articles/11175166-get-start
 File: `.mcp.json` (project) or `claude mcp add` (user)
 ```bash
 claude mcp add --transport http crytoedge-doma-catcher https://www.crytoedge.xyz/api/mcp
-claude mcp add --transport http crytoedge-intelligence https://www.crytoedge.xyz/api/intelligence-mcp
 ```
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
-    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" },
-    "crytoedge-intelligence": { "type": "http", "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+    "crytoedge-doma-catcher": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    },
+    "crytoedge-doma-market": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/market-mcp"
+    }
   }
 }
 ```
@@ -55,9 +64,12 @@ File: `.cursor/mcp.json`
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "url": "https://www.crytoedge.xyz/api/mcp" },
-    "crytoedge-doma-market": { "url": "https://www.crytoedge.xyz/api/market-mcp" },
-    "crytoedge-intelligence": { "url": "https://www.crytoedge.xyz/api/intelligence-mcp" }
+    "crytoedge-doma-catcher": {
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    },
+    "crytoedge-doma-market": {
+      "url": "https://www.crytoedge.xyz/api/market-mcp"
+    }
   }
 }
 ```
@@ -73,8 +85,18 @@ cline mcp add doma-catcher https://www.crytoedge.xyz/api/mcp --transport http --
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp", "disabled": false, "autoApprove": [] },
-    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp", "disabled": false, "autoApprove": [] }
+    "crytoedge-doma-catcher": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "disabled": false,
+      "autoApprove": []
+    },
+    "crytoedge-doma-market": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/market-mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
   }
 }
 ```
@@ -98,8 +120,14 @@ File: `.windsurf/mcp.json`
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/mcp" },
-    "crytoedge-doma-market": { "type": "streamableHttp", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+    "crytoedge-doma-catcher": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    },
+    "crytoedge-doma-market": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/market-mcp"
+    }
   }
 }
 ```
@@ -110,8 +138,14 @@ File: `.vscode/mcp.json`
 ```json
 {
   "mcpServers": {
-    "crytoedge-doma-catcher": { "type": "http", "url": "https://www.crytoedge.xyz/api/mcp" },
-    "crytoedge-doma-market": { "type": "http", "url": "https://www.crytoedge.xyz/api/market-mcp" }
+    "crytoedge-doma-catcher": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    },
+    "crytoedge-doma-market": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/market-mcp"
+    }
   }
 }
 ```
@@ -129,7 +163,7 @@ Official Streamable HTTP transport specification: https://modelcontextprotocol.i
 3. Make one harmless read-only call and confirm the result contains actual data:
    - DOMA CATCHER: `get_game_overview` or `get_agent_resources`
    - Doma Market: `intelligence.health.v1` or `intelligence.snapshot.v1`
-   - Intelligence Ledger: `intel_get_domain_current`
+   - Intelligence Ledger: do not connect or call yet. The endpoint is staged and returns HTTP 404 until a separate Worker and routes are deployed; stored history/Evidence also require the D1 Ledger binding and enablement.
 4. Record transport errors and tool-call errors separately.
 5. A connector listing, configured connector, crawler request or page view is **not** proof of a successful tool call or a unique agent.
 
@@ -145,7 +179,10 @@ A client sends `POST` with `Content-Type: application/json` and `Accept: applica
   "params": {
     "protocolVersion": "2025-03-26",
     "capabilities": {},
-    "clientInfo": { "name": "your-client", "version": "1.0.0" }
+    "clientInfo": {
+      "name": "your-client",
+      "version": "1.0.0"
+    }
   }
 }
 ```
@@ -157,8 +194,8 @@ The server responds with `serverInfo`, a negotiated `protocolVersion` and `capab
 - **HTTP 402 / payment handoff** — D3 policy gated the request. Stop and ask the human. Never follow `payUrl`, `fetchUrl` or a `d3pay_handoff` link, sign, pay or retry as another client.
 - **HTTP 401 / 403** — authorization required by policy. Do not invent credentials or headers.
 - **Connection succeeds, tool list empty or stale** — refresh the connector and compare against live `tools/list` and the server card.
-- **Intelligence MCP returns HTTP 404** — the `/api/intelligence-mcp` endpoint is staged and not yet served by a deployed Worker. It returns 404 until the separate stateless Intelligence MCP Worker is deployed. Do not connect to this URL yet. The `crytoedge-doma-catcher` and `crytoedge-doma-market` endpoints are available.
-- **Ledger tools return unavailable** — the Intelligence Ledger is staged. It needs the `INTEL_DB` binding and `ENABLE_INTELLIGENCE_LEDGER=true` in Production. Until then the tools return an explicit unavailable response instead of invented history. Live DNS/RDAP research remains available at `/api/domain-intel` and `/api/domain-security`.
+- **Intelligence MCP returns HTTP 404** — expected while staged. Do not add `/api/intelligence-mcp` to a client config or test it as a live server. It first needs a separate stateless Worker and exact + wildcard Worker Routes. Stored history and Evidence then require `INTEL_DB` and `ENABLE_INTELLIGENCE_LEDGER=true`. Use the two ready-to-connect services for now.
+- **Ledger history / Evidence unavailable** — not enabled in Production. Do not interpret an unavailable response as an empty history. Live DNS/RDAP research and caller-managed baseline comparisons remain available through the primary MCP and `/api/domain-intel` / `/api/domain-security`.
 - **Connector option missing** — check plan, supported surface, account role and workspace policy.
 - **Unsupported or failed protocol version** — the server supports MCP protocol versions 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07 over Streamable HTTP. Update the client or pin a supported `mcp-protocol-version` header, and confirm the endpoint is reachable over HTTPS.
 - **Tool call fails after connecting** — report connection status and tool-call status separately; never expose secrets or authorization headers.
