@@ -6,10 +6,10 @@ The Agent Analytics page reads the site's verified-request count from D3's organ
 
 1. Sign in to the [D3 dashboard](https://dashboard.d3.com).
 2. Open **API keys** and choose **Create key**.
-3. Choose **Reporting** (or **Custom access**).
+3. Choose **Custom access** so the key gets only the permissions listed below.
 4. Grant **Usage: Read**. This is the permission D3 documents for `GET /requests`.
 5. Set **Site traffic: No access** for this reporting-only key.
-6. Do not grant DNS, Rules, Sites, Earnings, or Activity permissions.
+6. Leave DNS, Rules, Sites, Earnings, and Activity permissions disabled.
 7. Name it `CrytoEdge verified analytics (read-only)`, create it, and copy the key once.
 
 Official references:
