@@ -9,7 +9,6 @@ import {
   D3_DNA_NAV_ORIGIN_WORKER_NAME,
   D3_DNA_PULSE_ORIGIN_WORKER_NAME,
   D3_DNA_MARKET_ROUTE_PATTERN,
-  D3_DNA_APEX_ROUTE_PATTERN,
   D3_DNA_APEX_HOST,
   D3_DNA_HOST,
   D3_DNA_ZONE_NAME,
@@ -242,11 +241,10 @@ function combinedRouteAction(edgeRoute, marketRoute) {
 async function validateRoute() {
   const routes = await zoneRoutes();
   const edgeRoute = routeState(routes, D3_DNA_ROUTE_PATTERN);
-  const apexRoute = routeState(routes, D3_DNA_APEX_ROUTE_PATTERN);
   const marketRoute = routeState(routes, D3_DNA_MARKET_ROUTE_PATTERN);
   const intelligenceWorkerName = "domacatcher-intelligence-mcp";
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_APEX_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
@@ -254,18 +252,23 @@ async function validateRoute() {
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName
   );
-  const canonicalRoutes = [edgeRoute, apexRoute, marketRoute];
+  const apexSpecificRoutes = (routes || []).filter((route) =>
+    typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_APEX_HOST + "/")
+  );
+  const apexBypasses = bypassRoutes.filter((route) => route.pattern.startsWith(D3_DNA_APEX_HOST + "/"));
+  const canonicalRoutes = [edgeRoute, marketRoute];
   const baseVerified = canonicalRoutes.every((route) => route.verified);
   const hasMismatch = canonicalRoutes.some((route) => route.action === "mismatch" || route.action === "duplicate");
   return {
     pattern: D3_DNA_ROUTE_PATTERN,
-    apexPattern: D3_DNA_APEX_ROUTE_PATTERN,
     action: bypassRoutes.length ? "bypass-detected" : (hasMismatch ? "mismatch" : (baseVerified ? "validated" : "missing")),
     verified: baseVerified && bypassRoutes.length === 0,
     changed: false,
     edgeRoute,
-    apexRoute,
     marketRoute,
+    apexSpecificRoutes: apexSpecificRoutes.length,
+    apexSpecificRoutesVerified: apexSpecificRoutes.length > 0 && apexBypasses.length === 0,
+    apexBypasses: apexBypasses.map((route) => ({ id: route.id, pattern: route.pattern, script: route.script })),
     bypassRoutes: bypassRoutes.map((route) => ({ id: route.id, pattern: route.pattern, script: route.script })),
     routesAfter: (routes || [])
       .filter((route) => typeof route.pattern === "string" && hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)))
@@ -341,7 +344,6 @@ async function applyRoute() {
     typeof route.pattern === "string" &&
     (route.pattern.startsWith(D3_DNA_HOST + "/") || route.pattern.startsWith(D3_DNA_APEX_HOST + "/")) &&
     route.pattern !== D3_DNA_ROUTE_PATTERN &&
-    route.pattern !== D3_DNA_APEX_ROUTE_PATTERN &&
     route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName
@@ -354,7 +356,6 @@ async function applyRoute() {
   }
   const routeSpecs = [
     { key: "marketRoute", pattern: D3_DNA_MARKET_ROUTE_PATTERN },
-    { key: "apexRoute", pattern: D3_DNA_APEX_ROUTE_PATTERN },
     ...bypassRoutes.map((route, index) => ({ key: "bypassRoute" + index, pattern: route.pattern })),
     { key: "edgeRoute", pattern: D3_DNA_ROUTE_PATTERN }
   ];
@@ -402,10 +403,9 @@ async function applyRoute() {
 
   const afterRoutes = await zoneRoutes();
   const edgeRoute = routeState(afterRoutes, D3_DNA_ROUTE_PATTERN);
-  const apexRoute = routeState(afterRoutes, D3_DNA_APEX_ROUTE_PATTERN);
   const marketRoute = routeState(afterRoutes, D3_DNA_MARKET_ROUTE_PATTERN);
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_APEX_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
   const remainingBypasses = afterRoutes.filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
@@ -417,9 +417,9 @@ async function applyRoute() {
     throw new Error("Post-route verification failed: routes still bypass D3 on www/apex: " +
       remainingBypasses.map((route) => route.pattern + " → " + route.script).join(", "));
   }
-  if (!edgeRoute.verified || !apexRoute.verified || !marketRoute.verified) {
-    throw new Error("Post-route verification failed: www edge, apex edge and Market MCP routes must point to " +
-      WORKER_NAME + ". www=" + edgeRoute.action + ", apex=" + apexRoute.action + ", Market MCP=" + marketRoute.action + ".");
+  if (!edgeRoute.verified || !marketRoute.verified) {
+    throw new Error("Post-route verification failed: www edge and Market MCP routes must point to " +
+      WORKER_NAME + ". www=" + edgeRoute.action + ", Market MCP=" + marketRoute.action + ".");
   }
 
   const action = routeActions.some((route) => route.action === "updated")
@@ -431,8 +431,9 @@ async function applyRoute() {
     changed: routeActions.some((route) => route.changed),
     verified: true,
     edgeRoute,
-    apexRoute,
     marketRoute,
+    apexSpecificRoutes: afterRoutes.filter((route) => typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_APEX_HOST + "/")).length,
+    apexSpecificRoutesVerified: !remainingBypasses.some((route) => route.pattern.startsWith(D3_DNA_APEX_HOST + "/")),
     routeActions,
     routesAfter: afterRoutes
       .filter((route) => typeof route.pattern === "string" && hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)))
@@ -737,7 +738,6 @@ async function main() {
     routeResult = {
       action: "skipped",
       pattern: D3_DNA_ROUTE_PATTERN,
-      apexRoutePattern: D3_DNA_APEX_ROUTE_PATTERN,
       marketRoutePattern: D3_DNA_MARKET_ROUTE_PATTERN,
       script: WORKER_NAME,
       changed: false,
@@ -789,11 +789,10 @@ async function main() {
     excludeHeaders: D3_DNA_EXCLUDE_HEADERS,
     excludeCookies: D3_DNA_EXCLUDE_COOKIES,
     routePattern: D3_DNA_ROUTE_PATTERN,
-    apexRoutePattern: D3_DNA_APEX_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY
-      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching www/apex routes with APPLY_ROUTE=1 requires DNA_API_KEY and all five origin service bindings."
-      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to protect both www/apex hosts and all specific routes."
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; APPLY_ROUTE=1 re-homes all specific www/apex routes and requires DNA_API_KEY plus all five origin service bindings."
+      : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to protect www plus all existing apex-specific routes; other apex paths remain canonicalized to www."
   }, null, 2));
 }
 
