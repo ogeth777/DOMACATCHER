@@ -104,7 +104,7 @@ for (const marker of ["DNS Security Audit","/api/domain-security","SPF","DMARC"]
 for (const marker of ["Domain Watchlist","exportBaselines","importBaselines","localStorage"]) if (!domainWatchlistPage.includes(marker)) throw new Error("Production Domain Watchlist missing " + marker);
 for (const marker of ["Evidence, not guesses.","Explicitly stored observations","Shared scheduled tracking","D3 verified visits","A vanished marketplace listing is not proof of a sale"]) if (!methodologyPage.includes(marker)) throw new Error("Production evidence methodology is missing " + marker);
 for (const [path, body, markers] of [
-  ["/intelligence.html", intelligencePage, ["See what changed.","/api/domain-ledger/research","Not live yet","disabled","Stable IDs"]],
+  ["/intelligence.html", intelligencePage, ["Intelligence has moved","/domain-intelligence.html","/intelligence-ledger.html","/agent-status.json"]],
   ["/privacy.html", privacyPage, ["Privacy","not enabled in Production","schema only","Market Pulse","local storage"]],
   ["/terms.html", termsPage, ["Terms and service limitations","read-only","HTTP 402"]],
   ["/help.html", supportPage, ["<h1>Support</h1>","GitHub Issue"]]
