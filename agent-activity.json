@@ -31,6 +31,10 @@
     {
       "path": "/activity",
       "purpose": "Latest 20 activity events without raw identity values."
+    },
+    {
+      "path": "/d3-verified?days=30",
+      "purpose": "Aggregate verified HTTP request counts for the canonical www host from the D3 DNA Requests API. Requires a separate read-only D3 Reporting API key with Usage read access; never returns individual request records or identifiers."
     }
   ],
   "measurementDefinitions": {
@@ -39,7 +43,7 @@
     "stableClientIds": "Distinct keyed hashes derived from caller-provided random X-Doma-Agent-Id UUIDs; clients without the header are unattributed.",
     "browserApiActions": "Client-side calls to documented browser game methods; not proof of a completed game round.",
     "aggregatePageViews": "Daily aggregate $pageview counters from web_analytics_daily; not agent-specific.",
-    "d3VerifiedVisits": "Not available in this database. Only Doma/D3 can determine verified visits."
+    "d3VerifiedVisits": "Verified HTTP request counts returned by D3 DNA for host www.crytoedge.xyz and trust=verified. This is a request count, not a unique-agent count; unavailable until a separate D3 Reporting API key with Usage read access is configured."
   },
   "privacy": {
     "rawAgentIdsStored": false,
