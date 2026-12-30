@@ -293,3 +293,5 @@ if (endpoint) {
 
 console.log('\nMCP protocol compat test passed: loopback 2025-11-25 + 2026-07-28 (discover/list/call) verified against real SDK handlers; production smoke handled separately and honestly.');
 process.exit(0);
+
+// smoke workflow trigger probe
