@@ -419,6 +419,26 @@ async function main() {
     form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
     form.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
 
+    // Bootstrap: when the Worker does not exist yet (settings returned 404),
+    // POST to /workers/scripts/{name} (no /versions suffix) to create it.
+    // Cloudflare returns the created Worker with its first version already at
+    // 100% traffic. Subsequent deploys (Worker exists) use /versions +
+    // /deployments as below.
+    if (settingsResponse.status === 404) {
+      const created = await request("/workers/scripts/" + WORKER_NAME, {
+        method: "POST",
+        body: form
+      });
+      if (!created.id) throw new Error("Cloudflare did not return a Worker ID on first creation.");
+      deployResult = {
+        version: created.versions?.[0]?.id || null,
+        versionNumber: created.versions?.[0]?.number || null,
+        deployment: null,
+        trafficPercent: 100,
+        bootstrap: true,
+        dnaApiKeyPresent: dnaApiKeyPresentBefore
+      };
+    } else {
     const version = await request("/workers/scripts/" + WORKER_NAME + "/versions", {
       method: "POST",
       body: form
@@ -477,6 +497,7 @@ async function main() {
       route: routeResult,
       dnaApiKeyPresent: findBinding(afterBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text"
     };
+    } // end else (existing Worker)
   }
 
   // 6. Route validation (read-only unless APPLY_ROUTE=1 handled in ensureRoute).
