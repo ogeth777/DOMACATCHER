@@ -126,6 +126,10 @@ export async function fetch(input, init = {}) {
     return ok({ resources: { script_runtime: { compatibility_date: "2026-01-01" } } });
   }
   // --- Site (domacatcher-preview) asset sync ---
+  // Cloudflare Worker Settings is the source of truth for live binding names.
+  if (url.includes("/workers/scripts/domacatcher-preview/settings")) {
+    return ok({ bindings: SITE_RUNTIME_BINDINGS });
+  }
   if (url.includes("/workers/scripts/domacatcher-preview/assets-upload-session")) {
     return ok({ jwt: "mock-upload-jwt", buckets: [] });
   }
@@ -141,7 +145,8 @@ export async function fetch(input, init = {}) {
   if (url.includes("/workers/scripts/domacatcher-preview/versions")) {
     if (method === "POST") return ok({ id: "v-new", number: 7 });
     if (url.includes("v-new")) {
-      return ok({ resources: { script_runtime: { bindings: SITE_RUNTIME_BINDINGS } } });
+      // Cloudflare models static assets separately from inherited named bindings.
+      return ok({ resources: { script_runtime: { assets: { config: { html_handling: "auto-trailing-slash" } }, bindings: [] } } });
     }
     if (url.includes("per_page")) {
       return ok([{ id: "v-old" }]);
