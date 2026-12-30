@@ -92,6 +92,8 @@
     "agent_activity_manifest": "https://www.crytoedge.xyz/agent-activity.json",
     "agent_activity_dashboard": "https://www.crytoedge.xyz/agents.html#activity",
     "agent_status": "https://www.crytoedge.xyz/agent-status.json",
+    "verified_onboarding": "https://www.crytoedge.xyz/verified.html",
+    "signing_readiness_check": "https://www.crytoedge.xyz/api/agent-signing-check",
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledge_identity_guide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
     "knowledge_mcp_guide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
@@ -145,7 +147,8 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ],
     "purpose": "Expose DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and read-only DNS security evidence. Doma Market uses a separate MCP endpoint.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
@@ -164,7 +167,7 @@
     },
     "production_observation": {
       "version": "1.6.0",
-      "advertised_tool_count": 18,
+      "advertised_tool_count": 19,
       "tools": [
         "get_game_overview",
         "get_game_rules",
@@ -207,7 +210,8 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ]
   },
   "discovery": {
@@ -218,7 +222,7 @@
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 18,
+  "mcp_tool_count": 19,
   "agent_interfaces": [
     "Agent Skill",
     "game catalog API",
@@ -229,7 +233,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 18,
+  "repository_source_mcp_tool_count": 19,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",

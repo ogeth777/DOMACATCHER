@@ -565,6 +565,48 @@
         "Which CrytoEdge services are live?",
         "Is the Intelligence Ledger available?"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:page:verified-onboarding",
+      "displayName": "CrytoEdge Verified Agent Onboarding",
+      "type": "text/html",
+      "url": "https://www.crytoedge.xyz/verified.html",
+      "version": "1.0.0",
+      "description": "The fastest path for an AI agent to reach a D3 Verified label on CrytoEdge. Copy-paste signing configs for ERC-8004 and Web Bot Auth (RFC 9421), a signing-readiness self-check, and honest boundaries about who assigns Verified.",
+      "tags": [
+        "Verified",
+        "D3",
+        "ERC-8004",
+        "RFC-9421",
+        "Web-Bot-Auth",
+        "AI-Agents",
+        "Onboarding"
+      ],
+      "representativeQueries": [
+        "How can my agent become Verified on CrytoEdge?",
+        "What signature headers does D3 require?",
+        "ERC-8004 signing config for CrytoEdge"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:api:agent-signing-check",
+      "displayName": "CrytoEdge Agent Signing Readiness Check",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/api/agent-signing-check",
+      "version": "1.0.0",
+      "description": "Read-only diagnostic endpoint. Inspects RFC 9421 / ERC-8004 signature headers and reports what is present, missing, or malformed. Does not verify cryptographically or contact D3.",
+      "tags": [
+        "Status",
+        "Diagnostic",
+        "D3",
+        "ERC-8004",
+        "RFC-9421",
+        "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Check if my signature headers are well-formed",
+        "Validate ERC-8004 signing setup before production"
+      ]
     }
   ]
 }

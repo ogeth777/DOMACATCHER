@@ -74,7 +74,8 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ],
     "configuration": {
       "mcpServers": {
@@ -86,7 +87,7 @@
     },
     "serverVersion": "1.6.0",
     "protocolVersion": "2025-11-25",
-    "toolCount": 18,
+    "toolCount": 19,
     "accessStatus": {
       "accessMode": "D3 policy-gated",
       "lastCheckedAt": "2026-12-23",
@@ -124,12 +125,13 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ],
     "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "productionInventory": {
       "version": "1.6.0",
-      "toolCount": 18,
+      "toolCount": 19,
       "source": "deployed Cloudflare Worker bundle",
       "note": "Production Worker bundle v1.6.0 exposes 18 tools. The repository api/mcp.js is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
     }
@@ -180,7 +182,7 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "toolCount": 18,
+  "toolCount": 19,
   "agentContinuity": {
     "purpose": "Support meaningful repeat visits without synthetic traffic or false identity claims.",
     "returnLoopUrl": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",

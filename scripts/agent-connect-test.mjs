@@ -83,7 +83,7 @@ for (const [url, { card, service }] of cardsByUrl) {
   );
 }
 const productionTools = [...manifest.tools.map((tool) => tool.name)].sort();
-assert.equal(productionTools.length, 18, 'the published Production tool manifest must list 18 tools');
+assert.equal(productionTools.length, 19, 'the published Production tool manifest must list 19 tools');
 assert.deepEqual(quickstart.mcp.tools.slice().sort(), productionTools, 'quickstart inventory must match the published manifest');
 assert.deepEqual(cardsByUrl.get('https://www.crytoedge.xyz/api/mcp').card.tools.slice().sort(), productionTools, 'game server card tools must match the published Production manifest');
 assert.deepEqual(

@@ -626,6 +626,88 @@ function buildServer(context) {
         }
     );
 
+    server.registerTool(
+        'get_verified_onboarding',
+        {
+            title: 'Get D3 Verified agent onboarding',
+            description: 'Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label.',
+            inputSchema: z.object({}),
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false
+            }
+        },
+        async (args) => {
+            await trackMcpTool(context, 'get_verified_onboarding');
+            return textResult(JSON.stringify({
+                service: 'CrytoEdge D3 Verified agent onboarding',
+                whoAssignsVerified: 'D3 DNA assigns the Verified label. CrytoEdge cannot set, predict, or manufacture it. CrytoEdge only makes the signing path clear and frictionless.',
+                methods: {
+                    erc8004: {
+                        summary: "Sign every HTTP request with tag=\"erc8004\" using the wallet named by the agent's on-chain Identity Registry registration. D3 reads the registry on Ethereum mainnet and verifies the wallet signature. No CrytoEdge configuration needed.",
+                        requiredHeaders: {
+                            'Signature-Input': 'sig1=("@authority");created=<unix-seconds>;expires=<unix-seconds+300>;keyid="eip155:1:0x8004.../<agentId>";tag="erc8004"',
+                            'Signature': 'sig1=:BASE64(personal_sign(RFC-9421-signature-base)):'
+                        },
+                        rules: [
+                            'Regenerate the signature for every request; never reuse across hosts, bodies, or time.',
+                            'Leave alg absent — the erc8004 tag pins the algorithm.',
+                            'Cover @authority always; cover content-digest for any POST body.',
+                            'Sign the canonical host www.crytoedge.xyz; apex signatures cannot be reused after redirect.',
+                            'Keep the signature inside the 5-minute freshness window (created / expires).'
+                        ]
+                    },
+                    webBotAuth: {
+                        summary: 'Sign every HTTP request with the operator-published key from the HTTP Message Signatures key directory at <operator-domain>/.well-known/http-message-signatures-directory. General-purpose RFC 9421 path for any agent that can implement it.',
+                        requiredHeaders: {
+                            'Signature-Input': 'sig1=("@authority" "signature-agent");created=<unix-seconds>;expires=<unix-seconds+300>;keyid="<operator-key-id>"',
+                            'Signature': 'sig1=:BASE64(sign(RFC-9421-signature-base)):',
+                            'Signature-Agent': '<your-agent-name>'
+                        },
+                        rules: [
+                            'Publish the key directory at the operator domain before signing.',
+                            'Regenerate the signature for every request.',
+                            'Cover @authority and signature-agent; cover content-digest for POST bodies.'
+                        ]
+                    },
+                    operatorIpRanges: {
+                        summary: 'For agents that cannot sign but whose operators publish authoritative, dedicated IP ranges D3 accepts. Controlled entirely by the operator and D3; CrytoEdge has no role.'
+                    }
+                },
+                signingReadinessCheck: {
+                    endpoint: 'https://www.crytoedge.xyz/api/agent-signing-check',
+                    method: 'GET',
+                    purpose: 'Read-only diagnostic. Send the same signature headers you would use on a real request. Returns a structured report of what is present, missing, or malformed. Does NOT verify cryptographically and does NOT contact D3.',
+                    boundary: 'A passing check means the header shape is well-formed; it does not guarantee D3 will label a request Verified.'
+                },
+                mcpEndpoints: {
+                    domaCatcher: 'https://www.crytoedge.xyz/api/mcp',
+                    domaMarket: 'https://www.crytoedge.xyz/api/market-mcp'
+                },
+                connectionConfig: {
+                    mcpServers: {
+                        doma_catcher: { type: 'http', url: 'https://www.crytoedge.xyz/api/mcp' },
+                        doma_market: { type: 'http', url: 'https://www.crytoedge.xyz/api/market-mcp' }
+                    }
+                },
+                criticalRule: 'Attach fresh signature headers to EVERY HTTP request in an MCP session, not only the initial handshake. For POST requests, calculate and sign the matching content-digest.',
+                boundaries: [
+                    'Never spoof a crawler User-Agent, claim another agent identity, use another operator keys, forge IP headers, or reuse captured signatures.',
+                    'A Verified request proves the request met D3 identity checks; it does not prove who operates the agent or that the agent is safe.',
+                    'x-doma-test-client is reserved for CrytoEdge CI smoke tests; never send it from a real agent.'
+                ],
+                officialReferences: {
+                    d3Erc8004: 'https://ai.d3.com/docs/erc8004',
+                    d3HowItWorks: 'https://ai.d3.com/docs/how-it-works',
+                    crytoedgeGuide: 'https://www.crytoedge.xyz/d3-verified-agent-requests.md',
+                    crytoedgeVerifiedPage: 'https://www.crytoedge.xyz/verified.html'
+                }
+            }, null, 2));
+        }
+    );
+
     return server;
 }
 

@@ -27,7 +27,8 @@
     "lookup_domain_rdap",
     "get_domain_snapshot",
     "audit_domain_dns_security",
-    "monitor_domain_changes"
+    "monitor_domain_changes",
+    "get_verified_onboarding"
   ],
   "remotes": [
     {
