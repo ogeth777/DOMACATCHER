@@ -34,7 +34,6 @@ export const D3_DNA_APEX_HOST = "crytoedge.xyz";
 // Cloudflare matches routes most-specific-first, so the Intelligence MCP's own
 // www routes still win for those paths; that Worker is wrapped with withD3Edge().
 export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
-export const D3_DNA_APEX_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
 
 // Dedicated Market MCP pattern retained for explicit coverage and query-safe
 // matching; the broader /api/market* route is also migrated to the same edge.
