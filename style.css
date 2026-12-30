@@ -1462,3 +1462,12 @@ html {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
 }
+
+
+/* Compact-phone navigation: keep the primary links comfortably tappable. */
+@media (max-width: 480px) {
+    .ce-home-link,
+    .ce-home-socials .ce-agent-entry {
+        min-height: 44px;
+    }
+}
