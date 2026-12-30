@@ -161,6 +161,8 @@ const marketSkill = await read('market-skill.md');
 const marketAgent = await json('market-agent.json');
 const marketServer = await json('market-server.json');
 assert.ok(marketSkill.includes(HOST + '/api/market-mcp'), 'market-skill.md must document the market MCP endpoint');
+assert.ok(marketSkill.includes(HOST + '/market-server.json'), 'market-skill.md must link the server manifest');
+assert.equal(marketAgent.resources.serverManifest, HOST + '/market-server.json', 'market-agent.json must link the server manifest');
 assert.ok(marketSkill.includes('domains.search.v1') && marketSkill.includes('intelligence.health.v1'), 'market-skill.md must document market tools');
 assert.ok(marketSkill.includes('HTTP 402'), 'market-skill.md must document the D3 payment gate');
 assert.equal(marketAgent.mcp.endpoint, HOST + '/api/market-mcp', 'market-agent.json must point at the market MCP');
