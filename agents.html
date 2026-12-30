@@ -210,6 +210,7 @@ Accept: application/json, text/event-stream
   <h2>Get recognized as a Verified agent</h2>
   <p>D3 marks a request <strong>Verified</strong> only when the agent's identity is proven: a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an address inside the operator's published IP ranges. A User-Agent name or ERC-8004 registration alone is not proof.</p>
   <p>CrytoEdge cannot assign this label or turn an unsigned third-party agent into a Verified agent. Agents can still use the read-only MCP services when D3 policy permits; unsigned requests may receive another identity label.</p>
+  <p>The Agent Analytics Verified-request counter is a separate reporting feed. It needs a D3 API key with <strong>Usage: Read</strong> permission stored as <code>D3_REPORTING_API_KEY</code> on the Agent Activity Worker; the site-traffic <code>DNA_API_KEY</code> is not a reporting key. <a href="/docs/D3-VERIFIED-ANALYTICS-SETUP.md">Read the reporting setup instructions ↗</a></p>
   <ul>
     <li>For Web Bot Auth, the agent operator publishes its signing-key directory and the agent signs each request.</li>
     <li>For ERC-8004, register the wallet and sign each request with <code>tag="erc8004"</code>.</li>
