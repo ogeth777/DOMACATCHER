@@ -8,7 +8,7 @@ for (const path of ["/health", "/overview?days=30", "/daily?days=7", "/sources?d
   assert.equal(body.ok, true, path + " must return ok:true; received " + JSON.stringify(body));
   if (path === "/health") {
     assert.equal(body.service, "domacatcher-agent-feed", "Health endpoint must identify the Agent Activity Worker");
-    if (Array.isArray(body.endpoints)) assert.ok(body.endpoints.includes("/overview") && body.endpoints.includes("/daily"));
+    if (Array.isArray(body.endpoints)) assert.ok(body.endpoints.includes("/overview") && body.endpoints.includes("/daily") && body.endpoints.includes("/d3-verified"));
   }
   if (path.startsWith("/overview")) {
     assert.ok(Number.isFinite(body.observed.mcpToolCalls));
