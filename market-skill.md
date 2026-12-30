@@ -5,7 +5,7 @@ description: Discover and query the Doma tokenized-domain registry, fractional t
 
 # CrytoEdge Doma Market Skill
 
-Use this skill for read-only Doma market intelligence: searching the tokenized-domain catalogue, inspecting fractional-token metrics, browsing active marketplace listings, and comparing captured market snapshots.
+Use this skill for read-only Doma market intelligence: searching the tokenized-domain catalogue, inspecting fractional-token metrics, browsing active marketplace listings, and comparing captured market snapshots. Prefer live MCP responses for current state; use captured reports only for explicitly timestamped historical comparisons.
 
 ## Services
 
