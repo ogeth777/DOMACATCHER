@@ -81,6 +81,8 @@
     setValue('metric-mcp-unattributed', '—');
     setValue('metric-browser', '—');
     setValue('metric-pageviews', '—');
+    setValue('metric-d3-verified', '—');
+    setValue('note-d3-verified', 'D3 reporting feed unavailable');
     setValue('note-sessions', 'Unavailable');
     setValue('note-unique-agents', 'Unavailable');
     setValue('note-mcp-calls', 'Unavailable');
@@ -271,8 +273,7 @@
     container.textContent = '';
     const items = [
       ['Per-call latency', model.unavailable.latency],
-      ['Failures and error counts', model.unavailable.failures],
-      ['D3 verified visits', model.unavailable.d3VerifiedVisits]
+      ['Failures and error counts', model.unavailable.failures]
     ];
     for (const [label, value] of items) {
       const note = document.createElement('div');
@@ -319,6 +320,11 @@
     setValue('metric-mcp-unattributed', String(model.observed.mcpCallsWithoutSessionId));
     setValue('metric-browser', String(model.observed.browserApiActions));
     setValue('metric-pageviews', String(model.observed.aggregatePageViews));
+    const d3 = model.d3VerifiedVisits || { available: false, reason: 'D3 reporting feed unavailable.' };
+    setValue('metric-d3-verified', d3.available ? String(d3.value) : '—');
+    setValue('note-d3-verified', d3.available
+      ? 'Verified requests · D3 source · last: ' + (d3.lastVerifiedAt || 'not yet recorded') + (d3.truncated ? ' · result capped at 1,000' : '')
+      : (d3.reason || 'Requires a separate D3 Reporting key with Usage read access.'));
     renderToolUsage(model.toolUsage);
     renderCategories(model.toolUsage.byCategory);
     renderDailyChart(model.daily);
@@ -336,10 +342,11 @@
     try {
       const res = await fetch(feedBase + '/overview?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } });
       const overview = await res.json();
-      const [daily, tools, activity] = await Promise.all([
+      const [daily, tools, activity, d3] = await Promise.all([
         fetch(feedBase + '/daily?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
         fetch(feedBase + '/tools?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
-        fetch(feedBase + '/activity', { headers: { accept: 'application/json' } }).then((r) => r.json())
+        fetch(feedBase + '/activity', { headers: { accept: 'application/json' } }).then((r) => r.json()),
+        fetch(feedBase + '/d3-verified?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()).catch(() => ({ ok: false, available: false, reason: 'D3 reporting feed could not be reached.' }))
       ]);
       if (!res.ok || overview?.ok !== true) {
         render({ ok: false, unavailableReason: 'The analytics feed returned HTTP ' + res.status + '.' });
@@ -381,10 +388,16 @@
         },
         daily: daily?.daily || [],
         activity: activity?.activity || [],
+        d3VerifiedVisits: {
+          available: d3?.ok === true && d3?.available === true,
+          value: Number(d3?.verifiedRequests) || 0,
+          lastVerifiedAt: d3?.lastVerifiedAt || null,
+          truncated: d3?.truncated === true,
+          reason: d3?.reason || (d3?.ok === false ? 'D3 reporting API returned an error.' : 'Requires a separate D3 Reporting key with Usage read access.')
+        },
         unavailable: {
           latency: 'The supported Agent Activity Feed does not expose per-call latency.',
-          failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-          d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
+          failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.'
         }
       });
     } catch (err) {
