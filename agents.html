@@ -205,6 +205,18 @@ Accept: application/json, text/event-stream
   </section>
 
   <p class="note"><strong>Identity and verification:</strong> robots.txt grants crawl permission; it does not summon agents, authenticate them or determine D3 classification. GPTBot and ClaudeBot are training crawlers, not the same as user-directed ChatGPT-User or Claude-User requests. Only D3 can classify request identity, purpose and Scouts eligibility. MCP requests may be denied or return HTTP 402; never follow payment handoffs automatically.</p>
+<section class="card wide" id="d3-verified-agent">
+  <div class="tag">D3 DNA · AGENT IDENTITY</div>
+  <h2>Get recognized as a Verified agent</h2>
+  <p>D3 labels each eligible request. A Verified visit requires an ERC-8004 registered agent to sign that specific HTTP request with its registered wallet using RFC 9421 signatures. Registration alone does not count as proof.</p>
+  <ul>
+    <li>Sign every Streamable HTTP MCP request, including requests with a POST body.</li>
+    <li>Cover <code>@authority</code>; add <code>content-digest</code> for request bodies.</li>
+    <li>Use the canonical <code>www.crytoedge.xyz</code> host and a fresh signature.</li>
+    <li>Do not send <code>x-doma-test-client</code>; it is reserved for CI.</li>
+  </ul>
+  <p><a href="/d3-verified-agent-requests.md">Read the D3 Verified request guide ↗</a> · <a href="https://ai.d3.com/docs/erc8004">Official ERC-8004 documentation ↗</a></p>
+</section>
 </main>
 <footer><div class="wrap"><span>© CrytoEdge · Public agent resources</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/help.html">Support</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
 
