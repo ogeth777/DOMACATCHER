@@ -291,5 +291,13 @@ const metaOf = (calls, method, urlPart) => calls.find((c) => c.method === method
   console.log('PASS migrate-ledger: APPLY_MIGRATIONS=1 applies against mock D1');
 }
 
-console.log('\nDeploy safety-gates test passed: every production-mutating script is validate-only by default, mutates only behind its explicit opt-in, and preserves bindings/secrets via keep_bindings.');
+const assetDeploySource = readFileSync(new URL("../scripts/deploy-cloudflare-assets.mjs", import.meta.url), "utf8");
+for (const path of ["workers/d3-dna/worker.js", "workers/d3-dna/config.js", "workers/agent-discovery/worker.js"]) {
+  const prefix = path.slice(0, path.lastIndexOf("/") + 1);
+  assert.ok(assetDeploySource.includes('path.startsWith("' + prefix + '")'),
+    "asset-only sync must explicitly defer " + prefix + " to its dedicated Worker deployment workflow");
+}
+assert.ok(assetDeploySource.includes('path.startsWith("workers/")'),
+  "unowned Worker runtime files must remain blocked from the asset-only sync");
+console.log('\nDeploy safety-gates test passed: validate-only by default; dedicated agent/D3 Workers are delegated; other runtime changes remain blocked.');
 process.exit(0);

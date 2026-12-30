@@ -103,7 +103,7 @@
     <article class="card"><div class="tag">Domain intelligence <span class="badge">LIVE · 18-tool service</span></div><h3>Research public evidence</h3><p>Collect public DNS answers, RDAP registration metadata and DNS-security evidence with source and retrieval timestamps. Use the live game/domain MCP or the public REST routes.</p><div class="links"><a href="/domain-intelligence.html">Open Domain Lab ↗</a><a href="/api/domain-intel?domain=example.com">Try read-only API ↗</a><a href="/skills/domain-intelligence/SKILL.md">Skill ↗</a></div><div class="tool-list"><span class="tool-chip">lookup_domain_dns</span><span class="tool-chip">lookup_domain_rdap</span><span class="tool-chip">get_domain_snapshot</span><span class="tool-chip">audit_domain_dns_security</span></div></article>
     <article class="card"><div class="tag">Verification · Evidence <span class="badge">STAGED</span></div><h3>Cross-source verification and receipts</h3><p>Planned Ledger capability: compare normalized DNS, RDAP and DNSSEC observations into explicit classifications and retrieve immutable Evidence receipts. These two Ledger-backed tools are not yet callable in Production.</p><div class="links"><a href="/skills/domain-verification/SKILL.md">Verification skill ↗</a><a href="/skills/evidence-retrieval/SKILL.md">Evidence skill ↗</a><a href="/methodology.html">Methodology ↗</a></div><div class="tool-list"><span class="tool-chip">intel_verify_domain · staged</span><span class="tool-chip">intel_get_evidence · staged</span></div></article>
     <article class="card"><div class="tag">Baseline monitoring <span class="badge">LIVE + STAGED</span></div><h3>Return and compare</h3><p>Live today: compare public DNS/RDAP against a baseline supplied and retained by the calling agent. Planned Ledger history and stored change events are not yet available in Production.</p><div class="links"><a href="/skills/domain-history/SKILL.md">History skill ↗</a><a href="/domain-watchlist.html">Caller-managed watchlist ↗</a><a href="/intelligence.html">Ledger status ↗</a></div><div class="tool-list"><span class="tool-chip">monitor_domain_changes · live</span><span class="tool-chip">intel_get_domain_history · staged</span><span class="tool-chip">intel_get_domain_changes · staged</span></div></article>
-    <article class="card"><div class="tag">Doma · Market intelligence <span class="badge">LIVE · 9-tool service</span></div><h3>Investigate market data</h3><p>Search registry domains, inspect fractional-token metrics and marketplace listings, then query source-backed snapshots, history and daily/weekly reports.</p><div class="links"><a href="/market-agent.json">Machine guide ↗</a><a href="/market-skill.md">Market skill ↗</a><a href="/market.html">Open market ↗</a></div><div class="tool-list"><span class="tool-chip">domains.search.v1</span><span class="tool-chip">tokens.fractional.v1</span><span class="tool-chip">marketplace.listings.v1</span><span class="tool-chip">intelligence.history.v1</span><span class="tool-chip">intelligence.health.v1</span></div></article>
+    
   </section>
 
   <div class="section-head"><h2>Practical agent workflows</h2><p>Live workflows use the two available MCP services. Ledger-dependent steps are explicitly marked STAGED and must not be called until enabled.</p></div>
@@ -200,11 +200,26 @@ Accept: application/json, text/event-stream
       <div class="activity-panel"><h3>Most-used MCP tools</h3><ul id="agent-top-tools"><li>Loading tool counts…</li></ul></div>
       <div class="activity-panel"><h3>Return signals</h3><ul id="agent-return-signals"><li>Loading return signals…</li></ul></div>
     </div>
-    <p class="activity-note" id="agent-activity-note">MCP calls, browser API actions and aggregate page views are not combined into one agent count. Stable client IDs are counted only when a caller supplies a random X-Doma-Agent-Id. D3 verified request statistics are available on the <a href="agent-analytics.html">Agent Analytics</a> dashboard and come from the D3 Reporting API.</p>
+    <p class="activity-note" id="agent-activity-note">MCP calls, browser API actions and aggregate page views are not combined into one agent count. Stable client IDs are counted only when a caller supplies a random X-Doma-Agent-Id. D3 Verified request totals are reported separately from this local activity feed through the D3 Usage API. They count verified HTTP requests, not unique agents. See <a href="/agent-analytics.html">Agent Analytics</a> for the D3-sourced totals.</p>
     <p class="activity-note"><a href="/agent-analytics.html">Agent Analytics dashboard</a> · <a href="https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview?days=30">Overview API</a> · <a href="https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/daily?days=30">Daily API</a> · <a href="/agent-activity.json">Metric definitions</a> · <a href="/mcp-tools.json">Production MCP tool inventory</a></p>
   </section>
 
   <p class="note"><strong>Identity and verification:</strong> robots.txt grants crawl permission; it does not summon agents, authenticate them or determine D3 classification. GPTBot and ClaudeBot are training crawlers, not the same as user-directed ChatGPT-User or Claude-User requests. Only D3 can classify request identity, purpose and Scouts eligibility. MCP requests may be denied or return HTTP 402; never follow payment handoffs automatically.</p>
+<section class="card wide" id="d3-verified-agent">
+  <div class="tag">D3 DNA · AGENT IDENTITY</div>
+  <h2>Get recognized as a Verified agent</h2>
+  <p>D3 marks a request <strong>Verified</strong> only when the agent's identity is proven: a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an address inside the operator's published IP ranges. A User-Agent name or ERC-8004 registration alone is not proof.</p>
+  <p>CrytoEdge cannot assign this label or turn an unsigned third-party agent into a Verified agent. Agents can still use the read-only MCP services when D3 policy permits; unsigned requests may receive another identity label.</p>
+  <p>The Agent Analytics Verified-request counter is a separate reporting feed. It needs a D3 API key with <strong>Usage: Read</strong> permission stored as <code>D3_REPORTING_API_KEY</code> on the Agent Activity Worker; the site-traffic <code>DNA_API_KEY</code> is not a reporting key. <a href="/docs/D3-VERIFIED-ANALYTICS-SETUP.md">Read the reporting setup instructions ↗</a></p>
+  <ul>
+    <li>For Web Bot Auth, the agent operator publishes its signing-key directory and the agent signs each request.</li>
+    <li>For ERC-8004, register the wallet and sign each request with <code>tag="erc8004"</code>.</li>
+    <li>For either signature method, use the canonical <code>www.crytoedge.xyz</code> host, cover the required RFC 9421 components, and create a fresh signature for every MCP HTTP request.</li>
+    <li>Some agents are verified by D3 against their operator's published IP ranges; site owners cannot invent or self-assign those ranges.</li>
+    <li>Never send <code>x-doma-test-client</code>; it is reserved for CI and excluded from production agent telemetry.</li>
+  </ul>
+  <p><a href="/d3-verified-agent-requests.md">Read the D3 Verified request guide ↗</a> · <a href="https://ai.d3.com/docs/erc8004">ERC-8004 signing ↗</a> · <a href="https://ai.d3.com/docs/how-it-works">How D3 verifies agents ↗</a></p>
+</section>
 </main>
 <footer><div class="wrap"><span>© CrytoEdge · Public agent resources</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/help.html">Support</a> · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
 
@@ -547,7 +562,7 @@ Accept: application/json, text/event-stream
         ["Stable client IDs on 2+ UTC days", overview.returnSignals.stableClientIdsSeenOnMultipleUtcDays]
       ];
       for (const [label,value] of items) { const li=document.createElement("li");li.textContent=label + ": " + number(value);returns.append(li); }
-      note.textContent = "30-day window. " + overview.measurement.mcp + " " + overview.measurement.returning + " D3 verified visits: recorded by the D3 DNA edge Worker on pass decisions and stored in verified_visits. Aggregated D3 verified request statistics are available on the Agent Analytics dashboard via /d3-verified (D3 Reporting API).";
+      note.textContent = "30-day window. " + overview.measurement.mcp + " " + overview.measurement.returning + " D3 verification: not available in this database; only Doma/D3 can determine verified visits.";
     } catch (error) {
       metrics.replaceChildren(); const node=document.createElement("div");node.className="metric";node.textContent="Activity metrics temporarily unavailable.";metrics.append(node);
       tools.replaceChildren();returns.replaceChildren();note.textContent=String(error && error.message || error);

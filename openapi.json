@@ -15,7 +15,7 @@
     },
     {
       "url": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev",
-      "description": "DOMA CATCHER Agent Activity Feed (read-only measurement API)"
+      "description": "Production Agent Activity feed (read-only)"
     }
   ],
   "tags": [
@@ -36,10 +36,6 @@
     },
     {
       "name": "MCP"
-    },
-    {
-      "name": "Agent Activity Feed",
-      "description": "Read-only agent activity measurement and D3 verified statistics"
     }
   ],
   "paths": {
@@ -772,161 +768,200 @@
     },
     "/health": {
       "get": {
-        "summary": "Agent Feed service and database readiness",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
+        "summary": "Health and configuration status for the Agent Activity feed.",
+        "operationId": "agentFeed_health",
         "responses": {
           "200": {
-            "description": "Service ready"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/overview": {
       "get": {
-        "summary": "Separate counts for MCP tool calls, sessions, stable client IDs, browser actions and page views",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
-        "parameters": [
-          {
-            "name": "days",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 30
-            }
-          }
-        ],
+        "summary": "Aggregate local MCP, browser API, page-view and retention metrics. These are separate measurements and are not D3 Verified counts.",
+        "operationId": "agentFeed_overview",
         "responses": {
           "200": {
-            "description": "Source-separated aggregate metrics"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/daily": {
       "get": {
-        "summary": "Daily time series with separate columns for each measurement class",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
-        "parameters": [
-          {
-            "name": "days",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 7
-            }
-          }
-        ],
+        "summary": "Daily aggregate local activity metrics.",
+        "operationId": "agentFeed_daily",
         "responses": {
           "200": {
-            "description": "Daily breakdown"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "tags": [
+          "Agent Activity"
+        ],
+        "summary": "Aggregate activity grouped by source.",
+        "operationId": "agentFeed_sources",
+        "responses": {
+          "200": {
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/tools": {
       "get": {
-        "summary": "MCP tool-call counts and last observed call by tool",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
-        "parameters": [
-          {
-            "name": "days",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 30
-            }
-          }
-        ],
+        "summary": "Aggregate MCP tool usage.",
+        "operationId": "agentFeed_tools",
         "responses": {
           "200": {
-            "description": "Tool usage statistics"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/retention": {
       "get": {
-        "summary": "Repeat-session and stable-client-ID signals across multiple UTC dates",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
-        "parameters": [
-          {
-            "name": "days",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 30
-            }
-          }
-        ],
+        "summary": "Aggregate returning-session and client retention metrics; client identifiers are not D3 verified identities.",
+        "operationId": "agentFeed_retention",
         "responses": {
           "200": {
-            "description": "Return signals"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/activity": {
       "get": {
-        "summary": "Latest 20 activity events without raw identity values",
         "tags": [
-          "Agent Activity Feed"
+          "Agent Activity"
         ],
+        "summary": "Recent activity events. Does not expose D3 individual request records.",
+        "operationId": "agentFeed_activity",
         "responses": {
           "200": {
-            "description": "Recent activity events"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }
     },
     "/d3-verified": {
       "get": {
-        "summary": "Aggregated D3 Verified request statistics from the D3 Reporting API",
         "tags": [
-          "Agent Activity Feed",
-          "D3"
+          "Agent Activity"
         ],
-        "description": "Returns 24h/7d/30d verified request counts, unique verified agents, daily breakdown, and last verified request. Requires D3_REPORTING_API_KEY on the Worker; returns 503 when unconfigured. Results are cached for 60 seconds.",
+        "summary": "Aggregate D3 Verified HTTP request totals from the D3 Usage API. Returns verified request counts, optional daily buckets and a timestamp only; no individual request records or agent identifiers.",
+        "operationId": "agentFeed_d3Verified",
         "responses": {
           "200": {
-            "description": "D3 verified statistics"
+            "description": "Successful read-only response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "503": {
-            "description": "D3 reporting API key not configured"
-          }
-        }
-      }
-    },
-    "/ingest/verified-visit": {
-      "post": {
-        "summary": "Ingest a verified visit from the D3 DNA edge Worker",
-        "tags": [
-          "Agent Activity Feed",
-          "D3"
-        ],
-        "description": "Guarded by X-Doma-Verified-Secret header. Called by the D3 DNA edge Worker on x-d3-edge: pass decisions. Not for public use.",
-        "responses": {
-          "200": {
-            "description": "Visit recorded"
-          },
-          "401": {
-            "description": "Invalid or missing verification secret"
-          },
-          "405": {
-            "description": "Method not allowed"
+            "description": "Activity database or required reporting configuration unavailable"
           }
         }
       }

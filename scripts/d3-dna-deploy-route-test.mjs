@@ -147,10 +147,11 @@ const DEFAULT_SETTINGS = {
   compatibility_flags: ["nodejs_compat"],
   bindings: [
     { name: "DNA_API_KEY", type: "secret_text" },
-    { name: "VERIFIED_VISIT_SECRET", type: "secret_text" },
     { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
     { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
-    { name: "AGENT_FEED", type: "service", service: "domacatcher-agent-feed" },
+    { name: "ORIGIN_DISCOVERY", type: "service", service: "crytoedge-agent-discovery" },
+    { name: "ORIGIN_NAV", type: "service", service: "crytoedge-market-nav" },
+    { name: "ORIGIN_PULSE", type: "service", service: "crytoedge-market-pulse" },
     { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: DNA_EXCLUDE_HEADERS_VALUE },
     { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: DNA_EXCLUDE_COOKIES_VALUE }
   ]
@@ -177,7 +178,8 @@ const SCENARIOS = [
     name: "read-only (no flags) + correct route → validated, no mutations",
     setup: () => { setRoutes([
       { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-      { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" }
+      { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+      { id: "r3", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
     ]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
     expectMutating: 0,
@@ -241,8 +243,10 @@ const SCENARIOS = [
   {
     name: "APPLY_ROUTE=1 + wrong-script route → updated, no Worker deploy",
     setup: () => { setRoutes([
-      { id: "r1", pattern: "www.crytoedge.xyz/*", script: "wrong-worker" },
-      { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" }
+      { id: "r1", pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" },
+      { id: "r2", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+      { id: "r3", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+      { id: "r4", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
     ]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
     expectMutatingCalls: (calls) => {
@@ -292,7 +296,8 @@ const SCENARIOS = [
     name: "APPLY_DEPLOY=1 without APPLY_ROUTE + existing correct route → route stays validated, not re-mutated",
     setup: () => { setRoutes([
         { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
-        { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" }
+        { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+        { id: "r3", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
       ]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_DEPLOY: "1" },
     expectMutatingCalls: (calls) => {
@@ -363,28 +368,20 @@ const SCENARIOS = [
     expectError: /ORIGIN_MARKET service binding/
   },
   {
-    name: "APPLY_ROUTE=1 + VERIFIED_VISIT_SECRET missing → refused, no mutations",
-    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "VERIFIED_VISIT_SECRET") }); },
+    name: "APPLY_ROUTE=1 + discovery origin missing → refused before route mutation",
+    setup: () => { setRoutes([{ id: "agent-route", pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" }]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "ORIGIN_DISCOVERY") }); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
     expectMutating: 0,
     expectSuccess: false,
-    expectError: /VERIFIED_VISIT_SECRET.*not present/
+    expectError: /ORIGIN_DISCOVERY service binding/
   },
   {
-    name: "APPLY_ROUTE=1 + AGENT_FEED points at wrong Worker → refused, no mutations",
-    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.map((b) => b.name === "AGENT_FEED" ? { ...b, service: "wrong-feed-worker" } : b) }); },
+    name: "APPLY_ROUTE=1 + unknown www/apex origin → refused rather than silently breaking it",
+    setup: () => { setRoutes([{ id: "unknown-route", pattern: "www.crytoedge.xyz/special*", script: "unknown-worker" }]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
     expectMutating: 0,
     expectSuccess: false,
-    expectError: /AGENT_FEED service binding/
-  },
-  {
-    name: "APPLY_ROUTE=1 + AGENT_FEED missing → refused, no mutations",
-    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "AGENT_FEED") }); },
-    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
-    expectMutating: 0,
-    expectSuccess: false,
-    expectError: /AGENT_FEED service binding/
+    expectError: /unsupported www\/apex origin Workers/
   },
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
@@ -487,7 +484,7 @@ try {
   }
 
   cleanup();
-  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY/ORIGIN/ORIGIN_MARKET or with DNA_ENABLED=false, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
+  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY and all five origin service bindings or with DNA_ENABLED=false; unknown origins fail closed, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
 } catch (error) {
   console.error("D3 DNA deploy safety-gating test failed:", error.message);
   process.exitCode = 1;

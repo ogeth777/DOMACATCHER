@@ -160,7 +160,9 @@ const INTEL_EXCLUDES = [
 const DNA_REQUIRED = [
   { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
   { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
-  { name: "AGENT_FEED", type: "service", service: "domacatcher-agent-feed" },
+  { name: "ORIGIN_DISCOVERY", type: "service", service: "crytoedge-agent-discovery" },
+  { name: "ORIGIN_NAV", type: "service", service: "crytoedge-market-nav" },
+  { name: "ORIGIN_PULSE", type: "service", service: "crytoedge-market-pulse" },
   ...INTEL_EXCLUDES
 ];
 
@@ -216,7 +218,7 @@ try {
   const dnaOut = JSON.parse(r3.stdout);
   assert.equal(dnaOut.dnaApiKeyPresent, true);
   assert.deepEqual(dnaOut.keepBindings, ["secret_text"]);
-  console.log("Test 3 PASS: D3 DNA metadata has exclusions + ORIGIN + preserved binding, secrets via keep_bindings only");
+  console.log("Test 3 PASS: D3 DNA metadata has exclusions + all five origin service bindings + preserved binding, secrets via keep_bindings only");
 
   // === Test 4: stale same-name bindings are OVERRIDDEN, never preserved ===
   buildMock(MOCK_DIR_DNA, "domacatcher-d3-dna", {

@@ -6,6 +6,9 @@ CrytoEdge also provides separate read-only Domain Intelligence and Doma Market s
 
 - Live game: https://www.crytoedge.xyz/
 - Doma Market Intelligence: https://www.crytoedge.xyz/doma-intelligence.html
+- D3 Verified agent request guide: https://www.crytoedge.xyz/d3-verified-agent-requests.md
+- D3 Verified analytics setup: https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md
+- MCP Registry publication instructions: docs/PUBLISH-MCP-REGISTRY.md
 - Daily Doma report: https://www.crytoedge.xyz/api/pulse-daily-report?days=2
 - Weekly Doma report: https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
 - Rolling 30-day Doma report: https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
@@ -129,4 +132,4 @@ On 29 December 2026 the existing `crytoedge-market-pulse` Worker was updated to 
 
 The nine Intelligence MCP tools emit `mcp_tool_called` events through the **same** Doma/D3 MCP analytics contract already used by `api/mcp.js`: `DOMA_ANALYTICS_URL` plus `DOMA_ANALYTICS_SECRET` sent as `X-Doma-MCP-Secret`, with `{ event, source: "mcp", tool_name, distinct_id, properties }`. `distinct_id` is `HMAC-SHA256(secret, MCP-Session-Id)`; sessionless requests stay `null` and `x-doma-test-client: 1` traffic is excluded. HTTP `402`/`401`/`403` are reported as blocked and are never bypassed or counted as accepted.
 
-Retrieval uses the existing read-only Agent Activity Feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`) plus the D3 Reporting API endpoint `/d3-verified` (`/usage` aggregated summaries for 24h/7d/30d, `/usage?by=time` daily, `/requests` last-verified). Honest boundaries: per-call latency and failure reasons are **not available** in that feed; Doma/D3 verified requests come from the D3 Reporting API (not from local page views or MCP calls) and are displayed with explicit source attribution, never combined with local metrics. Tests: `node scripts/agent-analytics-integration-test.mjs` (real HTTP MCP server -> real ingestion contract -> real retrieval) and `node scripts/intelligence-analytics-test.mjs` (emitter contract).
+Retrieval uses the existing read-only Agent Activity Feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`). Honest boundaries: per-call latency and failure reasons are **not available** in that feed, and D3 Verified request totals are fetched separately from D3's Requests API when a dedicated read-only Reporting key is configured; they are not inferred from local session or tool-call counts. Tests: `node scripts/agent-analytics-integration-test.mjs` (real HTTP MCP server -> real ingestion contract -> real retrieval) and `node scripts/intelligence-analytics-test.mjs` (emitter contract).

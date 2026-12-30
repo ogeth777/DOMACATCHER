@@ -5,8 +5,18 @@ on:
     branches: [main]
     paths:
       - "workers/d3-dna/**"
+      - "workers/agent-discovery/**"
       - "workers/intelligence-mcp/**"
+      - "scripts/deploy-agent-discovery-worker.mjs"
+      - "scripts/agent-discovery-worker-smoke-test.mjs"
       - "scripts/build-d3-dna-workers.mjs"
+      - "scripts/deploy-d3-dna-worker.mjs"
+      - "scripts/d3-dna-route-audit.mjs"
+      - "scripts/d3-dna-route-audit-test.mjs"
+      - "scripts/d3-dna-bindings-preservation-test.mjs"
+      - "scripts/d3-dna-deploy-route-test.mjs"
+      - "scripts/d3-dna-edge-runtime-test.mjs"
+      - "scripts/d3-dna-routing-test.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/build-d3-dna-workers.yml"
@@ -41,8 +51,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  deploy-d3-edge:
+  deploy-agent-discovery:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Deploy Agent Discovery Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APPLY_DEPLOY: "1"
+        run: node scripts/deploy-agent-discovery-worker.mjs
+      - name: Verify live Agent Discovery resources
+        run: node scripts/agent-discovery-worker-smoke-test.mjs
+
+  deploy-d3-edge:
+    needs: [build, deploy-agent-discovery]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -85,6 +114,11 @@ jobs:
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: node scripts/deploy-d3-dna-worker.mjs
+      - name: Audit every live www and apex route after D3 migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ steps.credentials.outputs.zone_id }}
+        run: node scripts/d3-dna-route-audit.mjs
 
   deploy-intelligence-mcp:
     needs: build

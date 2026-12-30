@@ -11,6 +11,7 @@ Use this skill for read-only Doma market intelligence: searching the tokenized-d
 
 - MCP endpoint (Streamable HTTP, read-only): `https://www.crytoedge.xyz/api/market-mcp`
 - Machine guide: `https://www.crytoedge.xyz/market-agent.json`
+- Server manifest: `https://www.crytoedge.xyz/market-server.json`
 - Server card: `https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json`
 - Tool manifest: `https://www.crytoedge.xyz/api/market-mcp-tools`
 - Market page: `https://www.crytoedge.xyz/market.html`
@@ -60,6 +61,12 @@ Use this skill for read-only Doma market intelligence: searching the tokenized-d
 - A point-in-time count is not proof of legal ownership, domain availability, an active sale or transaction volume.
 - Only successful daily captures are included. Missing dates are disclosed, never reconstructed.
 - Mission-report counts are self-reported and are not verified agent visits.
+
+## D3 Verified agent identity
+
+D3 marks a request Verified only when the agent proves its registered ERC-8004 wallet by signing that specific HTTP request with RFC 9421 HTTP Message Signatures (`tag=erc8004`). Registration alone is not enough. For MCP, sign every Streamable HTTP request; include `@authority` and, for POST bodies, `content-digest`. Use the canonical `www.crytoedge.xyz` host and never send the CI-only `x-doma-test-client` header.
+
+See the [D3 Verified agent request guide](https://www.crytoedge.xyz/d3-verified-agent-requests.md) for the exact header format and rules.
 
 ## Boundaries
 

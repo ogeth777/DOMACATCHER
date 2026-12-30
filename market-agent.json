@@ -29,25 +29,66 @@
     ]
   },
   "httpRoutes": [
-    { "path": "/api/market/summary", "purpose": "Live Doma market summary." },
-    { "path": "/api/market/domains", "purpose": "Registry domain records." },
-    { "path": "/api/market/tokens", "purpose": "Fractional token records." },
-    { "path": "/api/market/listings", "purpose": "Active marketplace listings." },
-    { "path": "/api/pulse", "purpose": "Current captured market totals." },
-    { "path": "/api/pulse-history?days=30", "purpose": "Captured history with explicit coverage and missing dates." },
-    { "path": "/api/pulse-mission", "purpose": "Daily agent mission definitions." },
-    { "path": "/api/pulse-report?days=7", "purpose": "Aggregate self-reported mission ledger counts." },
-    { "path": "/api/pulse-daily-report?days=2", "purpose": "Daily market intelligence report." },
-    { "path": "/api/pulse-weekly-report?days=7", "purpose": "Rolling seven-day market report." },
-    { "path": "/api/pulse-monthly-report?days=30", "purpose": "Rolling 30-day market report." },
-    { "path": "/api/market-mcp-tools", "purpose": "Machine-readable MCP tool manifest." },
-    { "path": "/api/market-mcp-health", "purpose": "Live market source availability." }
+    {
+      "path": "/api/market/summary",
+      "purpose": "Live Doma market summary."
+    },
+    {
+      "path": "/api/market/domains",
+      "purpose": "Registry domain records."
+    },
+    {
+      "path": "/api/market/tokens",
+      "purpose": "Fractional token records."
+    },
+    {
+      "path": "/api/market/listings",
+      "purpose": "Active marketplace listings."
+    },
+    {
+      "path": "/api/pulse",
+      "purpose": "Current captured market totals."
+    },
+    {
+      "path": "/api/pulse-history?days=30",
+      "purpose": "Captured history with explicit coverage and missing dates."
+    },
+    {
+      "path": "/api/pulse-mission",
+      "purpose": "Daily agent mission definitions."
+    },
+    {
+      "path": "/api/pulse-report?days=7",
+      "purpose": "Aggregate self-reported mission ledger counts."
+    },
+    {
+      "path": "/api/pulse-daily-report?days=2",
+      "purpose": "Daily market intelligence report."
+    },
+    {
+      "path": "/api/pulse-weekly-report?days=7",
+      "purpose": "Rolling seven-day market report."
+    },
+    {
+      "path": "/api/pulse-monthly-report?days=30",
+      "purpose": "Rolling 30-day market report."
+    },
+    {
+      "path": "/api/market-mcp-tools",
+      "purpose": "Machine-readable MCP tool manifest."
+    },
+    {
+      "path": "/api/market-mcp-health",
+      "purpose": "Live market source availability."
+    }
   ],
   "resources": {
     "marketPage": "https://www.crytoedge.xyz/market.html",
     "marketIntelligencePage": "https://www.crytoedge.xyz/doma-intelligence.html",
     "skill": "https://www.crytoedge.xyz/market-skill.md",
-    "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json"
+    "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json",
+    "serverManifest": "https://www.crytoedge.xyz/market-server.json",
+    "d3VerificationGuide": "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
   },
   "dataSemantics": {
     "separateMeasures": [

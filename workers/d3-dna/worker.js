@@ -16,12 +16,24 @@
 // no-op, so the deploy script refuses to attach either production route.
 //
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { isD3DnaMarketPath } from "./config.js";
+import { D3_DNA_APEX_HOST, D3_DNA_HOST, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
 
 const baseWorker = {
   async fetch(request, env) {
-    const pathname = new URL(request.url).pathname;
-    const bindingName = isD3DnaMarketPath(pathname) ? "ORIGIN_MARKET" : "ORIGIN";
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    // Keep apex canonicalization even though the exact apex root route is now
+    // wrapped by D3. The request is evaluated first, then redirected to www.
+    if (url.hostname === D3_DNA_APEX_HOST && pathname === "/") {
+      const target = new URL("https://" + D3_DNA_HOST + "/");
+      target.search = url.search;
+      return new Response(null, { status: 301, headers: { location: target.toString(), "cache-control": "public, max-age=300" } });
+    }
+    const bindingName = isD3DnaDiscoveryPath(pathname) ? "ORIGIN_DISCOVERY"
+      : isD3DnaMarketPath(pathname, url.hostname) ? "ORIGIN_MARKET"
+      : isD3DnaPulsePath(pathname) ? "ORIGIN_PULSE"
+      : isD3DnaNavPath(pathname) ? "ORIGIN_NAV"
+      : "ORIGIN";
     const origin = env[bindingName];
     if (!origin || typeof origin.fetch !== "function") {
       return new Response("CrytoEdge origin service binding is unavailable.", {

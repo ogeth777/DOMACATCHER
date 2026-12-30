@@ -221,10 +221,9 @@ for (const windowId of ['24h', '7d', '30d']) assert.ok(agentAnalyticsPage.includ
 assert.ok(agentAnalyticsPage.includes('id="metric-sessions"') && agentAnalyticsPage.includes('id="metric-unique-agents"') && agentAnalyticsPage.includes('id="metric-mcp-calls"'), 'Agent Analytics must expose sessions, unique agents and MCP calls');
 assert.ok(agentAnalyticsPage.includes('id="tool-bars"') && agentAnalyticsPage.includes('id="daily-chart"') && agentAnalyticsPage.includes('id="reliability"'), 'Agent Analytics must expose tool usage, daily activity and reliability sections');
 for (const toolName of ['intel_get_domain_current','intel_get_domain_history','intel_get_domain_changes','intel_verify_domain','intel_get_evidence','intel_research_domain','intel_get_market_current','intel_get_market_history','intel_get_market_changes']) assert.ok(agentAnalyticsScript.includes(toolName), 'Agent Analytics must render usage for ' + toolName);
-assert.ok(agentAnalyticsPage.includes('Source: D3 Reporting API'), 'Agent Analytics must attribute D3 verified stats to the Reporting API source');
-assert.ok(agentAnalyticsScript.includes('d3-verified'), 'Agent Analytics must consume the D3 verified stats endpoint');
-assert.ok(agentAnalyticsPage.includes('D3 Reporting API') || agentAnalyticsScript.includes('D3 Reporting API'), 'Agent Analytics must attribute D3 verified stats to the Reporting API source');
-assert.ok(agentAnalyticsPage.includes('never combined'), 'Agent Analytics must declare verified and local metrics are never combined');
+assert.ok(agentAnalyticsPage.includes('id="metric-d3-verified"') && agentAnalyticsScript.includes('/d3-verified?days='), 'Agent Analytics must display D3-sourced Verified request totals separately from local metrics');
+assert.ok(agentAnalyticsScript.includes('D3 reporting API returned an error') || agentAnalyticsScript.includes('D3 reporting feed unavailable'), 'Agent Analytics must report unavailable D3 data honestly');
+assert.ok(!agentAnalyticsScript.includes('Only Doma/D3 can determine verified visits'), 'Agent Analytics must not use the obsolete blanket-unavailable D3 message');
 assert.ok(!agentAnalyticsScript.includes('innerHTML'), 'Agent Analytics must not inject API responses as HTML');
 assert.ok(!agentAnalyticsPage.includes('href="/theme.css"') && !agentAnalyticsPage.includes('src="/theme.js"'), 'Agent Analytics must not reference missing theme assets');
 assert.ok(agentHub.includes('href="/agent-analytics.html"'), 'Agent Hub must link the Agent Analytics dashboard');
@@ -303,14 +302,15 @@ assert.equal(productionMcpManifest.metadataParity.liveAnnotations, false);
 assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, false);
 assert.ok(productionMcpManifest.tools.every(tool => tool.inputSchema?.type === 'object'), 'Every published MCP tool must include an input schema');
 assert.ok(productionMcpManifest.tools.some(tool => tool.name === 'monitor_domain_changes' && tool.inputSchema.properties.baseline), 'MCP manifest must include the caller-owned domain baseline schema');
-assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/d3-verified')) && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('Doma/D3'), 'Agent activity manifest must describe separate metrics, /d3-verified endpoint and D3 verification source');
+assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/d3-verified')), 'Agent activity manifest must expose local metrics and the separate D3 Verified feed');
+assert.ok(agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('request counts') && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('not a unique-agent count'), 'Agent activity manifest must define D3 Verified as request counts, not unique agents');
 for (const marker of ['Agent operations guides','agent-identity-and-continuity.html','mcp-discovery-and-tool-contracts.html','domain-evidence-and-freshness.html']) assert.ok(knowledgeVaultPage.includes(marker), 'Knowledge Vault page missing ' + marker);
 for (const article of newKnowledgeArticles) {
   assert.ok(article.includes('schema.org') && /https:\/\//.test(article), 'New knowledge article must include structured metadata and external primary-source links');
   assert.ok(article.includes('https://www.crytoedge.xyz/knowledge/'), 'New knowledge article must have a canonical URL');
 }
 for (const endpoint of ['/overview','/daily','/sources','/tools','/retention']) assert.ok(agentFeedSource.includes('url.pathname === "' + endpoint + '"'), 'Agent feed missing ' + endpoint);
-assert.ok(agentFeedSource.includes('d3VerifiedVisits:') && agentFeedSource.includes('stable_client_ids'), 'Agent feed must keep D3 verification separate from stable-client counts');
+assert.ok(agentFeedSource.includes('d3VerifiedVisits: { available: false') && agentFeedSource.includes('stable_client_ids'), 'Agent feed must keep D3 verification unavailable and stable-client counts separate');
 assert.ok(agentFeedTest.includes('source-separated metrics'), 'Agent feed tests must cover separate measurement classes');
 assert.ok(agentActivityPage.includes('id="activity"') && agentActivityPage.includes('agent-top-tools') && agentActivityPage.includes('/agent-activity.json'), 'Agent Hub must expose the live activity dashboard and metric definitions');
 assert.ok(agentActivityPage.includes('/mcp-tools.json'), 'Agent Hub must link the production MCP tool inventory');
