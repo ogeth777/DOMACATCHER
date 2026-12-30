@@ -49,6 +49,9 @@ jobs:
             echo "Discovered zone ID: $ZONE_ID"
           fi
       - name: Validate Agent Feed Worker (no mutation)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/deploy-agent-feed-worker.mjs
       - name: Deploy Agent Feed Worker
         env:
