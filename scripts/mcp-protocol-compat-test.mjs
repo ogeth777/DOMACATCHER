@@ -297,4 +297,3 @@ process.exit(0);
 
 // trigger smoke re-run
 
-// final production smoke verification
