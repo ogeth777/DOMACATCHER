@@ -44,7 +44,21 @@ jobs:
             'https://www.crytoedge.xyz/api/mcp' \
             -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"${PROTOCOL_VERSION}\",\"capabilities\":{},\"clientInfo\":{\"name\":\"crytoedge-registry-check\",\"version\":\"1.0.0\"}}}" \
             || true)"
-          ACTUAL_VERSION="$(node -e 'try { const body = JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")); console.log(body.result?.serverInfo?.version || "") } catch { console.log("") }')"
+          ACTUAL_VERSION="$(node -e '
+            try {
+              const raw = require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8");
+              // MCP Streamable HTTP may return JSON directly or SSE (data: {...}) lines.
+              let body;
+              const trimmed = raw.trim();
+              if (trimmed.startsWith("{")) {
+                body = JSON.parse(trimmed);
+              } else {
+                const sseLine = trimmed.split("\n").find((l) => l.startsWith("data: "));
+                body = sseLine ? JSON.parse(sseLine.slice(6)) : null;
+              }
+              console.log(body?.result?.serverInfo?.version || "");
+            } catch (e) { console.log(""); }
+          ')"
           if [ "$STATUS" != "200" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
             echo "MCP descriptor unavailable or stale (HTTP $STATUS; expected $EXPECTED_VERSION; received ${ACTUAL_VERSION:-unknown})."
             cat /tmp/doma-mcp-version.json || true
