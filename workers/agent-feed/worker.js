@@ -50,7 +50,7 @@ const MEASUREMENT = {
   browser: "Browser API actions are client-side method-use events; they do not prove a full gameplay round or verified visit.",
   web: "Page views are aggregate daily counters from the site's web analytics table and are kept separate from MCP and browser API events.",
   returning: "Returning contexts and identified client IDs are deduplicated only when the corresponding opaque session hash or caller-provided random X-Doma-Agent-Id hash exists. They are not verified autonomous-agent counts.",
-  d3: "Doma/D3 verified visit status is not available in this database. Only Doma/D3 can determine visit verification."
+  d3: "D3 Verified request totals are fetched separately from the D3 DNA Requests API at /d3-verified; they are not stored in this database."
 };
 
 export default {
@@ -201,7 +201,7 @@ export default {
             stableClientIdsObserved: retention?.client_ids || 0,
             stableClientIdsSeenOnMultipleUtcDays: retention?.returning_client_ids || 0
           },
-          d3VerifiedVisits: { available: false, value: null, reason: MEASUREMENT.d3 },
+          d3VerifiedVisits: { available: false, value: null, reason: "Use /d3-verified for D3-sourced counts; this overview contains only site-local metrics." },
           measurement: MEASUREMENT
         });
       }
