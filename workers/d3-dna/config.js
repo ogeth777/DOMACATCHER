@@ -37,13 +37,17 @@ export const D3_DNA_APEX_HOST = "crytoedge.xyz";
 // routes (www.crytoedge.xyz/api/intelligence-mcp and .../*) still win for those
 // paths; the Intelligence MCP Worker is wrapped with withD3Edge() directly.
 export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
+export const D3_DNA_APEX_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
 
 // Must outrank the existing www.crytoedge.xyz/api/market* route so Market MCP
 // requests are checked by DNA before reaching the Market Worker.
 export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
 
-export function isD3DnaMarketPath(pathname) {
-  return typeof pathname === "string" && pathname.startsWith("/api/market");
+export function isD3DnaMarketPath(pathname, hostname = "") {
+  if (typeof pathname !== "string") return false;
+  if (pathname.startsWith("/api/market")) return true;
+  return hostname === D3_DNA_APEX_HOST && pathname.startsWith("/market") &&
+    !isD3DnaDiscoveryPath(pathname);
 }
 
 export function isD3DnaPulsePath(pathname) {
@@ -57,7 +61,10 @@ export function isD3DnaDiscoveryPath(pathname) {
     pathname === "/agent-sitemap.xml" ||
     pathname === "/.well-known/agentroot.json" ||
     pathname === "/.well-known/ai-catalog.json" ||
-    pathname === "/.well-known/mcp/market-server-card.json"
+    pathname === "/.well-known/mcp/market-server-card.json" ||
+    pathname === "/market-agent.json" ||
+    pathname === "/market-server.json" ||
+    pathname === "/market-skill.md"
   );
 }
 
