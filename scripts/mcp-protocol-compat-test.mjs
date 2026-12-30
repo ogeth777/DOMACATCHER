@@ -253,6 +253,9 @@ if (endpoint) {
     if ([401, 402, 403].includes(probe.status)) {
       throw new Error(`PRODUCTION STOP: ${endpoint} answered HTTP ${probe.status} (access/payment gate). Do not bypass, pay, sign, or retry through another identity.`);
     }
+    if (probe.status !== 200) {
+      console.error(`DEBUG production initialize: status=${probe.status}; raw=${String(probe.raw).slice(0, 500)}`);
+    }
     assert.equal(probe.status, 200, `production legacy initialize must return HTTP 200 (got ${probe.status})`);
     assert.equal(probe.message?.result?.protocolVersion, LEGACY_VERSION, 'production must negotiate 2025-11-25');
     const listed = await rpc('tools/list', { params: {} });
