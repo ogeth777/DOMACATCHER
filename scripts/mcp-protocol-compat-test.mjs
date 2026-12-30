@@ -296,3 +296,5 @@ process.exit(0);
 // smoke workflow trigger probe
 
 // trigger smoke re-run
+
+// final production smoke verification
