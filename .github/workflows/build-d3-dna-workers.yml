@@ -129,13 +129,12 @@ jobs:
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: |
-          set -o pipefail
-          node scripts/deploy-intelligence-mcp-worker.mjs 2>&1 | tee /tmp/mcp-deploy.log
-      - name: Upload MCP deploy log (diagnostic)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcp-deploy-log
-          path: /tmp/mcp-deploy.log
-          if-no-files-found: ignore
-          retention-days: 7
+          OUTPUT=$(node scripts/deploy-intelligence-mcp-worker.mjs 2>&1)
+          EXIT_CODE=$?
+          echo "$OUTPUT"
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "::error::Intelligence MCP deploy failed with exit code $EXIT_CODE"
+            echo "::error::Output: $OUTPUT"
+            echo "::error::Last 2000 chars: $(echo "$OUTPUT" | tail -c 2000)"
+            exit $EXIT_CODE
+          fi
