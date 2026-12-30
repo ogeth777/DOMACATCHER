@@ -10,6 +10,7 @@ import {
   D3_DNA_PULSE_ORIGIN_WORKER_NAME,
   D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_APEX_ROUTE_PATTERN,
+  D3_DNA_APEX_HOST,
   D3_DNA_HOST,
   D3_DNA_ZONE_NAME,
   D3_DNA_ROUTE_PATTERN,
@@ -323,8 +324,8 @@ async function applyRoute() {
 
   const routes = await zoneRoutes();
   // Cloudflare selects the most-specific matching route. Any more-specific
-  // www route pointing at a different Worker bypasses DNA even when the broad
-  // www/* route is attached. Re-home every such route behind the D3 edge,
+  // www or apex route pointing at a different Worker bypasses DNA even when
+  // the broad host route is attached. Re-home every such route behind the D3 edge,
   // preserving its original behavior through a dedicated service binding.
   const intelligenceWorkerName = "domacatcher-intelligence-mcp";
   const supportedOrigins = new Set([
@@ -345,7 +346,7 @@ async function applyRoute() {
   );
   const unsupported = bypassRoutes.filter((route) => !supportedOrigins.has(route.script));
   if (unsupported.length) {
-    throw new Error("Refusing route mutation: unsupported www origin Workers would bypass D3: " +
+    throw new Error("Refusing route mutation: unsupported www/apex origin Workers would bypass D3: " +
       unsupported.map((route) => route.pattern + " → " + route.script).join(", ") +
       ". Add an explicit service binding and dispatch mapping before routing them through DNA.");
   }
