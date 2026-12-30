@@ -329,14 +329,64 @@ jobs:
             exit 1
           fi
           rm -f "$SETTINGS_FILE"
+      - name: Provision main MCP DNA secret (Secrets API)
+        id: provision-dna-secret
+        if: steps.main-mcp-preflight.outputs.ready == 'blocked'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          D3_DNA_API_KEY: ${{ secrets.D3_DNA_API_KEY }}
+        shell: bash
+        run: |
+          # The domacatcher-mcp Worker exists but lacks its DNA_API_KEY secret_text
+          # binding. Provision it via the Cloudflare Secrets API (PUT
+          # /workers/scripts/{name}/secrets) — the same scope the CI token has.
+          # The key value is read ONLY from the D3_DNA_API_KEY GitHub Actions
+          # secret here, never printed, and never passed to the deploy script's
+          # environment (the deploy scripts refuse DNA_API_KEY in env by design).
+          if [ -z "$D3_DNA_API_KEY" ]; then
+            echo "::error::D3_DNA_API_KEY GitHub Actions secret is not set. Add it (the D3 org API key value) in repository Settings → Secrets and variables → Actions, then re-run."
+            exit 1
+          fi
+          PROVIDED=$(curl --silent --show-error --write-out "\n%{http_code}" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "{\"name\":\"DNA_API_KEY\",\"text\":\"$D3_DNA_API_KEY\",\"type\":\"secret_text\"}" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/domacatcher-mcp/secrets")
+          PROVIDED_CODE=$(echo "$PROVIDED" | tail -1)
+          PROVIDED_BODY=$(echo "$PROVIDED" | sed '$d')
+          if [ "$PROVIDED_CODE" != "200" ]; then
+            echo "::error::Secret provisioning failed (HTTP $PROVIDED_CODE): $PROVIDED_BODY"
+            exit 1
+          fi
+          # Verify the binding is present by name (values are never returned).
+          VERIFY=$(curl --silent --show-error --write-out "\n%{http_code}" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/domacatcher-mcp/settings")
+          VERIFY_CODE=$(echo "$VERIFY" | tail -1)
+          VERIFY_BODY=$(echo "$VERIFY" | sed '$d')
+          if [ "$VERIFY_CODE" != "200" ]; then
+            echo "::error::Post-provisioning settings verification failed (HTTP $VERIFY_CODE): $VERIFY_BODY"
+            exit 1
+          fi
+          echo "$VERIFY_BODY" | python3 -c "
+import json, sys
+payload = json.load(sys.stdin)
+bindings = (payload.get('result') or {}).get('bindings', [])
+ok = any(b.get('name') == 'DNA_API_KEY' and b.get('type') == 'secret_text' for b in bindings)
+print('DNA_API_KEY secret_text binding present:', ok)
+sys.exit(0 if ok else 1)
+" || { echo "::error::DNA_API_KEY secret_text binding not detected after provisioning."; exit 1; }
+          echo "::notice::DNA_API_KEY secret_text binding provisioned on domacatcher-mcp (value never printed). Re-running deploy+routes on next workflow run."
+          echo "provisioned=true" >> "$GITHUB_OUTPUT"
       - name: Deploy main MCP Worker (DNA wrapper + routes)
-        if: steps.main-mcp-preflight.outputs.ready == 'true' || steps.main-mcp-preflight.outputs.ready == 'bootstrap'
+        if: steps.main-mcp-preflight.outputs.ready == 'true' || steps.main-mcp-preflight.outputs.ready == 'bootstrap' || steps.provision-dna-secret.outputs.provisioned == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ steps.credentials.outputs.zone_id }}
           APPLY_DEPLOY: "1"
-          APPLY_ROUTE: ${{ steps.main-mcp-preflight.outputs.ready == 'true' && '1' || '0' }}
+          APPLY_ROUTE: ${{ (steps.main-mcp-preflight.outputs.ready == 'true' || steps.provision-dna-secret.outputs.provisioned == 'true') && '1' || '0' }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set +e
@@ -357,16 +407,17 @@ jobs:
           echo "::notice::Create the Worker manually once — with the nodejs_compat flag and a DNA_API_KEY secret_text binding — then re-run this workflow to deploy the bundled version and attach routes."
           echo "::notice::Until then, /api/mcp continues to be served by the existing domacatcher-preview Worker (unchanged)."
       - name: Verify live main MCP endpoint (POST initialize + tools/list)
-        if: steps.main-mcp-preflight.outputs.ready == 'true'
+        if: steps.main-mcp-preflight.outputs.ready == 'true' || steps.provision-dna-secret.outputs.provisioned == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           # Real production verification: POST initialize + tools/list against the
-          # live domacatcher-mcp Worker, using the x-doma-test-client bypass so the
-          # probe reaches the handler without a D3 policy decision (same marker the
-          # MCP smoke test uses). This confirms the deployed bundle serves the
-          # full 18-tool DOMA CATCHER MCP server.
+          # live domacatcher-mcp Worker. The request carries x-doma-test-client: 1
+          # for MCP-handler skipTracking only — it does NOT bypass the D3 policy
+          # gate (the client-controlled bypass was removed in commit 04b3dcc).
+          # The request is evaluated by D3 DNA; if D3 allows it, the deployed
+          # bundle must serve the full 18-tool DOMA CATCHER MCP server.
           MCP_URL="https://www.crytoedge.xyz/api/mcp"
           INIT_RESP=$(curl --silent --show-error --write-out "\n%{http_code}" \
             --header "Content-Type: application/json" \
