@@ -217,10 +217,12 @@ export default {
           error.status = response.status;
           if (response.status === 429) {
             const retryAfter = response.headers.get("Retry-After");
-            const seconds = Number(retryAfter);
-            const retryDate = Date.parse(retryAfter || "");
-            if (Number.isFinite(seconds) && seconds >= 0) error.retryAfterMs = seconds * 1000;
-            else if (Number.isFinite(retryDate)) error.retryAfterMs = Math.max(0, retryDate - Date.now());
+            if (retryAfter && retryAfter.trim()) {
+              const seconds = Number(retryAfter);
+              const retryDate = Date.parse(retryAfter);
+              if (Number.isFinite(seconds) && seconds >= 0) error.retryAfterMs = seconds * 1000;
+              else if (Number.isFinite(retryDate)) error.retryAfterMs = Math.max(0, retryDate - Date.now());
+            }
           }
           throw error;
         }
