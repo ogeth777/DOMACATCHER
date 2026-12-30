@@ -31,46 +31,6 @@ jobs:
           fi
           echo "Production MCP descriptor is serving $EXPECTED_VERSION."
           echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
-      - name: Diagnostic raw POST initialize to production MCP
-        shell: bash
-        run: |
-          echo "=== Raw POST initialize diagnostic ==="
-          BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"smoke-diag","version":"1.0"}}}'
-          STATUS="$(curl --max-time 12 -sS -D /tmp/doma-mcp-post-headers.txt -o /tmp/doma-mcp-post.json -w '%{http_code}' \
-            -X POST \
-            -H 'content-type: application/json' \
-            -H 'accept: application/json, text/event-stream' \
-            -H 'mcp-protocol-version: 2025-11-25' \
-            -H 'x-doma-test-client: 1' \
-            -d "$BODY" \
-            'https://www.crytoedge.xyz/api/mcp' || true)"
-          echo "POST status: $STATUS"
-          echo "--- response headers ---"
-          cat /tmp/doma-mcp-post-headers.txt || true
-          echo "--- response body (first 2000 chars) ---"
-          head -c 2000 /tmp/doma-mcp-post.json || true
-          echo
-          echo "--- same POST WITHOUT x-doma-test-client ---"
-          STATUS2="$(curl --max-time 12 -sS -D /tmp/doma-mcp-post2-headers.txt -o /tmp/doma-mcp-post2.json -w '%{http_code}' \
-            -X POST \
-            -H 'content-type: application/json' \
-            -H 'accept: application/json, text/event-stream' \
-            -H 'mcp-protocol-version: 2025-11-25' \
-            -d "$BODY" \
-            'https://www.crytoedge.xyz/api/mcp' || true)"
-          echo "POST (no test-client) status: $STATUS2"
-          echo "--- response body (first 2000 chars) ---"
-          head -c 2000 /tmp/doma-mcp-post2.json || true
-          echo
-          echo "=== DIAG_DONE ==="
-      - name: Upload MCP POST diagnostic artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcp-post-diagnostic
-          path: /tmp/doma-mcp-post*.txt
-          /tmp/doma-mcp-post*.json
-          if-no-files-found: warn
       - name: Probe production MCP 2026-07-28 stateless protocol
         run: node scripts/mcp-protocol-compat-test.mjs
         env:
@@ -102,5 +62,3 @@ jobs:
             }
             console.log("Public MCP descriptor is current:", JSON.stringify(d));
           '
-
-# diagnostic workflow (re-parsed after merge)
