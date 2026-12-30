@@ -197,7 +197,16 @@
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats"
+      "get_domain_catalog_stats",
+      "get_agent_missions",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes"
     ]
   },
   "discovery": {
@@ -219,7 +228,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 9,
+  "repository_source_mcp_tool_count": 18,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",

@@ -14,7 +14,7 @@
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. The separate legacy Node handler in api/mcp.js has nine game-only tools; Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 18-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {

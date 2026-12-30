@@ -184,25 +184,22 @@ try {
   assert.equal(intelRegistry.remotes[0].url, intelligenceCard.remotes[0].url);
   console.log("PASS 1b: Intelligence runtime tools/version match card + registry (" + intelProbe.tools.length + " tools)");
 
-  // === 1c: Production legacy handler honesty (subset, disclosed divergence) ===
+  // === 1c: Production handler full parity with the manifest ===
   const prodHandler = (await import("../api/mcp.js")).default;
   const prodProbe = await probeNodeHandler(prodHandler);
-  assert.ok(prodProbe.tools.length > 0, "legacy Production handler must list tools");
+  assert.ok(prodProbe.tools.length > 0, "Production handler must list tools");
+  // Every handler tool must exist in the production manifest.
   for (const tool of prodProbe.tools) {
     assert.ok(productionTools.includes(tool),
-      "legacy handler tool " + tool + " must exist in the production manifest (subset contract)");
+      "handler tool " + tool + " must exist in the production manifest");
   }
-  const diverged =
-    prodProbe.serverInfo.version !== productionManifest.server.version ||
-    prodProbe.tools.length !== productionTools.length;
-  if (diverged) {
-    const disclosure = String(productionManifest.source?.inventory || "");
-    assert.ok(/legacy/i.test(disclosure) && /nine/i.test(disclosure),
-      "mcp-tools.json must disclose the legacy-handler divergence (nine game-only tools) whenever the local handler differs from production");
-  }
-  console.log("PASS 1c: legacy Production handler tools are a manifest subset; divergence (v" + prodProbe.serverInfo.version +
-    "/" + prodProbe.tools.length + " tools vs production v" + productionManifest.server.version + "/" + productionTools.length +
-    ") is disclosed: " + diverged);
+  // The handler inventory must exactly match the manifest (no subset divergence).
+  assert.deepEqual(prodProbe.tools.slice().sort(), productionTools.slice().sort(),
+    "Production handler tools must equal the production manifest (full parity, no subset divergence)");
+  assert.equal(prodProbe.tools.length, productionTools.length,
+    "Production handler tool count must equal the manifest tool count");
+  console.log("PASS 1c: Production handler tools fully match the manifest (v" + prodProbe.serverInfo.version +
+    "/" + prodProbe.tools.length + " tools; no subset divergence)");
 
   // === 2: Production manifest parity across surfaces ===
   assert.deepEqual(toolNames(gameCard.tools), productionTools, "game card tools must equal the production manifest (in order)");
