@@ -19,7 +19,8 @@ original handlers as service-binding origins.
 | --- | --- | --- |
 | Main pages and DOMA CATCHER MCP | `www.crytoedge.xyz/*`; apex non-routed paths canonicalize to www | `ORIGIN` → `domacatcher-preview` |
 | www homepage and premium navigation asset; apex root redirect | www root + `/theme.js` routes; apex root is redirected by the D3 wrapper after policy evaluation | `ORIGIN_NAV` → `crytoedge-market-nav` for www root/theme assets |
-| Agent Hub, llms.txt, agent sitemap, AgentRoot, AI Catalog and Market server card | existing specific discovery routes | `ORIGIN_DISCOVERY` → `crytoedge-agent-discovery` |
+| Agent Hub, llms.txt, agent sitemap, AgentRoot and AI Catalog | existing specific discovery routes | `ORIGIN_DISCOVERY` → `crytoedge-agent-discovery` |
+| Market Skill, machine guide, server manifest and MCP server card | static asset routes on both hosts | `ORIGIN` → `domacatcher-preview` (current nine-tool source of truth) |
 | Doma Market REST/MCP and apex Market pages | www/apex `/api/market*`; apex `/market*`; www MCP-specific route | `ORIGIN_MARKET` → `crytoedge-doma-market` |
 | Market Pulse endpoints (`/api/pulse*`) | existing specific pulse routes | `ORIGIN_PULSE` → `crytoedge-market-pulse` |
 | Intelligence MCP (`/api/intelligence-mcp` + wildcard, 9 planned tools) | exact + wildcard routes | `domacatcher-intelligence-mcp`, independently wrapped with `withD3Edge` |
