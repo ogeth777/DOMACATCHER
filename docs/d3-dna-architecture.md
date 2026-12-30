@@ -18,9 +18,9 @@ original handlers as service-binding origins.
 | Traffic | D3 route family | Pass-through origin |
 | --- | --- | --- |
 | Main pages and DOMA CATCHER MCP | `www.crytoedge.xyz/*`; apex non-routed paths canonicalize to www | `ORIGIN` → `domacatcher-preview` |
-| Homepage and premium navigation asset | exact root + `/theme.js` routes | `ORIGIN_NAV` → `crytoedge-market-nav` |
+| www homepage and premium navigation asset; apex root redirect | www root + `/theme.js` routes; apex root is redirected by the D3 wrapper after policy evaluation | `ORIGIN_NAV` → `crytoedge-market-nav` for www root/theme assets |
 | Agent Hub, llms.txt, agent sitemap, AgentRoot, AI Catalog and Market server card | existing specific discovery routes | `ORIGIN_DISCOVERY` → `crytoedge-agent-discovery` |
-| Doma Market REST and MCP (`/api/market*`) | broad Market route + MCP-specific route | `ORIGIN_MARKET` → `crytoedge-doma-market` |
+| Doma Market REST/MCP and apex Market pages | www/apex `/api/market*`; apex `/market*`; www MCP-specific route | `ORIGIN_MARKET` → `crytoedge-doma-market` |
 | Market Pulse endpoints (`/api/pulse*`) | existing specific pulse routes | `ORIGIN_PULSE` → `crytoedge-market-pulse` |
 | Intelligence MCP (`/api/intelligence-mcp` + wildcard, 9 planned tools) | exact + wildcard routes | `domacatcher-intelligence-mcp`, independently wrapped with `withD3Edge` |
 
@@ -28,7 +28,9 @@ After D3 approves a request, the edge dispatches by pathname to the original
 Worker using a Cloudflare service binding. The response is preserved. A block
 or payment-required decision occurs before any origin is invoked. The read-only
 route audit now fails if **any** more-specific www or apex route points outside
-the D3 edge, except the separately wrapped Intelligence MCP Worker.
+the D3 edge, except the separately wrapped Intelligence MCP Worker. Apex does
+not get a broad Worker route: explicit apex overrides are wrapped individually
+and the root is redirected to canonical www after D3 evaluates the request.
 
 Shared configuration (Worker names, www host, route patterns, env names and
 exclusions) is in `workers/d3-dna/config.js`; Intelligence route semantics
@@ -103,11 +105,12 @@ drop `DNA_API_KEY`; the deploy script derives and verifies it.
 ## Route audit and apex honesty
 
 `scripts/d3-dna-route-audit.mjs` is read-only and uses only
-`GET /zones/{id}/workers/routes`. With credentials it verifies the www and apex edge routes, the Market MCP
-specific route, and the Intelligence exact and wildcard routes independently.
-Missing or mismatched routes on either host fail the audit. It also checks
-every more-specific route on both hosts so a hidden Worker override cannot
-silently bypass DNA.
+`GET /zones/{id}/workers/routes`. With credentials it verifies the www edge route, the Market MCP specific
+route, the Intelligence exact and wildcard routes, and every explicit apex
+route. Missing or mismatched www routes fail the audit; any more-specific
+www/apex route that bypasses DNA also fails. Apex's non-routed paths are
+expected to canonicalize to www and are verified by the Production redirect
+smoke test.
 
 Without Cloudflare zone credentials the audit reports `NOT VERIFIED` and
 exits 0. No external D3 verified visit is inferred from a route audit. A
