@@ -18,7 +18,7 @@ D3's ERC-8004 integration uses the agent's registered wallet to prove that the w
 Example header shape (illustrative only; replace the timestamp, registry and agent ID, and calculate the signature base and signature for each request):
 
 ```http
-Signature-Input: sig1=("@authority");created=1756800000;expires=1756800300;keyid="eip155:1:0x8004.../42";tag="erc8004"
+Signature-Input: sig1=("@authority");created=<unix-seconds>;expires=<unix-seconds-plus-300>;keyid="eip155:1:0x8004.../42";tag="erc8004"
 Signature: sig1=:BASE64(personal_sign(RFC-9421-signature-base)):
 ```
 
