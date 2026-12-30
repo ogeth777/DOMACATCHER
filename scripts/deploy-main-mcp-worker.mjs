@@ -420,19 +420,19 @@ async function main() {
     form.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
 
     // Bootstrap: when the Worker does not exist yet (settings returned 404),
-    // attempt to create it via the collection endpoint POST /workers/scripts
-    // (NOT /workers/scripts/{name}, which 405s — POST is not allowed on that
-    // path regardless of scope). The script name is passed as the "script"
-    // form field. If the token has "Workers Scripts: Edit" scope, creation
-    // succeeds; if it only has "Workers Scripts: Read" it returns 405 and we
-    // throw a clear error for the operator.
+    // create it with PUT /workers/scripts/{name} — the documented script
+    // upload endpoint that works with "Workers Scripts: Edit" scope (the
+    // scope the CI token has). The POST collection endpoint
+    // (POST /workers/scripts) requires "Workers Admin" scope and 405s with
+    // this token, so PUT on the specific script name is the correct
+    // creation path here. PUT uploads the script AND creates the Worker
+    // atomically with the first version at 100% traffic.
     if (settingsResponse.status === 404) {
       const createForm = new FormData();
-      createForm.append("script", WORKER_NAME);
       createForm.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
       createForm.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
-      const created = await request("/workers/scripts", {
-        method: "POST",
+      const created = await request("/workers/scripts/" + WORKER_NAME, {
+        method: "PUT",
         body: createForm
       });
       if (!created.id) throw new Error("Cloudflare did not return a Worker ID on first creation.");
