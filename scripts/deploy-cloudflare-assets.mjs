@@ -243,7 +243,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
-    ["https://www.crytoedge.xyz/intelligence.html", "See what changed."],
+    ["https://www.crytoedge.xyz/intelligence.html", "Intelligence has moved"],
     ["https://www.crytoedge.xyz/intelligence-ledger.html", "Intelligence Ledger"],
     // Knowledge Vault
     ["https://www.crytoedge.xyz/knowledge.html", "Agent Knowledge Vault"],
