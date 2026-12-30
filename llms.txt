@@ -201,3 +201,8 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Existing domain research remains available through /api/domain-intel and /api/domain-security. The existing browser Domain Watchlist remains caller-managed local storage.
 - The future design is shared/public storage, not a private watchlist. Explicit consent, rate limits, caps, first-seen coverage and 365-day history retention are planned but not live.
 - Doma per-domain listing history and completed sales remain out of scope until upstream source terms are verified.
+
+
+## D3 Verified agent identity
+- D3 Verified request guide: https://www.crytoedge.xyz/d3-verified-agent-requests.md
+- Official ERC-8004 agent signing documentation: https://ai.d3.com/docs/erc8004
