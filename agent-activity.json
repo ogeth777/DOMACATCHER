@@ -31,6 +31,10 @@
     {
       "path": "/activity",
       "purpose": "Latest 20 activity events without raw identity values."
+    },
+    {
+      "path": "/d3-verified",
+      "purpose": "Aggregated D3 Verified request statistics from the D3 Reporting API: 24h/7d/30d windows, unique verified agents, daily breakdown, last verified request. Requires D3_REPORTING_API_KEY on the Worker; returns 503 when unconfigured."
     }
   ],
   "measurementDefinitions": {
@@ -39,7 +43,8 @@
     "stableClientIds": "Distinct keyed hashes derived from caller-provided random X-Doma-Agent-Id UUIDs; clients without the header are unattributed.",
     "browserApiActions": "Client-side calls to documented browser game methods; not proof of a completed game round.",
     "aggregatePageViews": "Daily aggregate $pageview counters from web_analytics_daily; not agent-specific.",
-    "d3VerifiedVisits": "Not available in this database. Only Doma/D3 can determine verified visits."
+    "d3VerifiedVisits": "Verified visits recorded by the D3 DNA edge Worker on x-d3-edge: pass decisions, stored locally in the verified_visits table. Doma/D3 determines verification; these are real D3-verified requests, not local page views or MCP calls.",
+    "d3VerifiedStats": "Aggregated Verified request counts from the D3 Reporting API (/usage), surfaced at /d3-verified. A separate measurement class from local d3VerifiedVisits, never combined with local metrics."
   },
   "privacy": {
     "rawAgentIdsStored": false,

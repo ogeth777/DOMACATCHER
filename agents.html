@@ -547,7 +547,7 @@ Accept: application/json, text/event-stream
         ["Stable client IDs on 2+ UTC days", overview.returnSignals.stableClientIdsSeenOnMultipleUtcDays]
       ];
       for (const [label,value] of items) { const li=document.createElement("li");li.textContent=label + ": " + number(value);returns.append(li); }
-      note.textContent = "30-day window. " + overview.measurement.mcp + " " + overview.measurement.returning + " D3 verification: not available in this database; only Doma/D3 can determine verified visits.";
+      note.textContent = "30-day window. " + overview.measurement.mcp + " " + overview.measurement.returning + " D3 verified visits: recorded by the D3 DNA edge Worker on pass decisions and stored in verified_visits. Aggregated D3 verified request statistics are available on the Agent Analytics dashboard via /d3-verified (D3 Reporting API).";
     } catch (error) {
       metrics.replaceChildren(); const node=document.createElement("div");node.className="metric";node.textContent="Activity metrics temporarily unavailable.";metrics.append(node);
       tools.replaceChildren();returns.replaceChildren();note.textContent=String(error && error.message || error);

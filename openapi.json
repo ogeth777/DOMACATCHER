@@ -12,6 +12,10 @@
     {
       "url": "https://www.crytoedge.xyz",
       "description": "Production"
+    },
+    {
+      "url": "https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev",
+      "description": "DOMA CATCHER Agent Activity Feed (read-only measurement API)"
     }
   ],
   "tags": [
@@ -32,6 +36,10 @@
     },
     {
       "name": "MCP"
+    },
+    {
+      "name": "Agent Activity Feed",
+      "description": "Read-only agent activity measurement and D3 verified statistics"
     }
   ],
   "paths": {
@@ -758,6 +766,167 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Agent Feed service and database readiness",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service ready"
+          }
+        }
+      }
+    },
+    "/overview": {
+      "get": {
+        "summary": "Separate counts for MCP tool calls, sessions, stable client IDs, browser actions and page views",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-separated aggregate metrics"
+          }
+        }
+      }
+    },
+    "/daily": {
+      "get": {
+        "summary": "Daily time series with separate columns for each measurement class",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily breakdown"
+          }
+        }
+      }
+    },
+    "/tools": {
+      "get": {
+        "summary": "MCP tool-call counts and last observed call by tool",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool usage statistics"
+          }
+        }
+      }
+    },
+    "/retention": {
+      "get": {
+        "summary": "Repeat-session and stable-client-ID signals across multiple UTC dates",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return signals"
+          }
+        }
+      }
+    },
+    "/activity": {
+      "get": {
+        "summary": "Latest 20 activity events without raw identity values",
+        "tags": [
+          "Agent Activity Feed"
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent activity events"
+          }
+        }
+      }
+    },
+    "/d3-verified": {
+      "get": {
+        "summary": "Aggregated D3 Verified request statistics from the D3 Reporting API",
+        "tags": [
+          "Agent Activity Feed",
+          "D3"
+        ],
+        "description": "Returns 24h/7d/30d verified request counts, unique verified agents, daily breakdown, and last verified request. Requires D3_REPORTING_API_KEY on the Worker; returns 503 when unconfigured. Results are cached for 60 seconds.",
+        "responses": {
+          "200": {
+            "description": "D3 verified statistics"
+          },
+          "503": {
+            "description": "D3 reporting API key not configured"
+          }
+        }
+      }
+    },
+    "/ingest/verified-visit": {
+      "post": {
+        "summary": "Ingest a verified visit from the D3 DNA edge Worker",
+        "tags": [
+          "Agent Activity Feed",
+          "D3"
+        ],
+        "description": "Guarded by X-Doma-Verified-Secret header. Called by the D3 DNA edge Worker on x-d3-edge: pass decisions. Not for public use.",
+        "responses": {
+          "200": {
+            "description": "Visit recorded"
+          },
+          "401": {
+            "description": "Invalid or missing verification secret"
+          },
+          "405": {
+            "description": "Method not allowed"
           }
         }
       }
