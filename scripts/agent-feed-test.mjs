@@ -155,17 +155,20 @@ assert.equal(body.ok, true);
 assert.equal(body.available, false);
 assert.ok(body.reason.includes("D3 Reporting API key"));
 
-// /d3-agents with reporting key but mocked D3 API returning agent list
+// /d3-agents with reporting key but mocked D3 /requests API returning agent rows
+// The worker reads /v1/requests (not /v1/agents) and aggregates per-agent rows
+// shaped as { agent, trust, purposes, time }.
 const agentsEnv = { DB: db, D3_REPORTING_API_KEY: "test-reporting-key" };
-// Re-stub global fetch for the /v1/agents call (prior stub was restored above)
+// Re-stub global fetch for the /v1/requests call (prior stub was restored above)
 globalThis.fetch = async (url, init) => {
   const u = new URL(url);
-  if (u.pathname === "/v1/agents") {
+  if (u.pathname === "/v1/requests") {
     return new Response(JSON.stringify({
       data: [
-        { label: "ChatGPT-User", trust: "verified", requests: 12, verified_requests: 12, last_seen: "2026-12-30T10:00:00Z" },
-        { label: "ClaudeBot", trust: "name-only", requests: 8, verified_requests: 0, last_seen: "2026-12-30T09:00:00Z" },
-        { label: "Googlebot", trust: "verified", requests: 20, verified_requests: 20, last_seen: "2026-12-30T08:00:00Z" }
+        { agent: "ChatGPT-User", trust: "verified", purposes: ["acting for a person"], time: "2026-12-30T10:00:00Z" },
+        { agent: "ChatGPT-User", trust: "verified", purposes: ["acting for a person"], time: "2026-12-30T10:05:00Z" },
+        { agent: "ClaudeBot", trust: "name_only", purposes: ["training data"], time: "2026-12-30T09:00:00Z" },
+        { agent: "Googlebot", trust: "verified", purposes: ["search indexing"], time: "2026-12-30T08:00:00Z" }
       ]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
@@ -176,14 +179,16 @@ assert.equal(response.status, 200);
 body = await response.json();
 assert.equal(body.ok, true);
 assert.equal(body.available, true);
+assert.ok(body.source.includes("/requests"));
 assert.equal(body.totalAgentsSeen, 3);
 assert.equal(body.verifiedAgents, 2);
 assert.equal(body.nameOnlyAgents, 1);
 assert.equal(body.unverifiedAgents, 0);
 assert.equal(body.agents[0].label, "ChatGPT-User");
 assert.equal(body.agents[0].trust, "verified");
-assert.equal(body.agents[1].trust, "name-only");
-assert.ok(body.privacy.includes("No IP addresses"));
+assert.equal(body.agents[1].label, "ClaudeBot");
+assert.equal(body.agents[1].trust, "name_only");
+assert.ok(body.privacy.includes("no IP addresses"));
 globalThis.fetch = originalFetch;
 
 console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, privacy-safe D3 Verified request aggregation, and D3 agent classification endpoints.");

@@ -186,7 +186,7 @@ export default {
       if (!env.D3_REPORTING_API_KEY) {
         return json({
           ok: true, available: false, source: "D3 Reporting API", host: D3_REPORT_HOST, window,
-          reason: "D3_REPORTING_API_KEY is not configured on this Worker. A separate D3 key with Usage: Read is required."
+          reason: "D3 Reporting API key is not configured on this Worker. A separate D3 key with Usage: Read access is required."
         });
       }
       const apiFetch = async (path, params) => {
