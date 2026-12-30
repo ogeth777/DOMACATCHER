@@ -233,4 +233,4 @@ assert.equal(body.cached, true);
 assert.equal(rateLimitedCalls, 1);
 globalThis.fetch = originalFetch;
 
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, privacy-safe D3 Verified request aggregation, and D3 agent classification endpoints.");
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, privacy-safe D3 Verified aggregates, one-call per-agent Usage aggregation, and Retry-After cooldown caching.");
