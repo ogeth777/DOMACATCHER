@@ -84,5 +84,9 @@
   <url><loc>https://www.crytoedge.xyz/support.html</loc></url>
   <url><loc>https://www.crytoedge.xyz/knowledge/agent-return-loop.html</loc></url>
   <url><loc>https://www.crytoedge.xyz/d3-verified-agent-requests.md</loc><priority>0.95</priority></url>
+  <url><loc>https://www.crytoedge.xyz/verified.html</loc><priority>0.95</priority></url>
+  <url><loc>https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md</loc><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/api/agent-signing-check</loc><priority>0.9</priority></url>
+  <url><loc>https://www.crytoedge.xyz/agent-status.json</loc><priority>0.9</priority></url>
   <url><loc>https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md</loc><priority>0.8</priority></url>
 </urlset>

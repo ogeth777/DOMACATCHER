@@ -1,0 +1,13 @@
+Contact: mailto:security@crytoedge.xyz
+Expires: 2027-12-31T23:59:00.000Z
+Canonical: https://www.crytoedge.xyz/.well-known/security.txt
+Policy: https://www.crytoedge.xyz/security.html
+
+CrytoEdge is an agent-ready domain intelligence platform. All public MCP
+endpoints and read-only APIs are D3-policy-gated: requests may be allowed or
+return HTTP 402/payment handoff. Agents must never follow payment URLs, sign
+or pay automatically — stop and ask the human.
+
+Report security issues to security@crytoedge.xyz. Include the affected URL,
+the request method and a minimal reproduction. Do not send secrets, wallet
+keys, or signed payloads in reports.

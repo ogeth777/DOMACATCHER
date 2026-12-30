@@ -29,6 +29,76 @@ function inject(response){return new HTMLRewriter()
  .on("body",{element(el){el.append('<section class="grid" aria-label="Live agent integrations">'+MARKET_CARD+PULSE_CARD+'</section>',{html:true});}})
  .on("article#resources ul",{element(el){el.append('<li><a href="https://www.crytoedge.xyz/market.html">Doma Market live catalog</a></li><li><a href="https://www.crytoedge.xyz/api/market-mcp">Doma Market MCP endpoint</a></li><li><a href="https://www.crytoedge.xyz/market-skill.md">Doma Market Agent Skill</a></li><li><a href="https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json">Doma Market MCP Server Card</a></li><li><a href="https://www.crytoedge.xyz/market-server.json">Doma Market server manifest</a></li>',{html:true});}})
  .transform(response);}
+
+// Read-only signing-readiness diagnostic. An agent operator can call this with
+// the same RFC 9421 / ERC-8004 signature headers it would send to a real
+// request, and get back a structured report of what is present, what is
+// missing, and whether the signature looks correctly formed. This does NOT
+// verify the signature cryptographically and does NOT contact D3; it only
+// inspects the headers the caller supplies and reports against D3's published
+// requirements. It never assigns or implies a D3 Verified label.
+function handleSigningCheck(request, method) {
+  const headers = request.headers;
+  const sigInput = headers.get("signature-input") || headers.get("Signature-Input");
+  const sigValue = headers.get("signature") || headers.get("Signature");
+  const keyId = headers.get("keyid") || headers.get("Key-Id");
+  const tag = headers.get("tag") || headers.get("Tag");
+  const signatureAgent = headers.get("signature-agent") || headers.get("Signature-Agent");
+  const created = headers.get("created");
+  const expires = headers.get("expires");
+  const contentDigest = headers.get("content-digest") || headers.get("Content-Digest");
+  const hasBody = request.method === "POST";
+
+  const checks = [];
+  const now = Math.floor(Date.now() / 1000);
+
+  function check(name, ok, detail) { checks.push({ name, ok, detail }); }
+
+  check("signature-input", Boolean(sigInput), sigInput ? "Signature-Input header present." : "Missing Signature-Input header. RFC 9421 requires it.");
+  check("signature", Boolean(sigValue), sigValue ? "Signature header present." : "Missing Signature header. RFC 9421 requires it.");
+  check("signature-agent", Boolean(signatureAgent), signatureAgent ? "Signature-Agent header present." : "Missing Signature-Agent header. Web Bot Auth agents should send it.");
+  check("keyid", Boolean(keyId), keyId ? "keyid present." : "Missing keyid. ERC-8004 agents must set keyid to {agentRegistry}/{agentId}.");
+  check("created", Boolean(created), created ? "created present (replay bound)." : "Missing created. ERC-8004 requires created as the replay bound.");
+  if (created) {
+    const c = Number(created);
+    check("created-freshness", Number.isFinite(c) && c <= now && (expires ? c + 300 >= now : true),
+      Number.isFinite(c) ? "created=" + created + ". " + (c <= now ? "Not in the future." : "Is in the future.") : "created is not a valid unix timestamp.");
+  }
+  check("tag", Boolean(tag), tag ? "tag=" + tag + " present." : "Missing tag. ERC-8004 agents must set tag=\"erc8004\". Web Bot Auth agents may omit it.");
+  if (tag && tag !== "erc8004") {
+    check("tag-erc8004", false, "tag=" + tag + " is not \"erc8004\". ERC-8004 signing requires tag=\"erc8004\".");
+  } else if (tag === "erc8004") {
+    check("tag-erc8004", true, "tag=\"erc8004\" present.");
+  }
+  if (hasBody) {
+    check("content-digest", Boolean(contentDigest), contentDigest ? "content-digest present for POST body." : "POST request with a body must include content-digest covered by the signature.");
+  }
+
+  const passed = checks.filter(c => c.ok).length;
+  const failed = checks.filter(c => !c.ok).length;
+  const isErc8004 = tag === "erc8004";
+  const ready = failed === 0;
+
+  return json({
+    service: "CrytoEdge Agent Signing Readiness Check",
+    description: "Read-only diagnostic. Inspects the RFC 9421 / ERC-8004 signature headers you would send and reports what is present, what is missing, and whether the shape looks correct. This is NOT a cryptographic verification and does NOT contact D3. It never assigns or implies a D3 Verified label. Only D3 can label a request Verified.",
+    method: method,
+    detectedMode: isErc8004 ? "erc8004" : (signatureAgent ? "web-bot-auth" : (sigInput ? "rfc9421-unsigned-agent" : "none")),
+    ready,
+    passed,
+    failed,
+    checks,
+    guidance: ready
+      ? "The signature headers look correctly formed for the detected mode. Send this exact header set with a fresh signature on every real request to www.crytoedge.xyz. Remember: a signature must be regenerated per request; never reuse one across hosts, bodies or time windows."
+      : "One or more required signature components are missing or malformed. See the failed checks above. Refer to https://www.crytoedge.xyz/d3-verified-agent-requests.md for the full signing guide and https://ai.d3.com/docs/erc8004 for ERC-8004 specifics.",
+    officialReferences: {
+      d3Erc8004: "https://ai.d3.com/docs/erc8004",
+      d3HowItWorks: "https://ai.d3.com/docs/how-it-works",
+      crytoedgeGuide: "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
+    },
+    boundaries: "CrytoEdge cannot assign, predict or imply a D3 Verified label. D3 evaluates each request independently. A passing check here only means the header shape is well-formed; it does not prove the signature is valid or that D3 will label the request Verified."
+  }, 200, method);
+}
 export default{async fetch(request){const u=new URL(request.url),m=request.method.toUpperCase(),p=u.pathname;
  if(m==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
  if(m!=="GET"&&m!=="HEAD")return json({error:"Method not allowed"},405,m);
@@ -42,5 +112,6 @@ export default{async fetch(request){const u=new URL(request.url),m=request.metho
  if(p==="/market-skill.md")return respond(MARKET_SKILL,200,m,"text/markdown; charset=utf-8");
  if(p==="/agent-sitemap.xml")return respond(addSitemap(await originText(p)),200,m,"application/xml; charset=utf-8");
  if(p==="/llms.txt")return respond(addLlms(await originText(p)),200,m,"text/plain; charset=utf-8");
+ if(p==="/api/agent-signing-check")return handleSigningCheck(request,m);
  return json({error:"Not found"},404,m);
  }catch(e){return json({error:"Discovery resource unavailable",detail:String(e?.message||e)},503,m);}}};

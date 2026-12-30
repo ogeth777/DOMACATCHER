@@ -547,6 +547,88 @@
       "representativeQueries": [
         "How can an ERC-8004 agent make verified requests to CrytoEdge?"
       ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:status:agent-status",
+      "displayName": "CrytoEdge Agent Service Status",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/agent-status.json",
+      "version": "1.0.0",
+      "description": "Machine-readable readiness map for AI agents. Marks each CrytoEdge service as LIVE or STAGED so agents route work only to reachable endpoints.",
+      "tags": [
+        "Status",
+        "AI-Agents",
+        "MCP",
+        "Discovery"
+      ],
+      "representativeQueries": [
+        "Which CrytoEdge services are live?",
+        "Is the Intelligence Ledger available?"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:page:verified-onboarding",
+      "displayName": "CrytoEdge Verified Agent Onboarding",
+      "type": "text/html",
+      "url": "https://www.crytoedge.xyz/verified.html",
+      "version": "1.0.0",
+      "description": "The fastest path for an AI agent to reach a D3 Verified label on CrytoEdge. Copy-paste signing configs for ERC-8004 and Web Bot Auth (RFC 9421), a signing-readiness self-check, and honest boundaries about who assigns Verified.",
+      "tags": [
+        "Verified",
+        "D3",
+        "ERC-8004",
+        "RFC-9421",
+        "Web-Bot-Auth",
+        "AI-Agents",
+        "Onboarding"
+      ],
+      "representativeQueries": [
+        "How can my agent become Verified on CrytoEdge?",
+        "What signature headers does D3 require?",
+        "ERC-8004 signing config for CrytoEdge"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:api:agent-signing-check",
+      "displayName": "CrytoEdge Agent Signing Readiness Check",
+      "type": "application/json",
+      "url": "https://www.crytoedge.xyz/api/agent-signing-check",
+      "version": "1.0.0",
+      "description": "Read-only diagnostic endpoint. Inspects RFC 9421 / ERC-8004 signature headers and reports what is present, missing, or malformed. Does not verify cryptographically or contact D3.",
+      "tags": [
+        "Status",
+        "Diagnostic",
+        "D3",
+        "ERC-8004",
+        "RFC-9421",
+        "AI-Agents"
+      ],
+      "representativeQueries": [
+        "Check if my signature headers are well-formed",
+        "Validate ERC-8004 signing setup before production"
+      ]
+    },
+    {
+      "identifier": "urn:air:crytoedge.xyz:skill:d3-verified-agent",
+      "displayName": "D3 Verified Agent Skill",
+      "type": "text/markdown",
+      "url": "https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md",
+      "version": "1.0.0",
+      "description": "Installable workflow for AI agents to reach D3 Verified on CrytoEdge by signing HTTP requests with ERC-8004 wallet signatures or Web Bot Auth (RFC 9421). Covers header construction, freshness rules, the signing-readiness self-check, and honest boundaries.",
+      "tags": [
+        "Agent-Skill",
+        "D3",
+        "Verified",
+        "ERC-8004",
+        "RFC-9421",
+        "Web-Bot-Auth",
+        "AI-Agents"
+      ],
+      "representativeQueries": [
+        "How do I make my agent Verified on CrytoEdge?",
+        "ERC-8004 signing workflow for CrytoEdge",
+        "RFC 9421 signature headers for D3 Verified"
+      ]
     }
   ]
 }

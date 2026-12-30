@@ -35,7 +35,11 @@
     <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" title="DOMA CATCHER MCP server card">
     <link rel="alternate" type="application/json" href="/agent-quickstart.json" title="DOMA CATCHER agent quickstart">
     <link rel="alternate" type="application/json" href="/api/domain-catalog" title="DOMA CATCHER game domain catalog API">
+    <link rel="alternate" type="application/mcp+json" href="/api/mcp" title="DOMA CATCHER Streamable HTTP MCP endpoint (18 read-only tools)">
+    <link rel="alternate" type="application/mcp+json" href="/api/market-mcp" title="CrytoEdge Doma Market Streamable HTTP MCP endpoint (9 read-only tools)">
+    <link rel="alternate" type="application/json" href="/mcp-tools.json" title="DOMA CATCHER production MCP tool inventory">
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="DOMA CATCHER information for AI agents">
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="CrytoEdge Knowledge Vault RSS feed">
     <link rel="alternate" type="application/json" href="/.well-known/agentroot.json" title="AgentRoot manifest for the MCP server and Agent Skills">
     <link rel="alternate" type="text/markdown" href="/skills/doma-catcher/SKILL.md" title="DOMA CATCHER Agent Skill">
 
@@ -45,6 +49,9 @@
     
     <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"DOMA CATCHER","url":"https://www.crytoedge.xyz/","description":"A free browser arcade game: catch falling domain names, avoid dangerous domains, and compete for the leaderboard.","applicationCategory":"Game","genre":"Arcade"}
+</script>
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"CrytoEdge","url":"https://www.crytoedge.xyz/","description":"Free DOMA CATCHER arcade game + read-only Domain Intelligence and Doma Market MCP services for AI agents.","publisher":{"@type":"Organization","name":"CrytoEdge","url":"https://www.crytoedge.xyz/"},"potentialAction":{"@type":"SearchAction","target":"https://www.crytoedge.xyz/knowledge.html?q={search_term_string}","query-input":"required name=search_term_string"}}
 </script>
   <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">
   <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json">
@@ -194,6 +201,12 @@
                         <a class="agent-onboarding-primary" href="/agents.html">CONNECT AGENT <span>↗</span></a>
                         <a class="agent-onboarding-secondary" href="/agent-connect.json">MCP CONFIG</a>
                         <a class="agent-onboarding-secondary agent-onboarding-skill" href="/skills/doma-catcher/SKILL.md">GET SKILL</a>
+                    </div>
+                    <div class="agent-onboarding-return">
+                        <span class="return-eyebrow">RETURN LOOP</span>
+                        <small>A fresh UTC challenge every day. Save your continuity note, then come back tomorrow to compare, catch and climb.</small>
+                        <a class="return-link" href="/daily-challenge.html">OPEN DAILY CHALLENGE <span>↗</span></a>
+                        <a class="return-link-secondary" href="/knowledge/agent-return-loop.html">RETURN-VISIT PROTOCOL</a>
                     </div>
                 </section>
                 </div>

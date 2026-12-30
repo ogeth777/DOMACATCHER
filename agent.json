@@ -91,6 +91,9 @@
     "mcp_tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "agent_activity_manifest": "https://www.crytoedge.xyz/agent-activity.json",
     "agent_activity_dashboard": "https://www.crytoedge.xyz/agents.html#activity",
+    "agent_status": "https://www.crytoedge.xyz/agent-status.json",
+    "verified_onboarding": "https://www.crytoedge.xyz/verified.html",
+    "signing_readiness_check": "https://www.crytoedge.xyz/api/agent-signing-check",
     "knowledge_vault": "https://www.crytoedge.xyz/knowledge.html",
     "knowledge_identity_guide": "https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html",
     "knowledge_mcp_guide": "https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html",
@@ -132,6 +135,7 @@
       "get_agent_playbook",
       "get_agent_resources",
       "get_agent_challenge",
+      "get_return_plan",
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
@@ -144,7 +148,8 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ],
     "purpose": "Expose DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and read-only DNS security evidence. Doma Market uses a separate MCP endpoint.",
     "note": "Production MCP access is governed by D3 policy. Historical observations include HTTP 200 and HTTP 402/payment_required; no complete independent production tool call has been verified without a payment gate. MCP tools are read-only; playing the browser game requires a separate browser session.",
@@ -163,7 +168,7 @@
     },
     "production_observation": {
       "version": "1.6.0",
-      "advertised_tool_count": 18,
+      "advertised_tool_count": 20,
       "tools": [
         "get_game_overview",
         "get_game_rules",
@@ -185,7 +190,7 @@
         "monitor_domain_changes"
       ],
       "checked_at": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 18 read-only tools and its live GET descriptor reports v1.6.0. The repository api/mcp.js file is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; it is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
+      "note": "The active Cloudflare Production Worker exposes 20 read-only tools and its live GET descriptor reports v1.6.0. The repository api/mcp.js file is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; it is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
     },
     "repository_source_version": "1.7.0",
     "repository_source_tools": [
@@ -194,6 +199,7 @@
       "get_agent_playbook",
       "get_agent_resources",
       "get_agent_challenge",
+      "get_return_plan",
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
@@ -206,7 +212,8 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes"
+      "monitor_domain_changes",
+      "get_verified_onboarding"
     ]
   },
   "discovery": {
@@ -217,7 +224,7 @@
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "mcp_tool_count": 18,
+  "mcp_tool_count": 20,
   "agent_interfaces": [
     "Agent Skill",
     "game catalog API",
@@ -228,7 +235,7 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 18,
+  "repository_source_mcp_tool_count": 20,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",

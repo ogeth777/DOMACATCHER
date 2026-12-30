@@ -53,7 +53,8 @@ const DYNAMIC_EXACT = new Set([
   '/api/pulse-report',
   '/api/pulse-daily-report',
   '/api/pulse-weekly-report',
-  '/api/pulse-monthly-report'
+  '/api/pulse-monthly-report',
+  '/api/agent-signing-check'
 ]);
 const DYNAMIC_PREFIXES = ['/api/domain-ledger']; // ledger family, staged
 

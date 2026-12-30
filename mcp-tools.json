@@ -9,7 +9,7 @@
       "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
-    "toolCount": 18
+    "toolCount": 20
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
@@ -73,6 +73,16 @@
       "name": "get_agent_challenge",
       "title": "Get DOMA CATCHER browser challenge",
       "description": "Current rotating UTC daily challenge and genuine gameplay evidence workflow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_return_plan",
+      "title": "Get today return plan for Verified agents",
+      "description": "Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -606,6 +616,16 @@
         "required": [
           "domains"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_verified_onboarding",
+      "title": "Get D3 Verified agent onboarding",
+      "description": "Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge: the two signing methods (ERC-8004 and Web Bot Auth / RFC 9421), exact header shapes, signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries. Reference material only — CrytoEdge cannot assign or predict a D3 Verified label.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       }
     }

@@ -2,13 +2,17 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
-<meta name="description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries. D3 Verified request counts are sourced from the authenticated D3 Usage API.">
+<meta name="description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage across all production MCP tools, daily activity, research, verification, evidence and market queries. D3 Verified request counts are sourced from the authenticated D3 Usage API.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://www.crytoedge.xyz/agent-analytics.html">
 <meta property="og:title" content="Agent Analytics | CrytoEdge" />
-<meta property="og:description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries." />
+<meta property="og:description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage across all production MCP tools, daily activity, research, verification, evidence and market queries." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://www.crytoedge.xyz/agent-analytics.html" />
   <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
+  <meta name="twitter:title" content="Agent Analytics | CrytoEdge" />
+  <meta name="twitter:description" content="Real DOMA CATCHER agent analytics: MCP sessions, tool usage across all production MCP tools, daily activity, research, verification, evidence and market queries. D3 Verified request counts are sourced from the authenticated D3 Usage API." />
+  <meta name="twitter:card" content="summary" />
+
   <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
 <meta name="twitter:card" content="summary" />
 <title>Agent Analytics | CrytoEdge</title>
@@ -29,7 +33,7 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
 .skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.bar-row{grid-template-columns:120px 1fr 70px}.top{align-items:flex-start;flex-direction:column;padding:15px 0}nav{gap:13px}main{padding-top:36px}}
 </style><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Agent Activity","description":"Real DOMA CATCHER agent analytics: MCP sessions, tool usage by all nine Intelligence tools, daily activity, research, verification, evidence and market queries. D3 verified visits are not inferred.","url":"https://www.crytoedge.xyz/agent-analytics.html"}
+{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge Agent Activity","description":"Real DOMA CATCHER agent analytics: MCP sessions, tool usage across all production MCP tools, daily activity, research, verification, evidence and market queries. D3 verified visits are not inferred.","url":"https://www.crytoedge.xyz/agent-analytics.html"}
 </script>
 </head>
 <body>
@@ -53,7 +57,7 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
   <article class="card"><div class="metric-label">Aggregate page views</div><div class="metric" id="metric-pageviews">—</div><div class="metric-note">Site-wide counters; not agent-specific</div></article>
   <article class="card"><div class="metric-label">D3 Verified requests</div><div class="metric" id="metric-d3-verified">—</div><div class="metric-note" id="note-d3-verified">Awaiting D3 reporting feed</div></article>
 </section>
-<section class="section card" aria-labelledby="tools-title"><div class="section-head"><div><p class="eyebrow">Tool usage</p><h2 id="tools-title">Usage by all nine Intelligence tools</h2></div><span class="meta" id="tools-total">Total pending</span></div><div class="bars" id="tool-bars" aria-label="Calls per Intelligence tool"></div><div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Tool</th><th>Category</th><th>Calls</th><th>Identified sessions</th><th>Stable client IDs</th><th>Last called (UTC)</th></tr></thead><tbody id="tool-rows"><tr><td colspan="6" class="loading">Loading tool usage…</td></tr></tbody></table></div></section>
+<section class="section card" aria-labelledby="tools-title"><div class="section-head"><div><p class="eyebrow">Tool usage</p><h2 id="tools-title">Usage by all production MCP tools</h2></div><span class="meta" id="tools-total">Total pending</span></div><div class="bars" id="tool-bars" aria-label="Calls per MCP tool"></div><div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Tool</th><th>Category</th><th>Calls</th><th>Identified sessions</th><th>Stable client IDs</th><th>Last called (UTC)</th></tr></thead><tbody id="tool-rows"><tr><td colspan="6" class="loading">Loading tool usage…</td></tr></tbody></table></div></section>
 <section class="section card" aria-labelledby="categories-title"><div class="section-head"><div><p class="eyebrow">Capability usage</p><h2 id="categories-title">Research, verification, evidence and market intelligence</h2></div></div><div class="bars" id="category-bars" aria-label="Calls by capability"></div></section>
 <section class="section card" aria-labelledby="daily-title"><div class="section-head"><div><p class="eyebrow">Daily activity</p><h2 id="daily-title">Daily MCP and browser activity</h2></div><span class="meta" id="daily-coverage">Coverage pending</span></div><div id="daily-chart" aria-label="Daily activity chart"></div></section>
 <section class="section card" aria-labelledby="errors-title"><div class="section-head"><div><p class="eyebrow">Reliability</p><h2 id="errors-title">Failures and latency</h2></div></div><div id="reliability"></div></section>

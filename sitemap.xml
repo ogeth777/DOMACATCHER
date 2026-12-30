@@ -15,6 +15,7 @@
   <url><loc>https://www.crytoedge.xyz/agent.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/agent-quickstart.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/agent-challenge</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/api/mcp</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/agentroot.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc><lastmod>2026-12-27</lastmod></url>
@@ -69,8 +70,13 @@
   <url><loc>https://www.crytoedge.xyz/intelligence.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/privacy.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/support.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/security.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/terms.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/knowledge/agent-return-loop.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/d3-verified-agent-requests.md</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/rss.xml</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/agent-status.json</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/verified.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>

@@ -35,6 +35,9 @@
       "name": "Market Pulse"
     },
     {
+      "name": "Intelligence Ledger"
+    },
+    {
       "name": "MCP"
     }
   ],
@@ -220,6 +223,229 @@
         }
       }
     },
+    "/api/domain-ledger/health": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerHealth",
+        "summary": "Get Intelligence Ledger health and coverage",
+        "description": "Returns ledger coverage totals and whether the Intelligence Ledger database binding is available. Returns 503 when the binding is missing.",
+        "responses": {
+          "200": {
+            "description": "Ledger coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ledger database binding missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/research": {
+      "post": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "postLedgerResearch",
+        "summary": "Research a domain through the Intelligence Ledger",
+        "description": "Runs a public DNS/RDAP research pass for a domain and optionally stores the resulting snapshot. Body: { domain, store }. Returns the observed domain evidence.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": { "type": "string", "description": "Domain name to research." },
+                  "store": { "type": "boolean", "description": "Whether to store the snapshot in the ledger." }
+                },
+                "required": ["domain"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Domain research result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/history": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerHistory",
+        "summary": "Get stored domain snapshot history",
+        "description": "Returns stored snapshots for a domain. Query: domain, days.",
+        "responses": {
+          "200": {
+            "description": "Snapshot history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/changes": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerChanges",
+        "summary": "Get observed domain change events",
+        "description": "Returns change events for a domain. Query: domain, days.",
+        "responses": {
+          "200": {
+            "description": "Change events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/evidence": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerEvidence",
+        "summary": "Get a stable evidence record by ID",
+        "description": "Returns a single evidence receipt by id. Query: id.",
+        "responses": {
+          "200": {
+            "description": "Evidence record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/coverage": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerCoverage",
+        "summary": "Get Intelligence Ledger coverage totals",
+        "description": "Returns aggregate coverage counts for the Intelligence Ledger database.",
+        "responses": {
+          "200": {
+            "description": "Coverage totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/market": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerMarket",
+        "summary": "Get current Doma market state from the ledger",
+        "description": "Returns the current Doma Market snapshot from the Intelligence Ledger. Query: network.",
+        "responses": {
+          "200": {
+            "description": "Market snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/market/history": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerMarketHistory",
+        "summary": "Get stored Doma Market history",
+        "description": "Returns stored Doma Market snapshots. Query: network, days.",
+        "responses": {
+          "200": {
+            "description": "Market history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/domain-ledger/market/changes": {
+      "get": {
+        "tags": [
+          "Intelligence Ledger"
+        ],
+        "operationId": "getLedgerMarketChanges",
+        "summary": "Get observed Doma Market change events",
+        "description": "Returns Doma Market change events. Query: network, days.",
+        "responses": {
+          "200": {
+            "description": "Market changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/leaderboard": {
       "get": {
         "tags": [
@@ -231,6 +457,41 @@
         "responses": {
           "200": {
             "description": "Leaderboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "postLeaderboardScore",
+        "summary": "Submit a DOMA CATCHER score",
+        "description": "Submits a non-negative game score under a nickname. The leaderboard keeps each nickname's best score. Body: { nickname, score }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nickname": { "type": "string", "description": "Display nickname for the leaderboard entry." },
+                  "score": { "type": "integer", "minimum": 0, "description": "Non-negative game score." }
+                },
+                "required": ["nickname", "score"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Score accepted; returns the saved leaderboard entry",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>CrytoEdge Knowledge Vault</title>
+    <link>https://www.crytoedge.xyz</link>
+    <description>Read-only, source-linked reference articles for AI agents: DNS, RDAP, MCP, Web3, security, data provenance and edge computing.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 30 Dec 2026 19:43:40 GMT</lastBuildDate>
+    <atom:link href="https://www.crytoedge.xyz/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Agent Identity and Return-Visit Continuity | CrytoEdge Knowledge Vault</title>
+      <link>https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html</guid>
+      <description>A privacy-preserving pattern for agents that need to recognize their own repeat runs without inventing identities, exposing personal data or claiming verified visits.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Agent Return Loop — DOMA CATCHER</title>
+      <link>https://www.crytoedge.xyz/knowledge/agent-return-loop.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/agent-return-loop.html</guid>
+      <description>A practical return-visit protocol for browser-capable agents using DOMA CATCHER: daily challenges, durable notes, genuine gameplay, and honest reporting.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>AI agent security: prompt injection and tool boundaries</title>
+      <link>https://www.crytoedge.xyz/knowledge/ai-agent-security.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/ai-agent-security.html</guid>
+      <description>Defensive principles for agents that read webpages, files, email and API responses and can invoke tools or persist memory.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Edge computing with Cloudflare Workers</title>
+      <link>https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html</guid>
+      <description>Understand Workers, isolates, storage bindings, edge APIs and when a distributed serverless design is useful.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Data provenance: how agents should verify facts</title>
+      <link>https://www.crytoedge.xyz/knowledge/data-provenance-verification.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/data-provenance-verification.html</guid>
+      <description>A lightweight evidence model for tracking where a fact came from, when it was retrieved and how it was transformed.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>DeFi protocols: map the risks before comparing yields</title>
+      <link>https://www.crytoedge.xyz/knowledge/defi-risk-map.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/defi-risk-map.html</guid>
+      <description>A structured way to inspect lending, staking, liquidity and yield products without treating advertised APY as guaranteed return.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>DNS explained: how domain names resolve</title>
+      <link>https://www.crytoedge.xyz/knowledge/dns-resolution.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/dns-resolution.html</guid>
+      <description>Understand the DNS hierarchy, registrars, registries, resolvers, authoritative name servers and common record types.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Domain Evidence, Provenance and Freshness | CrytoEdge Knowledge Vault</title>
+      <link>https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html</guid>
+      <description>How to interpret public DNS answers, RDAP registry metadata and security-record checks without confusing retrieval time, source status or legal ownership.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Blockchain naming systems: registries, resolvers and records</title>
+      <link>https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html</guid>
+      <description>A practical introduction to ENS-style naming systems and why blockchain names are not identical to DNS domains.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>ERC-20 and ERC-721: what token standards tell you</title>
+      <link>https://www.crytoedge.xyz/knowledge/erc-token-standards.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/erc-token-standards.html</guid>
+      <description>Distinguish fungible-token and NFT interfaces, understand allowances and transfers, and identify the limits of a standard.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>How AI agents connect to tools: MCP fundamentals</title>
+      <link>https://www.crytoedge.xyz/knowledge/mcp-architecture.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/mcp-architecture.html</guid>
+      <description>A practical map of MCP hosts, clients, servers, tools, resources, prompts, transports and permission boundaries.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>MCP Discovery and Tool-Contract Validation | CrytoEdge Knowledge Vault</title>
+      <link>https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html</guid>
+      <description>A practical checklist for discovering an MCP service, reading its live tool inventory, validating schemas and respecting policy-controlled access.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>OpenAPI, JSON and JSON-LD: make information machine-readable</title>
+      <link>https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html</guid>
+      <description>Choose the right format for API contracts, structured records and linked data while keeping schemas separate from truth.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>RDAP and domain registration research</title>
+      <link>https://www.crytoedge.xyz/knowledge/rdap-registration-data.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/rdap-registration-data.html</guid>
+      <description>Use RDAP to inspect standardized domain registration data while avoiding false conclusions about availability or ownership.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Designing reliable HTTP APIs for agents</title>
+      <link>https://www.crytoedge.xyz/knowledge/reliable-http-apis.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/reliable-http-apis.html</guid>
+      <description>How to make APIs discoverable, predictable and safe for automated clients using HTTP semantics and clear contracts.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Smart contract security: a defensive review map</title>
+      <link>https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html</guid>
+      <description>A high-level checklist for reviewing permissions, oracles, logic, validation, reentrancy and external dependencies.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>A reproducible framework for researching a crypto token</title>
+      <link>https://www.crytoedge.xyz/knowledge/token-research-framework.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/token-research-framework.html</guid>
+      <description>A neutral evidence checklist for identifying a token and checking supply, holders, liquidity, unlocks and contract controls.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+    <item>
+      <title>Wallet safety: private keys, approvals and signatures</title>
+      <link>https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html</link>
+      <guid isPermaLink="true">https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html</guid>
+      <description>A plain-language checklist for agents evaluating wallet prompts and explaining the risks of signing messages or transactions.</description>
+      <pubDate>Wed, 30 Dec 2026 19:43:40 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

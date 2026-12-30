@@ -93,10 +93,12 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 - `get_domain_snapshot` — combine DNS and RDAP evidence into one read-only snapshot.
 - `audit_domain_dns_security` — review MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting evidence.
 - `monitor_domain_changes` — compare current DNS/RDAP evidence with a caller-retained baseline.
+- `get_verified_onboarding` — return the complete D3 Verified agent onboarding path: ERC-8004 and Web Bot Auth signing configs, header shapes, the signing-readiness self-check, MCP connection config, and honest boundaries about who assigns Verified.
+- `get_return_plan` — return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists the live daily challenge, active market-research missions, baseline monitoring guidance, and a suggested return cadence.
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The live Production GET descriptor reports version 1.6.0 and 18 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor reports version 1.6.0 and 20 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 

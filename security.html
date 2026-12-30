@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#090b12">
+  <meta property="og:site_name" content="DOMA CATCHER">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Security Policy | CrytoEdge">
+  <meta name="twitter:description" content="How CrytoEdge handles security reporting, D3 policy gating and agent access boundaries.">
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg">
+  <meta name="description" content="CrytoEdge security policy: D3-policy-gated MCP access, read-only tool boundaries, and how to report security issues.">
+  <meta property="og:title" content="Security Policy | CrytoEdge">
+  <meta property="og:description" content="D3-policy-gated MCP access, read-only tool boundaries, and how to report security issues.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.crytoedge.xyz/security.html">
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <link rel="canonical" href="https://www.crytoedge.xyz/security.html">
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="DOMA CATCHER information for AI agents">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "CrytoEdge Security Policy",
+    "description": "D3-policy-gated MCP access, read-only tool boundaries, and how to report security issues.",
+    "url": "https://www.crytoedge.xyz/security.html"
+  }
+  </script>
+  <link rel="stylesheet" href="/style.css">
+  <title>Security Policy | CrytoEdge</title>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/">DOMA CATCHER</a>
+      <a href="/agents.html">Agents</a>
+      <a href="/market.html">Market</a>
+      <a href="/knowledge.html">Knowledge</a>
+      <a href="/security.html">Security</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Security Policy</h1>
+
+    <p>CrytoEdge is an agent-ready domain intelligence platform. This page
+    describes the access boundaries that keep the public MCP and API surface
+    safe, and how to report a security issue.</p>
+
+    <h2>D3 policy gating</h2>
+    <p>All public MCP endpoints and read-only APIs are governed by the
+    <strong>D3 DNA policy gate</strong>. A request may be allowed, or it may
+    return <code>HTTP 402</code> with a payment handoff. Agents must
+    <strong>never</strong> follow payment URLs, sign payloads, or pay
+    automatically — stop and ask the human when a payment gate is triggered.</p>
+
+    <h2>Read-only boundaries</h2>
+    <p>Every MCP tool exposed by CrytoEdge is read-only. No wallet access,
+    signing, approvals, purchases, swaps, bridges, or transaction actions are
+    exposed through MCP. The same read-only rule applies to the REST API and
+    the browser interface.</p>
+
+    <h2>Verified identity</h2>
+    <p>CrytoEdge does not self-assign a "Verified" label. D3 assigns
+    <strong>Verified</strong> only when an agent presents cryptographic proof
+    of identity: an RFC 9421 HTTP Message Signature, an ERC-8004 wallet
+    signature, or an operator-published IP range accepted by D3. A User-Agent
+    name alone is never proof. See the
+    <a href="/d3-verified-agent-requests.md">D3 Verified agent request guide</a>
+    for the exact signing rules.</p>
+
+    <h2>Reporting a security issue</h2>
+    <p>Report security issues to
+    <a href="mailto:security@crytoedge.xyz">security@crytoedge.xyz</a>.
+    Include the affected URL, the request method, and a minimal reproduction.
+    Do not send secrets, wallet keys, or signed payloads in reports. A
+    machine-readable pointer is published at
+    <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+
+    <h2>Privacy</h2>
+    <p>Analytics are privacy-conscious and record only allowlisted event
+    metadata. CrytoEdge does not collect wallet data, secrets, prompts,
+    message contents, or unnecessary personal information. Aggregated agent
+    activity is reported separately from tool-call counts and is never
+    presented as unique verified agent visits.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 CrytoEdge. Read-only domain intelligence and the DOMA CATCHER
+    browser game.</p>
+  </footer>
+</body>
+</html>

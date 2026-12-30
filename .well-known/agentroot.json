@@ -9,7 +9,7 @@
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
       "tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
-      "tool_count": 18,
+      "tool_count": 20,
       "server_version": "1.6.0"
     },
     {
@@ -131,6 +131,13 @@
       "name": "Connect CrytoEdge to ChatGPT, Claude and MCP clients",
       "description": "Verified remote MCP setup, connection verification, workspace permissions and D3 policy-gate safety instructions.",
       "url": "https://www.crytoedge.xyz/docs/connect-ai-agents.md"
+    },
+    {
+      "type": "skill",
+      "id": "d3-verified-agent",
+      "name": "D3 Verified Agent Skill",
+      "description": "Installable workflow for AI agents to reach D3 Verified on CrytoEdge by signing HTTP requests with ERC-8004 wallet signatures or Web Bot Auth (RFC 9421). Covers header construction, freshness rules, the signing-readiness self-check, and honest boundaries about who assigns Verified.",
+      "skill_md": "https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md"
     }
   ]
 }
