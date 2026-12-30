@@ -25,6 +25,7 @@ assert.ok(robots.includes('Allow: /'), 'robots.txt must allow crawling');
 const llms = read('llms.txt');
 assert.ok(llms.includes(HOST + '/api/mcp'), 'llms.txt must document the primary MCP endpoint');
 assert.ok(llms.includes(HOST + '/api/market-mcp'), 'llms.txt must document the market MCP endpoint');
+assert.ok(llms.includes(HOST + '/market-server.json'), 'llms.txt must document the current market server manifest');
 assert.ok(llms.includes(HOST + '/api/intelligence-mcp'), 'llms.txt must document the intelligence MCP endpoint');
 assert.ok(llms.includes('staged') || llms.includes('Staged'), 'llms.txt must disclose the staged Intelligence Ledger');
 
