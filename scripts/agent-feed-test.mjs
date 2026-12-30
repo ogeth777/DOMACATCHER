@@ -72,13 +72,10 @@ globalThis.fetch = async (input, init = {}) => {
   d3Calls += 1;
   d3Urls.push(new URL(String(input)));
   d3AuthHeader = new Headers(init.headers).get("authorization");
-  const payload = d3Calls === 1
-    ? { data: [
-        { time: "2026-12-29T10:00:00Z", trust: "verified", evidence: "signature" },
-        { time: "2026-12-29T11:00:00Z", trust: "verified", evidence: "signature" },
-        { time: "2026-12-29T12:00:00Z", trust: "claimed", evidence: "signature" }
-      ], next_cursor: null }
-    : { data: [], next_cursor: null };
+  const url = new URL(String(input));
+  const payload = url.pathname.endsWith("/usage")
+    ? { window: "7d", host: "www.crytoedge.xyz", requests: 12, agent_requests: 9, agents: 4, trust: { verified: 2, name_only: 5, impersonator: 1, no_name: 4 } }
+    : { data: [{ time: "2026-12-29T11:00:00Z", trust: "verified" }], next_cursor: null };
   return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
 };
 try {
@@ -90,16 +87,20 @@ try {
   assert.equal(body.verifiedRequests, 2, "only D3 trust=verified records are counted");
   assert.deepEqual(body.daily, [{ day: "2026-12-29", verifiedRequests: 2 }]);
   assert.equal(body.host, "www.crytoedge.xyz");
-  assert.equal(body.truncated, false);
+  assert.equal(body.agentRequests, 9);
+  assert.equal(body.agentsSeen, 4);
+  assert.equal(body.lastVerifiedAt, "2026-12-29T11:00:00.000Z");
   assert.equal(d3AuthHeader, "Bearer test-d3-reporting-secret");
   assert.equal(d3Urls[0].searchParams.get("host"), "www.crytoedge.xyz");
-  assert.equal(d3Urls[0].searchParams.get("trust"), "verified");
+  assert.equal(d3Urls[0].pathname, "/v1/usage");
+  assert.equal(d3Urls[1].searchParams.get("trust"), "verified");
+  assert.equal(d3Urls[1].searchParams.get("limit"), "1");
   assert.equal(d3Urls[0].searchParams.get("window"), "7d");
   assert.ok(!JSON.stringify(body).includes("test-d3-reporting-secret"), "D3 reporting key must never be returned");
   response = await request("/d3-verified?days=7", "GET", d3Env);
   body = await response.json();
   assert.equal(body.cached, true);
-  assert.equal(d3Calls, 1, "D3 requests should be cached to protect the provider rate limit");
+  assert.equal(d3Calls, 2, "D3 requests should be cached to protect the provider rate limit");
 } finally {
   globalThis.fetch = originalFetch;
 }
