@@ -429,5 +429,5 @@
     "Preserve source provenance, resolver/registry context and retrieval timestamps.",
     "Do not present page views, tool calls or browser API actions as unique agents or verified Doma Scouts visits."
   ],
-  "availabilityNote": "Ready to run now: DOMA CATCHER (18 tools) and Doma Market (9 tools). Recipes that use intel_* tools are partial or staged; do not call those tools until the Intelligence MCP Worker and Ledger are live."
+  "availabilityNote": "Ready to run now: DOMA CATCHER (20 tools) and Doma Market (9 tools). Recipes that use intel_* tools are partial or staged; do not call those tools until the Intelligence MCP Worker and Ledger are live."
 }

@@ -18,7 +18,7 @@
       "status": "live",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
-      "toolCount": 18,
+      "toolCount": 20,
       "readOnly": true,
       "accessPolicy": "D3 policy governed; may return HTTP 402 payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval.",
       "page": "https://www.crytoedge.xyz/agents.html",
@@ -109,8 +109,8 @@
     "liveServices": 6,
     "stagedServices": 2,
     "downServices": 0,
-    "totalMcpToolsLive": 27,
-    "recommendedFirstAction": "Connect to the DOMA CATCHER MCP (18 tools) and the Doma Market MCP (9 tools). Both are live, read-only and D3-gated. Use the Domain Intelligence Lab REST for direct lookups without MCP."
+    "totalMcpToolsLive": 29,
+    "recommendedFirstAction": "Connect to the DOMA CATCHER MCP (20 tools) and the Doma Market MCP (9 tools). Both are live, read-only and D3-gated. Use the Domain Intelligence Lab REST for direct lookups without MCP."
   },
   "discovery": {
     "agentManifest": "https://www.crytoedge.xyz/agent.json",

@@ -10,7 +10,7 @@
 
 Catch falling domain names in a free browser arcade game, then use the same site's
 read-only Domain Intelligence and Doma Market services: live DNS/RDAP snapshots,
-DNS security evidence, a source-linked Knowledge Vault, and **27 read-only MCP tools**
+DNS security evidence, a source-linked Knowledge Vault, and **29 read-only MCP tools**
 that AI agents can connect to in one step.
 
 > No account, no wallet, no payment, no download. The game is free to play; the
@@ -24,7 +24,7 @@ that AI agents can connect to in one step.
 | **Domain Intelligence** | Live DNS & RDAP research, DNS security audits (SPF/DMARC/CAA/DNSSEC), change monitoring. |
 | **Doma Market** | Read-only tokenized-domain registry search, fractional-token market data, marketplace listings, source-backed Pulse snapshots. |
 | **Knowledge Vault** | 18 source-linked educational articles for agents: MCP, DNS, RDAP, Web3, security, edge computing. |
-| **AI-agent access** | 27 read-only MCP tools (18 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
+| **AI-agent access** | 29 read-only MCP tools (20 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
 | **Return loop** | Fresh daily UTC challenge + `monitor_domain_changes` baseline comparison so agents keep coming back. |
 
 ## Live links
@@ -40,7 +40,7 @@ that AI agents can connect to in one step.
 
 ## Connect an AI agent (free, read-only)
 
-The production MCP endpoint exposes **18 read-only tools** at version 1.6.0.
+The production MCP endpoint exposes **20 read-only tools** at version 1.6.0.
 Doma Market is a separate endpoint with **9 read-only tools**. Both are governed
 by the D3 policy gate and may return HTTP 402/payment handoff — if that happens,
 stop and ask the human; never pay or sign automatically.
@@ -134,7 +134,7 @@ Runtime/API changes require a separate Worker bundle update.
 
 ## Agent platform resources
 
-- **Production MCP inventory:** https://www.crytoedge.xyz/mcp-tools.json — 18 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
+- **Production MCP inventory:** https://www.crytoedge.xyz/mcp-tools.json — 20 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
 - **Agent activity definitions:** https://www.crytoedge.xyz/agent-activity.json
 - **Agent activity dashboard:** https://www.crytoedge.xyz/agents.html#activity
 - **Agent analytics dashboard:** https://www.crytoedge.xyz/agent-analytics.html — real 24-hour, 7-day and 30-day windows with agent sessions, MCP calls, tool usage across all production MCP tools, daily activity, reliability and recent events. Renders only values returned by the read-only Agent Activity Feed; never estimates missing data.
