@@ -30,11 +30,11 @@ jobs:
             echo "=== full protocol-compat-test probe ==="
             MCP_URL=https://www.crytoedge.xyz/api/mcp node scripts/mcp-protocol-compat-test.mjs 2>&1
             echo "PROBE_EXIT: $?"
-          } > mcp-post-diag-report.txt 2>&1
+          } > mcp-post-diag-report.txt 2>&1 || true
           cat mcp-post-diag-report.txt
           git config user.name "diag-bot"
           git config user.email "diag-bot@users.noreply.github.com"
           git add mcp-post-diag-report.txt
           git commit -m "diag: full smoke probe output" || echo "NOTHING_TO_COMMIT"
-          git push
-          echo "PUSH_DONE"
+          git push || echo "PUSH_FAILED"
+          echo "DONE"
