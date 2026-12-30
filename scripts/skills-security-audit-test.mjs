@@ -24,7 +24,7 @@ const entries = readdirSync(skillsDir).filter((name) => {
   try { return statSync(join(skillsDir.pathname, name)).isDirectory(); } catch { return false; }
 });
 
-const PRODUCTION_HOSTS = new Set(['www.crytoedge.xyz', 'crytoedge.xyz', 'github.com', 'raw.githubusercontent.com', 'schema.org', 'modelcontextprotocol.io', 'json-schema.org']);
+const PRODUCTION_HOSTS = new Set(['www.crytoedge.xyz', 'crytoedge.xyz', 'github.com', 'raw.githubusercontent.com', 'schema.org', 'modelcontextprotocol.io', 'json-schema.org', 'ai.d3.com', 'dashboard.d3.com']);
 
 // Patterns that indicate command execution.
 const COMMAND_EXECUTION = [

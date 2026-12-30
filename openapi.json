@@ -201,6 +201,28 @@
         }
       }
     },
+    "/api/agent-signing-check": {
+      "get": {
+        "tags": [
+          "Agent"
+        ],
+        "operationId": "checkAgentSigningReadiness",
+        "summary": "Inspect RFC 9421 / ERC-8004 signing headers for a Verified request",
+        "description": "Read-only check of the Signature-Input, Signature, keyid, tag, created and Signature-Agent headers an agent would send on a signed request. Returns a structured checks array, a ready boolean, and guidance. It does not cryptographically verify the signature and does not contact D3.",
+        "responses": {
+          "200": {
+            "description": "Signing-readiness report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/agent-challenge": {
       "get": {
         "tags": [
