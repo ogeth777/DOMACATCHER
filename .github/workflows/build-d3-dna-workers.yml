@@ -129,9 +129,12 @@ jobs:
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: |
+          # Prevent bash -e from exiting before the failing command's output is captured.
+          set +e
           OUTPUT=$(node scripts/deploy-intelligence-mcp-worker.mjs 2>&1)
           EXIT_CODE=$?
-          echo "$OUTPUT"
+          set -e
+          printf '%s\n' "$OUTPUT"
           if [ "$EXIT_CODE" -ne 0 ]; then
             echo "::error::Intelligence MCP deploy failed with exit code $EXIT_CODE"
             echo "::error::Output: $OUTPUT"
