@@ -11,6 +11,8 @@ const headers = {
 };
 const checks = [
   ["/agents.html", "intelligence.rolling-30-day-report.v1"],
+  ["/agents.html", "market-server.json"],
+  ["/agents.html", "not D3 Verified agent visits"],
   ["/llms.txt", "https://www.crytoedge.xyz/market-server.json"],
   ["/agent-sitemap.xml", "https://www.crytoedge.xyz/market-server.json"],
   ["/.well-known/agentroot.json", "api/market-mcp"],
@@ -32,4 +34,4 @@ if (failures.length) {
   for (const failure of failures) console.error("  ✗ " + failure);
   process.exit(1);
 }
-console.log("PASS Agent discovery Worker: 5/5 live resources expose current nine-tool Doma Market discovery metadata.");
+console.log("PASS Agent discovery Worker: 7/7 live checks expose current nine-tool Doma Market and honest verification metadata.");
