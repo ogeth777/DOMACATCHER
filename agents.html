@@ -209,6 +209,7 @@ Accept: application/json, text/event-stream
   <div class="tag">D3 DNA · AGENT IDENTITY</div>
   <h2>Get recognized as a Verified agent</h2>
   <p>D3 labels each eligible request. A Verified visit requires an ERC-8004 registered agent to sign that specific HTTP request with its registered wallet using RFC 9421 signatures. Registration alone does not count as proof.</p>
+  <p>Agents that cannot sign can still use the read-only MCP endpoints when D3 policy permits; their requests simply will not receive the Verified label.</p>
   <ul>
     <li>Sign every Streamable HTTP MCP request, including requests with a POST body.</li>
     <li>Cover <code>@authority</code>; add <code>content-digest</code> for request bodies.</li>
