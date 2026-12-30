@@ -179,7 +179,7 @@ const SCENARIOS = [
     setup: () => { setRoutes([
       { id: "r1", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
       { id: "r2", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
-      { id: "r3", pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" }
+      { id: "r3", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
     ]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone" },
     expectMutating: 0,
@@ -246,7 +246,7 @@ const SCENARIOS = [
       { id: "r1", pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" },
       { id: "r2", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
       { id: "r3", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
-      { id: "r4", pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" }
+      { id: "r4", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
     ]); setSettings(DEFAULT_SETTINGS); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
     expectMutatingCalls: (calls) => {
