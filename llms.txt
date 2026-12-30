@@ -205,6 +205,10 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 
 ## D3 Verified agent identity
 - D3 Verified request guide: https://www.crytoedge.xyz/d3-verified-agent-requests.md
+- D3 may verify an agent from a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an operator-published IP range accepted by D3. A User-Agent name or ERC-8004 registration alone is not proof.
+- For MCP, use the canonical https://www.crytoedge.xyz host and attach fresh identity-signature headers to every HTTP request when the agent supports signing. Include a matching content-digest for POST bodies.
+- CrytoEdge cannot assign Verified labels or make third-party agents sign. Clients without a supported proof can still be subject to normal D3 policy, but should not expect Verified classification.
+- Never send x-doma-test-client from a real agent; it is reserved for CI.
+- D3 identity references: https://ai.d3.com/docs/how-it-works ; https://ai.d3.com/docs/erc8004 ; https://ai.d3.com/resources/guides/verify-ai-agent
 - D3 Verified analytics setup (read-only reporting key): https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md
 - Agent Analytics with D3 Verified request totals (when D3 reporting is configured): https://www.crytoedge.xyz/agent-analytics.html
-- Official ERC-8004 agent signing documentation: https://ai.d3.com/docs/erc8004
