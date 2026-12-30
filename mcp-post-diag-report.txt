@@ -1,25 +1,12 @@
-=== descriptor check ===
-descriptor HTTP: 200 expected version: 1.6.0
-{"service":"doma-catcher","transport":"Streamable HTTP","endpoint":"https://www.crytoedge.xyz/api/mcp","version":"1.6.0","tools":18,"note":"Send JSON-RPC requests with POST."}
-
 === full protocol-compat-test probe ===
-node:internal/modules/package_json_reader:331
-  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
-        ^
+PASS SSE parser: multi-line data, CRLF, comments, spacing
+PASS api/mcp loopback: 2025-11-25 initialize/list/call + 2026-07-28 discover/list/call
+PASS api/market-mcp loopback: 2025-11-25 initialize/list + 2026-07-28 discover/list (9 tools)
+PASS api/intelligence-mcp loopback: legacy initialize + 2026-07-28 discover/list (9 tools)
+Manifest advertised protocol versions: 2025-11-25; 2026-07-28 claimed: false
+DEBUG production initialize raw: status=200; body={"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false},"resources":{},"prompts":{}},"serverInfo":{"name":"doma-catcher","version":"1.6.0"},"instructions":"DOMA CATCHER is a free Doma-community browser arcade game with companion read-only domain research tools. Use monitor_domain_changes to compare DNS/RDAP snapshots across genuine later visits: save baselineForNextRun and supply it as baseline on the next call. The caller stores the baseline; the server does not run background polling. Game catalog points are virtual. Report only actions actually observed; an MCP call does not prove a verified Doma Scouts visit."}}
+PASS production legacy smoke: initialize + tools/list (18 tools) at https://www.crytoedge.xyz/api/mcp
+INFO production 2026-07-28 NOT SUPPORTED (discover HTTP 200, code -32601). Repo manifests do not claim it; loopback handlers do support it.
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/server' imported from /home/runner/work/DOMACATCHER/DOMACATCHER/api/mcp.js
-    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
-    at packageResolve (node:internal/modules/esm/resolve:784:25)
-    at moduleResolve (node:internal/modules/esm/resolve:873:18)
-    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
-    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
-    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
-    at #resolve (node:internal/modules/esm/loader:687:17)
-    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
-    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
-  code: 'ERR_MODULE_NOT_FOUND'
-}
-
-Node.js v24.24.0
-PROBE_EXIT: 1
+MCP protocol compat test passed: loopback 2025-11-25 + 2026-07-28 (discover/list/call) verified against real SDK handlers; production smoke handled separately and honestly.
+PROBE_EXIT: 0
