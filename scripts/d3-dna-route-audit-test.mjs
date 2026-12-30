@@ -75,6 +75,8 @@ export async function fetch(url, options = {}) {
     { pattern: "www.crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/mcp", script: "domacatcher-mcp" },
+    { pattern: "www.crytoedge.xyz/api/mcp/*", script: "domacatcher-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" },
     { pattern: "crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
@@ -159,6 +161,8 @@ globalThis.fetch = fetch;
     { pattern: "www.crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
+    { pattern: "www.crytoedge.xyz/api/mcp", script: "domacatcher-mcp" },
+    { pattern: "www.crytoedge.xyz/api/mcp/*", script: "domacatcher-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" },
     { pattern: "crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
@@ -231,6 +235,27 @@ globalThis.fetch = fetch;
   assert.equal(stagedIntelligence.coverage.www.intelligenceStatus, "STAGED_NOT_ROUTED");
   assert.equal(stagedIntelligence.coverage.www.intelligenceExact.status, "STAGED_NOT_ROUTED");
   assert.equal(stagedIntelligence.coverage.www.intelligenceWildcard.status, "STAGED_NOT_ROUTED");
+
+  // Main MCP routes point to the separately D3-wrapped domacatcher-mcp Worker.
+  const wrongMain = auditReport(goodRoutes.map((r) =>
+    r.pattern === "www.crytoedge.xyz/api/mcp/*" ? { ...r, script: "wrong-worker" } : r));
+  assert.ok(wrongMain.errors.some((e) => e.includes("wrong-worker")),
+    "wrong-script Main MCP route must be an error");
+  assert.equal(wrongMain.coverage.www.mainMcpWildcard.status, "MISMATCH");
+
+  const stagedMain = auditReport(goodRoutes.filter((r) =>
+    r.pattern !== "www.crytoedge.xyz/api/mcp" &&
+    r.pattern !== "www.crytoedge.xyz/api/mcp/*"));
+  assert.deepEqual(stagedMain.errors, [], "the intentionally staged Main MCP must not make D3 route coverage fail");
+  assert.equal(stagedMain.coverage.www.mainMcpStatus, "STAGED_NOT_ROUTED");
+  assert.equal(stagedMain.coverage.www.mainMcpExact.status, "STAGED_NOT_ROUTED");
+  assert.equal(stagedMain.coverage.www.mainMcpWildcard.status, "STAGED_NOT_ROUTED");
+
+  const partialMain = auditReport(goodRoutes.filter((r) =>
+    r.pattern !== "www.crytoedge.xyz/api/mcp/*"));
+  assert.ok(partialMain.errors.some((e) => e.includes("Main MCP wildcard route") && e.includes("MISSING")),
+    "a partially installed Main MCP route pair must fail the audit");
+  assert.equal(partialMain.coverage.www.mainMcpStatus, "PARTIAL_OR_MISMATCH");
 
   const partialIntelligence = auditReport(goodRoutes.filter((r) =>
     r.pattern !== "www.crytoedge.xyz/api/intelligence-mcp/*"));

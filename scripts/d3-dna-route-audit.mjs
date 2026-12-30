@@ -45,6 +45,14 @@ import {
   INTELLIGENCE_MCP_PROTECTED_PATHS
 } from "../workers/intelligence-mcp/route-config.js";
 
+import {
+  MAIN_MCP_WORKER_NAME,
+  MAIN_MCP_ROUTE_PATTERNS,
+  MAIN_MCP_ROUTE_PATTERN_EXACT,
+  MAIN_MCP_ROUTE_PATTERN_WILDCARD,
+  MAIN_MCP_PATH
+} from "../workers/main-mcp/route-config.js";
+
 export const APEX_HOST = D3_DNA_APEX_HOST;
 
 // A zones Worker-routes read needs only the API token and the zone ID
@@ -163,6 +171,25 @@ export function auditReport(routes) {
     intelligenceStatus = exactFinding.status === "VERIFIED" && wildcardFinding.status === "VERIFIED"
       ? "VERIFIED" : "PARTIAL_OR_MISMATCH";
   }
+  // Main MCP routes (exact + wildcard) point to the separately D3-wrapped
+  // `domacatcher-mcp` Worker, which applies withD3Edge() itself. Verify both
+  // exist and point to the correct Worker; a partial pair is a defect.
+  const mainMcpErrors = [];
+  const mainExactFinding = routeFinding(list, "Main MCP exact route", MAIN_MCP_ROUTE_PATTERN_EXACT, MAIN_MCP_WORKER_NAME, mainMcpErrors);
+  const mainWildcardFinding = routeFinding(list, "Main MCP wildcard route", MAIN_MCP_ROUTE_PATTERN_WILDCARD, MAIN_MCP_WORKER_NAME, mainMcpErrors);
+  const mainExactPresent = Boolean(findRoute(list, MAIN_MCP_ROUTE_PATTERN_EXACT));
+  const mainWildcardPresent = Boolean(findRoute(list, MAIN_MCP_ROUTE_PATTERN_WILDCARD));
+  let mainMcpStatus;
+  if (!mainExactPresent && !mainWildcardPresent) {
+    // The main MCP is optional while staged; absence of both is expected.
+    mainExactFinding.status = "STAGED_NOT_ROUTED";
+    mainWildcardFinding.status = "STAGED_NOT_ROUTED";
+    mainMcpStatus = "STAGED_NOT_ROUTED";
+  } else {
+    errors.push(...mainMcpErrors);
+    mainMcpStatus = mainExactFinding.status === "VERIFIED" && mainWildcardFinding.status === "VERIFIED"
+      ? "VERIFIED" : "PARTIAL_OR_MISMATCH";
+  }
   // A broad www route does NOT protect a more-specific route whose script
   // points at another Worker. Audit every www and apex override. Apex is
   // intentionally protected only on its existing explicit routes so the
@@ -174,7 +201,8 @@ export function auditReport(routes) {
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
     !canonicalEdgePatterns.has(route.pattern) &&
     route.script !== D3_DNA_WORKER_NAME &&
-    route.script !== INTELLIGENCE_MCP_WORKER_NAME
+    route.script !== INTELLIGENCE_MCP_WORKER_NAME &&
+    route.script !== MAIN_MCP_WORKER_NAME
   );
   const wwwBypassingRoutes = bypassingRoutes.filter((route) => route.pattern.startsWith(D3_DNA_HOST + "/"));
   const apexBypassingRoutes = bypassingRoutes.filter((route) => route.pattern.startsWith(APEX_HOST + "/"));
@@ -183,11 +211,12 @@ export function auditReport(routes) {
       ", bypassing D3 DNA. Preserve its origin behind the D3 edge service bindings.");
   }
   findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding,
+    mainExactFinding, mainWildcardFinding,
     ...bypassingRoutes.map((route) => ({
       name: "Unprotected specific route",
       pattern: route.pattern,
       script: route.script,
-      expectedScript: D3_DNA_WORKER_NAME + " (or the separately D3-wrapped Intelligence Worker)",
+      expectedScript: D3_DNA_WORKER_NAME + " (or the separately D3-wrapped Intelligence/Main MCP Worker)",
       status: "BYPASSES_D3"
     })));
 
@@ -240,7 +269,10 @@ export function auditReport(routes) {
       bypassingRoutes: wwwBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       intelligenceExact: exactFinding,
       intelligenceWildcard: wildcardFinding,
-      intelligenceStatus
+      intelligenceStatus,
+      mainMcpExact: mainExactFinding,
+      mainMcpWildcard: mainWildcardFinding,
+      mainMcpStatus
     },
     apex: {
       host: APEX_HOST,
@@ -269,7 +301,9 @@ async function main() {
         d3DnaEdge: D3_DNA_ROUTE_PATTERN,
         d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
         intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
-        intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
+        intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD,
+        mainMcpExact: MAIN_MCP_ROUTE_PATTERN_EXACT,
+        mainMcpWildcard: MAIN_MCP_ROUTE_PATTERN_WILDCARD
       },
       coverage: {
         www: { host: D3_DNA_HOST },
@@ -305,7 +339,9 @@ async function main() {
       d3DnaEdge: D3_DNA_ROUTE_PATTERN,
       d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
       intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
-      intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
+      intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD,
+      mainMcpExact: MAIN_MCP_ROUTE_PATTERN_EXACT,
+      mainMcpWildcard: MAIN_MCP_ROUTE_PATTERN_WILDCARD
     },
     findings,
     coverage,
