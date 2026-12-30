@@ -16,12 +16,16 @@
 // no-op, so the deploy script refuses to attach either production route.
 
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { isD3DnaMarketPath } from "./config.js";
+import { isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
 
 const baseWorker = {
   async fetch(request, env) {
     const pathname = new URL(request.url).pathname;
-    const bindingName = isD3DnaMarketPath(pathname) ? "ORIGIN_MARKET" : "ORIGIN";
+    const bindingName = isD3DnaMarketPath(pathname) ? "ORIGIN_MARKET"
+      : isD3DnaPulsePath(pathname) ? "ORIGIN_PULSE"
+      : isD3DnaDiscoveryPath(pathname) ? "ORIGIN_DISCOVERY"
+      : isD3DnaNavPath(pathname) ? "ORIGIN_NAV"
+      : "ORIGIN";
     const origin = env[bindingName];
     if (!origin || typeof origin.fetch !== "function") {
       return new Response("CrytoEdge origin service binding is unavailable.", {
