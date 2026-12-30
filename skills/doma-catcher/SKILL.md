@@ -1,6 +1,6 @@
 ---
 name: doma-catcher
-description: Discover DOMA CATCHER, play its live browser game, complete the rotating daily challenge, and improve a genuine score on the shared leaderboard.
+description: Discover and use the public read-only DOMA CATCHER MCP server, explore Agent Missions and Knowledge Vault resources, and optionally play the browser game with daily challenges and leaderboards.
 license: Proprietary
 ---
 
