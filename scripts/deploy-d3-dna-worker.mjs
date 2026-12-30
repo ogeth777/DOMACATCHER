@@ -5,6 +5,7 @@ import {
   D3_DNA_WORKER_NAME,
   D3_DNA_ORIGIN_WORKER_NAME,
   D3_DNA_MARKET_ORIGIN_WORKER_NAME,
+  D3_DNA_AGENT_FEED_WORKER_NAME,
   D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_HOST,
   D3_DNA_ZONE_NAME,
@@ -278,6 +279,17 @@ async function applyRoute() {
       "Set the key as a Worker secret via the Cloudflare Secrets API first (never via this script).");
   }
 
+  // VERIFIED_VISIT_SECRET guards the verified-visit bridge: the D3 edge Worker
+  // sends it as X-Doma-Verified-Secret to the agent-feed ingest endpoint. Without
+  // it the bridge cannot record verified visits, so verified agents would still
+  // not appear. Route attachment refuses without the secret.
+  const verifiedVisitSecretBinding = findBinding(liveBindings, "VERIFIED_VISIT_SECRET");
+  if (!verifiedVisitSecretBinding || verifiedVisitSecretBinding.type !== "secret_text") {
+    throw new Error("Refusing route mutation: VERIFIED_VISIT_SECRET secret_text binding is not present on " +
+      WORKER_NAME + ". Without it the D3 edge Worker cannot authenticate verified-visit writes to the agent-feed Worker, so verified agents would not be recorded. " +
+      "Set the secret as a Worker secret via the Cloudflare Secrets API first (never via this script).");
+  }
+
   // A present secret alone is insufficient: DNA_ENABLED=false explicitly
   // disables the adapter. Never attach a production route to a known no-op.
   const dnaEnabledBinding = findBinding(liveBindings, D3_DNA_ENV.ENABLED);
@@ -288,7 +300,8 @@ async function applyRoute() {
 
   const requiredServices = [
     { name: "ORIGIN", service: D3_DNA_ORIGIN_WORKER_NAME },
-    { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+    { name: "ORIGIN_MARKET", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+    { name: "AGENT_FEED", service: D3_DNA_AGENT_FEED_WORKER_NAME }
   ];
   for (const required of requiredServices) {
     const binding = findBinding(liveBindings, required.name);
@@ -424,6 +437,7 @@ async function applyDeploy(bundleSource, manifest) {
   const requiredBindings = [
     { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
     { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+    { name: "AGENT_FEED", type: "service", service: D3_DNA_AGENT_FEED_WORKER_NAME },
     { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: D3_DNA_EXCLUDE_HEADERS.join(",") },
     { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: D3_DNA_EXCLUDE_COOKIES.join(",") }
   ];
@@ -518,6 +532,11 @@ async function applyDeploy(bundleSource, manifest) {
     throw new Error("Post-deployment verification failed: ORIGIN_MARKET service binding must point to " +
       D3_DNA_MARKET_ORIGIN_WORKER_NAME + ".");
   }
+  const deployedAgentFeed = findBinding(deployedBindings, "AGENT_FEED");
+  if (!deployedAgentFeed || deployedAgentFeed.type !== "service" || deployedAgentFeed.service !== D3_DNA_AGENT_FEED_WORKER_NAME) {
+    throw new Error("Post-deployment verification failed: AGENT_FEED service binding must point to " +
+      D3_DNA_AGENT_FEED_WORKER_NAME + ".");
+  }
 
   // Post-deployment verification: pre-existing bindings must have been
   // preserved (not silently dropped) — INCLUDING secret bindings such as
@@ -534,6 +553,7 @@ async function applyDeploy(bundleSource, manifest) {
   // valid bootstrap step (no route is attached by deploy mode), so this is
   // reported, not fatal here — but route mutation refuses without it.
   const dnaApiKeyPresent = findBinding(deployedBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text";
+  const verifiedVisitSecretPresent = findBinding(deployedBindings, "VERIFIED_VISIT_SECRET")?.type === "secret_text";
   // Honest activity reporting: DNA_ENABLED=false turns the adapter off even
   // with the key present — never report active then. Fail mode is reported
   // as configured (unset = adapter default "open", i.e. fail-open).
@@ -560,13 +580,15 @@ async function applyDeploy(bundleSource, manifest) {
     compatibilityFlags,
     bindings: [
       { name: "ORIGIN", type: "service", service: D3_DNA_ORIGIN_WORKER_NAME },
-      { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME }
+      { name: "ORIGIN_MARKET", type: "service", service: D3_DNA_MARKET_ORIGIN_WORKER_NAME },
+      { name: "AGENT_FEED", type: "service", service: D3_DNA_AGENT_FEED_WORKER_NAME }
     ],
     bindingsPreserved: existingBindingNames.size,
     bindingsPreservedNames: [...existingBindingNames].sort(),
     keepBindings: plan.keepBindings,
     secretBindingsPreservedNames: plan.secretNames,
     dnaApiKeyPresent,
+    verifiedVisitSecretPresent,
     dnaActive,
     dnaFailMode
   };
@@ -703,7 +725,7 @@ async function main() {
     routePattern: D3_DNA_ROUTE_PATTERN,
     route: routeResult,
     note: APPLY_DEPLOY
-      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching both routes with APPLY_ROUTE=1 refuses until DNA_API_KEY, ORIGIN and ORIGIN_MARKET are present."
+      ? "D3 DNA edge Worker deployed (APPLY_DEPLOY=1). DNA is active only if dnaApiKeyPresent is true (key exists as a Worker secret_text binding, inherited via keep_bindings — never passed to this script). Route was NOT modified by this deploy; attaching both routes with APPLY_ROUTE=1 refuses until DNA_API_KEY, VERIFIED_VISIT_SECRET, ORIGIN, ORIGIN_MARKET and AGENT_FEED are present."
       : "Validated D3 DNA edge Worker (read-only). No Cloudflare mutation performed. Set APPLY_DEPLOY=1 to deploy and APPLY_ROUTE=1 to create/update both zone routes."
   }, null, 2));
 }

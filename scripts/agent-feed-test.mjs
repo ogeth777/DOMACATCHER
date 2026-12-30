@@ -10,8 +10,13 @@ function fakeDb() {
         sql,
         params: [],
         bind(...params) { this.params = params; return this; },
+        async run() {
+          calls.push({ kind: "run", sql, params: this.params });
+          return { rows: 1 };
+        },
         async first() {
           calls.push({ kind: "first", sql, params: this.params });
+          if (sql.includes("verified_visits")) return { verified_visits: 5, verified_agents: 3, verified_sessions: 2 };
           if (sql.includes("browser_api_actions")) return { browser_api_actions: 3 };
           if (sql.includes("page_views")) return { page_views: 21 };
           if (sql.includes("returning_sessions")) return { sessions: 2, returning_sessions: 1, client_ids: 1, returning_client_ids: 1, identified_sessions: 2, stable_client_ids: 1 };
@@ -36,9 +41,9 @@ function fakeDb() {
 }
 
 const db = fakeDb();
-const env = { DB: db };
-async function request(path, method = "GET") {
-  return worker.fetch(new Request("https://feed.test" + path, { method }), env);
+const env = { DB: db, VERIFIED_VISIT_SECRET: "test-secret" };
+async function request(path, method = "GET", headers = {}) {
+  return worker.fetch(new Request("https://feed.test" + path, { method, headers }), env);
 }
 let response = await request("/health");
 assert.equal(response.status, 200);
@@ -51,7 +56,10 @@ assert.equal(body.observed.mcpToolCalls, 8);
 assert.equal(body.observed.browserApiActions, 3);
 assert.equal(body.observed.aggregatePageViews, 21);
 assert.equal(body.returnSignals.stableClientIdsSeenOnMultipleUtcDays, 1);
-assert.equal(body.d3VerifiedVisits.available, false);
+assert.equal(body.d3VerifiedVisits.available, true);
+assert.equal(body.d3VerifiedVisits.value.verifiedVisits, 5);
+assert.equal(body.d3VerifiedVisits.value.verifiedAgents, 3);
+assert.equal(body.d3VerifiedVisits.value.verifiedSessions, 2);
 
 response = await request("/daily?days=7");
 body = await response.json();
@@ -77,10 +85,59 @@ response = await request("/activity");
 body = await response.json();
 assert.equal(body.activity[0].source, "mcp");
 
+// --- Verified-visit ingest endpoint ---
+
+// POST /ingest/verified-visit with correct secret inserts a row.
+response = await worker.fetch(new Request("https://feed.test/ingest/verified-visit", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-Doma-Verified-Secret": "test-secret"
+  },
+  body: JSON.stringify({ agent_id: "agent-123", session_id: "sess-456" })
+}), env);
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.ok, true);
+assert.equal(typeof body.id, "string");
+assert.ok(body.id.length > 0);
+
+// POST /ingest/verified-visit with wrong secret is rejected.
+response = await request("/ingest/verified-visit", "POST", {
+  "Content-Type": "application/json",
+  "X-Doma-Verified-Secret": "wrong-secret"
+});
+assert.equal(response.status, 401);
+
+// POST /ingest/verified-visit without secret is rejected.
+response = await request("/ingest/verified-visit", "POST", {
+  "Content-Type": "application/json"
+});
+assert.equal(response.status, 401);
+
+// POST /ingest/verified-visit with valid payload and explicit id.
+response = await worker.fetch(new Request("https://feed.test/ingest/verified-visit", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-Doma-Verified-Secret": "test-secret"
+  },
+  body: JSON.stringify({ id: "test-id-123", agent_id: "agent-789", session_id: "sess-abc" })
+}), env);
+body = await response.json();
+assert.equal(response.status, 200);
+assert.equal(body.ok, true);
+assert.equal(body.id, "test-id-123");
+
+// /health now lists the ingest endpoint.
+response = await request("/health");
+body = await response.json();
+assert.ok(body.endpoints.includes("/ingest/verified-visit"), "health must list ingest endpoint");
+
 response = await request("/overview", "POST");
 assert.equal(response.status, 405);
 response = await worker.fetch(new Request("https://feed.test/overview"), {});
 assert.equal(response.status, 503);
 response = await request("/missing");
 assert.equal(response.status, 404);
-console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals and D3 verification caveats.");
+console.log("Agent feed unit tests passed: source-separated metrics, bounded windows, return signals, verified-visit ingest, and D3 verified visit reporting.");

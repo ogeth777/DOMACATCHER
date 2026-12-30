@@ -147,8 +147,10 @@ const DEFAULT_SETTINGS = {
   compatibility_flags: ["nodejs_compat"],
   bindings: [
     { name: "DNA_API_KEY", type: "secret_text" },
+    { name: "VERIFIED_VISIT_SECRET", type: "secret_text" },
     { name: "ORIGIN", type: "service", service: "domacatcher-preview" },
     { name: "ORIGIN_MARKET", type: "service", service: "crytoedge-doma-market" },
+    { name: "AGENT_FEED", type: "service", service: "domacatcher-agent-feed" },
     { name: "DNA_EXCLUDE_HEADERS", type: "plain_text", text: DNA_EXCLUDE_HEADERS_VALUE },
     { name: "DNA_EXCLUDE_COOKIES", type: "plain_text", text: DNA_EXCLUDE_COOKIES_VALUE }
   ]
@@ -359,6 +361,30 @@ const SCENARIOS = [
     expectMutating: 0,
     expectSuccess: false,
     expectError: /ORIGIN_MARKET service binding/
+  },
+  {
+    name: "APPLY_ROUTE=1 + VERIFIED_VISIT_SECRET missing → refused, no mutations",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "VERIFIED_VISIT_SECRET") }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /VERIFIED_VISIT_SECRET.*not present/
+  },
+  {
+    name: "APPLY_ROUTE=1 + AGENT_FEED points at wrong Worker → refused, no mutations",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.map((b) => b.name === "AGENT_FEED" ? { ...b, service: "wrong-feed-worker" } : b) }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /AGENT_FEED service binding/
+  },
+  {
+    name: "APPLY_ROUTE=1 + AGENT_FEED missing → refused, no mutations",
+    setup: () => { setRoutes([]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "AGENT_FEED") }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /AGENT_FEED service binding/
   },
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",

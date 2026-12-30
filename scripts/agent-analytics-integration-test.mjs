@@ -77,7 +77,11 @@ const ingestionServer = http.createServer((req, res) => {
         stableClientIdsObserved: 0,
         stableClientIdsSeenOnMultipleUtcDays: 0
       },
-      d3VerifiedVisits: { available: false, value: null, reason: 'Only Doma/D3 can determine verified visits.' }
+      d3VerifiedVisits: {
+        available: true,
+        value: { verifiedVisits: 3, verifiedAgents: 2, verifiedSessions: 1 },
+        reason: 'Doma/D3 verified visits recorded by the D3 DNA edge Worker on pass decisions.'
+      }
     });
   }
   if (url.pathname === '/daily') {
@@ -233,7 +237,9 @@ try {
   assert.equal(analytics.toolUsage.byCategory.evidence, 3);
   assert.equal(analytics.toolUsage.byCategory.market, 3);
   assert.equal(analytics.daily.length >= 1, true);
-  assert.equal(analytics.d3VerifiedVisits.available, false, 'D3 verified visits must never be fabricated');
+  assert.equal(analytics.d3VerifiedVisits.available, true, 'D3 verified visits must be surfaced when the feed reports them');
+  assert.equal(analytics.d3VerifiedVisits.value.verifiedVisits, 3, 'verified visit count must be passed through');
+  assert.equal(analytics.d3VerifiedVisits.value.verifiedAgents, 2, 'verified agent count must be passed through');
   assert.match(analytics.unavailable.latency, /does not expose/);
   assert.match(analytics.unavailable.failures, /does not expose/);
   assert.equal(analytics.activity.length, CALLS.length);

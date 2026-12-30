@@ -2,8 +2,9 @@ import { INTELLIGENCE_TOOL_NAMES } from './intelligence-tools.js';
 
 // The supported read-only analytics retrieval surface is the existing DOMA CATCHER
 // Agent Activity Feed Worker (D1-backed). It reports MCP tool calls, identified
-// sessions and stable client IDs, and it explicitly does NOT expose Doma/D3
-// verified visits, per-call latency or failure reasons.
+// sessions and stable client IDs, and it exposes Doma/D3 verified visits recorded
+// by the D3 DNA edge Worker when it makes a pass policy decision. Per-call
+// latency and failure reasons are still not available from the feed.
 export const AGENT_FEED_DEFAULT_BASE_URL = 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev';
 
 export const AGENT_ANALYTICS_WINDOWS = Object.freeze([
@@ -89,7 +90,7 @@ function unavailable(reason) {
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
+      d3VerifiedVisits: 'Verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision; this feed surfaces those counts.'
     }
   };
 }
@@ -140,15 +141,25 @@ export function normalizeAgentAnalytics(raw) {
     },
     daily: Array.isArray(raw.daily?.daily) ? raw.daily.daily : [],
     activity: Array.isArray(raw.activity?.activity) ? raw.activity.activity : [],
-    d3VerifiedVisits: {
-      available: false,
-      value: null,
-      reason: 'Not available. Only Doma/D3 can determine verified visits.'
-    },
+    d3VerifiedVisits: (raw.overview?.d3VerifiedVisits && raw.overview.d3VerifiedVisits.available === true)
+      ? {
+          available: true,
+          value: {
+            verifiedVisits: num(raw.overview.d3VerifiedVisits.value?.verifiedVisits),
+            verifiedAgents: num(raw.overview.d3VerifiedVisits.value?.verifiedAgents),
+            verifiedSessions: num(raw.overview.d3VerifiedVisits.value?.verifiedSessions)
+          },
+          reason: raw.overview.d3VerifiedVisits.reason || 'Doma/D3 verified visits recorded by the D3 DNA edge Worker on pass decisions.'
+        }
+      : {
+          available: false,
+          value: null,
+          reason: 'Verified visits are not available from this feed. Only Doma/D3 can determine visit verification.'
+        },
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
+      d3VerifiedVisits: 'Verified visits are recorded by the D3 DNA edge Worker when it makes a pass policy decision; this feed surfaces those counts.'
     }
   };
 }

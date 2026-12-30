@@ -39,6 +39,9 @@ let policyCallCount = 0;
 let lastPolicyPayload = null;
 let mainOriginHitCount = 0;
 let marketOriginHitCount = 0;
+let agentFeedHitCount = 0;
+let agentFeedLastBody = null;
+let agentFeedLastSecret = null;
 
 // Override global fetch to intercept policy endpoint and report calls
 const originalFetch = globalThis.fetch;
@@ -76,6 +79,7 @@ function makeEnv() {
   return {
     DNA_API_KEY: "test-key",
     DNA_ENDPOINT: "http://policy.local/v1/decision",
+    VERIFIED_VISIT_SECRET: "test-verified-secret",
     ORIGIN: {
       fetch: async (request) => {
         mainOriginHitCount++;
@@ -91,16 +95,40 @@ function makeEnv() {
           headers: { "content-type": "application/json" }
         });
       }
+    },
+    AGENT_FEED: {
+      fetch: async (request) => {
+        agentFeedHitCount++;
+        agentFeedLastSecret = request.headers.get("x-doma-verified-secret");
+        agentFeedLastBody = JSON.parse(await request.text());
+        return new Response(JSON.stringify({ ok: true, id: "test-id" }), {
+          headers: { "content-type": "application/json" }
+        });
+      }
     }
   };
 }
 
 function makeCtx() {
-  return { waitUntil: (promise) => {
-    // Swallow report-send rejections — reporting is best-effort and must
-    // never fail the request. Await so we don't leave dangling promises.
-    promise.then(() => {}, () => {});
-  } };
+  const waiters = [];
+  return {
+    waitUntil: (promise) => {
+      // Swallow report-send rejections — reporting is best-effort and must
+      // never fail the request. Track the promise so tests can await it.
+      const tracked = promise.then(() => {}, () => {});
+      waiters.push(tracked);
+    },
+    _waiters: waiters,
+    // Await tracked waitUntil promises, but race against a timeout: the
+    // adapter's report-send body-byte counter can hang in Node.js (stream
+    // reading), and we only need the verified-visit write to have completed.
+    _asyncAll: async () => {
+      await Promise.race([
+        Promise.allSettled(waiters),
+        new Promise((resolve) => setTimeout(resolve, 5000))
+      ]);
+    }
+  };
 }
 
 try {
@@ -186,6 +214,64 @@ try {
   assert.equal(marketRes.status, 200, "Market MCP pass decision must reach its origin");
   assert.equal(marketOriginHitCount, marketHitsBeforeMarket + 1, "Market MCP must hit the Market origin path");
 
+  // 4c. Verified-visit bridge: on pass, AGENT_FEED is called with the secret
+  // and the request identity. On block, AGENT_FEED is NOT called.
+  const agentFeedHitsBeforePass = agentFeedHitCount;
+  policyMode = "pass";
+  agentFeedHitCount = 0;
+  agentFeedLastBody = null;
+  agentFeedLastSecret = null;
+  const bridgeCtx = makeCtx();
+  const bridgePassRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-doma-agent-id": "agent-123",
+        "mcp-session-id": "session-456"
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "test_tool", arguments: {} } })
+    }),
+    makeEnv(),
+    bridgeCtx
+  );
+  await bridgeCtx._asyncAll();
+  assert.equal(bridgePassRes.status, 200, "bridge pass request must reach origin");
+  assert.equal(agentFeedHitCount, 1, "on pass, AGENT_FEED must be called exactly once");
+  assert.equal(agentFeedLastSecret, "test-verified-secret", "AGENT_FEED call must carry the verified-visit secret header");
+  assert.equal(agentFeedLastBody.agent_id, "agent-123", "verified-visit body must include the agent id");
+  assert.equal(agentFeedLastBody.session_id, "session-456", "verified-visit body must include the session id");
+  assert.equal(agentFeedLastBody.path, "/api/mcp", "verified-visit body must include the request path");
+
+  // 4d. On block, AGENT_FEED is NOT called.
+  agentFeedHitCount = 0;
+  policyMode = "block";
+  const bridgeBlockCtx = makeCtx();
+  const bridgeBlockRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", { method: "GET" }),
+    makeEnv(),
+    bridgeBlockCtx
+  );
+  await bridgeBlockCtx._asyncAll();
+  assert.equal(bridgeBlockRes.status, 403, "bridge block request must return 403");
+  assert.equal(agentFeedHitCount, 0, "on block, AGENT_FEED must NOT be called");
+
+  // 4e. On no-op (DNA_API_KEY unset), AGENT_FEED is NOT called.
+  agentFeedHitCount = 0;
+  const noKeyBridgeEnv = makeEnv();
+  delete noKeyBridgeEnv.DNA_API_KEY;
+  delete noKeyBridgeEnv.DNA_ENDPOINT;
+  const bridgeNoOpCtx = makeCtx();
+  const bridgeNoOpRes = await worker.fetch(
+    new Request("http://dna.local/api/mcp", { method: "GET" }),
+    noKeyBridgeEnv,
+    bridgeNoOpCtx
+  );
+  await bridgeNoOpCtx._asyncAll();
+  assert.equal(bridgeNoOpRes.headers.get("x-d3-edge"), "disabled", "bridge no-op must set x-d3-edge: disabled");
+  assert.equal(agentFeedHitCount, 0, "on no-op, AGENT_FEED must NOT be called");
+
+
   // 5. CORS preflight (OPTIONS) — passes through when policy allows.
   policyMode = "pass";
   const optionsRes = await worker.fetch(
@@ -266,7 +352,7 @@ try {
   unlinkSync(tmpBundlePath);
 
   console.log(
-    "D3 DNA edge Worker runtime test passed (Node.js): pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, fail-open, fail-closed, and no-op (DNA_API_KEY unset) all verified."
+    "D3 DNA edge Worker runtime test passed (Node.js): pass→200 (x-d3-edge: pass), block→403, payment→402, MCP tool calls visible to DNA (method + tool from JSON-RPC body), CORS OPTIONS pass-through, Market MCP routing, fail-open, fail-closed, no-op (DNA_API_KEY unset), and verified-visit bridge (AGENT_FEED written on pass, not on block/no-op) all verified."
   );
   process.exit(0);
 } catch (error) {

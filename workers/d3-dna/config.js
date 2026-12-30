@@ -18,6 +18,12 @@ export const D3_DNA_ORIGIN_WORKER_NAME = "domacatcher-preview";
 // /api/market-mcp* family to this dedicated origin after the policy decision.
 export const D3_DNA_MARKET_ORIGIN_WORKER_NAME = "crytoedge-doma-market";
 
+// The agent-feed Worker receives verified-visit records when the D3 edge
+// Worker makes a "pass" policy decision. The D3 edge is the sole verification
+// authority — it writes only on "pass" (not "unsampled"). The agent-feed
+// Worker stores the record in D1 and exposes it via /overview.
+export const D3_DNA_AGENT_FEED_WORKER_NAME = "domacatcher-agent-feed";
+
 // Zone that owns www.crytoedge.xyz. The DNA edge Worker is attached with a
 // zone route (NOT a custom domain) so DNS records do not change.
 export const D3_DNA_HOST = "www.crytoedge.xyz";
