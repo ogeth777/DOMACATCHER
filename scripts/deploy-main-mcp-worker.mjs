@@ -420,21 +420,31 @@ async function main() {
     form.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
 
     // Bootstrap: when the Worker does not exist yet (settings returned 404),
-    // the CI API token cannot create Workers — POST /workers/scripts returns
-    // 405 "Method not allowed for this authentication scheme" (the token has
-    // Workers Scripts: Edit scope for /versions uploads, not Workers Admin
-    // scope for creation). The Worker must be created manually once (via the
-    // Cloudflare dashboard or a higher-scope token) with the nodejs_compat
-    // flag, then re-run this script to deploy the bundled version.
+    // attempt to create it via the collection endpoint POST /workers/scripts
+    // (NOT /workers/scripts/{name}, which 405s — POST is not allowed on that
+    // path regardless of scope). The script name is passed as the "script"
+    // form field. If the token has "Workers Scripts: Edit" scope, creation
+    // succeeds; if it only has "Workers Scripts: Read" it returns 405 and we
+    // throw a clear error for the operator.
     if (settingsResponse.status === 404) {
-      throw new Error(
-        "The " + WORKER_NAME + " Worker does not exist on the Cloudflare account, and the CI " +
-        "API token cannot create Workers (405 Method not allowed for this authentication scheme). " +
-        "Create the Worker manually once — with the nodejs_compat flag and a DNA_API_KEY " +
-        "secret_text binding — then re-run this deploy script (APPLY_DEPLOY=1 APPLY_ROUTE=1)."
-      );
-    }
-
+      const createForm = new FormData();
+      createForm.append("script", WORKER_NAME);
+      createForm.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+      createForm.append("worker.js", new Blob([bundleSource], { type: "application/javascript+module" }), "worker.js");
+      const created = await request("/workers/scripts", {
+        method: "POST",
+        body: createForm
+      });
+      if (!created.id) throw new Error("Cloudflare did not return a Worker ID on first creation.");
+      deployResult = {
+        version: created.versions?.[0]?.id || null,
+        versionNumber: created.versions?.[0]?.number || null,
+        deployment: null,
+        trafficPercent: 100,
+        bootstrap: true,
+        dnaApiKeyPresent: dnaApiKeyPresentBefore
+      };
+    } else {
     const version = await request("/workers/scripts/" + WORKER_NAME + "/versions", {
       method: "POST",
       body: form
@@ -493,6 +503,7 @@ async function main() {
       route: routeResult,
       dnaApiKeyPresent: findBinding(afterBindings, D3_DNA_ENV.API_KEY)?.type === "secret_text"
     };
+    } // end else (existing Worker)
   }
 
   // 6. Route validation (read-only unless APPLY_ROUTE=1 handled in ensureRoute).
