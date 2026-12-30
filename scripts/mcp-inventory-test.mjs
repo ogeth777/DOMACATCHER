@@ -271,6 +271,16 @@ try {
   const intelServer = agentConnect.servers.find((s) => s.url.endsWith("/api/intelligence-mcp"));
   assert.ok(JSON.stringify(intelServer).includes("ENABLE_INTELLIGENCE_LEDGER"),
     "agent-connect Intelligence entry must disclose the staged-ledger requirement");
+  const readyEndpoints = new Set(agentConnect.servers.filter((s) => s.availableNow === true).map((s) => s.url));
+  assert.deepEqual(new Set([...readyEndpoints]), new Set([
+    HOST + "/api/mcp",
+    HOST + "/api/market-mcp"
+  ]), "only the two reachable endpoints may be marked availableNow");
+  const stagedConfigClients = (agentConnect.clients || []).filter((client) => JSON.stringify(client.config).includes(HOST + "/api/intelligence-mcp"));
+  assert.equal(stagedConfigClients.length, 0, "ready-to-connect client configs must not include the staged Intelligence 404 endpoint");
+  for (const client of agentConnect.clients || []) {
+    assert.ok(client.stagedWarning, client.id + " must explain that Intelligence is excluded because it is staged");
+  }
   const clientUrls = [];
   const collectUrls = (value) => {
     if (Array.isArray(value)) value.forEach(collectUrls);
@@ -285,8 +295,9 @@ try {
   assert.ok(clientUrls.length > 0, "agent-connect clients must carry endpoint configs");
   for (const url of clientUrls) {
     assert.ok(endpoints.has(url), "client config URL must be a known MCP endpoint: " + url);
+    assert.ok(readyEndpoints.has(url), "ready-to-connect client config must target a live endpoint: " + url);
   }
-  console.log("PASS 5: agent-connect advertises exactly the 3 endpoints, client configs target them, Intelligence stays staged-disclosed");
+  console.log("PASS 5: all 3 services catalogued, only 2 live services in client configs, Intelligence explicitly staged");
 
   console.log("\nMCP inventory contract test passed: runtime tools/versions for Market + Intelligence, Production manifest parity, registry/card/catalog/AgentRoot version parity, staged honesty — all verified offline.");
 } catch (error) {
