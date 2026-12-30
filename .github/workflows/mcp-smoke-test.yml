@@ -62,6 +62,15 @@ jobs:
           echo "--- response body (first 2000 chars) ---"
           head -c 2000 /tmp/doma-mcp-post2.json || true
           echo
+          echo "=== DIAG_DONE ==="
+      - name: Upload MCP POST diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-post-diagnostic
+          path: /tmp/doma-mcp-post*.txt
+          /tmp/doma-mcp-post*.json
+          if-no-files-found: warn
       - name: Probe production MCP 2026-07-28 stateless protocol
         run: node scripts/mcp-protocol-compat-test.mjs
         env:
