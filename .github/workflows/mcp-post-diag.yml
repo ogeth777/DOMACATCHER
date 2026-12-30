@@ -1,0 +1,50 @@
+name: MCP POST Diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/69a7214f-domacatcher]
+    paths:
+      - '.github/workflows/mcp-post-diag.yml'
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Capture POST initialize response
+        shell: bash
+        run: |
+          BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"diag","version":"1.0"}}}'
+          {
+            echo "=== POST with x-doma-test-client: 1 ==="
+            curl --max-time 15 -sS -D - -o /tmp/diag-body1.json -w '\nHTTP_STATUS:%{http_code}\n' \
+              -X POST \
+              -H 'content-type: application/json' \
+              -H 'accept: application/json, text/event-stream' \
+              -H 'mcp-protocol-version: 2025-11-25' \
+              -H 'x-doma-test-client: 1' \
+              -d "$BODY" \
+              'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_1"
+            echo "--- body1 ---"
+            head -c 1500 /tmp/diag-body1.json || true
+            echo
+            echo "=== POST WITHOUT x-doma-test-client ==="
+            curl --max-time 15 -sS -D - -o /tmp/diag-body2.json -w '\nHTTP_STATUS:%{http_code}\n' \
+              -X POST \
+              -H 'content-type: application/json' \
+              -H 'accept: application/json, text/event-stream' \
+              -H 'mcp-protocol-version: 2025-11-25' \
+              -d "$BODY" \
+              'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_2"
+            echo "--- body2 ---"
+            head -c 1500 /tmp/diag-body2.json || true
+            echo
+          } > /tmp/diag-report.txt 2>&1
+          cat /tmp/diag-report.txt
+      - name: Upload diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-post-diag-report
+          path: /tmp/diag-report.txt
+          if-no-files-found: error
