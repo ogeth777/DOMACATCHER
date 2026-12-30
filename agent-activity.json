@@ -43,7 +43,7 @@
     "stableClientIds": "Distinct keyed hashes derived from caller-provided random X-Doma-Agent-Id UUIDs; clients without the header are unattributed.",
     "browserApiActions": "Client-side calls to documented browser game methods; not proof of a completed game round.",
     "aggregatePageViews": "Daily aggregate $pageview counters from web_analytics_daily; not agent-specific.",
-    "d3VerifiedVisits": "Verified HTTP request counts returned by D3 DNA for host www.crytoedge.xyz and trust=verified. This is a request count, not a unique-agent count; unavailable until a separate D3 Reporting API key with Usage read access is configured."
+    "d3VerifiedVisits": "Verified HTTP request counts returned directly by the D3 Usage API for host www.crytoedge.xyz and trust=verified. This is a request count, not a unique-agent count. The endpoint reports unavailable when a separate D3 Reporting API key with Usage read access is not configured."
   },
   "privacy": {
     "rawAgentIdsStored": false,
