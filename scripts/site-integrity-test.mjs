@@ -302,7 +302,8 @@ assert.equal(productionMcpManifest.metadataParity.liveAnnotations, false);
 assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, false);
 assert.ok(productionMcpManifest.tools.every(tool => tool.inputSchema?.type === 'object'), 'Every published MCP tool must include an input schema');
 assert.ok(productionMcpManifest.tools.some(tool => tool.name === 'monitor_domain_changes' && tool.inputSchema.properties.baseline), 'MCP manifest must include the caller-owned domain baseline schema');
-assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('Only Doma/D3'), 'Agent activity manifest must describe separate metrics and D3 verification limits');
+assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/d3-verified')), 'Agent activity manifest must expose local metrics and the separate D3 Verified feed');
+assert.ok(agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('request counts') && agentActivityManifest.measurementDefinitions.d3VerifiedVisits.includes('not a unique-agent count'), 'Agent activity manifest must define D3 Verified as request counts, not unique agents');
 for (const marker of ['Agent operations guides','agent-identity-and-continuity.html','mcp-discovery-and-tool-contracts.html','domain-evidence-and-freshness.html']) assert.ok(knowledgeVaultPage.includes(marker), 'Knowledge Vault page missing ' + marker);
 for (const article of newKnowledgeArticles) {
   assert.ok(article.includes('schema.org') && /https:\/\//.test(article), 'New knowledge article must include structured metadata and external primary-source links');
