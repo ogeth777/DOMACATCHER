@@ -122,28 +122,3 @@ try {
   console.error("Staged-endpoint honesty test failed:", error.message);
   process.exitCode = 1;
 }
-  // separate Worker and D3 secret are actually provisioned.
-  const d3Workflow = readFileSync(new URL(".github/workflows/build-d3-dna-workers.yml", ROOT), "utf8");
-  assert.ok(d3Workflow.includes("id: intelligence-preflight"),
-    "D3 deployment workflow must preflight the Intelligence Worker");
-  assert.ok(d3Workflow.includes('b.get("name") == "DNA_API_KEY" and b.get("type") == "secret_text"'),
-    "D3 deployment workflow must require a DNA_API_KEY secret_text binding");
-  assert.ok(d3Workflow.includes("if: steps.intelligence-preflight.outputs.ready == 'true'"),
-    "Intelligence Worker deployment must run only after successful provisioning preflight");
-  assert.ok(d3Workflow.includes('HTTP_CODE" = "404"'),
-    "A missing Intelligence Worker must leave the endpoint staged instead of failing deployment");
-
-  // 9. server.intelligence.json manifest must exist but NOT be claimed as published.
-  const intManifest = JSON.parse(readFileSync(new URL("server.intelligence.json", ROOT), "utf8"));
-  assert.equal(intManifest.version, "1.0.0");
-  assert.ok(hasStagingLanguage(intManifest.description) ||
-    intManifest._meta?.status === "staged",
-    "Intelligence manifest must reflect its staged status");
-
-  console.log(
-    "Staged-endpoint honesty test passed: Intelligence MCP endpoint is never presented as available across llms.txt, agent-workflows.json, agent-connect.json, server card, AgentRoot, AI Catalog, and its manifest."
-  );
-} catch (error) {
-  console.error("Staged-endpoint honesty test failed:", error.message);
-  process.exitCode = 1;
-}
