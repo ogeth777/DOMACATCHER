@@ -6,15 +6,16 @@ on:
     paths:
       - '.github/workflows/mcp-post-diag.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Capture POST initialize response
+      - name: Capture POST initialize response and commit report
         shell: bash
         run: |
           BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"diag","version":"1.0"}}}'
+          OUT=/tmp/diag-report.txt
           {
             echo "=== POST with x-doma-test-client: 1 ==="
             curl --max-time 15 -sS -D - -o /tmp/diag-body1.json -w '\nHTTP_STATUS:%{http_code}\n' \
@@ -39,12 +40,13 @@ jobs:
             echo "--- body2 ---"
             head -c 1500 /tmp/diag-body2.json || true
             echo
-          } > /tmp/diag-report.txt 2>&1
-          cat /tmp/diag-report.txt
-      - name: Upload diagnostic
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcp-post-diag-report
-          path: /tmp/diag-report.txt
-          if-no-files-found: error
+          } > "$OUT" 2>&1
+          cat "$OUT"
+          # Commit report back to repo via API
+          SHA=$(git rev-parse HEAD)
+          BODYSTR=$(jq -Rs '{message: ("diag: MCP POST initialize report\n\n" + .), content: (. | @base64)}' "$OUT")
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "$BODYSTR" \
+            "https://api.github.com/repos/ogeth777/DOMACATCHER/contents/mcp-post-diag-report.txt?ref=arena/69a7214f-domacatcher"
