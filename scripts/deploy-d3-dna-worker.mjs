@@ -254,11 +254,13 @@ async function validateRoute() {
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName
   );
-  const baseVerified = edgeRoute.verified && apexRoute.verified && marketRoute.verified;
+  const canonicalRoutes = [edgeRoute, apexRoute, marketRoute];
+  const baseVerified = canonicalRoutes.every((route) => route.verified);
+  const hasMismatch = canonicalRoutes.some((route) => route.action === "mismatch" || route.action === "duplicate");
   return {
     pattern: D3_DNA_ROUTE_PATTERN,
     apexPattern: D3_DNA_APEX_ROUTE_PATTERN,
-    action: bypassRoutes.length ? "bypass-detected" : (baseVerified ? "validated" : "missing"),
+    action: bypassRoutes.length ? "bypass-detected" : (hasMismatch ? "mismatch" : (baseVerified ? "validated" : "missing")),
     verified: baseVerified && bypassRoutes.length === 0,
     changed: false,
     edgeRoute,
