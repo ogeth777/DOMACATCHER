@@ -224,6 +224,20 @@ globalThis.fetch = fetch;
     "wrong-script Intelligence route must be an error");
   assert.equal(wrongIntel.coverage.www.intelligenceWildcard.status, "MISMATCH");
 
+  const stagedIntelligence = auditReport(goodRoutes.filter((r) =>
+    r.pattern !== "www.crytoedge.xyz/api/intelligence-mcp" &&
+    r.pattern !== "www.crytoedge.xyz/api/intelligence-mcp/*"));
+  assert.deepEqual(stagedIntelligence.errors, [], "the intentionally staged Intelligence MCP must not make D3 route coverage fail");
+  assert.equal(stagedIntelligence.coverage.www.intelligenceStatus, "STAGED_NOT_ROUTED");
+  assert.equal(stagedIntelligence.coverage.www.intelligenceExact.status, "STAGED_NOT_ROUTED");
+  assert.equal(stagedIntelligence.coverage.www.intelligenceWildcard.status, "STAGED_NOT_ROUTED");
+
+  const partialIntelligence = auditReport(goodRoutes.filter((r) =>
+    r.pattern !== "www.crytoedge.xyz/api/intelligence-mcp/*"));
+  assert.ok(partialIntelligence.errors.some((e) => e.includes("Intelligence MCP wildcard route") && e.includes("MISSING")),
+    "a partially installed Intelligence MCP route pair must fail the audit");
+  assert.equal(partialIntelligence.coverage.www.intelligenceStatus, "PARTIAL_OR_MISMATCH");
+
   const apexCovered = auditReport(goodRoutes);
   assert.deepEqual(apexCovered.errors, [], "all explicit www and apex routes through D3 → no errors");
   assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_SPECIFIC_ROUTES");
