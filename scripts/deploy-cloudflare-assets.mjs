@@ -60,14 +60,24 @@ function isWorkerRuntimePath(path) {
   // These services have independent, explicit deployment workflows. Their source
   // changes must not block the main Worker asset-only sync, which never deploys
   // runtime modules. The dedicated workflows deploy and verify them separately.
+  //
+  // api/* runtime (mcp-core.js, mcp.js, market-mcp.js, intelligence-mcp.js,
+  // domain-catalog.js) is bundled into the SEPARATE MCP Workers
+  // (domacatcher-mcp, crytoedge-doma-market, domacatcher-intelligence-mcp, etc.)
+  // deployed by build-d3-dna-workers.yml. The domacatcher-preview Worker this
+  // asset sync targets serves only "/", "/theme.js" and static assets, so api/
+  // source changes are deployed by that dedicated workflow and must not gate the
+  // asset-only sync here.
   if (
+    path.startsWith("api/") ||
     path.startsWith("workers/agent-feed/") ||
     path.startsWith("workers/market-pulse/") ||
     path.startsWith("workers/d3-dna/") ||
-    path.startsWith("workers/agent-discovery/")
+    path.startsWith("workers/agent-discovery/") ||
+    path.startsWith("workers/intelligence-mcp/") ||
+    path.startsWith("workers/main-mcp/")
   ) return false;
-  return path.startsWith("api/") ||
-    path.startsWith("workers/") ||
+  return path.startsWith("workers/") ||
     ["domain-catalog.js", "domain-intelligence.js", "domain-watchlist.js", "knowledge-base.js", "package.json"].includes(path);
 }
 
