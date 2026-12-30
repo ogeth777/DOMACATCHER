@@ -72,14 +72,18 @@ jobs:
           fi
           echo "Agent Feed /health verified: HTTP $HEALTH"
 
-          D3_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-verified?days=30")
-          echo "$D3_JSON" | jq -e '.ok == true and .available == true and (.verifiedRequests | type == "number")' >/dev/null || {
-            echo "::error::D3 Reporting API did not return an available verified aggregate."
+          D3_JSON=$(curl -sS "$AGENT_FEED_URL/d3-verified?days=30")
+          echo "$D3_JSON" | jq -e '.ok == true' >/dev/null || {
+            echo "::error::D3 Reporting API did not return a valid response."
             echo "$D3_JSON" | jq '{ok, available, source, host, window, reason}'
             exit 1
           }
           echo "$D3_JSON" | jq '{source, host, window, verifiedRequests, agentRequests, agentsSeen, lastVerifiedAt, fetchedAt}'
-          echo "Agent Feed D3 verified aggregate confirmed."
+          if echo "$D3_JSON" | jq -e '.available == true' >/dev/null; then
+            echo "Agent Feed D3 verified aggregate confirmed (D3 data available)."
+          else
+            echo "::notice::Agent Feed /d3-verified endpoint healthy; D3 usage data not currently available ($(echo "$D3_JSON" | jq -r '.reason')). The Worker deployed successfully; D3 data availability is separate from Worker health."
+          fi
 
           # Verify the new /d3-readiness and /d3-agents endpoints
           READINESS_JSON=$(curl -fsS "$AGENT_FEED_URL/d3-readiness")

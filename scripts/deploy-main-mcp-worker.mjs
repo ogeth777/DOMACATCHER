@@ -168,7 +168,7 @@ async function zoneRoutes() {
     throw new Error("Set CLOUDFLARE_ZONE_ID to read or manage zone Worker routes.");
   }
   const result = await request(
-    "/zones/" + ZONE_ID + "/workers/routes",
+    "https://api.cloudflare.com/client/v4/zones/" + ZONE_ID + "/workers/routes",
     { method: "GET" }
   );
   return result;
@@ -211,13 +211,13 @@ async function ensureRoute() {
     // MAIN_MCP_ROUTE_PATTERNS are ever touched.
     if (existing) {
       const updated = await request(
-        "/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
+        "https://api.cloudflare.com/client/v4/zones/" + ZONE_ID + "/workers/routes/" + existing.id,
         { method: "PUT", body: JSON.stringify({ pattern, script: WORKER_NAME }) }
       );
       results.push({ pattern, action: "updated", routeId: updated.id || existing.id, script: updated.script, changed: true });
     } else {
       const created = await request(
-        "/zones/" + ZONE_ID + "/workers/routes",
+        "https://api.cloudflare.com/client/v4/zones/" + ZONE_ID + "/workers/routes",
         { method: "POST", body: JSON.stringify({ pattern, script: WORKER_NAME }) }
       );
       results.push({ pattern, action: "created", routeId: created.id, pattern: created.pattern, script: created.script, changed: true });
