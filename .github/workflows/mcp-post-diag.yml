@@ -15,30 +15,26 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Capture and commit report
+      - name: Run full smoke probe and capture output
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BODY='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"diag","version":"1.0"}}}'
           {
-            echo "=== POST with x-doma-test-client: 1 ==="
-            curl --max-time 15 -sS -D - -o /tmp/diag-body1.json -w '\nHTTP_STATUS:%{http_code}\n' \
-              -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-              -H 'mcp-protocol-version: 2025-11-25' -H 'x-doma-test-client: 1' -d "$BODY" \
-              'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_1"
-            echo "--- body1 ---"; head -c 1500 /tmp/diag-body1.json || true; echo
-            echo "=== POST WITHOUT x-doma-test-client ==="
-            curl --max-time 15 -sS -D - -o /tmp/diag-body2.json -w '\nHTTP_STATUS:%{http_code}\n' \
-              -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-              -H 'mcp-protocol-version: 2025-11-25' -d "$BODY" \
-              'https://www.crytoedge.xyz/api/mcp' || echo "CURL_FAILED_2"
-            echo "--- body2 ---"; head -c 1500 /tmp/diag-body2.json || true; echo
+            echo "=== descriptor check ==="
+            EXPECTED_VERSION="$(node -p "require('./server.json').version")"
+            STATUS="$(curl --max-time 12 -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+            echo "descriptor HTTP: $STATUS expected version: $EXPECTED_VERSION"
+            head -c 500 /tmp/doma-mcp-version.json; echo
+            echo
+            echo "=== full protocol-compat-test probe ==="
+            MCP_URL=https://www.crytoedge.xyz/api/mcp node scripts/mcp-protocol-compat-test.mjs 2>&1
+            echo "PROBE_EXIT: $?"
           } > mcp-post-diag-report.txt 2>&1
           cat mcp-post-diag-report.txt
           git config user.name "diag-bot"
           git config user.email "diag-bot@users.noreply.github.com"
           git add mcp-post-diag-report.txt
-          git commit -m "diag: MCP POST initialize report" || echo "NOTHING_TO_COMMIT"
+          git commit -m "diag: full smoke probe output" || echo "NOTHING_TO_COMMIT"
           git push
           echo "PUSH_DONE"
