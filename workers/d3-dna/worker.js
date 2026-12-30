@@ -14,7 +14,7 @@
 // Block/payment decisions happen before either origin binding is invoked.
 // DNA_API_KEY is a Worker secret; without it the adapter is a transparent
 // no-op, so the deploy script refuses to attach either production route.
-
+//
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
 import { D3_DNA_APEX_HOST, D3_DNA_HOST, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
 
@@ -45,4 +45,8 @@ const baseWorker = {
   }
 };
 
-export default withD3Edge(baseWorker);
+const d3EdgeWorker = withD3Edge(baseWorker);
+
+// D3 Reporting API is the authoritative source for trust: verified metrics.
+// A policy "pass" is an allow decision, not proof of verified identity.
+export default d3EdgeWorker;

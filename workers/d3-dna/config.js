@@ -21,6 +21,12 @@ export const D3_DNA_DISCOVERY_ORIGIN_WORKER_NAME = "crytoedge-agent-discovery";
 export const D3_DNA_NAV_ORIGIN_WORKER_NAME = "crytoedge-market-nav";
 export const D3_DNA_PULSE_ORIGIN_WORKER_NAME = "crytoedge-market-pulse";
 
+// The agent-feed Worker exposes aggregated D3 Verified request statistics at
+// /d3-verified by calling the D3 Reporting API (/usage). It does NOT receive
+// per-visit records from the D3 edge Worker — D3 Reporting API is the
+// authoritative source for trust: verified metrics.
+export const D3_DNA_AGENT_FEED_WORKER_NAME = "domacatcher-agent-feed";
+
 // Zone that owns www.crytoedge.xyz. The DNA edge Worker is attached with a
 // zone route (NOT a custom domain) so DNS records do not change.
 export const D3_DNA_HOST = "www.crytoedge.xyz";

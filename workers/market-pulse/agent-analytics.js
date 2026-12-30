@@ -2,8 +2,9 @@ import { INTELLIGENCE_TOOL_NAMES } from './intelligence-tools.js';
 
 // The supported read-only analytics retrieval surface is the existing DOMA CATCHER
 // Agent Activity Feed Worker (D1-backed). It reports MCP tool calls, identified
-// sessions and stable client IDs, and it explicitly does NOT expose Doma/D3
-// verified visits, per-call latency or failure reasons.
+// sessions and stable client IDs. D3 verified-request metrics are sourced only
+// from the D3 Reporting API; edge policy passes are not verified identities. Per-call
+// latency and failure reasons are still not available from the feed.
 export const AGENT_FEED_DEFAULT_BASE_URL = 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev';
 
 export const AGENT_ANALYTICS_WINDOWS = Object.freeze([
@@ -19,6 +20,10 @@ export const AGENT_FEED_ENDPOINTS = Object.freeze([
   'retention',
   'activity'
 ]);
+
+// D3 verified statistics come from the agent-feed /d3-verified endpoint, which
+// calls the D3 Reporting API. Separate from the local D1 verified_visits table.
+export const AGENT_FEED_D3_ENDPOINT = 'd3-verified';
 
 export const INTELLIGENCE_TOOL_CATEGORIES = Object.freeze({
   domain_research: ['intel_get_domain_current', 'intel_research_domain'],
@@ -89,7 +94,7 @@ function unavailable(reason) {
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
+      d3VerifiedVisits: 'D3 verified request counts are available from the D3 Reporting API only; local bridge rows are not authoritative.'
     }
   };
 }
@@ -140,15 +145,41 @@ export function normalizeAgentAnalytics(raw) {
     },
     daily: Array.isArray(raw.daily?.daily) ? raw.daily.daily : [],
     activity: Array.isArray(raw.activity?.activity) ? raw.activity.activity : [],
-    d3VerifiedVisits: {
-      available: false,
-      value: null,
-      reason: 'Not available. Only Doma/D3 can determine verified visits.'
-    },
+    // d3Verified: authoritative D3 Reporting API statistics (24h/7d/30d
+    // verified request counts, unique agents, daily breakdown, last request).
+    // These are D3's own figures — never inferred from local MCP/browser data.
+    d3Verified: (raw.d3Verified && raw.d3Verified.ok === true)
+      ? {
+          available: true,
+          source: 'd3-reporting-api',
+          host: raw.d3Verified.host || null,
+          windows: raw.d3Verified.windows || {},
+          daily: Array.isArray(raw.d3Verified.daily) ? raw.d3Verified.daily : [],
+          lastVerifiedRequest: raw.d3Verified.lastVerifiedRequest || null,
+          reason: raw.d3Verified.measurement || 'D3 verified requests from the D3 Reporting API.'
+        }
+      : null,
+    // d3VerifiedVisits: local D1 verified_visits table counts (recorded by the
+    // D3 edge Worker bridge). Kept separate from the authoritative D3 stats above.
+    d3VerifiedVisits: (raw.overview?.d3VerifiedVisits && raw.overview.d3VerifiedVisits.available === true)
+      ? {
+          available: true,
+          value: {
+            verifiedVisits: num(raw.overview.d3VerifiedVisits.value?.verifiedVisits),
+            verifiedAgents: num(raw.overview.d3VerifiedVisits.value?.verifiedAgents),
+            verifiedSessions: num(raw.overview.d3VerifiedVisits.value?.verifiedSessions)
+          },
+          reason: raw.overview.d3VerifiedVisits.reason || 'Legacy local bridge data is not authoritative and is intentionally not surfaced.'
+        }
+      : {
+          available: false,
+          value: null,
+          reason: 'Local verified-visit bridge is disabled; use the D3 Reporting API endpoint.'
+        },
     unavailable: {
       latency: 'The supported Agent Activity Feed does not expose per-call latency.',
       failures: 'The supported Agent Activity Feed does not expose failure reasons or error counts.',
-      d3VerifiedVisits: 'Not available. Only Doma/D3 can determine verified visits.'
+      d3VerifiedVisits: 'D3 verified request totals come only from the D3 Reporting API; edge policy passes are not proof of verified identity.'
     }
   };
 }
@@ -175,13 +206,26 @@ export async function fetchAgentAnalytics(options = {}) {
     return unavailable(String(err?.message || 'network_error').slice(0, 160));
   }
 
+  // D3 verified statistics: best-effort, separate from the local analytics fetch.
+  let d3Verified = null;
+  try {
+    const d3Entry = await feedGet(baseUrl, AGENT_FEED_D3_ENDPOINT, null, fetchImpl, signal);
+    if (d3Entry.ok && d3Entry.body?.ok === true) {
+      d3Verified = d3Entry.body;
+    }
+  } catch (err) {
+    // D3 verified stats are non-fatal: analytics still render from local data.
+    console.error('D3 verified fetch failed:', String(err?.message || 'network_error').slice(0, 160));
+  }
+
   const raw = {
     ok: results.overview?.ok === true,
     overview: results.overview,
     daily: results.daily,
     tools: results.tools,
     retention: results.retention,
-    activity: results.activity
+    activity: results.activity,
+    d3Verified
   };
   const normalized = normalizeAgentAnalytics(raw);
   normalized.httpStatus = results.overview?.status || null;

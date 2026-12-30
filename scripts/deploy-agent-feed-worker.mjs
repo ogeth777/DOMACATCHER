@@ -23,6 +23,10 @@ const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
 const dbBinding = bindings.find((binding) => binding.name === "DB" && binding.type === "d1" && binding.database_id === "ab427abd-38a7-4ed4-ac60-98020a1d197d");
 if (!dbBinding) throw new Error("Refusing to deploy: existing D1 DB binding was not found exactly as expected.");
 
+// D3_REPORTING_API_KEY lets the agent-feed Worker call the D3 Reporting API.
+const d3ReportingKeyBinding = bindings.find((binding) => binding.name === "D3_REPORTING_API_KEY" && binding.type === "secret_text");
+if (!d3ReportingKeyBinding) throw new Error("Refusing to deploy: D3_REPORTING_API_KEY secret_text binding is not present. The agent-feed Worker needs this secret to fetch aggregated D3 verified statistics from the D3 Reporting API.");
+
 const source = await readFile(new URL("../workers/agent-feed/worker.js", import.meta.url), "utf8");
 // Never send redacted secret bindings back in metadata: explicit bindings
 // carry only non-secret entries (the exact D1 binding above among them), and
@@ -79,4 +83,6 @@ if (droppedBindings.length > 0) {
 }
 const afterDbBinding = afterBindings.find((binding) => binding.name === "DB" && binding.type === "d1" && binding.database_id === "ab427abd-38a7-4ed4-ac60-98020a1d197d");
 if (!afterDbBinding) throw new Error("Post-deployment verification failed: D1 DB binding missing or changed.");
+const afterD3Key = afterBindings.find((binding) => binding.name === "D3_REPORTING_API_KEY" && binding.type === "secret_text");
+if (!afterD3Key) throw new Error("Post-deployment verification failed: D3_REPORTING_API_KEY secret_text binding missing after deploy.");
 console.log("Deployed " + WORKER_NAME + " with existing D1 binding preserved (all " + plan.preservedNames.length + " binding names verified, keep_bindings: " + (plan.keepBindings.join(",") || "(none)") + "); deployment " + latest.id + " routes 100% traffic.");
