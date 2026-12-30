@@ -25,7 +25,7 @@ function inject(response){return new HTMLRewriter()
  .on("nav.hub-tabs",{element(el){el.append('<a href="https://www.crytoedge.xyz/agents.html#doma-market">Doma Market</a>',{html:true});}})
  .on(".hero .actions",{element(el){el.append('<a class="btn" href="https://www.crytoedge.xyz/market.html">Explore Doma Market</a>',{html:true});}})
  .on("pre#mcpConfig",{element(el){el.setInnerContent(COMBINED_CONFIG);}})
- .on('section.grid[aria-label="Tool capabilities"]',{element(el){el.append(MARKET_CARD+PULSE_CARD,{html:true});}})
+ .on("body",{element(el){el.append('<section class="grid" aria-label="Live agent integrations">'+MARKET_CARD+PULSE_CARD+'</section>',{html:true});}})
  .on("article#resources ul",{element(el){el.append('<li><a href="https://www.crytoedge.xyz/market.html">Doma Market live catalog</a></li><li><a href="https://www.crytoedge.xyz/api/market-mcp">Doma Market MCP endpoint</a></li><li><a href="https://www.crytoedge.xyz/market-skill.md">Doma Market Agent Skill</a></li><li><a href="https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json">Doma Market MCP Server Card</a></li><li><a href="https://www.crytoedge.xyz/market-server.json">Doma Market server manifest</a></li>',{html:true});}})
  .transform(response);}
 export default{async fetch(request){const u=new URL(request.url),m=request.method.toUpperCase(),p=u.pathname;
