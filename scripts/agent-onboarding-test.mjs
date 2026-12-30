@@ -55,13 +55,13 @@ assert.ok(aiCatalog.entries.length >= 26, 'AI Catalog must have at least 26 entr
 // === Step 2: Installation ===
 // A new agent must be able to install the Skills via the official Skills CLI.
 
-// 2a. All 13 Skills must exist with valid frontmatter.
+// 2a. All 14 Skills must exist with valid frontmatter.
 const skillsDir = new URL('../skills/', import.meta.url);
 const { readdirSync, statSync } = await import('node:fs');
 const skillDirs = readdirSync(skillsDir.pathname).filter((name) => {
   try { return statSync(skillsDir.pathname + name).isDirectory(); } catch { return false; }
 });
-assert.equal(skillDirs.length, 13, 'exactly 13 Skills must be published');
+assert.equal(skillDirs.length, 14, 'exactly 14 Skills must be published');
 for (const dir of skillDirs) {
   const file = skillsDir.pathname + dir + '/SKILL.md';
   assert.ok(existsSync(file), `Skill ${dir} must have a SKILL.md`);

@@ -189,7 +189,7 @@ for (const recipe of agentWorkflows.recipes) {
 }
 
 assert.equal(server.name, 'io.github.ogeth777/doma-catcher');
-assert.equal(agentRoot.records.length, 17, 'AgentRoot must include every published agent resource plus the AI connection guide');
+assert.equal(agentRoot.records.length, 18, 'AgentRoot must include every published agent resource plus the AI connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'connect-ai-agents' && record.url.endsWith('/docs/connect-ai-agents.md')), 'AgentRoot must discover the ChatGPT, Claude and MCP connection guide');
 assert.ok(agentRoot.records.some(record => record.id === 'domain-intelligence' && record.skill_md.endsWith('/skills/domain-intelligence/SKILL.md')), 'AgentRoot must discover the Domain Intelligence Skill');
 assert.ok(agentRoot.records.some(record => record.id === 'doma-market-mcp' && record.endpoint.endsWith('/api/market-mcp')), 'AgentRoot must discover the separate Doma Market MCP');

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://glama.ai/schemas/glama.json",
+  "maintainers": [
+    "ogeth777"
+  ],
+  "repo": "https://github.com/ogeth777/DOMACATCHER",
+  "homepage": "https://www.crytoedge.xyz/",
+  "servers": [
+    {
+      "name": "io.github.ogeth777/doma-catcher",
+      "transport": "streamable-http",
+      "endpoint": "https://www.crytoedge.xyz/api/mcp",
+      "description": "DOMA CATCHER + Domain Intelligence MCP: 19 read-only tools for game guidance, agent missions, DNS/RDAP research, DNS security auditing, Knowledge Vault search, caller-managed baseline monitoring, and D3 Verified onboarding."
+    },
+    {
+      "name": "io.github.ogeth777/crytoedge-doma-market",
+      "transport": "streamable-http",
+      "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+      "description": "CrytoEdge Doma Market MCP: 9 read-only tools for tokenized-domain registry search, fractional-token market data, marketplace listings, source-backed daily snapshots and intelligence reports."
+    }
+  ]
+}

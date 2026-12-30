@@ -55,6 +55,8 @@ CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, re
   `npx skills add ogeth777/DOMACATCHER --skill domain-history`
 - Evidence Retrieval: https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md
   `npx skills add ogeth777/DOMACATCHER --skill evidence-retrieval`
+- D3 Verified Agent: https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md
+  `npx skills add ogeth777/DOMACATCHER --skill d3-verified-agent`
 - Intelligence MCP: https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md
   `npx skills add ogeth777/DOMACATCHER --skill intelligence-mcp`
 - Intelligence Ledger: https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md
