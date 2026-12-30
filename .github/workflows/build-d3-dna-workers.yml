@@ -129,9 +129,14 @@ jobs:
           APPLY_ROUTE: "1"
           GITHUB_SHA: ${{ github.sha }}
         run: |
+          # GitHub Actions runs bash with -e. Disable it only around the
+          # expected-to-fail command so its exit code and diagnostic output
+          # can be captured and emitted before this step fails.
+          set +e
           OUTPUT=$(node scripts/deploy-intelligence-mcp-worker.mjs 2>&1)
           EXIT_CODE=$?
-          echo "$OUTPUT"
+          set -e
+          printf '%s\\n' "$OUTPUT"
           if [ "$EXIT_CODE" -ne 0 ]; then
             echo "::error::Intelligence MCP deploy failed with exit code $EXIT_CODE"
             echo "::error::Output: $OUTPUT"
