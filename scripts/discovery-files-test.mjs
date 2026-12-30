@@ -160,6 +160,12 @@ for (const skillUrl of skillUrls) {
 const marketSkill = await read('market-skill.md');
 const marketAgent = await json('market-agent.json');
 const marketServer = await json('market-server.json');
+const discoveryWorker = await read('workers/agent-discovery/worker.js');
+assert.ok(discoveryWorker.includes('9 read-only MCP tools'), 'Agent Discovery card must advertise the current nine read-only tools');
+assert.ok(discoveryWorker.includes('intelligence.rolling-30-day-report.v1'), 'Agent Discovery card must list all nine live tools');
+assert.ok(!discoveryWorker.includes('currently exposes these three tools'), 'Agent Discovery Skill must not publish the stale three-tool inventory');
+assert.ok(discoveryWorker.includes('https://www.crytoedge.xyz/market-server.json'), 'Agent Discovery resources must link the server manifest');
+assert.ok(!discoveryWorker.includes('verifiable research missions'), 'Market Pulse card must not imply mission submissions are verified visits');
 assert.ok(marketSkill.includes(HOST + '/api/market-mcp'), 'market-skill.md must document the market MCP endpoint');
 assert.ok(marketSkill.includes(HOST + '/market-server.json'), 'market-skill.md must link the server manifest');
 assert.equal(marketAgent.resources.serverManifest, HOST + '/market-server.json', 'market-agent.json must link the server manifest');
