@@ -1,54 +1,25 @@
-=== POST with x-doma-test-client: 1 ===
-HTTP/2 200 
-date: Wed, 30 Dec 2026 13:03:35 GMT
-content-type: application/json; charset=utf-8
-cache-control: no-store
-vary: Origin
-access-control-allow-headers: Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID, X-Doma-Agent-Id
-access-control-allow-methods: GET, POST, OPTIONS
-access-control-expose-headers: MCP-Protocol-Version, MCP-Session-Id
-access-control-max-age: 86400
-mcp-protocol-version: 2025-11-25
-mcp-session-id: c1b78e79-7c18-4217-a310-579e328ca5bf
-x-content-type-options: nosniff
-x-d3-edge: pass
-strict-transport-security: max-age=31536000
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=j9ZVsHEYkRakPggx%2BJj7IvPc61xZLrsFRB1Xg3XyT1fbLCiHtbLTdJxP9NhM9eJiX7Sv8iWI8c4F0fEcUr0GBE3zTjjeMHoIuLZpYE%2BViFjoMr4n3z%2FQdCPvaIhdS%2BFGch%2FFvQ%3D%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-cf-ray: a7213ed5e87ecf2f-SJC
-alt-svc: h3=":443"; ma=86400
+=== descriptor check ===
+descriptor HTTP: 200 expected version: 1.6.0
+{"service":"doma-catcher","transport":"Streamable HTTP","endpoint":"https://www.crytoedge.xyz/api/mcp","version":"1.6.0","tools":18,"note":"Send JSON-RPC requests with POST."}
 
+=== full protocol-compat-test probe ===
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
 
-HTTP_STATUS:200
---- body1 ---
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false},"resources":{},"prompts":{}},"serverInfo":{"name":"doma-catcher","version":"1.6.0"},"instructions":"DOMA CATCHER is a free Doma-community browser arcade game with companion read-only domain research tools. Use monitor_domain_changes to compare DNS/RDAP snapshots across genuine later visits: save baselineForNextRun and supply it as baseline on the next call. The caller stores the baseline; the server does not run background polling. Game catalog points are virtual. Report only actions actually observed; an MCP call does not prove a verified Doma Scouts visit."}}
-=== POST WITHOUT x-doma-test-client ===
-HTTP/2 200 
-date: Wed, 30 Dec 2026 13:03:35 GMT
-content-type: application/json; charset=utf-8
-cache-control: no-store
-vary: Origin
-access-control-allow-headers: Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID, X-Doma-Agent-Id
-access-control-allow-methods: GET, POST, OPTIONS
-access-control-expose-headers: MCP-Protocol-Version, MCP-Session-Id
-access-control-max-age: 86400
-mcp-protocol-version: 2025-11-25
-mcp-session-id: acc97d5b-9212-40b3-b9dd-1632d9186279
-x-content-type-options: nosniff
-x-d3-edge: pass
-strict-transport-security: max-age=31536000
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=cS5dYyDViKN%2FbZNfXG5zw1udOlts2P3MarfeB4oFJxHX7%2FUdFwmTbsK0AcAL4Rkdysgw5zFzCUX8JAZGqBqs5TZmIet7AIA1zthIKieRWFn%2FnOJpfRsWZEvABsU3cO9Diwi9uA%3D%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-permissions-policy: camera=(), microphone=(), geolocation=()
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-cf-ray: a7213ed729aa8123-SJC
-alt-svc: h3=":443"; ma=86400
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@modelcontextprotocol/server' imported from /home/runner/work/DOMACATCHER/DOMACATCHER/api/mcp.js
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
 
-
-HTTP_STATUS:200
---- body2 ---
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false},"resources":{},"prompts":{}},"serverInfo":{"name":"doma-catcher","version":"1.6.0"},"instructions":"DOMA CATCHER is a free Doma-community browser arcade game with companion read-only domain research tools. Use monitor_domain_changes to compare DNS/RDAP snapshots across genuine later visits: save baselineForNextRun and supply it as baseline on the next call. The caller stores the baseline; the server does not run background polling. Game catalog points are virtual. Report only actions actually observed; an MCP call does not prove a verified Doma Scouts visit."}}
+Node.js v24.24.0
+PROBE_EXIT: 1
