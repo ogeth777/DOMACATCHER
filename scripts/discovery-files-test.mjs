@@ -124,6 +124,8 @@ for (const skillUrl of skillUrls) {
 }
 assert.ok(rootUrls.has(HOST + '/docs/connect-ai-agents.md'), 'AgentRoot must discover the connection guide');
 assert.ok(rootUrls.has(HOST + '/api/market-mcp'), 'AgentRoot must discover the market MCP');
+const marketRootRecord = agentRoot.records.find((r) => r.id === 'doma-market-mcp');
+assert.equal(marketRootRecord.d3_verification_guide, HOST + '/d3-verified-agent-requests.md', 'AgentRoot must link the D3 Verified guide');
 assert.ok(rootUrls.has(HOST + '/api/intelligence-mcp') || agentRoot.records.some(r => r.id === 'domain-intelligence'), 'AgentRoot must discover domain intelligence');
 
 // 8. AI Catalog must discover every skill and the connection catalog.
@@ -146,10 +148,11 @@ for (const url of [HOST + '/api/mcp', HOST + '/api/market-mcp', HOST + '/api/int
   assert.ok(llms.includes(url), `llms.txt must document ${url}`);
 }
 assert.ok(llms.includes('HTTP 402'), 'llms.txt must document the D3 payment gate');
+assert.ok(llms.includes(HOST + '/d3-verified-agent-requests.md'), 'llms.txt must link the D3 Verified guide');
 
 // 10. agent-sitemap.xml must include the new public files.
 const agentSitemap = await read('agent-sitemap.xml');
-for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json', 'market-server.json',
+for (const path of ['agents.html', 'agent-connect.json', 'market-skill.md', 'market-agent.json', 'market-server.json', 'd3-verified-agent-requests.md',
   '.well-known/agentroot.json', '.well-known/ai-catalog.json', '.well-known/mcp/server-card.json',
   '.well-known/mcp/market-server-card.json', '.well-known/mcp/intelligence-server-card.json']) {
   assert.ok(agentSitemap.includes(HOST + '/' + path), `agent-sitemap.xml must include /${path}`);
@@ -180,6 +183,7 @@ assert.ok(discoveryWorker.includes('https://www.crytoedge.xyz/d3-verified-agent-
 assert.ok(!discoveryWorker.includes('verifiable research missions'), 'Market Pulse card must not imply mission submissions are verified visits');
 assert.ok(marketSkill.includes(HOST + '/api/market-mcp'), 'market-skill.md must document the market MCP endpoint');
 assert.ok(marketSkill.includes(HOST + '/market-server.json'), 'market-skill.md must link the server manifest');
+assert.ok(marketSkill.includes(HOST + '/d3-verified-agent-requests.md'), 'market-skill.md must link D3 Verified requirements');
 assert.equal(marketAgent.resources.serverManifest, HOST + '/market-server.json', 'market-agent.json must link the server manifest');
 assert.ok(marketSkill.includes('domains.search.v1') && marketSkill.includes('intelligence.health.v1'), 'market-skill.md must document market tools');
 assert.ok(marketSkill.includes('HTTP 402'), 'market-skill.md must document the D3 payment gate');
