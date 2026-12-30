@@ -1423,3 +1423,42 @@ kbd {
     .stats-panel { top: 100px; }
     #startScreen { top: 154px; }
 }
+
+
+/* Mobile safe-area, scroll and touch-target refinements. */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 86px;
+}
+@media (max-width: 560px) {
+    .ce-home-wrap {
+        margin-top: calc(9px + env(safe-area-inset-top, 0px));
+    }
+    .stats-panel {
+        top: calc(100px + env(safe-area-inset-top, 0px));
+    }
+    #startScreen {
+        top: calc(154px + env(safe-area-inset-top, 0px));
+        bottom: max(10px, env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 20px);
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+@media (pointer: coarse) {
+    .cyber-btn,
+    .mini-cyber-btn,
+    .diff-btn,
+    .quick-leaderboard-btn,
+    .game-menu-link,
+    .game-menu-close,
+    .leaderboard-skip,
+    .leaderboard-refresh,
+    .agent-onboarding-actions a {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
