@@ -9,14 +9,18 @@
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
       "access": "D3 policy-gated",
-      "readOnly": true
+      "readOnly": true,
+      "status": "live",
+      "availableNow": true
     },
     {
       "id": "doma-market",
       "endpoint": "https://www.crytoedge.xyz/api/market-mcp",
       "transport": "streamable-http",
       "access": "D3 policy-gated",
-      "readOnly": true
+      "readOnly": true,
+      "status": "live",
+      "availableNow": true
     },
     {
       "id": "crytoedge-intelligence",
@@ -25,7 +29,12 @@
       "access": "D3 policy-gated",
       "readOnly": true,
       "staged": true,
-      "enablement": "Stored history and Evidence require the INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true. Until enabled, ledger-backed calls return an explicit unavailable response."
+      "enablement": "Stored history and Evidence require the INTEL_DB binding and ENABLE_INTELLIGENCE_LEDGER=true. Until enabled, ledger-backed calls return an explicit unavailable response.",
+      "status": "staged",
+      "availableNow": false,
+      "availableTools": 0,
+      "plannedTools": 9,
+      "note": "Do not call this endpoint yet: it returns HTTP 404 until a separate Worker and routes are deployed. Stored history and Evidence additionally require INTEL_DB plus ENABLE_INTELLIGENCE_LEDGER=true."
     }
   ],
   "recipes": [
@@ -56,7 +65,8 @@
         "RDAP source and returned fields",
         "retrieval timestamps",
         "unknowns and limitations"
-      ]
+      ],
+      "availability": "live"
     },
     {
       "id": "dns-security-audit",
@@ -79,7 +89,8 @@
         "pass/warning/info/unknown evidence labels",
         "interpretation and untested controls",
         "follow-up checks, if requested"
-      ]
+      ],
+      "availability": "live"
     },
     {
       "id": "cross-visit-domain-monitoring",
@@ -106,7 +117,8 @@
       "constraints": [
         "The service does not store private watchlists or run background polling.",
         "Associate each baseline with its normalized hostname."
-      ]
+      ],
+      "availability": "live"
     },
     {
       "id": "doma-market-research",
@@ -148,7 +160,8 @@
       "constraints": [
         "Market observations are not proof of legal ownership, an active sale or transaction completion.",
         "No wallet, purchase, swap, bridge, signing or transaction actions are exposed."
-      ]
+      ],
+      "availability": "live"
     },
     {
       "id": "dns-rdap-comparison",
@@ -183,6 +196,15 @@
         "DNS delegation and RDAP share registry/registrar authority; that pair is not assumed independent.",
         "DNSSEC is reported separately for resolver validation and registry delegation signing.",
         "Requires the staged Intelligence Ledger (INTEL_DB + ENABLE_INTELLIGENCE_LEDGER=true); otherwise fall back to the two live lookups and state that Evidence-backed verification was unavailable."
+      ],
+      "availability": "partial-staged",
+      "liveTools": [
+        "lookup_domain_dns",
+        "lookup_domain_rdap"
+      ],
+      "stagedTools": [
+        "intel_get_domain_current",
+        "intel_verify_domain"
       ]
     },
     {
@@ -218,6 +240,17 @@
         "A token holder or listing is not proof of legal ownership, availability, an active sale or transaction volume.",
         "Token market metrics are separate measures from registry totals and must not be summed or equated.",
         "intel_verify_domain requires the staged Intelligence Ledger; if disabled, compare the raw sources and state that Evidence-backed verification was unavailable."
+      ],
+      "availability": "partial-staged",
+      "liveTools": [
+        "domains.search.v1",
+        "tokens.fractional.v1",
+        "lookup_domain_dns",
+        "lookup_domain_rdap"
+      ],
+      "stagedTools": [
+        "intel_get_domain_current",
+        "intel_verify_domain"
       ]
     },
     {
@@ -249,6 +282,13 @@
         "Stored history is staged: it requires INTEL_DB and ENABLE_INTELLIGENCE_LEDGER=true and may be unavailable.",
         "Never estimate or reconstruct a missing observation day.",
         "An Evidence receipt records an observation; it does not certify legal ownership."
+      ],
+      "availability": "staged",
+      "liveTools": [],
+      "stagedTools": [
+        "intel_get_domain_history",
+        "intel_get_evidence",
+        "intel_get_domain_changes"
       ]
     },
     {
@@ -289,7 +329,8 @@
         "Registry, fractional-token and listing totals are separate measures; never sum or equate them.",
         "Missing capture days are disclosed, never reconstructed.",
         "No wallet, purchase, swap, bridge, signing or transaction actions are exposed."
-      ]
+      ],
+      "availability": "live"
     },
     {
       "id": "cited-research-report",
@@ -336,6 +377,17 @@
         "Never fill a gap with an estimate; write unavailable and give the reason.",
         "Never present a token holder, listing or nameserver difference as proof of ownership or malicious activity.",
         "Ledger-backed steps require INTEL_DB and ENABLE_INTELLIGENCE_LEDGER=true; when disabled, state that change history and Evidence receipts were unavailable and cite only live lookups."
+      ],
+      "availability": "partial-staged",
+      "liveTools": [
+        "get_domain_snapshot",
+        "audit_domain_dns_security"
+      ],
+      "stagedTools": [
+        "intel_get_domain_current",
+        "intel_verify_domain",
+        "intel_get_domain_changes",
+        "intel_get_evidence"
       ]
     },
     {
@@ -367,7 +419,8 @@
       "constraints": [
         "MCP calls do not control a browser session.",
         "Do not fabricate gameplay results or claim a verified Doma/D3 visit."
-      ]
+      ],
+      "availability": "live"
     }
   ],
   "globalGuardrails": [
@@ -375,5 +428,6 @@
     "Both MCP services are read-only and D3 policy-gated. If HTTP 402 or a payment handoff appears, stop and ask the human; never pay, sign or follow payment URLs automatically.",
     "Preserve source provenance, resolver/registry context and retrieval timestamps.",
     "Do not present page views, tool calls or browser API actions as unique agents or verified Doma Scouts visits."
-  ]
+  ],
+  "availabilityNote": "Ready to run now: DOMA CATCHER (18 tools) and Doma Market (9 tools). Recipes that use intel_* tools are partial or staged; do not call those tools until the Intelligence MCP Worker and Ledger are live."
 }
