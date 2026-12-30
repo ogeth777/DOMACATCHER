@@ -23,17 +23,7 @@ const bindings = Array.isArray(settings.bindings) ? settings.bindings : [];
 const dbBinding = bindings.find((binding) => binding.name === "DB" && binding.type === "d1" && binding.database_id === "ab427abd-38a7-4ed4-ac60-98020a1d197d");
 if (!dbBinding) throw new Error("Refusing to deploy: existing D1 DB binding was not found exactly as expected.");
 
-// VERIFIED_VISIT_SECRET guards the /ingest/verified-visit endpoint. Without
-// it the D3 edge Worker's verified-visit writes would be rejected (401),
-// so verified agents would not be recorded. This secret must be present
-// as a Worker secret_text binding, inherited via keep_bindings.
-const verifiedVisitSecretBinding = bindings.find((binding) => binding.name === "VERIFIED_VISIT_SECRET" && binding.type === "secret_text");
-if (!verifiedVisitSecretBinding) throw new Error("Refusing to deploy: VERIFIED_VISIT_SECRET secret_text binding is not present. The agent-feed Worker needs this secret to authenticate verified-visit writes from the D3 edge Worker.");
-
-// D3_REPORTING_API_KEY lets the agent-feed Worker call the D3 Reporting API
-// (api.d3.com/v1/usage, /requests) to surface aggregated verified statistics
-// at /d3-verified. Without it verified stats return 503. This secret must be
-// present as a Worker secret_text binding, inherited via keep_bindings.
+// D3_REPORTING_API_KEY lets the agent-feed Worker call the D3 Reporting API.
 const d3ReportingKeyBinding = bindings.find((binding) => binding.name === "D3_REPORTING_API_KEY" && binding.type === "secret_text");
 if (!d3ReportingKeyBinding) throw new Error("Refusing to deploy: D3_REPORTING_API_KEY secret_text binding is not present. The agent-feed Worker needs this secret to fetch aggregated D3 verified statistics from the D3 Reporting API.");
 
