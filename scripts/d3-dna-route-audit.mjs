@@ -34,6 +34,7 @@ import { pathToFileURL } from "node:url";
 import {
   D3_DNA_WORKER_NAME,
   D3_DNA_ROUTE_PATTERN,
+  D3_DNA_APEX_ROUTE_PATTERN,
   D3_DNA_MARKET_ROUTE_PATTERN,
   D3_DNA_HOST,
   D3_DNA_APEX_HOST
@@ -152,13 +153,17 @@ export function auditReport(routes) {
   ];
   const exactFinding = routeFinding(list, "Intelligence MCP exact route", INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT, INTELLIGENCE_MCP_WORKER_NAME, errors);
   const wildcardFinding = routeFinding(list, "Intelligence MCP wildcard route", INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD, INTELLIGENCE_MCP_WORKER_NAME, errors);
+  const apexFinding = routeFinding(list, "D3 DNA apex edge route", D3_DNA_APEX_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
 
-  // The broad www/* edge route does NOT protect a more-specific route whose
-  // script points at another Worker. Audit every live www route, not only the
-  // hand-picked MCP patterns, and fail closed on any unwrapped origin.
+  // A broad host route does NOT protect a more-specific route whose script
+  // points at another Worker. Audit every www and apex route, not just a
+  // hand-picked set of agent endpoints.
+  const canonicalEdgePatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_APEX_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const hostPrefixes = [D3_DNA_HOST + "/", APEX_HOST + "/"];
   const bypassingRoutes = list.filter((route) =>
     typeof route.pattern === "string" &&
-    route.pattern.startsWith(D3_DNA_HOST + "/") &&
+    hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
+    !canonicalEdgePatterns.has(route.pattern) &&
     route.script !== D3_DNA_WORKER_NAME &&
     route.script !== INTELLIGENCE_MCP_WORKER_NAME
   );
@@ -166,7 +171,7 @@ export function auditReport(routes) {
     errors.push("Specific www route " + route.pattern + " points to " + route.script +
       ", bypassing D3 DNA. Preserve its origin behind the D3 edge service bindings.");
   }
-  findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding,
+  findings.push(edgeFinding, marketFinding, ...marketStaticFindings, exactFinding, wildcardFinding, apexFinding,
     ...bypassingRoutes.map((route) => ({
       name: "Unprotected specific www route",
       pattern: route.pattern,
@@ -175,8 +180,8 @@ export function auditReport(routes) {
       status: "BYPASSES_D3"
     })));
 
-  // --- Apex coverage (report only; never mutates, never fails the audit) ---
-  const apexRoute = findRoute(list, APEX_HOST + "/*") || findRoute(list, APEX_HOST) || null;
+  // --- Apex coverage: require the same D3 edge as canonical www traffic ---
+  const apexRoute = findRoute(list, D3_DNA_APEX_ROUTE_PATTERN) || null;
   let apexDnaCoverage;
   let apexNote;
   if (apexRoute && apexRoute.script === D3_DNA_WORKER_NAME) {
@@ -184,17 +189,17 @@ export function auditReport(routes) {
     apexNote = "Apex edge route points to the D3 DNA Worker; apex traffic receives the same edge DNA check.";
   } else if (apexRoute) {
     apexDnaCoverage = "NOT_COVERED";
-    apexNote = "An apex route exists but points to " + apexRoute.script + ", not the D3 DNA Worker; apex traffic does not receive the edge DNA check via a route.";
+    apexNote = "The apex edge route points to " + apexRoute.script + ", not the D3 DNA Worker; apex traffic does not receive the edge DNA check.";
   } else {
     apexDnaCoverage = "NOT_VERIFIED";
-    apexNote = "No apex Worker route exists. Apex may still redirect or proxy to www at the DNS/zone level (not a Worker route, not mutated here); DNA coverage of the apex hostname is therefore NOT VERIFIED by this audit. Advertised MCP endpoints are on www.";
+    apexNote = "No apex D3 edge route exists. Apex traffic is not verified by DNA until crytoedge.xyz/* points to the D3 edge Worker.";
   }
   findings.push({
     name: "Apex (crytoedge.xyz) coverage",
     pattern: apexRoute ? apexRoute.pattern : "(none found)",
     script: apexRoute ? apexRoute.script : null,
     expectedScript: "report only — apex coverage is a zone/DNS concern, not mutated here",
-    status: apexRoute ? apexDnaCoverage : "NOT ROUTED (traffic typically proxied to www via zone DNS)"
+    status: apexRoute ? apexDnaCoverage : "NOT_VERIFIED"
   });
 
   // --- Local route-semantics sanity: no sibling / protected path captured ---
@@ -224,7 +229,7 @@ export function auditReport(routes) {
     },
     apex: {
       host: APEX_HOST,
-      edgeRoute: apexRoute ? { pattern: apexRoute.pattern, script: apexRoute.script } : null,
+      edgeRoute: apexFinding,
       dnaCoverage: apexDnaCoverage,
       verified: apexDnaCoverage === "VERIFIED_EDGE_ROUTE",
       note: apexNote
@@ -246,6 +251,7 @@ async function main() {
       routePatterns: {
         d3DnaEdge: D3_DNA_ROUTE_PATTERN,
         d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
+        d3DnaApex: D3_DNA_APEX_ROUTE_PATTERN,
         intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
         intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD
       },
