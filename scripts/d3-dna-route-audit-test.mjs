@@ -160,7 +160,28 @@ globalThis.fetch = fetch;
     { pattern: "www.crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/pulse*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/intelligence-mcp", script: "domacatcher-intelligence-mcp" },
-    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" }
+    { pattern: "www.crytoedge.xyz/api/intelligence-mcp/*", script: "domacatcher-intelligence-mcp" },
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/agent-sitemap.xml", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/llms.txt", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-history", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-mission", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/theme.js", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/mcp/market-server-card.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-server.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-agent.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/agentroot.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/.well-known/ai-catalog.json", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/market-skill.md", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-weekly-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-monthly-report*", script: "domacatcher-d3-dna" },
+    { pattern: "crytoedge.xyz/api/pulse-daily-report*", script: "domacatcher-d3-dna" }
   ];
 
   const missedAgentRoute = auditReport([...goodRoutes, { pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" }]);
