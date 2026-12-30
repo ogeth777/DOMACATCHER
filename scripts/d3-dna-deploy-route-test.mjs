@@ -365,6 +365,22 @@ const SCENARIOS = [
     expectError: /ORIGIN_MARKET service binding/
   },
   {
+    name: "APPLY_ROUTE=1 + discovery origin missing → refused before route mutation",
+    setup: () => { setRoutes([{ id: "agent-route", pattern: "www.crytoedge.xyz/agents*", script: "crytoedge-agent-discovery" }]); setSettings({ ...DEFAULT_SETTINGS, bindings: DEFAULT_SETTINGS.bindings.filter((b) => b.name !== "ORIGIN_DISCOVERY") }); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /ORIGIN_DISCOVERY service binding/
+  },
+  {
+    name: "APPLY_ROUTE=1 + unknown www origin → refused rather than silently breaking it",
+    setup: () => { setRoutes([{ id: "unknown-route", pattern: "www.crytoedge.xyz/special*", script: "unknown-worker" }]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /unsupported www origin Workers/
+  },
+  {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
     setup: () => { setRoutes([]); setSettings({ exists: false }); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
@@ -465,7 +481,7 @@ try {
   }
 
   cleanup();
-  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY and all five origin service bindings or with DNA_ENABLED=false, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
+  console.log("D3 DNA deploy safety-gating test passed: " + SCENARIOS.length + " scenarios verified — no Cloudflare mutation without APPLY_DEPLOY/APPLY_ROUTE, deploy and route mutation are independent, route attach refuses without DNA_API_KEY and all five origin service bindings or with DNA_ENABLED=false; unknown origins fail closed, DNA_API_KEY in script env refused, wrong config stops before any mutation.");
 } catch (error) {
   console.error("D3 DNA deploy safety-gating test failed:", error.message);
   process.exitCode = 1;
