@@ -102,3 +102,5 @@ jobs:
             }
             console.log("Public MCP descriptor is current:", JSON.stringify(d));
           '
+
+# diagnostic workflow (re-parsed after merge)
