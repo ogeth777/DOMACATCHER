@@ -32,6 +32,15 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Verified setup guide for ChatGPT, Claude, Cursor and other remote MCP clients: https://www.crytoedge.xyz/docs/connect-ai-agents.md
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
+## Public discovery listings
+- Glama MCP connector (healthy; public tool catalogue): https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- AgentRoot MCP Verified record: https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher-mcp
+- AgentRoot Skill Verified record: https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher
+- MCP Observatory server profile: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER
+- BOTERNITY public MCP index: https://boternity.com/mcp-index/server?name=io.github.ogeth777%2Fdoma-catcher
+- Skills Gallery listing: https://skillsgallery.vercel.app/skills/ogeth777-domacatcher-doma-catcher
+- Official MCP Registry publication is not yet confirmed; `server.json` is only a prepared manifest.
+
 ## Agent discovery
 - Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
