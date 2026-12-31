@@ -125,6 +125,9 @@ jobs:
         run: node scripts/build-intelligence-mcp-worker.mjs && node scripts/build-d3-dna-workers.mjs
       - name: Validate the Intelligence MCP Worker bundle, route config, D3 ingestion contract, Registry manifests and staged-endpoint honesty
         run: node scripts/intelligence-mcp-route-config-test.mjs && node scripts/intelligence-mcp-worker-test.mjs && node scripts/intelligence-mcp-worker-bundle-test.mjs && node scripts/intelligence-mcp-worker-bundle-node-test.mjs && node scripts/intelligence-mcp-cloudflare-runtime-test.mjs && node scripts/intelligence-mcp-deploy-route-test.mjs && node scripts/d3-ingestion-audit-test.mjs && node scripts/d3-integration-path-test.mjs && node scripts/mcp-registry-manifest-test.mjs && node scripts/staged-endpoint-honesty-test.mjs && node scripts/agentroot-manual-submission-test.mjs
+
+      - name: Observe Production MCP tool inventory (read-only; D3 policy respected)
+        run: node scripts/mcp-production-observation.mjs
       # Bundles are built once in the earlier build step (same job workspace);
       # this step validates them without a redundant rebuild.
       - name: Verify D3 DNA Cloudflare binding contract
