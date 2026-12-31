@@ -11,7 +11,7 @@ const SCHEMA_2025_12_11 = "https://static.modelcontextprotocol.io/schemas/2025-1
 const manifests = [
   { path: "server.json", available: true, endpoint: "/api/mcp", tools: 20, descriptionStartsWith: "20 read-only tools" },
   { path: "server.market.json", available: true, endpoint: "/api/market-mcp", tools: 9, descriptionStartsWith: "Nine read-only tools" },
-  { path: "server.intelligence.json", available: false, endpoint: "/api/intelligence-mcp", tools: 9, descriptionStartsWith: "Nine read-only tools" }
+  { path: "server.intelligence.json", available: false, endpoint: "/api/intelligence-mcp", tools: 9, descriptionStartsWith: "Nine read-only DNS" }
 ];
 
 const NAME_PATTERN = /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/;
