@@ -37,7 +37,7 @@ operators search:
 - **MCP Observatory** — independent public server profile and tool inventory: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER
 - **BOTERNITY** — public MCP server score and client setup page: https://boternity.com/mcp-index/server?name=io.github.ogeth777%2Fdoma-catcher
 - **Skills Gallery** — public DOMA CATCHER skill page: https://skillsgallery.vercel.app/skills/ogeth777-domacatcher-doma-catcher
-- **Official MCP Registry** — manifest is prepared at `server.json`; publication is not yet confirmed. Do not treat the manifest as a live Registry listing.
+- **Official MCP Registry** — Serverdex's Registry-backed index reports DOMA CATCHER active at version `1.5.0`; this repository's `server.json` is `1.6.0`. Run the repository's `Publish CrytoEdge MCP Servers to MCP Registry` workflow on `main` to publish/verify the current manifest version. Doma Market publication is tracked separately; never infer publication from a manifest alone. [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher).
 - **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
 - **`llms.txt`** — the primary agent-instructions document.
 - **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
