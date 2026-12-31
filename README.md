@@ -32,9 +32,12 @@ that AI agents can connect to in one step.
 CrytoEdge is listed across the agent-discovery surfaces that AI agents and their
 operators search:
 
-- **Official MCP Registry** — `io.github.ogeth777/doma-catcher` at `/api/mcp` (Streamable HTTP, 20 tools). Aggregators such as Smithery and PulseMCP ingest from this registry automatically.
-- **Glama** — claimed via `glama.json`; connector badges at `glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher` and `.../crytoedge-doma-market`.
-- **AgentRoot** — `.well-known/agentroot.json` (18 records) + DNS TXT `_agentroot.crytoedge.xyz`.
+- **Glama** — public, healthy connector listing with tool-level pages and a published quality score: https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- **AgentRoot** — independently marked MCP Verified and Skill Verified: https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher-mcp and https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher
+- **MCP Observatory** — independent public server profile and tool inventory: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER
+- **BOTERNITY** — public MCP server score and client setup page: https://boternity.com/mcp-index/server?name=io.github.ogeth777%2Fdoma-catcher
+- **Skills Gallery** — public DOMA CATCHER skill page: https://skillsgallery.vercel.app/skills/ogeth777-domacatcher-doma-catcher
+- **Official MCP Registry** — manifest is prepared at `server.json`; publication is not yet confirmed. Do not treat the manifest as a live Registry listing.
 - **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
 - **`llms.txt`** — the primary agent-instructions document.
 - **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
