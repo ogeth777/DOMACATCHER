@@ -9,15 +9,15 @@ const ROOT = new URL("..", import.meta.url);
 const SCHEMA_2025_12_11 = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json";
 
 const manifests = [
-  { path: "server.json", available: true, endpoint: "/api/mcp", tools: 18 },
-  { path: "server.market.json", available: true, endpoint: "/api/market-mcp", tools: 9 },
-  { path: "server.intelligence.json", available: false, endpoint: "/api/intelligence-mcp", tools: 9 }
+  { path: "server.json", available: true, endpoint: "/api/mcp", tools: 20, descriptionStartsWith: "20 read-only tools" },
+  { path: "server.market.json", available: true, endpoint: "/api/market-mcp", tools: 9, descriptionStartsWith: "Nine read-only tools" },
+  { path: "server.intelligence.json", available: false, endpoint: "/api/intelligence-mcp", tools: 9, descriptionStartsWith: "Nine read-only tools" }
 ];
 
 const NAME_PATTERN = /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/;
 
 try {
-  for (const { path, available, endpoint, tools } of manifests) {
+  for (const { path, available, endpoint, tools, descriptionStartsWith } of manifests) {
     const label = "[" + path + "]";
     const manifest = JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
 
@@ -27,6 +27,16 @@ try {
     // 2. Required fields present.
     assert.ok(manifest.name, label + " must have a name");
     assert.ok(manifest.description, label + " must have a description");
+    assert.ok(manifest.description.startsWith(descriptionStartsWith),
+      label + " description must advertise the current tool count accurately");
+    if (path === "server.json") {
+      const inventory = JSON.parse(readFileSync(new URL("mcp-tools.json", ROOT), "utf8"));
+      assert.equal(inventory.server.toolCount, tools, "Production inventory toolCount must match Registry manifest");
+      assert.equal(inventory.tools.length, tools, "Production inventory array must contain exactly " + tools + " tools");
+      assert.equal(inventory.metadataParity.toolCount, tools, "Production metadataParity toolCount must match the live inventory contract");
+      assert.equal(inventory.server.version, manifest.version, "Production inventory version must match Registry manifest");
+      assert.equal(inventory.server.endpoint, manifest.remotes[0]?.url, "Production inventory endpoint must match Registry manifest");
+    }
     assert.ok(manifest.version, label + " must have a version");
     assert.ok(Array.isArray(manifest.remotes), label + " must have a remotes array");
 
