@@ -14,8 +14,8 @@
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 18-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
-    "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
+    "inventory": "Production Cloudflare Worker v1.6.0 tool definitions for the DOMA CATCHER MCP endpoint. This inventory contains 20 tools and is checked against the repository's production MCP contract tests. Doma Market is a separate 9-tool endpoint. Live tools/list remains the final runtime authority.",
+    "protocolEvidence": "Production runtime bundle inspection confirms Streamable HTTP with MCP protocol version 2025-11-25. Live tools/list remains authoritative for the currently exposed tool inventory."
   },
   "access": {
     "policy": "D3 policy-gated",
@@ -635,13 +635,13 @@
     "MCP access is separate from free browser gameplay.",
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
-    "The Doma Market MCP is a separate endpoint and is not included in this 18-tool inventory."
+    "The Doma Market MCP is a separate endpoint and is not included in this 20-tool inventory."
   ],
   "metadataParity": {
     "productionWorkerVersion": "1.6.0",
     "confirmedProtocolVersion": "2025-11-25",
-    "toolCount": 18,
-    "note": "Curated repository inventory. Do not treat metadata fields in this file as proof of the live tools/list payload. Live tools/list is authoritative; MCP access remains D3 policy-gated.",
+    "toolCount": 20,
+    "note": "Curated repository inventory for the deployed Worker bundle. The official MCP Registry v1.6.0 record still contains an older 18-tool description because published versions are immutable. Use live tools/list as the authoritative runtime inventory; MCP access remains D3 policy-gated.",
     "liveAnnotations": false,
     "liveOutputSchemas": false
   }

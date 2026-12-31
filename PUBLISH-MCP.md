@@ -1,43 +1,94 @@
-# Publish DOMA CATCHER to the official MCP Registry
+# CrytoEdge MCP Registry publication status
 
-DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry manifest is `server.json`:
+Checked **31 December 2026**.
 
-- **Registry name:** `io.github.ogeth777/doma-catcher`
-- **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
-- **Registry manifest version:** `1.6.0`
-- **Production-observed MCP inventory:** 20 advertised read-only tools (checked 2026-12-27)
-- **Repository source:** `api/mcp.js` currently describes a separate 9-tool source implementation at version `1.7.0`; it is not a drop-in replacement for the deployed Worker runtime.
-- **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
+## Official MCP Registry — already published
 
-## Automated publication
+Both Production services have active, latest records in the official MCP
+Registry:
 
-The workflow `.github/workflows/publish-mcp-registry.yml` publishes this manifest using the official `mcp-publisher` CLI and GitHub Actions OIDC. It needs no PAT, personal token, private key or added repository secret.
+| Server | Namespace / version | Registry state | Tools |
+|---|---|---|---|
+| DOMA CATCHER | `io.github.ogeth777/doma-catcher@1.6.0` | Active / latest; published 2026-12-28 | Current Production inventory: 20 |
+| CrytoEdge Doma Market | `io.github.ogeth777/crytoedge-doma-market@1.1.0` | Active / latest; published 2026-12-30 | 9 |
 
-The workflow runs automatically when `server.json` changes on `main`, and can also be started manually from the GitHub Actions tab. Before publication, it:
+Direct Registry records:
 
-1. Runs the repository site-integrity checks.
-2. Checks that the canonical production MCP endpoint responds with the manifest version.
-3. Runs the production MCP smoke test against the advertised production inventory.
-4. Validates `server.json` with the official publisher.
-5. Authenticates with `github-oidc` and publishes the remote server metadata.
+- https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ogeth777%2Fdoma-catcher/versions/latest
+- https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ogeth777%2Fcrytoedge-doma-market/versions/latest
 
-**D3 policy gate:** production MCP requests may return HTTP 402/payment handoff. The smoke test must stop on that response. Do not pay, sign, follow payment URLs, or bypass the gate automatically. A blocked smoke test means publication is not completed by that workflow run.
+**Known metadata discrepancy:** the immutable DOMA CATCHER v1.6.0 Registry
+record still says “18 read-only tools”, while the current repository Production
+inventory and contract tests report 20. The repository's `server.json` and
+`mcp-tools.json` describe the 20-tool inventory. Do not try to overwrite an
+already published immutable version or publish a new version while the
+runtime/server version alignment is unresolved. The live `tools/list`
+response is authoritative.
 
-After a successful run, verify the listing at https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher.
+The Doma Market v1.1.0 Registry record accurately says nine read-only tools.
 
-## Important implementation notes
+## Publication workflow
 
-- The 20-tool inventory is an observation of the active production Worker runtime, not a claim that the repository's 9-tool source file reproduces that runtime.
-- Do not replace the deployed Worker with `api/mcp.js` without first reconciling its implementation and bindings.
-- Publishing adds discoverable server metadata; it does not itself generate agent visits.
-- The Registry listing does not prove Doma Scouts visits, distinct agent users, or successful autonomous gameplay.
-- Production MCP access remains subject to D3 policy.
+The GitHub workflow
+`.github/workflows/publish-mcp-registry.yml` is triggered by
+`workflow_dispatch` only. It does **not** run automatically when
+`server.json` changes on `main`.
 
-Official references:
-- [MCP Registry quickstart](https://modelcontextprotocol.io/registry/quickstart)
-- [Publishing remote servers](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx)
-- [GitHub Actions OIDC publishing](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/github-actions.mdx)
+When the next version is genuinely ready:
+
+1. Reconcile the deployed Worker version, the production inventory and the
+   Registry manifest.
+2. Bump the relevant manifest version only when the corresponding Production
+   runtime release is ready.
+3. Run **Publish CrytoEdge MCP Servers to MCP Registry** manually from the
+   repository Actions tab on `main`.
+4. Verify the exact version returned by the official Registry API.
+
+The workflow uses GitHub Actions OIDC and the official `mcp-publisher` CLI; it
+does not require a repository PAT or a new secret. A descriptor probe that is
+blocked by the D3 policy gate is logged and the direct MCP smoke test is
+skipped; the workflow still requires the remaining resource/manifest checks
+to pass. It must never pay, sign or bypass a D3 handoff. A Registry record is
+discovery metadata, not proof that D3 will allow every request.
 
 ## Glama
 
-Glama can also list this hosted endpoint. Manual submission requires an authorized GitHub/Discord sign-in at [Glama MCP Connectors](https://glama.ai/mcp/connectors). The Glama connector is listed at https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher.
+The two public Glama connector pages are:
+
+- https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- https://glama.ai/mcp/connectors/io.github.ogeth777/crytoedge-doma-market
+
+As checked on 31 December 2026, Glama reported DOMA CATCHER as **Unhealthy**
+(71.4% uptime over 24 hours; cached listing showed 18 tools) and Doma Market
+as **Healthy** (100%; 9 tools). Both pages offer an owner claim and test-profile
+configuration. The public listing does not mean the owner claim is complete;
+those settings require an authorized Glama sign-in. The D3 trust classification
+is independent of Glama's health status.
+
+## AgentRoot
+
+The manifest at
+https://www.crytoedge.xyz/.well-known/agentroot.json contains 18 discovery
+records. The domain TXT pointer is published and returned this value on
+31 December 2026:
+
+```text
+v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json
+```
+
+DNS publication does not prove that an AgentRoot downstream index has accepted
+or verified the domain.
+
+## Smithery
+
+No dedicated CrytoEdge record was found in the public Smithery search checked
+on 31 December 2026. The local `smithery.html` page is now described as a
+technical profile, not a Smithery listing or vendor-verification badge. Do not
+claim a Smithery listing until a dedicated public connector page is visible.
+
+## D3 Verified status remains separate
+
+Official MCP Registry publication, a Glama listing, a configured connector,
+and a successful MCP tool call do not by themselves mean the request was
+classified as D3 Verified. Only D3 can assign that label to signed requests.
+See https://www.crytoedge.xyz/d3-verified-agent-requests.md.
