@@ -10,7 +10,7 @@
       "transport": "streamable-http",
       "tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
       "tool_count": 20,
-      "server_version": "1.6.0"
+      "server_version": "1.7.0"
     },
     {
       "type": "skill",

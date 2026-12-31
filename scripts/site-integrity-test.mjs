@@ -156,7 +156,7 @@ assert.equal(quickstart.toolCount, 20, 'Quickstart root toolCount must match the
 assert.equal(quickstart.mcp.tools.length, 20, 'Production MCP inventory must contain 20 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');
 assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must identify the repository handler tool list (now full 20-tool parity with production)');
-assert.equal(quickstart.mcp.serverVersion, '1.6.0', 'Quickstart must advertise the live Production Worker version');
+assert.equal(quickstart.mcp.serverVersion, '1.7.0', 'Quickstart must advertise the live Production Worker version');
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
 const registeredMcpTools = [...mcpCore.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
@@ -164,15 +164,15 @@ assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest mus
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the repository handler tools (full 20-tool parity with production)');
 assert.equal(agent.mcp_tool_count, 20, 'Agent manifest MCP tool count must match the Production Worker inventory');
 assert.equal(agent.repository_source_mcp_tool_count, 20, 'Agent manifest repository source tool count must match the full 20-tool handler');
-assert.equal(agent.mcp_server.version, '1.6.0', 'Agent manifest must advertise the live Production Worker version');
-assert.equal(server.version, '1.6.0', 'MCP Registry manifest version must match the live Production Worker');
-assert.equal(serverCard.version, '1.6.0', 'MCP Server Card version must match the live Production Worker');
+assert.equal(agent.mcp_server.version, '1.7.0', 'Agent manifest must advertise the live Production Worker version');
+assert.equal(server.version, '1.7.0', 'MCP Registry manifest version must match the live Production Worker');
+assert.equal(serverCard.version, '1.7.0', 'MCP Server Card version must match the live Production Worker');
 assert.ok(serverCard.description.includes('Twenty advertised read-only tools'), 'MCP Server Card must describe the live Production Worker tool inventory');
 for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
-assert.ok(skill.includes('Production GET descriptor reports version 1.6.0 and 20 advertised read-only tools') && llms.includes('Production v1.6.0 exposes 20 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
+assert.ok(skill.includes('Production GET descriptor reports version 1.7.0 and 20 advertised read-only tools') && llms.includes('Production v1.7.0 exposes 20 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
 
 // Every recipe step must reference a real published tool across all three services.
 // "browser" is a documented non-MCP action (window.DOMACatcherAgent), not a tool.
@@ -297,7 +297,7 @@ const newKnowledgeArticles = await Promise.all([
 const agentFeedSource = await read('../workers/agent-feed/worker.js');
 const agentFeedTest = await read('../scripts/agent-feed-test.mjs');
 const agentActivityPage = await read('../agents.html');
-assert.equal(productionMcpManifest.server.version, '1.6.0');
+assert.equal(productionMcpManifest.server.version, '1.7.0');
 assert.equal(productionMcpManifest.tools.length, 20);
 assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 20, 'Production MCP manifest tool names must be unique');
 assert.deepEqual(productionMcpManifest.server.protocolVersions, ['2025-11-25'], 'Production MCP protocol claims must match the deployed Worker');
