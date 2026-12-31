@@ -27,17 +27,20 @@ that AI agents can connect to in one step.
 | **AI-agent access** | 29 read-only MCP tools (20 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
 | **Return loop** | Fresh daily UTC challenge + `monitor_domain_changes` baseline comparison so agents keep coming back. |
 
-## Where to find CrytoEdge (agent directories)
+## Current registry and discovery status (verified 2026-12-31)
 
-CrytoEdge is listed across the agent-discovery surfaces that AI agents and their
-operators search:
+The two production MCP services have active, latest records in the official MCP Registry:
 
-- **Official MCP Registry** — `io.github.ogeth777/doma-catcher` at `/api/mcp` (Streamable HTTP, 20 tools). Aggregators such as Smithery and PulseMCP ingest from this registry automatically.
-- **Glama** — claimed via `glama.json`; connector badges at `glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher` and `.../crytoedge-doma-market`.
-- **AgentRoot** — `.well-known/agentroot.json` (18 records) + DNS TXT `_agentroot.crytoedge.xyz`.
-- **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
+- **DOMA CATCHER** — [official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ogeth777%2Fdoma-catcher/versions/latest), `io.github.ogeth777/doma-catcher@1.6.0`, Streamable HTTP at `/api/mcp`. The current repository inventory and production contract tests describe 20 tools, but the immutable Registry record still carries an older “18 read-only tools” description. Do not treat that Registry description as the live tool list; the endpoint's `tools/list` is authoritative.
+- **CrytoEdge Doma Market** — [official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ogeth777%2Fcrytoedge-doma-market/versions/latest), `io.github.ogeth777/crytoedge-doma-market@1.1.0`, 9 read-only tools at `/api/market-mcp`.
+- **Glama** — [DOMA CATCHER connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher) and [Doma Market connector](https://glama.ai/mcp/connectors/io.github.ogeth777/crytoedge-doma-market) are indexed. On 31 December 2026, Glama reported the DOMA CATCHER connector as Unhealthy (71.4% uptime over 24 hours; its cached listing shows 18 tools) and the Market connector as Healthy (100%; 9 tools). The Glama owner claim and a test profile have not yet been configured; this requires an authorized Glama sign-in.
+- **AgentRoot** — `.well-known/agentroot.json` declares 18 discovery records. The `_agentroot.crytoedge.xyz` TXT pointer is published and returned the expected `v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json` value on 31 December 2026. A published DNS pointer is not proof that a downstream AgentRoot index has completed indexing.
+- **AI Catalog** — `.well-known/ai-catalog.json` describes the public MCP servers, skills and discovery resources.
 - **`llms.txt`** — the primary agent-instructions document.
-- **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
+
+**Smithery status:** a dedicated CrytoEdge listing was not found in the public Smithery search checked on 31 December 2026. The local `smithery.html` page is a technical endpoint/verification profile, not proof of a Smithery listing. Do not describe CrytoEdge as published on Smithery until a dedicated public connector page exists.
+
+Official Registry records and downstream aggregator pages are separate services. Publication in one registry does not guarantee that another catalog has imported, health-checked or verified the server.
 
 ## Live links
 
