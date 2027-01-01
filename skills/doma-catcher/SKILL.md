@@ -98,7 +98,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-Public Production discovery currently advertises 18 read-only tools at version 1.7.0. The repository source handler has 20 registrations; two source-only handlers (`get_return_plan` and `get_verified_onboarding`) are not included in the 18-tool public Production inventory. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
+Public Production discovery advertises 20 read-only tools at version 1.7.0, including the daily return-plan and D3 Verified onboarding workflows. The active D3-wrapped Cloudflare Worker and repository MCP core register the same 20 tool names. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 
