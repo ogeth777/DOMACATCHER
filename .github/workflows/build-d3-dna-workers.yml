@@ -418,7 +418,7 @@ jobs:
           # for MCP-handler skipTracking only — it does NOT bypass the D3 policy
           # gate (the client-controlled bypass was removed in commit 04b3dcc).
           # The request is evaluated by D3 DNA; if D3 allows it, the deployed
-          # bundle must serve the full 18-tool DOMA CATCHER MCP server.
+          # bundle must serve the full 20-tool DOMA CATCHER MCP server.
           MCP_URL="https://www.crytoedge.xyz/api/mcp"
           INIT_RESP=$(curl --silent --show-error --write-out "\n%{http_code}" \
             --header "Content-Type: application/json" \
@@ -445,7 +445,7 @@ jobs:
           # mcp-smoke-test rpc() helper. Node.js is available in this job.
           TOOL_COUNT=$(echo "$TOOLS_BODY" | node -e 'const b=require("fs").readFileSync(0,"utf8");let m=null;for(const l of b.split("\n").reverse()){if(l.startsWith("data:")){try{m=JSON.parse(l.slice(5).trim());break}catch{}}if(!m){try{m=JSON.parse(b)}catch{}}}console.log(m&&m.result&&Array.isArray(m.result.tools)?m.result.tools.length:0);' 2>/dev/null || echo "0")
           echo "tool count: $TOOL_COUNT"
-          if [ "$INIT_CODE" != "200" ] || [ "$TOOLS_CODE" != "200" ] || [ "$TOOL_COUNT" != "18" ]; then
+          if [ "$INIT_CODE" != "200" ] || [ "$TOOLS_CODE" != "200" ] || [ "$TOOL_COUNT" != "20" ]; then
             echo "::error::Main MCP live verification failed: initialize=$INIT_CODE tools/list=$TOOLS_CODE toolCount=$TOOL_COUNT"
             exit 1
           fi
