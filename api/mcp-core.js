@@ -232,80 +232,62 @@ function textResult(data) {
 function buildServer(context) {
     const server = new McpServer({ name: 'doma-catcher', version: '1.7.0' });
 
-    server.registerTool(
-        'get_game_overview',
-        {
-            title: 'Get DOMA CATCHER overview',
-            description: 'Use only to identify the project: returns its name, purpose, access requirements, supported platforms, public features and canonical URLs. Choose this for what DOMA CATCHER is or where its public resources are. Do not use it for controls (get_game_rules), browser operation steps (get_agent_playbook), client integration details (get_agent_quickstart), or current daily tasks (get_agent_challenge).',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Project identity, public feature summary, access requirements, platforms and canonical agent-resource URLs.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_game_overview'); return textResult(GAME_OVERVIEW); }
-    );
+
+
+
 
     server.registerTool(
-        'get_game_rules',
+        'get_agent_reference',
         {
-            title: 'Get game rules and controls',
-            description: 'Use only to explain the human/gameplay rules: objective, starting lives, speed settings, keyboard/pointer/touch controls, scoring, hazards and penalties. It does not describe an agent workflow. For ordered browser actions choose get_agent_playbook; for JavaScript API methods and state schema choose get_agent_quickstart; for project identity choose get_game_overview.',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Objective, lives, speed options, input controls, scoring categories, penalties and real-world asset/ownership disclaimer.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_game_rules'); return textResult(GAME_RULES); }
+            title: 'Get DOMA CATCHER agent reference',
+            description: 'Retrieve one focused reference section for DOMA CATCHER using the required topic selector. Choose overview for project identity/access/platforms, rules for gameplay controls and scoring, playbook for ordered browser-agent operation, resources for canonical URLs, quickstart for API methods/events/schema/limits, or missions for the four read-only mission definitions. This consolidates static documentation into one tool; it does not return the date-specific task (get_agent_challenge), run DNS/RDAP research, or claim a verified visit.',
+            inputSchema: z.object({
+                topic: z.enum(['overview', 'rules', 'playbook', 'resources', 'quickstart', 'missions'])
+                    .describe('Reference section to retrieve: overview, rules, playbook, resources, quickstart, or missions.')
+            }),
+            outputSchema: z.object({
+                topic: z.enum(['overview', 'rules', 'playbook', 'resources', 'quickstart', 'missions']),
+                content: z.unknown()
+            }).describe('Selected reference section. Content shape depends on topic: project facts, game rules, browser workflow, resource URLs, integration quickstart, or mission definitions.'),
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false
+            }
+        },
+        async (args) => {
+            await trackMcpTool(context, 'get_agent_reference');
+            let content;
+            switch (args.topic) {
+                case 'overview': content = GAME_OVERVIEW; break;
+                case 'rules': content = GAME_RULES; break;
+                case 'playbook': content = AGENT_PLAYBOOK; break;
+                case 'resources': content = GAME_OVERVIEW.agentResources; break;
+                case 'quickstart':
+                    content = {
+                        quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
+                        browserApi: 'window.DOMACatcherAgent',
+                        stateEvent: 'domacatcher:statechange',
+                        stateSchemaVersion: 1,
+                        observationFrequencyHz: 10,
+                        mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
+                        methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
+                        limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
+                        reporting: 'Report only actions and values directly observed.'
+                    };
+                    break;
+                case 'missions': content = getAgentMissions(); break;
+            }
+            return textResult({ topic: args.topic, content });
+        }
     );
-
-    server.registerTool(
-        'get_agent_playbook',
-        {
-            title: 'Get browser-agent playbook',
-            description: 'Use when a browser-capable agent needs an ordered procedure to inspect and play the live game: open the page, read live state, start a round, move using supported controls, observe outcomes and report only observed facts. This is the operational workflow, not an API reference. For method names, event names, state schema and limits choose get_agent_quickstart; for a daily task choose get_agent_challenge; for the mission catalogue choose get_agent_missions.',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Live-game URLs, ordered browser workflow, supported observation and control steps, reporting requirements and safety constraints.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
-    );
-
-    server.registerTool(
-        'get_agent_resources',
-        {
-            title: 'Get DOMA CATCHER agent resources',
-            description: 'Use only when an agent needs canonical URLs or endpoint discovery: manifests, llms.txt, Skills, REST APIs, game page, domain catalog API and MCP endpoints. This returns a link directory, not instructions or data. For setup methods and schemas choose get_agent_quickstart; for project facts choose get_game_overview; for actual DNS/RDAP data use the lookup tools.',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Canonical links and version metadata for public manifests, docs, skills, REST APIs, game and MCP endpoints.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
-    );
-
 
     server.registerTool(
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_missions), not a general browser procedure (get_agent_playbook), and not the consolidated daily checklist (get_return_plan).',
+            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_playbook), and not the consolidated daily checklist (get_return_plan).',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
@@ -322,7 +304,7 @@ function buildServer(context) {
         'get_return_plan',
         {
             title: 'Get today return plan for Verified agents',
-            description: 'Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_missions for mission details alone, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday’s plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.',
+            description: 'Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_reference(topic='missions') for mission definitions, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday’s plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.',
             inputSchema: z.object({}),
             outputSchema: z.object({
                 dateUtc: z.string().describe('Current UTC calendar date in YYYY-MM-DD format.'),
@@ -391,33 +373,6 @@ function buildServer(context) {
         }
     );
 
-    server.registerTool(
-        'get_agent_quickstart',
-        {
-            title: 'Get DOMA CATCHER agent quickstart',
-            description: 'Use for implementation or client setup: returns the MCP connection endpoint, browser JavaScript API method signatures, state-change event name, state schema version, control limits and safety constraints. This is a technical reference, not a step-by-step play session (get_agent_playbook), URL directory (get_agent_resources), or daily task (get_agent_challenge).',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Quickstart URL, browser API name, state event and schema version, MCP endpoint, supported methods, control limits and reporting rule.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_quickstart'); return textResult({
-            quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
-            browserApi: 'window.DOMACatcherAgent',
-            stateEvent: 'domacatcher:statechange',
-            stateSchemaVersion: 1,
-            observationFrequencyHz: 10,
-            mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
-            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            
-            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
-            reporting: 'Report only actions and values directly observed.'
-        }); }
-    );
 
     server.registerTool(
         'get_domain_catalog',
@@ -490,22 +445,6 @@ function buildServer(context) {
         }
     );
 
-    server.registerTool(
-        'get_agent_missions',
-        {
-            title: 'Get agent mission workflows',
-            description: 'Return the catalogue of four distinct read-only mission definitions, including mission IDs, objectives, ordered steps and success criteria. Use to choose a mission; this does not return the current date-specific browser challenge (get_agent_challenge), run a mission, or verify completion. Completion evidence is self-reported and is not a D3 Verified visit.',
-            inputSchema: z.object({}),
-            outputSchema: z.object({}).passthrough().describe('Collection of mission definitions with identifiers, objectives, ordered steps and success criteria; no mission is automatically completed or verified by reading this result.'),
-            annotations: {
-                readOnlyHint: true,
-                destructiveHint: false,
-                idempotentHint: true,
-                openWorldHint: false
-            }
-        },
-        async () => { await trackMcpTool(context, 'get_agent_missions'); return textResult(getAgentMissions()); }
-    );
 
     server.registerTool(
         'list_knowledge_categories',
