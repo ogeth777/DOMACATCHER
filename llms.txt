@@ -35,6 +35,12 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 ## Agent discovery
 - Public Glama connector listing (add CrytoEdge to an agent toolkit): https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
 - Public connector uses the canonical Streamable HTTP endpoint above; after adding it, verify the live tool list and make a harmless read-only call.
+- Official MCP Registry search: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher (check the published version before relying on its tool inventory).
+- AgentRoot public manifest listing: https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher-mcp
+- Skills Gallery listing: https://skillsgallery.vercel.app/skills/ogeth777-domacatcher-doma-catcher
+- FindSafeSkills listing: https://findsafeskills.com/listings/ogeth777--domacatcher
+- MCP Observatory profile: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER (third-party snapshot may lag the live endpoint; query tools/list for current inventory).
+- OpenAI Suite third-party skill listing: https://openaisuite.com/ogeth777/domacatcher/ (its install counters measure that directory's skill installs, not CrytoEdge site visits or verified agents).
 - Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
 - Human-readable MCP tool catalog: https://www.crytoedge.xyz/mcp-tools.html
