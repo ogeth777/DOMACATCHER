@@ -97,9 +97,33 @@
 
   <div class="section-head"><h2>All Tools</h2><p>Filter by category</p></div>
   <div class="filters" id="filters" role="group" aria-label="Tool category filters">
-    <button type="button" class="filter" data-category="all" aria-pressed="true">All (18)<button type="button" class="filter" data-category="game" aria-pressed="false">essed="fa<button type="button" class="filter" data-category="domain" aria-pressed="false">omain" aria-pressed<button type="button" class="filter" data-category="knowledge" aria-pressed="false">category="knowledge" aria-pressed="false">Knowledge (3)</button>
+    <button type="button" class="filter" data-category="all" aria-pressed="true">All (20)</button>
+    <button type="button" class="filter" data-category="game" aria-pressed="false">Game &amp; Agents (12)</button>
+    <button type="button" class="filter" data-category="domain" aria-pressed="false">Domain Research (5)</button>
+    <button type="button" class="filter" data-category="knowledge" aria-pressed="false">Knowledge Vault (3)</button>
   </div>
-  <section class="grid" id="tools-grid" aria-label="MCP tools"></section>
+  <section class="grid" id="tools-grid" aria-label="MCP tools">
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_game_overview</code></h3><p>Project identity, scope, public features and canonical links.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_game_rules</code></h3><p>Objective, lives, speed, controls, scoring, hazards and safety rules.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_agent_playbook</code></h3><p>Step-by-step genuine browser gameplay workflow and reporting boundaries.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_agent_resources</code></h3><p>Canonical machine-readable manifests, REST APIs, Skill files, Knowledge Vault, browser game and MCP endpoint.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_agent_challenge</code></h3><p>Current rotating UTC daily challenge and genuine gameplay evidence workflow.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_return_plan</code></h3><p>Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_agent_quickstart</code></h3><p>MCP endpoint, browser interface, schema and safety boundaries.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_domain_catalog</code></h3><p>Exact shared game catalog. Values are virtual game points, not real-world domain prices.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>search_domain_catalog</code></h3><p>Search by domain substring/category and sort virtual game point values.</p><div class="params">Parameters: <code>query, category, sort, limit</code></div></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_domain_catalog_stats</code></h3><p>Summarize the game catalog by category, rewards and hazards.</p></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_agent_missions</code></h3><p>Distinct mission IDs, objectives and expected evidence.</p></article>
+    <article class="card" data-category="knowledge"><div class="tag">Knowledge Vault</div><h3><code>list_knowledge_categories</code></h3><p>Knowledge categories and article counts.</p></article>
+    <article class="card" data-category="knowledge"><div class="tag">Knowledge Vault</div><h3><code>search_knowledge</code></h3><p>Search source-linked educational articles by keyword and category.</p><div class="params">Parameters: <code>query, category, limit</code></div></article>
+    <article class="card" data-category="knowledge"><div class="tag">Knowledge Vault</div><h3><code>get_knowledge_article</code></h3><p>Retrieve a complete article by ID with sections and primary source URLs.</p><div class="params">Parameters: <code>id</code></div></article>
+    <article class="card" data-category="domain"><div class="tag">Domain Research</div><h3><code>lookup_domain_dns</code></h3><p>Public DNS-over-HTTPS lookup, limited to five record types. Does not establish ownership or safety.</p><div class="params">Parameters: <code>domain, recordTypes</code></div></article>
+    <article class="card" data-category="domain"><div class="tag">Domain Research</div><h3><code>lookup_domain_rdap</code></h3><p>IANA-bootstrapped registry metadata. Contact details are omitted; RDAP is not proof of legal ownership.</p><div class="params">Parameters: <code>domain</code></div></article>
+    <article class="card" data-category="domain"><div class="tag">Domain Research</div><h3><code>get_domain_snapshot</code></h3><p>Combine public DNS answers and IANA-bootstrapped RDAP metadata.</p><div class="params">Parameters: <code>domain, recordTypes</code></div></article>
+    <article class="card" data-category="domain"><div class="tag">Domain Research</div><h3><code>audit_domain_dns_security</code></h3><p>Review MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting evidence.</p><div class="params">Parameters: <code>domain</code></div></article>
+    <article class="card" data-category="domain"><div class="tag">Domain Research</div><h3><code>monitor_domain_changes</code></h3><p>Compare up to five domains against caller-supplied baselines; preserve the previous successful baseline after lookup failures.</p><div class="params">Parameters: <code>domains, baseline, recordTypes, includeSecurityAudit</code></div></article>
+    <article class="card" data-category="game"><div class="tag">Game & Agents</div><h3><code>get_verified_onboarding</code></h3><p>Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge: the two signing methods (ERC-8004 and Web Bot Auth / RFC 9421), exact header shapes, signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries. Reference material only — CrytoEdge cannot assign or predict a D3 Verified label.</p></article>
+  </section>
 
   <div class="section-head"><h2>Additional MCP services</h2><p>One additional live server and one staged service (not yet connectable)</p></div>
   <section class="grid">
@@ -110,69 +134,24 @@
 <footer><div class="wrap"><span>© CrytoEdge · MCP Tool Catalog</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/help.html">Support</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/">Home</a></span></div></footer>
 <script>
 (() => {
-  const tools = [
-    {name:'get_game_overview',title:'Get DOMA CATCHER overview',desc:'Project identity, scope, public features and canonical links.',cat:'game',params:''},
-    {name:'get_game_rules',title:'Get game rules',desc:'Objective, lives, speed, controls, scoring, hazards and safety rules.',cat:'game',params:''},
-    {name:'get_agent_playbook',title:'Get agent playbook',desc:'Step-by-step genuine browser gameplay workflow and reporting boundaries.',cat:'game',params:''},
-    {name:'get_agent_resources',title:'Get agent resources',desc:'Canonical machine-readable manifests, REST APIs, Skill files, Knowledge Vault, browser interface and discovery links.',cat:'game',params:''},
-    {name:'get_agent_challenge',title:'Get current daily challenge',desc:'Current rotating UTC daily challenge and genuine gameplay evidence workflow.',cat:'game',params:''},
-    {name:'get_agent_quickstart',title:'Get agent quickstart',desc:'MCP endpoint, browser interface, schema and safety boundaries.',cat:'game',params:''},
-    {name:'get_agent_missions',title:'Get DOMA CATCHER agent missions',desc:'Distinct mission IDs, objectives and expected evidence.',cat:'game',params:''},
-    {name:'get_domain_catalog',title:'Get domain catalog',desc:'Exact shared game catalog. Values are virtual game points, not real-world domain prices.',cat:'game',params:''},
-    {name:'search_domain_catalog',title:'Search domain catalog',desc:'Search by domain substring/category and sort virtual game point values.',cat:'game',params:'query, category, limit'},
-    {name:'get_domain_catalog_stats',title:'Get catalog statistics',desc:'Summarize the game catalog by category, rewards and hazards.',cat:'game',params:''},
-    {name:'lookup_domain_dns',title:'Look up domain DNS',desc:'Public DNS-over-HTTPS lookup, limited to five record types. Does not establish ownership or safety.',cat:'domain',params:'domain, types'},
-    {name:'lookup_domain_rdap',title:'Look up domain RDAP',desc:'IANA-bootstrapped registry metadata. Contact details omitted; RDAP is not proof of ownership.',cat:'domain',params:'domain'},
-    {name:'get_domain_snapshot',title:'Get domain snapshot',desc:'Combine public DNS answers and IANA-bootstrapped RDAP metadata.',cat:'domain',params:'domain, types'},
-    {name:'audit_domain_dns_security',title:'Audit DNS security',desc:'Review MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting evidence.',cat:'domain',params:'domain'},
-    {name:'monitor_domain_changes',title:'Monitor domain changes',desc:'Compare up to five domains against caller-supplied baselines; preserve the previous snapshot.',cat:'domain',params:'domains, baselineForNextRun'},
-    {name:'list_knowledge_categories',title:'List knowledge categories',desc:'Knowledge categories and article counts.',cat:'knowledge',params:''},
-    {name:'search_knowledge',title:'Search knowledge',desc:'Search source-linked educational articles by keyword and category.',cat:'knowledge',params:'query, category'},
-    {name:'get_knowledge_article',title:'Get knowledge article',desc:'Retrieve a complete article by ID with sections and primary source URLs.',cat:'knowledge',params:'articleId'}
-  ];
   const grid = document.getElementById('tools-grid');
   const filterBtns = document.querySelectorAll('.filter');
+  const cardsInGrid = Array.from(grid.querySelectorAll('.card'));
 
   function render(category) {
-    grid.replaceChildren();
-    const filtered = category === 'all' ? tools : tools.filter(t => t.cat === category);
-    for (const tool of filtered) {
-      const card = document.createElement('article');
-      card.className = 'card';
-      const catLabel = tool.cat === 'game' ? 'Game' : tool.cat === 'domain' ? 'Domain Research' : 'Knowledge';
-
-      const tag = document.createElement('div');
-      tag.className = 'tag';
-      tag.textContent = catLabel;
-      card.append(tag);
-
-      const h3 = document.createElement('h3');
-      const code = document.createElement('code');
-      code.textContent = tool.name;
-      h3.append(code);
-      card.append(h3);
-
-      const p = document.createElement('p');
-      p.textContent = tool.desc;
-      card.append(p);
-
-      if (tool.params) {
-        const params = document.createElement('div');
-        params.className = 'params';
-        params.append(document.createTextNode('Parameters: '));
-        const code2 = document.createElement('code');
-        code2.textContent = tool.params;
-        params.append(code2);
-        card.append(params);
-      }
-      grid.append(card);
+    let visible = 0;
+    for (const card of cardsInGrid) {
+      const show = category === 'all' || card.dataset.category === category;
+      card.hidden = !show;
+      if (show) visible++;
     }
+    grid.setAttribute('aria-label', visible + ' MCP tools shown');
   }
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.setAttribute('aria-pressed','false'));
-      btn.setAttribute('aria-pressed','true');
+      filterBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
       render(btn.dataset.category);
     });
   });
