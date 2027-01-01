@@ -35,8 +35,8 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
-        serverVersion: '1.7.0',
-        toolCount: 20
+        serverVersion: '1.8.0',
+        toolCount: 15
     }
 };
 
@@ -66,7 +66,7 @@ const AGENT_PLAYBOOK = {
     liveGame: 'https://www.crytoedge.xyz/',
     guide: 'https://www.crytoedge.xyz/',
     recommendedFlow: [
-        'Use get_domain_catalog_stats to understand the game catalog categories.',
+        'Use search_domain_catalog with mode=’stats’ to understand the game catalog categories.',
         'Use search_domain_catalog to find entries by name or category; these are virtual game items, not real domain listings.',
         'Read the live game catalog through https://www.crytoedge.xyz/api/domain-catalog when you need current game items or virtual point values.',
         'Fetch the current daily challenge from https://www.crytoedge.xyz/api/agent-challenge on every new UTC-day visit; never reuse yesterday’s task.',
@@ -230,7 +230,7 @@ function textResult(data) {
 }
 
 function buildServer(context) {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.7.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.8.0' });
 
     // Declared output contracts (TDQS): documented fields are typed, extra
     // fields handlers add over time stay valid via passthrough, so a schema
@@ -248,14 +248,14 @@ function buildServer(context) {
         'get_game_overview',
         {
             title: 'Get DOMA CATCHER overview',
-            description: 'Return a concise fact sheet about DOMA CATCHER: what the game is, its scope, the access model (free, no account or wallet), platforms, and canonical links (Agent Hub, manifests, skills, MCP endpoint). Use as the first call when an agent needs basic project identity or canonical URLs. For gameplay mechanics use get_game_rules; for the URL directory alone use get_agent_resources; for today’s objective use get_agent_challenge. Static project facts; the call itself changes nothing.',
+            description: 'Return a concise fact sheet about DOMA CATCHER: what the game is, its scope, the access model (free, no account or wallet), platforms, and canonical links (Agent Hub, manifests, skills, MCP endpoint). Use as the first call when an agent needs basic project identity or canonical URLs. For gameplay mechanics use get_game_rules; the agentResources object in this response is the canonical URL directory; for today’s objective use get_agent_challenge. Static project facts; the call itself changes nothing.',
             inputSchema: z.object({}),
       outputSchema: z.object({ name: z.string().describe('Project name.'), website: z.string().describe('Canonical website URL.'), category: z.string().describe('Project category.'), description: z.string().describe('One-line project description.'), access: z.object({}).passthrough().describe('Access facts: free, no account, wallet, payment or download required.'), platforms: z.array(z.string()).describe('Supported platforms.'), agentResources: z.object({ mcpEndpoint: z.string(), serverVersion: z.string(), toolCount: z.number() }).passthrough().describe('Canonical resource URLs (Agent Hub, manifests, MCP endpoint, REST APIs).') }).passthrough(),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async () => { await trackMcpTool(context, 'get_game_overview'); return textResult(GAME_OVERVIEW); }
@@ -272,7 +272,7 @@ function buildServer(context) {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async () => { await trackMcpTool(context, 'get_game_rules'); return textResult(GAME_RULES); }
@@ -282,36 +282,18 @@ function buildServer(context) {
         'get_agent_playbook',
         {
             title: 'Get browser-agent playbook',
-            description: 'Return the complete procedural workflow for a browser-capable agent: open the homepage, inspect controls and live state, start a round, act with normal controls, then report only observed score, lives and events. Use when an agent needs step-by-step operating instructions to actually play. For the rules being followed use get_game_rules; for today’s objective use get_agent_challenge. Reference only: this call does not open a browser or change any state.',
+            description: 'Return the complete browser-agent reference in one call: the procedural workflow (open the homepage, inspect controls and live state, start a round, act with normal controls, report only observed score/lives/events) plus the machine-oriented integration facts for client setup (MCP endpoint, window.DOMACatcherAgent methods, state event and schema version, control limits, reporting rules). Use when an agent needs step-by-step operating instructions or is wiring up a browser driver. For the rules being followed use get_game_rules; for today’s objective use get_agent_challenge. Reference only: this call does not open a browser or change any state.',
             inputSchema: z.object({}),
-      outputSchema: z.object({ liveGame: z.string().describe('URL of the live browser game.'), guide: z.string().describe('Homepage and guide URL.'), recommendedFlow: z.array(z.unknown()).describe('Ordered browser workflow steps.'), browserInterface: z.object({}).passthrough().describe('Browser API surface (window.DOMACatcherAgent) and state reads.'), limitations: z.array(z.string()).describe('Known limitations of the browser workflow.') }).passthrough(),
+      outputSchema: z.object({ liveGame: z.string().describe('URL of the live browser game.'), guide: z.string().describe('Homepage and guide URL.'), recommendedFlow: z.array(z.unknown()).describe('Ordered browser workflow steps.'), browserInterface: z.object({}).passthrough().describe('Browser API surface (window.DOMACatcherAgent) and state reads.'), limitations: z.array(z.string()).describe('Known limitations of the browser workflow.'), quickstartUrl: z.string().describe('Canonical quickstart document URL.'), browserApi: z.string().describe('Browser API global object name.'), stateEvent: z.string().describe('State-change event name.'), stateSchemaVersion: z.number().describe('Browser state schema version.'), observationFrequencyHz: z.number().describe('Suggested state observation frequency in Hz.'), mcpEndpoint: z.string().describe('MCP endpoint URL.'), methods: z.array(z.string()).describe('Browser API method names.'), limits: z.array(z.string()).describe('Control limits that always apply.'), reporting: z.string().describe('Reporting rule for observed values.') }).passthrough(),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
-        async () => { await trackMcpTool(context, 'get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
+        async () => { await trackMcpTool(context, 'get_agent_playbook'); return textResult({ ...AGENT_PLAYBOOK, quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json', browserApi: 'window.DOMACatcherAgent', stateEvent: 'domacatcher:statechange', stateSchemaVersion: 1, observationFrequencyHz: 10, mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp', methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'], limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'], reporting: 'Report only actions and values directly observed.' }); }
     );
-
-    server.registerTool(
-        'get_agent_resources',
-        {
-            title: 'Get DOMA CATCHER agent resources',
-            description: 'Return the canonical URL directory for CrytoEdge machine-readable resources: Agent Hub, llms.txt, agent.json, quickstart, MCP server card, connection configs, REST catalog and challenge endpoints, Skill files, and the MCP endpoint itself. Use to locate a resource URL, not to read gameplay instructions (get_game_rules) or today’s challenge (get_agent_challenge). Read-only directory: fetching a listed URL is a separate request.',
-            inputSchema: z.object({}),
-      outputSchema: z.object({ mcpEndpoint: z.string().describe('Canonical MCP endpoint URL.'), serverVersion: z.string().describe('MCP server version.'), toolCount: z.number().describe('Number of tools on this server (20).') }).passthrough().describe('Canonical URL directory for CrytoEdge machine-readable resources.'),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
-    );
-
 
     server.registerTool(
         'get_agent_challenge',
@@ -324,7 +306,7 @@ function buildServer(context) {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async () => { await trackMcpTool(context, 'get_agent_challenge'); return textResult(AGENT_CHALLENGE); }
@@ -341,7 +323,7 @@ function buildServer(context) {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async () => {
@@ -392,45 +374,17 @@ function buildServer(context) {
     );
 
     server.registerTool(
-        'get_agent_quickstart',
-        {
-            title: 'Get DOMA CATCHER agent quickstart',
-            description: 'Return a compact machine-oriented integration reference for client setup: the MCP endpoint, the browser API global (window.DOMACatcherAgent) and its method list, the state event name and schema version, observation frequency, control limits and reporting rules. Use when wiring up a client or browser driver. For narrative gameplay rules use get_game_rules; for mission selection use get_agent_missions. Setup reference only: this call changes nothing.',
-            inputSchema: z.object({}),
-      outputSchema: z.object({ quickstartUrl: z.string().describe('Canonical quickstart document URL.'), browserApi: z.string().describe('Browser API global object name.'), stateEvent: z.string().describe('State-change event name.'), stateSchemaVersion: z.number().describe('Browser state schema version.'), observationFrequencyHz: z.number().describe('Suggested state observation frequency in Hz.'), mcpEndpoint: z.string().describe('MCP endpoint URL.'), methods: z.array(z.string()).describe('Browser API method names.'), limits: z.array(z.string()).describe('Control limits that always apply.'), reporting: z.string().describe('Reporting rule for observed values.') }).passthrough(),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_quickstart'); return textResult({
-            quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
-            browserApi: 'window.DOMACatcherAgent',
-            stateEvent: 'domacatcher:statechange',
-            stateSchemaVersion: 1,
-            observationFrequencyHz: 10,
-            mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
-            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            
-            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
-            reporting: 'Report only actions and values directly observed.'
-        }); }
-    );
-
-    server.registerTool(
         'get_domain_catalog',
         {
             title: 'Get the DOMA CATCHER domain catalog',
-            description: 'Return the complete shared DOMA CATCHER domain catalog exactly as used by the game: every domain with its category (common, rare, legendary, danger), virtual point value, hazard flag and spawn weight. Use when you need the full unfiltered list; to find a subset by name or category use search_domain_catalog, and for counts and top-value summaries use get_domain_catalog_stats. Static built-in data with no network calls. Values are fictional game points, not real domain prices or valuations.',
+            description: 'Return the complete shared DOMA CATCHER domain catalog exactly as used by the game: every domain with its category (common, rare, legendary, danger), virtual point value, hazard flag and spawn weight. Use when you need the full unfiltered list; to find a subset by name or category use search_domain_catalog, and for counts and top-value summaries use search_domain_catalog with mode=’stats’. Static built-in data with no network calls. Values are fictional game points, not real domain prices or valuations.',
             inputSchema: z.object({}),
       outputSchema: z.object({ scoreType: z.string().describe('Score unit for all values (virtual_game_points).'), priceDisclaimer: z.string().describe('Disclaimer that values are fictional game points, not real prices.'), domains: z.array(catalogEntrySchema).describe('Every catalog domain (38 entries), in catalog order.') }).passthrough(),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async () => { await trackMcpTool(context, 'get_domain_catalog'); return textResult({
@@ -444,49 +398,31 @@ function buildServer(context) {
         'search_domain_catalog',
         {
             title: 'Search the DOMA CATCHER game domain catalog',
-            description: 'Search the shared DOMA CATCHER game catalog by domain-name substring and/or category, sorted by virtual points or name. Use this to find specific domains or one category subset without downloading the full catalog; use get_domain_catalog for the complete unfiltered list and get_domain_catalog_stats for counts and top lists. Query matching is substring-based, so a fragment like unicorn matches unicorns.ai; omit query to browse a whole category, and raise limit only when comparing across a category. Reads a static built-in catalog — no network calls and nothing is changed. Results are fictional game content, not real domain listings or market valuations.',
+            description: 'Search the shared DOMA CATCHER game catalog by domain-name substring and/or category, sorted by virtual points or name; with mode=’stats’ it instead returns catalog aggregates (per-category counts and point ranges, top rewards, hazards). Use search mode to find specific domains or one category subset without downloading the full catalog; use get_domain_catalog for the complete unfiltered list. Query matching is substring-based, so a fragment like unicorn matches unicorns.ai; omit query to browse a whole category, and raise limit only when comparing across a category. Reads a static built-in catalog — no network calls and nothing is changed. Results are fictional game content, not real domain listings or market valuations.',
             inputSchema: z.object({
                 query: z.string().trim().max(80).optional().describe('Optional case-insensitive substring filter on the domain name (max 80 chars). Omit or use an empty string for no text filter.'),
                 category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional().describe('Category filter: all (default), common, rare, legendary, or danger.'),
                 sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional().describe('Sort order: points_desc (highest virtual points first, default), points_asc, or name_asc.'),
-                limit: z.number().int().min(1).max(30).optional().describe('Maximum number of results to return: integer 1-30, default 10.')
+                limit: z.number().int().min(1).max(30).optional().describe('Maximum number of results to return: integer 1-30, default 10.'),
+                mode: z.enum(['search', 'stats']).optional().default('search').describe('Operation mode: search (default) filters and lists matching domains; stats returns catalog aggregates (per-category counts and ranges, top rewards, hazards) and ignores query/sort/limit.')
             }),
-      outputSchema: z.object({ schemaVersion: z.number().describe('Catalog payload schema version (1).'), source: z.string().describe('Catalog provenance label.'), scoreType: z.string().describe('Score unit for point values (virtual_game_points).'), disclaimer: z.string().describe('Fictional-content disclaimer.'), filters: z.object({ query: z.string().nullable().describe('Normalized substring filter applied, or null when none.'), category: z.string().describe('Category filter applied (all|common|rare|legendary|danger).'), sort: z.string().describe('Sort applied (points_desc|points_asc|name_asc).'), limit: z.number().describe('Effective result limit applied.') }).passthrough().describe('Filters echoed back as applied.'), totalCatalogEntries: z.number().describe('Total domains in the full catalog before filtering.'), resultCount: z.number().describe('Domains matching the filters before limiting.'), categoryCounts: z.record(z.string(), z.number()).describe('Per-category counts across the full catalog.'), domains: z.array(catalogEntrySchema).describe('Matching domains after sorting and limiting.') }).passthrough(),
+      outputSchema: z.object({ mode: z.string().optional().describe('Operation mode that produced this payload (search or stats).'), schemaVersion: z.number().describe('Catalog payload schema version (1).'), source: z.string().describe('Catalog provenance label.'), scoreType: z.string().describe('Score unit for point values (virtual_game_points).'), disclaimer: z.string().describe('Fictional-content disclaimer.'), filters: z.object({ query: z.string().nullable().describe('Normalized substring filter applied, or null when none.'), category: z.string().describe('Category filter applied (all|common|rare|legendary|danger).'), sort: z.string().describe('Sort applied (points_desc|points_asc|name_asc).'), limit: z.number().describe('Effective result limit applied.') }).passthrough().optional().describe('Filters echoed back as applied (search mode).'), totalCatalogEntries: z.number().optional().describe('Total domains in the full catalog before filtering.'), resultCount: z.number().optional().describe('Domains matching the filters before limiting.'), categoryCounts: z.record(z.string(), z.number()).optional().describe('Per-category counts across the full catalog (search mode).'), domains: z.array(catalogEntrySchema).optional().describe('Matching domains after sorting and limiting (search mode).'), totalDomains: z.number().optional().describe('Total domains in the catalog (stats mode).'), categories: z.record(z.string(), z.object({ count: z.number().describe('Domains in this category.'), minPoints: z.number().nullable().describe('Lowest point value in the category, or null when empty.'), maxPoints: z.number().nullable().describe('Highest point value in the category, or null when empty.'), averagePoints: z.number().nullable().describe('Rounded average point value, or null when empty.') }).passthrough()).optional().describe('Per-category statistics keyed by category name (stats mode).'), topVirtualRewards: z.array(catalogEntrySchema).optional().describe('Up to five highest-value non-hazard domains (stats mode).'), hazards: z.array(catalogEntrySchema).optional().describe('Hazard (danger-category) domains (stats mode).') }).passthrough(),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: false
       }
     },
         async (args) => {
             await trackMcpTool(context, 'search_domain_catalog');
+            if (args.mode === 'stats') return textResult(getPublicDomainCatalogSummary());
             return textResult(searchPublicDomainCatalog({
                 query: args.query || '',
                 category: args.category || 'all',
                 sort: args.sort || 'points_desc',
                 limit: args.limit || 10
             }));
-        }
-    );
-
-    server.registerTool(
-        'get_domain_catalog_stats',
-        {
-            title: 'Get DOMA CATCHER game catalog statistics',
-            description: 'Summarize the shared DOMA CATCHER catalog: total domain count, per-category counts with point ranges and averages, top virtual point rewards, and hazards. Use for aggregate questions (for example how many legendary domains exist) instead of downloading the full catalog with get_domain_catalog or filtering with search_domain_catalog. Computed locally from the built-in catalog; statistics describe fictional game content, not real domain market data.',
-            inputSchema: z.object({}),
-      outputSchema: z.object({ schemaVersion: z.number().describe('Catalog payload schema version (1).'), source: z.string().describe('Catalog provenance label.'), totalDomains: z.number().describe('Total domains in the catalog (38).'), categoryCounts: z.record(z.string(), z.number()).describe('Domain count per category.'), categories: z.record(z.string(), z.object({ count: z.number().describe('Domains in this category.'), minPoints: z.number().nullable().describe('Lowest point value in the category, or null when empty.'), maxPoints: z.number().nullable().describe('Highest point value in the category, or null when empty.'), averagePoints: z.number().nullable().describe('Rounded average point value, or null when empty.') }).passthrough()).describe('Per-category statistics keyed by category name.'), topVirtualRewards: z.array(catalogEntrySchema).describe('Up to five highest-value non-hazard domains.'), hazards: z.array(catalogEntrySchema).describe('Hazard (danger-category) domains.'), scoreType: z.string().describe('Score unit for point values (virtual_game_points).'), disclaimer: z.string().describe('Fictional-content disclaimer.') }).passthrough(),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => {
-            await trackMcpTool(context, 'get_domain_catalog_stats');
-            return textResult(getPublicDomainCatalogSummary());
         }
     );
 
@@ -508,33 +444,17 @@ function buildServer(context) {
     );
 
     server.registerTool(
-        'list_knowledge_categories',
-        {
-            title: 'List Knowledge Vault categories',
-            description: 'List the Knowledge Vault’s topic categories with per-category article counts and the total article inventory. Use before searching to learn which topics exist and how large the vault is; then use search_knowledge to find articles and get_knowledge_article to read one in full. Lists the built-in vault index; no network calls.',
-            inputSchema: z.object({}),
-            outputSchema: z.object({ categories: z.array(z.object({}).passthrough()).describe('Topic categories with article counts.'), totalArticles: z.number().describe('Total articles in the vault (18).'), totalCategories: z.number().describe('Number of topic categories.') }).passthrough(),
-            annotations: {
-                readOnlyHint: true,
-                destructiveHint: false,
-                idempotentHint: true,
-                openWorldHint: false
-            }
-        },
-        async () => { await trackMcpTool(context, 'list_knowledge_categories'); return textResult(listKnowledgeCategories()); }
-    );
-
-    server.registerTool(
         'search_knowledge',
         {
             title: 'Search the Knowledge Vault',
-            description: 'Search Knowledge Vault articles by free-text query and optional topic category; returns matching article summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and to discover article ids. An empty query returns a broad first page; when the topic is known, set category instead of guessing keywords — list_knowledge_categories shows per-category counts. Read the full text with get_knowledge_article. Searches the built-in vault locally with no network calls; returned text is educational reference, not legal, financial or security advice.',
+            description: 'Search Knowledge Vault articles by free-text query and optional topic category; returns matching article summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and to discover article ids. An empty query returns a broad first page; when the topic is known, set category instead of guessing keywords — call this tool with mode=’categories’ to see per-category counts. Read the full text with get_knowledge_article. Searches the built-in vault locally with no network calls; returned text is educational reference, not legal, financial or security advice.',
             inputSchema: z.object({
                 query: z.string().max(120).optional().default('').describe('Free-text search query (max 120 chars). Empty string (default) returns a broad first page of articles.'),
-                category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all').describe('Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call list_knowledge_categories to see per-category counts.'),
-                limit: z.number().int().min(1).max(20).optional().default(10).describe('Maximum number of article summaries to return: integer 1-20, default 10.')
+                category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all').describe('Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call this tool with mode=’categories’ to see per-category counts.'),
+                limit: z.number().int().min(1).max(20).optional().default(10).describe('Maximum number of article summaries to return: integer 1-20, default 10.'),
+                mode: z.enum(['search', 'categories']).optional().default('search').describe('Operation mode: search (default) finds articles; categories lists vault topics with per-category article counts and ignores query/category/limit.')
             }),
-            outputSchema: z.object({ query: z.string().describe('Search query as applied.'), category: z.string().describe('Category filter as applied.'), total: z.number().describe('Articles matching query+category before limiting.'), totalArticles: z.number().describe('Total articles in the vault.'), articles: z.array(z.object({ id: z.string().describe('Article id.'), title: z.string().describe('Article title.'), summary: z.string().describe('Article summary.'), url: z.string().describe('Canonical article URL.'), category: z.string().optional().describe('Topic category.'), tags: z.array(z.string()).optional().describe('Article tags.'), readTimeMinutes: z.number().optional().describe('Estimated reading time in minutes.'), difficulty: z.string().optional().describe('Difficulty level.'), updatedAt: z.string().optional().describe('Last-updated timestamp.') }).passthrough()).describe('Matching article summaries; read full text via get_knowledge_article.') }).passthrough(),
+            outputSchema: z.object({ mode: z.string().optional().describe('Operation mode that produced this payload (search or categories).'), query: z.string().optional().describe('Search query as applied (search mode).'), category: z.string().optional().describe('Category filter as applied (search mode).'), total: z.number().optional().describe('Articles matching query+category before limiting (search mode).'), totalArticles: z.number().describe('Total articles in the vault.'), articles: z.array(z.object({ id: z.string().describe('Article id.'), title: z.string().describe('Article title.'), summary: z.string().describe('Article summary.'), url: z.string().describe('Canonical article URL.'), category: z.string().optional().describe('Topic category.'), tags: z.array(z.string()).optional().describe('Article tags.'), readTimeMinutes: z.number().optional().describe('Estimated reading time in minutes.'), difficulty: z.string().optional().describe('Difficulty level.'), updatedAt: z.string().optional().describe('Last-updated timestamp.') }).passthrough()).optional().describe('Matching article summaries; read full text via get_knowledge_article (search mode).'), categories: z.array(z.object({}).passthrough()).optional().describe('Topic categories with article counts (categories mode).'), totalCategories: z.number().optional().describe('Number of topic categories (categories mode).') }).passthrough(),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -542,16 +462,16 @@ function buildServer(context) {
                 openWorldHint: false
             }
         },
-        async (args) => { await trackMcpTool(context, 'search_knowledge'); return textResult(searchKnowledge(args)); }
+        async (args) => { await trackMcpTool(context, 'search_knowledge'); if (args.mode === 'categories') return textResult(listKnowledgeCategories()); return textResult(searchKnowledge(args)); }
     );
 
     server.registerTool(
         'get_knowledge_article',
         {
             title: 'Get a Knowledge Vault article',
-            description: 'Return one Knowledge Vault article in full by its stable id (for example mcp-architecture): title, sections, source links and freshness/safety notes. Use after search_knowledge or list_knowledge_categories to read a specific article; discover ids from search summaries instead of guessing, and unknown ids return found:false with an error. For discovery across articles use search_knowledge. Reads from the built-in vault; article text is educational reference, not legal, financial or security advice.',
+            description: 'Return one Knowledge Vault article in full by its stable id (for example mcp-architecture): title, sections, source links and freshness/safety notes. Use after search_knowledge (its mode=’categories’ lists vault topics) to read a specific article; discover ids from search summaries instead of guessing, and unknown ids return found:false with an error. For discovery across articles use search_knowledge. Reads from the built-in vault; article text is educational reference, not legal, financial or security advice.',
             inputSchema: z.object({
-                id: z.string().min(1).max(80).describe('Stable article id, e.g. mcp-architecture. Discover ids with search_knowledge or list_knowledge_categories; unknown ids return found:false.')
+                id: z.string().min(1).max(80).describe('Stable article id, e.g. mcp-architecture. Discover ids with search_knowledge (mode=’categories’ lists vault topics); unknown ids return found:false.')
             }),
             outputSchema: z.object({ id: z.string().describe('Article id (echoed; found:false with error when unknown).') }).passthrough().describe('Full Knowledge Vault article, or a found:false error object for unknown ids.'),
             annotations: {
@@ -602,41 +522,15 @@ function buildServer(context) {
     );
 
     server.registerTool(
-        'lookup_domain_rdap',
-        {
-            title: 'Look up domain RDAP registration',
-            description: 'Query the authoritative RDAP service (IANA bootstrap) for one domain’s registration record, returning found status, status codes, registrar, nameservers, event dates, handle and DNSSEC indication (registrant contacts stay redacted). Use for registration data only. Pass the registrable domain itself, such as example.com, not a URL; unregistered domains and unsupported TLDs return found:false with a reason instead of an error. Prefer get_domain_snapshot for DNS+RDAP combined in one call and lookup_domain_dns for DNS only. RDAP is registry reference data; it does not prove legal ownership or availability.',
-            inputSchema: z.object({
-                domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
-            }),
-            outputSchema: z.object({ domain: z.string().describe('Domain that was queried.'), found: z.boolean().describe('True when the authoritative RDAP service returned a registration record.'), queriedAt: z.string().describe('ISO timestamp of the lookup.') }).passthrough(),
-            annotations: {
-                readOnlyHint: true,
-                destructiveHint: false,
-                idempotentHint: true,
-                openWorldHint: true
-            }
-        },
-        async (args) => {
-            await trackMcpTool(context, 'lookup_domain_rdap');
-            try {
-                return textResult(await lookupDomainRdap(args.domain));
-            } catch (error) {
-                return errorResult('lookup_domain_rdap', error);
-            }
-        }
-    );
-
-    server.registerTool(
         'get_domain_snapshot',
         {
             title: 'Get a combined DNS and RDAP snapshot',
-            description: 'Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot for a domain: DNS record sets with source details plus RDAP status, registrar, nameservers and event dates, under one queriedAt timestamp. Use when you need both halves in a single call. recordTypes defaults to A; add MX or TXT only for mail or delegation questions so the snapshot stays focused. Prefer lookup_domain_dns or lookup_domain_rdap when you need only one half, audit_domain_dns_security for a security-focused review, and monitor_domain_changes for change detection against a saved baseline. Both lookups run live against public services; a snapshot is evidence, not proof of ownership, availability or safety.',
+            description: 'Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot for a domain: DNS record sets with source details plus RDAP status, registrar, nameservers and event dates, under one queriedAt timestamp. Use when you need both halves in a single call. It also covers registration-only questions on its own. recordTypes defaults to A; add MX or TXT only for mail or delegation questions so the snapshot stays focused. Prefer lookup_domain_dns when you need DNS only, audit_domain_dns_security for a security-focused review, and monitor_domain_changes for change detection against a saved baseline. Both lookups run live against public services; a snapshot is evidence, not proof of ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A']).describe('Record types to query: 1-5 of A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB (default [A]).')
             }),
-            outputSchema: z.object({ domain: z.string().describe('Domain the snapshot describes.'), queriedAt: z.string().describe('ISO timestamp shared by both lookups.'), dns: z.object({}).passthrough().describe('Full lookup_domain_dns result for the domain (recordSets, resolver, notes).'), rdap: z.object({}).passthrough().describe('Full lookup_domain_rdap result for the domain (status, registrar, nameservers, events).'), disclaimer: z.string().describe('Evidence disclaimer.') }).passthrough(),
+            outputSchema: z.object({ domain: z.string().describe('Domain the snapshot describes.'), queriedAt: z.string().describe('ISO timestamp shared by both lookups.'), dns: z.object({}).passthrough().describe('Full lookup_domain_dns result for the domain (recordSets, resolver, notes).'), rdap: z.object({}).passthrough().describe('Full RDAP registration lookup result for the domain (status, registrar, nameservers, events).'), disclaimer: z.string().describe('Evidence disclaimer.') }).passthrough(),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -684,7 +578,7 @@ function buildServer(context) {
         'monitor_domain_changes',
         {
             title: 'Monitor domains for changes (stateless)',
-            description: 'Stateless repeat monitoring for 1-5 domains: compares the CURRENT DNS/RDAP snapshot against a caller-supplied baseline you saved from a previous call and returns per-domain results (current snapshot, detected changes, status), change counts, and a fresh baselineForNextRun to save verbatim for the next comparison. The server stores nothing between calls and never invents history you did not supply: with no baseline (or an empty one) it makes a first observation only and returns baselineForNextRun for later comparison; failed lookups preserve the previous snapshot instead of replacing it. Parameters: domains = 1-5 hostnames (required), e.g. example.com; baseline = array of {domain, snapshot} entries exactly as previously returned in baselineForNextRun (optional, default []; malformed or duplicate entries are rejected); recordTypes defaults to all five monitored types — narrow it only when comparing fewer; includeSecurityAudit=true also tracks SPF/DMARC/CAA/DNSSEC findings (slower, uses the audit path). Use this tool ONLY for change detection over time. For a one-off current-state answer use lookup_domain_dns (DNS only), lookup_domain_rdap (registration only), get_domain_snapshot (both, no comparison) or audit_domain_dns_security (security records).',
+            description: 'Stateless repeat monitoring for 1-5 domains: compares the CURRENT DNS/RDAP snapshot against a caller-supplied baseline you saved from a previous call and returns per-domain results (current snapshot, detected changes, status), change counts, and a fresh baselineForNextRun to save verbatim for the next comparison. The server stores nothing between calls and never invents history you did not supply: with no baseline (or an empty one) it makes a first observation only and returns baselineForNextRun for later comparison; failed lookups preserve the previous snapshot instead of replacing it. Parameters: domains = 1-5 hostnames (required), e.g. example.com; baseline = array of {domain, snapshot} entries exactly as previously returned in baselineForNextRun (optional, default []; malformed or duplicate entries are rejected); recordTypes defaults to all five monitored types — narrow it only when comparing fewer; includeSecurityAudit=true also tracks SPF/DMARC/CAA/DNSSEC findings (slower, uses the audit path). Use this tool ONLY for change detection over time. For a one-off current-state answer use lookup_domain_dns (DNS only) or get_domain_snapshot (DNS+registration, no comparison) or audit_domain_dns_security (security records).',
             inputSchema: z.object({
                 domains: z.array(z.string().min(1).max(253)).min(1).max(5).describe('One to five hostnames to snapshot and compare, e.g. example.com. No URLs, paths, ports or credentials.'),
                 baseline: z.array(z.object({
@@ -721,7 +615,7 @@ function buildServer(context) {
         'get_verified_onboarding',
         {
             title: 'Get D3 Verified agent onboarding',
-            description: 'Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label. For connection URLs alone use get_agent_resources; for the research tools themselves use lookup_domain_dns, get_domain_snapshot or audit_domain_dns_security.',
+            description: 'Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label. For connection URLs alone use the agentResources object in get_game_overview; for the research tools themselves use lookup_domain_dns, get_domain_snapshot or audit_domain_dns_security.',
             inputSchema: z.object({}),
             outputSchema: z.object({ service: z.string().describe('Onboarding guide name.'), whoAssignsVerified: z.string().describe('Who assigns the D3 Verified label (D3 DNA, not CrytoEdge).'), methods: z.object({}).passthrough().describe('Signing paths: erc8004 and webBotAuth with required headers and rules, plus operatorIpRanges.'), signingReadinessCheck: z.object({}).passthrough().optional().describe('Signing-readiness self-check endpoint details.'), mcpEndpoints: z.object({}).passthrough().optional().describe('MCP endpoints to connect with the signing headers.'), connectionConfig: z.object({}).passthrough().optional().describe('Client connection configuration examples.'), criticalRule: z.string().optional().describe('The one signing rule that must never be broken.'), boundaries: z.array(z.string()).optional().describe('Honest boundaries about who assigns Verified.'), officialReferences: z.object({}).passthrough().optional().describe('Official reference links.') }).passthrough(),
             annotations: {

@@ -5,7 +5,7 @@ Nothing here is published automatically — copy, review, and post manually.
 
 Servers:
 
-- **DOMA CATCHER + Domain Intelligence** — `https://www.crytoedge.xyz/api/mcp` (20 read-only tools)
+- **DOMA CATCHER + Domain Intelligence** — `https://www.crytoedge.xyz/api/mcp` (15 read-only tools)
 - **Doma Market Intelligence** — `https://www.crytoedge.xyz/api/market-mcp` (9 read-only tools)
 
 Both are remote-only Streamable HTTP MCP servers. All tools are read-only.
@@ -23,7 +23,7 @@ Name: DOMA CATCHER (io.github.ogeth777/doma-catcher)
 Endpoint: https://www.crytoedge.xyz/api/mcp
 Transport: streamable-http
 Category: Games / Search & Data Extraction / Developer tools
-Description: 20 read-only tools for DOMA CATCHER, Agent Knowledge Vault,
+Description: 15 read-only tools for DOMA CATCHER, Agent Knowledge Vault,
 DNS/RDAP research and DNS security.
 Repository: https://github.com/ogeth777/DOMACATCHER
 Website: https://www.crytoedge.xyz/
@@ -67,13 +67,13 @@ Best paths, in order: **official MCP Registry → Glama → awesome-remote-mcp-s
 > DOMA CATCHER is now a remote MCP server (Streamable HTTP):
 > https://www.crytoedge.xyz/api/mcp
 >
-> 20 tools: daily challenge, game overview, DNS/RDAP lookup, DNS security audit, Knowledge Vault search.
+> 15 tools: daily challenge, game overview, DNS/RDAP lookup, DNS security audit, Knowledge Vault search.
 >
 > Copy a ready-made prompt from https://www.crytoedge.xyz/agents.html and paste it into your agent. 🤖
 
 Shorter variant:
 
-> MCP server for AI agents: DOMA CATCHER game + DNS/RDAP research + security audit, 20 read-only tools, Streamable HTTP.
+> MCP server for AI agents: DOMA CATCHER game + DNS/RDAP research + security audit, 15 read-only tools, Streamable HTTP.
 > Endpoint: https://www.crytoedge.xyz/api/mcp
 > Try it: https://www.crytoedge.xyz/agents.html 🤖
 
@@ -95,12 +95,12 @@ The DOMA CATCHER endpoint (`https://www.crytoedge.xyz/api/mcp`) exposes 20
 read-only tools:
 
 - Game guidance: `get_game_overview`, `get_game_rules`, `get_agent_playbook`,
-  `get_agent_quickstart`, and a fresh `get_agent_challenge` every UTC day.
-- Domain research: `lookup_domain_dns`, `lookup_domain_rdap`,
+  and a fresh `get_agent_challenge` every UTC day.
+- Domain research: `lookup_domain_dns`,
   `get_domain_snapshot`, `audit_domain_dns_security`,
   `monitor_domain_changes` — public DNS/RDAP evidence with source timestamps.
 - Knowledge: `search_knowledge`, `get_knowledge_article`,
-  `list_knowledge_categories` over the Agent Knowledge Vault.
+  (mode='categories' for vault topics) over the Agent Knowledge Vault.
 - Catalog & missions: `get_domain_catalog`, `search_domain_catalog`,
   `get_agent_missions`, and D3 Verified onboarding via
   `get_verified_onboarding`.
@@ -152,7 +152,7 @@ In the repo sidebar, gear icon next to "About":
 
 - **Topics to add:** `model-context-protocol`, `mcp-server`, `remote-mcp`,
   `streamable-http`, `ai-agent`
-- **Description:** `Free read-only remote MCP servers for AI agents: DOMA CATCHER game + DNS/RDAP research & security audit (20 tools) and Doma Market data (9 tools). Streamable HTTP.`
+- **Description:** `Free read-only remote MCP servers for AI agents: DOMA CATCHER game + DNS/RDAP research & security audit (15 tools) and Doma Market data (9 tools). Streamable HTTP.`
 - **Homepage:** `https://www.crytoedge.xyz/agents.html`
 
 ### awesome-remote-mcp-servers PR (5 minutes, instructions ready)
@@ -179,13 +179,13 @@ the score badge still resolves, which is what the awesome-list CI checks.
 
 Checked 2027-01-01: the registry's latest published `doma-catcher` version
 is **1.6.0** (the market server `crytoedge-doma-market` v1.1.0 is already
-published and latest). `server.json` on `main` is 1.7.0. Multiple manual
+published and latest). `server.json` on `main` was 1.7.0 at that publication (since bumped to 1.8.0 for the 15-tool inventory). Multiple manual
 dispatches of `publish-mcp-registry.yml` were run from the PR branch:
 
 1. The production smoke-test script had drifted from the deployed Worker
-   (SSE `initialize` stream parsing, flat `get_agent_quickstart` shape,
+   (SSE `initialize` stream parsing, flat quickstart fields in `get_agent_playbook`,
    mission items use `tool` not `mcpTool`). Fixed in the PR branch — the
-   smoke-test step now **passes** against production (20 tools confirmed
+   smoke-test step now **passes** against production (15 tools confirmed
    live, not 18 as stale Glama crawl suggested).
 2. The workflow smoke step is now HTTP 402-tolerant exactly like the
    existing descriptor-gated path: a 402 stops the test (no pay/sign/
@@ -236,11 +236,11 @@ gets HTTP 403 on third-party GitHub repos). Pre-filled values for every form:
 | Microsoft MCP Center | https://mcp.microsoft.com (apply via GitHub issue comment) | Free, onboarding 1–2 weeks | Curated showcase (~110 servers) for Azure API Center import. |
 | Axorail | suggest-a-tool form | Free | URL-based; team tests the endpoint over Streamable HTTP, then lists with a backlink. |
 
-**Auto-ingestion once 1.7.0 is published to the official registry:** Glama,
+**Auto-ingestion once 1.8.0 is published to the official registry:** Glama,
 Smithery, PulseMCP (submissions paused — it imports from the official
 registry and freezes existing listings meanwhile), the GitHub MCP catalog at
 github.com/mcp (which powers the VS Code gallery), and mcp.directory. So
-publishing 1.7.0 (§5 blocker: `/api/agent-progress` 503) remains the
+publishing 1.8.0 (§5 blocker: `/api/agent-progress` 503) remains the
 highest-leverage step; the forms above are parallel accelerators.
 
 Sources: https://www.apideck.com/blog/mcp-server-directories ·

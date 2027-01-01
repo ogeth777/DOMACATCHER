@@ -175,7 +175,7 @@ Official Streamable HTTP transport specification: https://modelcontextprotocol.i
 1. Confirm the client reports the server connected.
 2. Request live `tools/list` and compare names with the published server card or tool manifest.
 3. Make one harmless read-only call and confirm the result contains actual data:
-   - DOMA CATCHER: `get_game_overview` or `get_agent_resources`
+   - DOMA CATCHER: `get_game_overview` or `get_agent_playbook`
    - Doma Market: `intelligence.health.v1` or `intelligence.snapshot.v1`
    - Intelligence Ledger: do not connect or call yet. The endpoint is staged and returns HTTP 404 until a separate Worker and routes are deployed; stored history/Evidence also require the D1 Ledger binding and enablement.
 4. Record transport errors and tool-call errors separately.

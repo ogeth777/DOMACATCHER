@@ -24,7 +24,7 @@ Replace `example.com` with the exact hostname supplied for the task. Do not infe
 Use the live MCP `tools/list` response as the authority for current availability and input schemas. The production Worker has exposed these domain-research tools:
 
 - `lookup_domain_dns` — public DNS-over-HTTPS lookup. Required input: `domain`; optional `recordTypes` array, one to five supported record types.
-- `lookup_domain_rdap` — IANA-bootstrap RDAP lookup. Required input: `domain`.
+- `get_domain_snapshot` — combined DNS+RDAP snapshot; the `rdap` field is the IANA-bootstrap RDAP lookup. Required input: `domain`.
 - `get_domain_snapshot` — combines DNS and RDAP evidence. Required input: `domain`; optional `recordTypes` array, one to five supported record types.
 - `audit_domain_dns_security` — checks MX, SPF, DMARC, CAA, DS/DNSSEC indication, MTA-STS discovery and SMTP TLS reporting. Required input: `domain`.
 - `monitor_domain_changes` — compares current evidence with a caller-supplied baseline. Required input: `domains`, an array of one to five hostnames. Optional inputs: `baseline`, `recordTypes`, and `includeSecurityAudit`.
@@ -34,7 +34,7 @@ If a tool is absent from the live `tools/list` response, do not claim it is avai
 ## Recommended workflow
 
 1. Normalize the user-provided hostname. Use a hostname only, without a scheme, path, port, or credentials. If the target is ambiguous, ask which domain to inspect.
-2. Call `get_domain_snapshot` to collect public DNS and RDAP evidence. Use `lookup_domain_dns` or `lookup_domain_rdap` separately only when a focused lookup is useful.
+2. Call `get_domain_snapshot` to collect public DNS and RDAP evidence. Use `lookup_domain_dns` separately, or the `rdap` field of `get_domain_snapshot`, only when a focused lookup is useful.
 3. Call `audit_domain_dns_security` for the email and certificate-authority record review.
 4. Summarize findings by evidence and severity. Quote the observed record, status, and check time where relevant. Distinguish missing records from failed or inconclusive lookups.
 5. For repeat monitoring, call `monitor_domain_changes` first with `domains` and any requested options, but no baseline. Store the complete returned `baselineForNextRun` in the agent's own durable memory.

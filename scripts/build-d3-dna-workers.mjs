@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 //      specific than the edge Worker's /* route, so it runs its own DNA check
 //      via withD3Edge().
 //   3. dist/main-mcp-worker-dna.bundle.mjs
-//      The main DOMA CATCHER MCP Worker (20 tools) wrapped with withD3Edge()
+//      The main DOMA CATCHER MCP Worker (15 tools) wrapped with withD3Edge()
 //      (workers/main-mcp/worker-dna.js). Its own zone routes (/api/mcp and
 //      /api/mcp/*) are more specific than the edge Worker's /* route, so it
 //      runs its own DNA check via withD3Edge().
@@ -148,7 +148,7 @@ async function buildTarget(target) {
     throw new Error(`${target.name} bundle missing withD3Edge wrapper`);
   }
   if (target.name === "main-mcp-worker-dna" && !bundleText.includes("buildServer")) {
-    throw new Error(`${target.name} bundle missing buildServer (20-tool DOMA CATCHER MCP handler)`);
+    throw new Error(`${target.name} bundle missing buildServer (15-tool DOMA CATCHER MCP handler)`);
   }
   if (target.name === "main-mcp-worker-dna" && !bundleText.includes("registerTool")) {
     throw new Error(`${target.name} bundle missing registerTool (MCP tool registration)`);

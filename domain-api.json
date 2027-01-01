@@ -106,7 +106,6 @@
     "access": "D3 policy-gated; confirm live tools/list and stop on HTTP 402/payment handoff",
     "tools": [
       "lookup_domain_dns",
-      "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
       "monitor_domain_changes"

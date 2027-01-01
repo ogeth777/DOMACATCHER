@@ -1,7 +1,7 @@
 // Knowledge Vault index for the DOMA CATCHER MCP handler.
 //
 // Provides read-only access to the Knowledge Vault articles for the MCP tools
-// list_knowledge_categories, search_knowledge and get_knowledge_article, so
+// search_knowledge (with mode='categories') and get_knowledge_article, so
 // those tools return the same evidence the public /api/knowledge-base REST
 // endpoint and the knowledge.html page serve.
 //
@@ -118,12 +118,12 @@ export const AGENT_MISSIONS = Object.freeze([
     id: 'domain-research',
     title: 'Domain Research',
     description:
-      'Use the domain catalog and domain intelligence tools to research a domain end-to-end. Complete by calling search_domain_catalog and at least one domain intelligence tool (lookup_domain_dns, lookup_domain_rdap, get_domain_snapshot, or audit_domain_dns_security).',
+      'Use the domain catalog and domain intelligence tools to research a domain end-to-end. Complete by calling search_domain_catalog and at least one domain intelligence tool (lookup_domain_dns, get_domain_snapshot, or audit_domain_dns_security).',
     tool: 'search_domain_catalog',
     steps: [
       'Call search_domain_catalog to find candidate domains.',
-      'Call get_domain_catalog_stats to understand the catalog scale.',
-      'Call lookup_domain_dns and/or lookup_domain_rdap to gather infrastructure data.',
+      "Call search_domain_catalog with mode='stats' to understand the catalog scale.",
+      'Call lookup_domain_dns or get_domain_snapshot to gather infrastructure data.',
       'Call audit_domain_dns_security or get_domain_snapshot to assess the domain.',
       'Report findings with the evidence gathered.'
     ]
@@ -132,10 +132,10 @@ export const AGENT_MISSIONS = Object.freeze([
     id: 'knowledge-walkthrough',
     title: 'Knowledge Walkthrough',
     description:
-      'Explore the Knowledge Vault and return a structured reference for an agent. Complete by calling list_knowledge_categories and search_knowledge or get_knowledge_article.',
-    tool: 'list_knowledge_categories',
+      'Explore the Knowledge Vault and return a structured reference for an agent. Complete by calling search_knowledge (mode=’categories’) and search_knowledge or get_knowledge_article.',
+    tool: 'search_knowledge',
     steps: [
-      'Call list_knowledge_categories to see the available categories.',
+      "Call search_knowledge with mode='categories' to see the available categories.",
       'Call search_knowledge to find articles matching a topic.',
       'Call get_knowledge_article to retrieve the full article content.',
       'Report the reference material and its key points.'

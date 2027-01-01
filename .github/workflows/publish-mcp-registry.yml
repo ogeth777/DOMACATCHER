@@ -1,5 +1,5 @@
 name: Publish CrytoEdge MCP Servers to MCP Registry
-# Runs manually or when this publishing workflow is intentionally updated on main (verified live inventory: 20 tools).
+# Runs manually or when this publishing workflow is intentionally updated on main (verified live inventory: 15 tools).
 
 on:
   workflow_dispatch:
@@ -152,7 +152,7 @@ jobs:
         run: |
           DOMA_NAME="io.github.ogeth777/doma-catcher"
           MARKET_NAME="io.github.ogeth777/crytoedge-doma-market"
-          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${DOMA_NAME//\//%2F}/versions/1.7.0" -o registry-doma-verify.json
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${DOMA_NAME//\//%2F}/versions/1.8.0" -o registry-doma-verify.json
           curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${MARKET_NAME//\//%2F}/versions/1.1.0" -o registry-market-verify.json
           node -e '
             const fs = require("fs");

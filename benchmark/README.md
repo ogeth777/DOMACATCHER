@@ -9,7 +9,7 @@ DOMA-Bench is an open, reproducible benchmark for AI agents using the public, re
 
 ## Live server identity
 
-The repository manifests declare `io.github.ogeth777/doma-catcher`, version `1.7.0`, and 20 game/domain/Knowledge Vault tools. The exact tool inventory is embedded in the task file. **At run time, call MCP `initialize` and `tools/list`; the live response is authoritative.** Do not rename tools or substitute the separate Market MCP tools.
+The repository manifests declare `io.github.ogeth777/doma-catcher`, version `1.8.0`, and 15 game/domain/Knowledge Vault tools. The exact tool inventory is embedded in the task file. **At run time, call MCP `initialize` and `tools/list`; the live response is authoritative.** Do not rename tools or substitute the separate Market MCP tools.
 
 Access is governed by D3 policy. If a request returns HTTP 402 or a payment handoff, stop immediately and ask the human. Never pay, sign, follow payment URLs, retry under another identity, or bypass the gate. Record the blocked call as an error. The benchmark does not certify D3 identity or verified visits.
 

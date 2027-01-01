@@ -125,7 +125,7 @@ async function withServer(handler, fn) {
   finally { server.close(); }
 }
 
-async function assertModern(rpc, label, { callTool = null } = {}) {
+async function assertModern(rpc, label, { callTool = null, callArgs = {} } = {}) {
   const discover = await rpc('server/discover', { params: {}, meta: modernMeta() });
   assert.equal(discover.status, 200, `${label}: 2026-07-28 server/discover must return HTTP 200 (got ${discover.status}: ${String(discover.raw).slice(0, 200)})`);
   assert.ok(discover.message && !discover.message.error, `${label}: server/discover must not return a JSON-RPC error (missing discover = unsupported = FAIL)`);
@@ -146,7 +146,7 @@ async function assertModern(rpc, label, { callTool = null } = {}) {
   assert.ok(tools.length > 0, `${label}: tools/list must be non-empty`);
 
   if (callTool) {
-    const called = await rpc('tools/call', { params: { name: callTool, arguments: {} }, meta: modernMeta(), toolName: callTool });
+    const called = await rpc('tools/call', { params: { name: callTool, arguments: callArgs }, meta: modernMeta(), toolName: callTool });
     assert.equal(called.status, 200, `${label}: 2026-07-28 tools/call must return HTTP 200`);
     assert.ok(called.message && !called.message.error, `${label}: 2026-07-28 tools/call must succeed`);
     assert.equal(called.message.result?.resultType, 'complete', `${label}: tools/call resultType must be complete`);
@@ -155,7 +155,7 @@ async function assertModern(rpc, label, { callTool = null } = {}) {
   return { tools };
 }
 
-async function assertLegacy(rpc, label, { expectedToolNames = null, callTool = null } = {}) {
+async function assertLegacy(rpc, label, { expectedToolNames = null, callTool = null, callArgs = {} } = {}) {
   const init = await rpc('initialize', { params: { protocolVersion: LEGACY_VERSION, capabilities: {}, clientInfo: CLIENT_INFO } });
   assert.equal(init.status, 200, `${label}: legacy initialize must return HTTP 200`);
   assert.ok(init.message && !init.message.error, `${label}: legacy initialize must succeed`);
@@ -176,7 +176,7 @@ async function assertLegacy(rpc, label, { expectedToolNames = null, callTool = n
   }
 
   if (callTool) {
-    const called = await rpc('tools/call', { params: { name: callTool, arguments: {} }, toolName: callTool });
+    const called = await rpc('tools/call', { params: { name: callTool, arguments: callArgs }, toolName: callTool });
     assert.equal(called.status, 200, `${label}: legacy tools/call must return HTTP 200`);
     assert.ok(called.message && !called.message.error, `${label}: legacy tools/call must succeed`);
     return { tools, callResult: called.message.result };
@@ -187,14 +187,14 @@ async function assertLegacy(rpc, label, { expectedToolNames = null, callTool = n
 {
   await withServer(mcpHandler, async (base) => {
     const rpc = rpcFactory(base);
-    const legacy = await assertLegacy(rpc, 'api/mcp (loopback)', { callTool: 'get_domain_catalog_stats' });
-    assert.equal(legacy.tools.length, 20, 'api/mcp loopback inventory: repo handler serves 20 tools matching the production manifest (guarded by mcp-inventory-test)');
+    const legacy = await assertLegacy(rpc, 'api/mcp (loopback)', { callTool: 'search_domain_catalog', callArgs: { mode: 'stats' } });
+    assert.equal(legacy.tools.length, 15, 'api/mcp loopback inventory: repo handler serves 15 tools matching the production manifest (guarded by mcp-inventory-test)');
     const text = (legacy.callResult?.content || []).find((i) => i.type === 'text')?.text;
     assert.ok(text, 'api/mcp legacy tools/call must return a text payload');
     const stats = JSON.parse(text);
-    assert.ok(stats.totalDomains > 0 && Array.isArray(stats.hazards), 'get_domain_catalog_stats payload sanity');
-    const modern = await assertModern(rpc, 'api/mcp (loopback)', { callTool: 'get_domain_catalog_stats' });
-    assert.equal(modern.tools.length, 20, 'api/mcp modern inventory must match legacy inventory');
+    assert.ok(stats.totalDomains > 0 && Array.isArray(stats.hazards), 'search_domain_catalog (stats mode) payload sanity');
+    const modern = await assertModern(rpc, 'api/mcp (loopback)', { callTool: 'search_domain_catalog', callArgs: { mode: 'stats' } });
+    assert.equal(modern.tools.length, 15, 'api/mcp modern inventory must match legacy inventory');
     console.log('PASS api/mcp loopback: 2025-11-25 initialize/list/call + 2026-07-28 discover/list/call');
   });
 
@@ -258,7 +258,7 @@ if (endpoint) {
     const listed = await rpc('tools/list', { params: {} });
     assert.ok(listed.message && !listed.message.error, 'production legacy tools/list must succeed');
     const tools = listed.message?.result?.tools || [];
-    assert.ok(tools.some((t) => t.name === 'get_domain_catalog_stats'), 'production inventory must contain get_domain_catalog_stats');
+    assert.ok(tools.some((t) => t.name === 'search_domain_catalog'), 'production inventory must contain search_domain_catalog');
     console.log(`PASS production legacy smoke: initialize + tools/list (${tools.length} tools) at ${endpoint}`);
 
     const discover = await rpc('server/discover', { params: {}, meta: modernMeta() });

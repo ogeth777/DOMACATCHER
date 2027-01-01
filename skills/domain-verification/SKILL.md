@@ -40,4 +40,4 @@ Use this skill to answer "do the independent public sources agree about this dom
 
 ## Availability
 
-`intel_verify_domain` reads verified observations and Evidence IDs from the staged Intelligence Ledger. It is only served when the Ledger is enabled: the service runs on `INTEL_DB` and requires `ENABLE_INTELLIGENCE_LEDGER=true`. When that flag is off, the tool is not available — fall back to comparing `intel_get_domain_current` against a live `lookup_domain_rdap` result and state that Evidence-backed verification could not be produced.
+`intel_verify_domain` reads verified observations and Evidence IDs from the staged Intelligence Ledger. It is only served when the Ledger is enabled: the service runs on `INTEL_DB` and requires `ENABLE_INTELLIGENCE_LEDGER=true`. When that flag is off, the tool is not available — fall back to comparing `intel_get_domain_current` against the `rdap` field of a live `get_domain_snapshot` result and state that Evidence-backed verification could not be produced.

@@ -37,7 +37,7 @@
       "category": "domain",
       "prompt": "Look up registry registration events and nameservers for example.com.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "lookup_domain_rdap",
+      "expectedTool": "get_domain_snapshot",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {
@@ -93,7 +93,7 @@
       "category": "game",
       "prompt": "List the resources and capabilities available to an agent on the DOMA CATCHER site.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_agent_resources",
+      "expectedTool": "get_game_overview",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {
@@ -109,7 +109,7 @@
       "category": "game",
       "prompt": "Give me the machine-readable CrytoEdge agent quickstart.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_agent_quickstart",
+      "expectedTool": "get_agent_playbook",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {
@@ -133,7 +133,7 @@
       "category": "game",
       "prompt": "How many entries and categories are in the virtual game catalogue?",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_domain_catalog_stats",
+      "expectedTool": "search_domain_catalog",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {
@@ -149,7 +149,7 @@
       "category": "knowledge",
       "prompt": "List the Knowledge Vault categories.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "list_knowledge_categories",
+      "expectedTool": "search_knowledge",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {

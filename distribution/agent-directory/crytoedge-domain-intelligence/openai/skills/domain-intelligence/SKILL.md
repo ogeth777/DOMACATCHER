@@ -22,7 +22,7 @@ Use this skill for read-only domain infrastructure research: public DNS, registr
 ## Read-only MCP tools
 Confirm the live `tools/list` response before calling tools:
 - `lookup_domain_dns`: query one to five supported DNS record types.
-- `lookup_domain_rdap`: query registry metadata using the IANA RDAP bootstrap.
+- `get_domain_snapshot` (its `rdap` field): query registry metadata using the IANA RDAP bootstrap.
 - `get_domain_snapshot`: combine DNS and RDAP evidence.
 - `audit_domain_dns_security`: review MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting.
 - `monitor_domain_changes`: compare up to five domains against a baseline supplied by the caller.
