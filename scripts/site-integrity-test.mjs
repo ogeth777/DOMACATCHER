@@ -165,15 +165,15 @@ const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_p
 const productionMcpTools = repositorySourceTools.filter(name => !["get_return_plan","get_verified_onboarding"].includes(name));
 assert.equal(quickstart.mcp.toolCount, 18, 'Quickstart must describe all 18 advertised Production Worker tools');
 assert.equal(quickstart.toolCount, 18, 'Quickstart root toolCount must match the Production MCP inventory');
-assert.equal(quickstart.mcp.tools.length, 18, 'Production MCP inventory must contain 20 tools');
+assert.equal(quickstart.mcp.tools.length, 18, 'Production MCP inventory must contain 18 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');
-assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must identify the repository handler tool list (now full 20-tool parity with production)');
+assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must identify the 20 source-handler registrations');
 assert.equal(quickstart.mcp.serverVersion, '1.7.0', 'Quickstart must advertise the live Production Worker version');
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.7.0', 'Quickstart must identify the separate repository handler version');
 const registeredMcpTools = [...mcpCore.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
 assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
-assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the repository handler tools (full 20-tool parity with production)');
+assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the 20 source-handler registrations');
 assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match the Production Worker inventory');
 assert.equal(agent.repository_source_mcp_tool_count, 20, 'Agent manifest repository source tool count must match the full 20-tool handler');
 assert.equal(agent.mcp_server.version, '1.7.0', 'Agent manifest must advertise the live Production Worker version');
