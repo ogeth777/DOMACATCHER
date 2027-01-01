@@ -33,6 +33,8 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
 ## Agent discovery
+- Public Glama connector listing (add CrytoEdge to an agent toolkit): https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- Public connector uses the canonical Streamable HTTP endpoint above; after adding it, verify the live tool list and make a harmless read-only call.
 - Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
 - Human-readable MCP tool catalog: https://www.crytoedge.xyz/mcp-tools.html
