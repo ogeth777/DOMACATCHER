@@ -75,7 +75,7 @@ The leaderboard is shared. A submitted nickname can be used to compare a continu
 
 Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public game catalog. The MCP catalog tools provide the same game data:
 
-- `get_agent_reference(topic)` — retrieve one reference section; `topic` is `overview`, `rules`, `playbook`, `resources`, `quickstart` or `missions`.
+- `get_agent_reference` — retrieve one reference section with the required `topic` parameter: `overview`, `rules`, `playbook`, `resources`, `quickstart` or `missions`.
 - `get_agent_challenge` — current daily challenge specification.
 - `get_agent_quickstart` — compact browser and MCP integration details.
 - `get_domain_catalog` — shared in-game catalog.
