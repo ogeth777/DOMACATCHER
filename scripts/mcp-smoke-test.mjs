@@ -12,6 +12,7 @@ async function rpc(method, id, params) {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
       'mcp-protocol-version': protocolVersion,
+      'user-agent': 'crytoedge-mcp-smoke-test/1.1.0',
       'x-doma-test-client': '1'
     },
     body: JSON.stringify({ jsonrpc: '2.0', id, method, params })

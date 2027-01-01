@@ -97,7 +97,7 @@ jobs:
             if echo "$SMOKE_OUTPUT" | grep -q "D3 policy gate (HTTP 402)"; then
               echo "::warning::Production smoke-test is D3-gated (HTTP 402) after a successful initialize. Continuing to Registry manifest publication without a live tool-call proof (same handling as the descriptor-gated path). No payment, signing or retry was attempted."
             else
-              echo "::error::Production smoke-test failed for a non-402 reason. Stopping before publication. Smoke error: $(echo "$SMOKE_OUTPUT" | grep -v '^    at ' | head -n 4 | tr '\n' ' ' | cut -c1-600)"
+              echo "::error::Production smoke-test failed for a non-402 reason. Stopping before publication. Smoke error: $(echo "$SMOKE_OUTPUT" | grep -m 1 'Error:' | cut -c1-700)"
               exit 1
             fi
           fi
