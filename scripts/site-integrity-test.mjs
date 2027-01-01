@@ -8,6 +8,7 @@ const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
+const mcpToolsPage = await read('../mcp-tools.html');
 const methodology = await read('../methodology.html');
 const intelligenceLanding = await read('../intelligence.html');
 const privacyPage = await read('../privacy.html');
@@ -162,9 +163,13 @@ assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign link
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
 const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_return_plan","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding"];
-const productionMcpTools = repositorySourceTools.filter(name => !["get_return_plan","get_verified_onboarding"].includes(name));
+const productionMcpTools = repositorySourceTools;
 assert.equal(quickstart.mcp.toolCount, 20, 'Quickstart must describe all 20 advertised Production Worker tools');
-assert.equal(quickstart.toolCount, 18, 'Quickstart root toolCount must match the Production MCP inventory');
+assert.ok(mcpToolsPage.includes('<title>MCP Tool Catalog — CrytoEdge | 20 Read-Only Tools</title>'), 'MCP tool catalog page must show the current 20-tool inventory');
+assert.ok(mcpToolsPage.includes("name:'get_return_plan'") && mcpToolsPage.includes("name:'get_verified_onboarding'"), 'MCP tool catalog page must display both added Production tools');
+assert.ok(mcpToolsPage.includes('All (20)') && mcpToolsPage.includes('Agent Workflow (6)'), 'MCP tool catalog page must expose working filters for all 20 tools');
+assert.ok(!mcpToolsPage.includes('href="/api/mcp"'), 'MCP tool catalog must not expose POST-only MCP endpoint as an ordinary page link');
+assert.equal(quickstart.toolCount, 20, 'Quickstart root toolCount must match the Production MCP inventory');
 assert.equal(quickstart.mcp.tools.length, 20, 'Production MCP inventory must contain 20 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');
 assert.deepEqual(quickstart.mcp.repositorySourceTools, repositorySourceTools, 'Quickstart must identify the 20 source-handler registrations');
@@ -174,7 +179,7 @@ const registeredMcpTools = [...mcpCore.matchAll(/server\.registerTool\(\s*['"]([
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
 assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the 20 source-handler registrations');
-assert.equal(agent.mcp_tool_count, 18, 'Agent manifest MCP tool count must match the Production Worker inventory');
+assert.equal(agent.mcp_tool_count, 20, 'Agent manifest MCP tool count must match the Production Worker inventory');
 assert.equal(agent.repository_source_mcp_tool_count, 20, 'Agent manifest repository source tool count must match the full 20-tool handler');
 assert.equal(agent.mcp_server.version, '1.7.0', 'Agent manifest must advertise the live Production Worker version');
 assert.equal(server.version, '1.7.0', 'MCP Registry manifest version must match the live Production Worker');
@@ -184,7 +189,7 @@ for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
-assert.ok(skill.includes('Public Production discovery currently advertises 18 read-only tools at version 1.7.0') && llms.includes('Production v1.7.0 currently advertises 18 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
+assert.ok(skill.includes('Public Production discovery advertises 20 read-only tools at version 1.7.0') && llms.includes('Production v1.7.0 exposes 20 read-only tools'), 'Public agent documentation must reflect the current Production inventory');
 
 // Every recipe step must reference a real published tool across all three services.
 // "browser" is a documented non-MCP action (window.DOMACatcherAgent), not a tool.
@@ -310,8 +315,8 @@ const agentFeedSource = await read('../workers/agent-feed/worker.js');
 const agentFeedTest = await read('../scripts/agent-feed-test.mjs');
 const agentActivityPage = await read('../agents.html');
 assert.equal(productionMcpManifest.server.version, '1.7.0');
-assert.equal(productionMcpManifest.tools.length, 18);
-assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 18, 'Production MCP manifest tool names must be unique');
+assert.equal(productionMcpManifest.tools.length, 20);
+assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 20, 'Production MCP manifest tool names must be unique');
 assert.deepEqual(productionMcpManifest.server.protocolVersions, ['2025-11-25'], 'Production MCP protocol claims must match the deployed Worker');
 assert.equal(productionMcpManifest.metadataParity.liveAnnotations, false);
 assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, false);
