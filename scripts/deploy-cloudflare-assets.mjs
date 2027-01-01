@@ -96,6 +96,7 @@ async function buildAssets() {
     "benchmark.html",
     "benchmark/doma-bench-tasks.json",
     "benchmark/leaderboard.md",
+    "benchmark/README.md",
     "doma-intelligence.html",
     "doma-intelligence.js",
     "agent-sitemap.xml",
@@ -198,7 +199,8 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/benchmark.html", "DOMA-Bench"],
     ["https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json", '"tasks"'],
-    ["https://www.crytoedge.xyz/benchmark/leaderboard.md", "DOMA-Bench leaderboard"],
+    ["https://www.crytoedge.xyz/benchmark/leaderboard.md", "# DOMA-Bench Leaderboard"],
+    ["https://www.crytoedge.xyz/benchmark/README.md", "DOMA-Bench"],
     ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],
     // Documentation + discovery
     ["https://www.crytoedge.xyz/llms.txt", "DOMA-Bench"],
