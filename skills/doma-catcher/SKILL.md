@@ -75,10 +75,7 @@ The leaderboard is shared. A submitted nickname can be used to compare a continu
 
 Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public game catalog. The MCP catalog tools provide the same game data:
 
-- `get_game_overview` — project identity and official resources.
-- `get_game_rules` — game objective, controls, lives, speeds and scoring.
-- `get_agent_playbook` — browser-agent gameplay instructions.
-- `get_agent_resources` — machine-readable project resources.
+- `get_agent_reference(topic)` — retrieve one reference section; `topic` is `overview`, `rules`, `playbook`, `resources`, `quickstart` or `missions`.
 - `get_agent_challenge` — current daily challenge specification.
 - `get_agent_quickstart` — compact browser and MCP integration details.
 - `get_domain_catalog` — shared in-game catalog.
@@ -98,7 +95,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The live Production GET descriptor reports version 1.7.0 and 20 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor reports version 1.7.0 and 20 advertised read-only tools. The repository MCP handler has been consolidated to 15 tools; its six static reference sections are available through `get_agent_reference(topic)`. This source inventory is not yet the deployed Production Worker inventory. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 
@@ -133,7 +130,7 @@ MCP access is separate from free browser gameplay and is governed by the live D3
 
 Hand these to a human operator (or another agent) to start safely:
 
-- Game: `Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.`
+- Game: `Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_agent_reference with topic `overview` and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.`
 - Market (read-only): `Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.`
 
 Both servers are read-only. On HTTP 402, stop and ask the human. Copy buttons
