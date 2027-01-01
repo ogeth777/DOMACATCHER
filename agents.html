@@ -51,6 +51,19 @@
     .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
 .skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
 @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));min-height:170px}.client-tabs{min-height:132px}.client-panel{min-height:270px}.activity-grid{grid-template-columns:1fr;min-height:420px}.wrap{width:min(100% - 28px,1080px)}header{padding:18px 0}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.navlinks a{font-size:12px}main{padding:54px 0 64px}.hero p{font-size:16px}.grid,.steps{grid-template-columns:1fr}.section-head{margin-top:46px;display:block}.section-head p{margin-top:5px}.card{padding:19px}.connect-panel{padding:18px}.endpoint{grid-template-columns:1fr}.endpoint .copy-endpoint{width:100%}}
+
+    /* Reserve space for async status, counters and activity panels to prevent CLS. */
+    .metrics{min-height:116px}
+    .activity-grid{min-height:320px}
+    #agent-activity-note{min-height:62px}
+    .test-row{min-height:148px;align-content:start}
+    .test-result{min-height:56px;line-height:1.45}
+    @media(max-width:680px){
+      .metrics{min-height:180px}
+      .activity-grid{min-height:430px}
+      .test-row{min-height:180px}
+      .test-result{min-height:72px}
+    }
   </style>
 </head>
 <body>
