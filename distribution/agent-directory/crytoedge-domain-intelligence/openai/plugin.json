@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "crytoedge-domain-intelligence",
+  "version": "1.0.0",
+  "description": "Research public DNS and RDAP evidence, audit DNS security, compare tokenized-domain records, monitor DNS drift, and produce source-backed domain reports.",
+  "author": {
+    "name": "CrytoEdge",
+    "url": "https://www.crytoedge.xyz/"
+  },
+  "homepage": "https://www.crytoedge.xyz/agents.html",
+  "repository": "https://github.com/ogeth777/DOMACATCHER",
+  "keywords": [
+    "dns",
+    "rdap",
+    "domain-research",
+    "domain-security",
+    "domain-monitoring",
+    "doma",
+    "tokenized-domains",
+    "domain-due-diligence",
+    "email-security",
+    "spf",
+    "dkim",
+    "dmarc",
+    "dnssec",
+    "agent-skills"
+  ]
+}

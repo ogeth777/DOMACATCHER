@@ -40,6 +40,9 @@ jobs:
         run: node scripts/site-integrity-test.mjs
       - name: Verify all Skills install from the checked-out PR commit with the official Skills CLI
         run: node scripts/skills-cli-install-test.mjs
+
+      - name: Validate OpenAI and Claude Skills-only directory packages
+        run: node scripts/agent-directory-packages-test.mjs
       - name: Test Agent Activity feed and metric definitions
         run: node scripts/agent-feed-test.mjs
       - name: Validate MCP tool-selection evaluation corpus
