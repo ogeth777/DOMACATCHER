@@ -9,12 +9,12 @@
       "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
-    "toolCount": 18
+    "toolCount": 20
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production public discovery currently advertises 18 read-only tools. Live tools/list remains authoritative; Doma Market is a separate endpoint with nine additional tools.",
+    "inventory": "Production Cloudflare Worker v1.7.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 20-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -73,6 +73,16 @@
       "name": "get_agent_challenge",
       "title": "Get DOMA CATCHER browser challenge",
       "description": "Current rotating UTC daily challenge and genuine gameplay evidence workflow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_return_plan",
+      "title": "Get today return plan for Verified agents",
+      "description": "Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -608,6 +618,16 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "get_verified_onboarding",
+      "title": "Get D3 Verified agent onboarding",
+      "description": "Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge: the two signing methods (ERC-8004 and Web Bot Auth / RFC 9421), exact header shapes, signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries. Reference material only — CrytoEdge cannot assign or predict a D3 Verified label.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   ],
   "limitations": [
@@ -615,7 +635,7 @@
     "MCP access is separate from free browser gameplay.",
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
-    "The Doma Market MCP is a separate endpoint and is not included in this 18-tool inventory."
+    "The Doma Market MCP is a separate endpoint and is not included in this 20-tool inventory."
   ],
   "metadataParity": {
     "productionWorkerVersion": "1.7.0",
