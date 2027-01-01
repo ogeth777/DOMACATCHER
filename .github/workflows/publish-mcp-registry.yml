@@ -147,6 +147,27 @@ jobs:
             ./mcp-publisher publish server.json
           fi
 
+      - name: Verify both official Registry records are active and latest
+        shell: bash
+        run: |
+          DOMA_NAME="io.github.ogeth777/doma-catcher"
+          MARKET_NAME="io.github.ogeth777/crytoedge-doma-market"
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${DOMA_NAME//\//%2F}/versions/1.7.0" -o registry-doma-verify.json
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${MARKET_NAME//\//%2F}/versions/1.1.0" -o registry-market-verify.json
+          node -e '
+            const fs = require("fs");
+            for (const file of ["registry-doma-verify.json", "registry-market-verify.json"]) {
+              const record = JSON.parse(fs.readFileSync(file, "utf8"));
+              const official = record._meta?.["io.modelcontextprotocol.registry/official"];
+              if (official?.status !== "active" || official?.isLatest !== true) {
+                console.error(file + " is not active and latest: " + JSON.stringify(official));
+                process.exitCode = 1;
+              } else {
+                console.log(file + ": active latest " + record.server?.name + "@" + record.server?.version);
+              }
+            }
+          '
+
       - name: Publish Doma Market remote MCP server
         shell: bash
         run: |
