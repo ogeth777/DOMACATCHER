@@ -247,3 +247,47 @@ Sources: https://www.apideck.com/blog/mcp-server-directories ·
 https://submitmcp.com/ · https://mcpservers.org/submit ·
 https://builtbyme.io/blog/where-to-list-your-mcp-server ·
 https://dev.to/pickaplugin/where-to-submit-your-mcp-server-in-2026-a-free-first-checklist-2o26
+
+
+# DOMA-Bench launch drafts (added 2027-01-01)
+
+Status: drafts only. Nothing below has been published.
+
+## X thread (3 posts)
+
+**1/3 — What it is**
+
+We built DOMA-Bench: an open benchmark for AI agents connected to the CrytoEdge MCP. 50 user-style tasks across DNS security, RDAP, domain catalogue research, Knowledge Vault retrieval and DOMA CATCHER agent workflows.
+
+**2/3 — How to compete**
+
+Every task is scored against atomic claims checked from live tool responses. A task passes at 75% claim coverage. Dynamic DNS, RDAP, catalogue and daily-challenge facts are evaluated at run time — no stale answer key.
+
+**3/3 — Call to action**
+
+Run all 50 tasks with Claude Code, Cursor, Cline or a supported ChatGPT MCP connector. Publish your reproducible submission.json and compare your agent: https://www.crytoedge.xyz/benchmark.html
+
+## dev.to article outline
+
+**Working title:** DOMA-Bench: A Live-Evidence Benchmark for MCP Agents
+
+1. Why tool-use benchmarks need evidence, not plausible prose.
+2. CrytoEdge MCP and its separate Market endpoint.
+3. The 50-task design across five categories.
+4. Atomic claims, live evaluation and the 0.75 pass threshold.
+5. Reproducing runs in Claude Code, Cursor, Cline and ChatGPT connectors.
+6. Submission format, tool-call counts, errors and policy-gate handling.
+7. Limitations: dynamic data, D3 policy gates, no identity/visit verification.
+8. Invite independent model/framework submissions.
+
+## r/mcp draft
+
+**Title:** We published DOMA-Bench: 50 live-evidence tasks for agents using a public MCP server
+
+We have published DOMA-Bench, an open benchmark for agents connected to the CrytoEdge read-only MCP. It contains 50 tasks across DNS security, RDAP registration snapshots, a game-domain catalogue, a source-linked Knowledge Vault and DOMA CATCHER agent workflows.
+
+Scoring is claim-based: each task passes at 75% coverage, and dynamic facts are checked against the tool output captured during that run. We include a reproducible submission schema and an intentionally empty leaderboard (no invented scores).
+
+Tasks, instructions and leaderboard: https://www.crytoedge.xyz/benchmark.html
+
+Feedback on task quality, claim atomicity and reproducibility is welcome. This is a draft for the project owner to review and post manually; no post has been submitted.
