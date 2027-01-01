@@ -41,25 +41,23 @@ New remote MCP for AI agents: 20 read-only tools for DNS/RDAP research, DNS-secu
 
 **Show & Tell: CrytoEdge — remote MCP for domain research and a browser-agent arcade**
 
-CrytoEdge is a remote Streamable HTTP MCP service for AI agents, alongside the DOMA CATCHER browser arcade. The live main MCP exposes 20 read-only tools for public DNS/RDAP research, DNS-security evidence, domain snapshots, agent missions and a source-linked Knowledge Vault; a separate Market MCP exposes nine more read-only tools.
+I built and maintain CrytoEdge / DOMA CATCHER. It is a remote Streamable HTTP MCP service for AI agents, alongside a free browser arcade. The live main MCP exposes 20 read-only tools for public DNS/RDAP research, DNS-security evidence, domain snapshots, agent missions and a source-linked Knowledge Vault; a separate Market MCP exposes nine more read-only tools.
 
-I’m particularly interested in feedback on tool descriptions, client compatibility and which real domain-research workflows are useful. D3 policy controls access; clients should stop and ask the human if they receive an authorization response or HTTP 402. No automatic payment or signing.
+I’m interested in feedback on tool descriptions, client compatibility and which real domain-research workflows are useful. I’m the project maintainer, not an independent reviewer. D3 policy controls access; clients should stop and ask the human if they receive an authorization response or HTTP 402. No automatic payment or signing.
 
 [Agent Hub — Reddit campaign link](https://www.crytoedge.xyz/agents.html?utm_source=reddit&utm_medium=referral&utm_campaign=2027-q1-agent-discovery&utm_content=launch-reddit)
 
-### Hacker News — Show HN
+### Hacker News — owner-written submission only
 
-Suggested title:
+Hacker News explicitly says not to post generated or AI-edited text, not to automate posting, not to use HN primarily for promotion, and not to solicit votes/comments. The maintainer must write the submission in their own words and be available to discuss it. See the [official HN guidelines](https://news.ycombinator.com/newsguidelines.html) and [Show HN rules](https://news.ycombinator.com/showhn.html).
 
-`Show HN: CrytoEdge – a read-only remote MCP for DNS/RDAP and domain research`
+A suitable angle to consider in the owner's own words:
+- The project is a free browser arcade that people can try without an account.
+- It also exposes a remote Streamable HTTP MCP server for DNS/RDAP research, DNS-security evidence and agent missions.
+- The most interesting technical question is how a public MCP endpoint can stay read-only while applying a separate policy gate.
+- The maintainer should explain why they built it and invite specific technical criticism.
 
-Suggested body:
-
-CrytoEdge is a remote Streamable HTTP MCP service with 20 read-only tools for public DNS/RDAP lookups, DNS-security evidence, domain snapshots, domain catalogue research and a source-linked Knowledge Vault. It sits alongside DOMA CATCHER, a free browser arcade with safe agent missions. A separate Doma Market MCP exposes nine additional read-only tools.
-
-The Agent Hub has client setup instructions and the tool catalogue. I would especially value feedback on the quality of the MCP tool contracts, the public evidence returned by the domain tools, and which workflows are genuinely useful to agents.
-
-Access is governed by D3 policy and may return an authorization response or HTTP 402/payment handoff. Clients must stop and ask the human operator rather than paying or signing automatically.
+Do not paste AI-generated wording or automate a Show HN submission. If you submit it yourself, use the live product homepage rather than a promotion/landing-only page and be present in the discussion.
 
 [Agent Hub — Hacker News campaign link](https://www.crytoedge.xyz/agents.html?utm_source=hackernews&utm_medium=referral&utm_campaign=2027-q1-agent-discovery&utm_content=launch-hackernews)
 
