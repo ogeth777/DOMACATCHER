@@ -18,7 +18,8 @@
       "name": "DOMA CATCHER Agent Skill",
       "description": "Explore the Doma community browser game, use read-only APIs and MCP tools when policy permits, complete documented agent missions and retrieve source-linked technical references.",
       "skill_md": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
-      "d3_verification_guide": "https://www.crytoedge.xyz/d3-verified-agent-requests.md"
+      "d3_verification_guide": "https://www.crytoedge.xyz/d3-verified-agent-requests.md",
+      "tool_count": 18
     },
     {
       "type": "skill",
