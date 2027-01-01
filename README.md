@@ -56,6 +56,8 @@ CrytoEdge is listed across public agent and skill-discovery surfaces. These are 
 
 ## Connect an AI agent (free, read-only)
 
+**New guide:** [What is an MCP server?](https://www.crytoedge.xyz/mcp-server-guide.html) — remote MCP, Streamable HTTP, tool discovery and safe AI-agent setup.
+
 The production MCP endpoint exposes **20 read-only tools** at version 1.7.0.
 Doma Market is a separate endpoint with **9 read-only tools**. Both are governed
 by the D3 policy gate and may return HTTP 402/payment handoff — if that happens,
