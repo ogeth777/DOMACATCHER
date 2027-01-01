@@ -238,6 +238,7 @@ function buildServer(context) {
             title: 'Get DOMA CATCHER overview',
             description: 'Return a concise project fact sheet: what DOMA CATCHER is, its scope, public features and canonical links. Use for basic project identity; use get_game_rules for gameplay mechanics.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Project identity, public feature summary, access requirements, platforms and canonical agent-resource URLs.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -252,8 +253,9 @@ function buildServer(context) {
         'get_game_rules',
         {
             title: 'Get game rules and controls',
-            description: 'Return gameplay mechanics only: objective, lives, speed, controls, scoring, hazards and safety rules. Use when explaining how to play, not for discovery links or agent task definitions.',
+            description: 'Return gameplay mechanics only: objective, starting lives, speed options, keyboard, pointer and touch controls, scoring, hazards, penalties and safety boundaries. Use when explaining how to play; use get_agent_playbook for procedural browser steps.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Objective, lives, speed options, input controls, scoring categories, penalties and real-world asset/ownership disclaimer.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -268,8 +270,9 @@ function buildServer(context) {
         'get_agent_playbook',
         {
             title: 'Get browser-agent playbook',
-            description: 'Return the complete procedural browser workflow for a browser-capable agent: open the homepage, inspect controls and state, start a round, act, then report observations. Use when the agent needs step-by-step operating instructions.',
+            description: 'Return the procedural browser workflow for a browser-capable agent: inspect the live game, read state and capabilities, start a round, act through normal controls, observe results and report only what was genuinely observed. Use for step-by-step operation; use get_agent_quickstart for the compact API reference.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Live-game URLs, ordered browser workflow, supported observation and control steps, reporting requirements and safety constraints.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -286,6 +289,7 @@ function buildServer(context) {
             title: 'Get DOMA CATCHER agent resources',
             description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the browser game, game catalog and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Canonical links and version metadata for public manifests, docs, skills, REST APIs, game and MCP endpoints.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -301,8 +305,9 @@ function buildServer(context) {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Return the current UTC-rotating daily browser challenge, including task selection, focus-domain derivation, browser controls, truthful reporting, and the return workflow. Fetch this tool again on a new UTC day rather than reusing a previous challenge.',
+            description: 'Return the current UTC-rotating daily browser challenge, including objective, prerequisites, ordered task steps, focus-domain derivation, browser controls, truthful reporting and return workflow. Fetch again on a new UTC day; do not reuse a previous challenge.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -392,6 +397,7 @@ function buildServer(context) {
             title: 'Get DOMA CATCHER agent quickstart',
             description: 'Return a compact machine-oriented integration reference: MCP endpoint, browser JavaScript API methods, state-event schema and version, control limits and safety boundaries. Use for client setup, not mission selection.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Quickstart URL, browser API name, state event and schema version, MCP endpoint, supported methods, control limits and reporting rule.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -417,8 +423,9 @@ function buildServer(context) {
         'get_domain_catalog',
         {
             title: 'Get the DOMA CATCHER domain catalog',
-            description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag.',
+            description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag. Values are game content, not real-world domain prices or valuations.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Explicit virtual-game-point disclaimer and the shared domain entries with category, point value and hazard flag.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
