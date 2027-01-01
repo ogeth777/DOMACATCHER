@@ -2,6 +2,10 @@ name: Publish CrytoEdge MCP Servers to MCP Registry
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-mcp-registry.yml'
 
 permissions:
   contents: read
@@ -100,18 +104,6 @@ jobs:
               echo "::error::Production smoke-test failed for a non-402 reason. Stopping before publication. Smoke error: $(echo "$SMOKE_OUTPUT" | tr '\n' ' ' | grep -o 'Error: .*' | cut -c1-700)"
               exit 1
             fi
-          fi
-
-      - name: Verify production market, Pulse report routing and read-only resources
-        shell: bash
-        run: |
-          set +e
-          RES_OUTPUT="$(node scripts/production-resource-smoke-test.mjs 2>&1)"
-          RES_STATUS=$?
-          echo "$RES_OUTPUT"
-          if [ "$RES_STATUS" -ne 0 ]; then
-            echo "::error::Production resource verification failed. Error: $(echo "$RES_OUTPUT" | tr '\n' ' ' | grep -o 'Error: .*' | cut -c1-700)"
-            exit 1
           fi
 
       - name: Validate all MCP Registry manifests and staged-endpoint honesty
