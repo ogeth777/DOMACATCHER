@@ -24,18 +24,37 @@ jobs:
           node-version: "24"
       - name: Install dependencies
         run: npm install --no-package-lock
-      - name: Check production MCP descriptor once
+      - name: Check production MCP initialize once
         shell: bash
         run: |
           EXPECTED_VERSION="$(node -p "require('./server.json').version")"
-          STATUS="$(curl --max-time 12 -sS -H 'x-doma-test-client: 1' -o /tmp/doma-mcp-version.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
-          ACTUAL_VERSION="$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("/tmp/doma-mcp-version.json", "utf8")).version || "") } catch { console.log("") }')"
+          STATUS="$(curl --max-time 15 -sS -X POST \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -H 'mcp-protocol-version: 2025-11-25' \
+            -H 'x-doma-test-client: 1' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"doma-catcher-smoke-test","version":"1.0.0"}}}' \
+            -o /tmp/doma-mcp-initialize.txt -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp' || true)"
+          ACTUAL_VERSION="$(node -e '
+            const fs = require("fs");
+            const raw = fs.readFileSync("/tmp/doma-mcp-initialize.txt", "utf8");
+            let message = null;
+            for (const line of raw.split(/\\r?\\n/)) {
+              if (!line.startsWith("data:")) continue;
+              try {
+                const candidate = JSON.parse(line.slice(5).trim());
+                if (candidate.id === 1) message = candidate;
+              } catch {}
+            }
+            if (!message) { try { message = JSON.parse(raw); } catch {} }
+            console.log(message?.result?.serverInfo?.version || "");
+          ')"
           if [ "$STATUS" != "200" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
-            echo "MCP descriptor unavailable or stale (HTTP $STATUS; expected $EXPECTED_VERSION; received ${ACTUAL_VERSION:-unknown})."
-            cat /tmp/doma-mcp-version.json || true
+            echo "Production MCP initialize unavailable or stale (HTTP $STATUS; expected $EXPECTED_VERSION; received ${ACTUAL_VERSION:-unknown})."
+            cat /tmp/doma-mcp-initialize.txt || true
             exit 1
           fi
-          echo "Production MCP descriptor is serving $EXPECTED_VERSION."
+          echo "Production MCP initialize confirms $EXPECTED_VERSION."
           echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
       - name: Probe production MCP 2026-07-28 stateless protocol
         run: node scripts/mcp-protocol-compat-test.mjs
@@ -48,23 +67,28 @@ jobs:
           MCP_EXPECTED_VERSION: ${{ env.MCP_EXPECTED_VERSION }}
       - name: Verify production agent resources and crawler headers
         run: node scripts/production-resource-smoke-test.mjs
-      - name: Verify public MCP discovery descriptor
+      - name: Verify public MCP discovery manifests
         shell: bash
         run: |
-          STATUS="$(curl -sS -D /tmp/doma-mcp-headers.txt -o /tmp/doma-mcp-get.json -w '%{http_code}' 'https://www.crytoedge.xyz/api/mcp')"
-          if [ "$STATUS" != "200" ]; then
-            echo "Expected MCP discovery descriptor HTTP 200; received HTTP $STATUS."
-            cat /tmp/doma-mcp-get.json || true
-            exit 1
-          fi
+          curl --fail --silent --show-error 'https://www.crytoedge.xyz/server.json' -o /tmp/doma-mcp-registry.json
+          curl --fail --silent --show-error 'https://www.crytoedge.xyz/mcp-tools.json' -o /tmp/doma-mcp-tools.json
           node -e '
             const fs = require("fs");
-            const d = JSON.parse(fs.readFileSync("/tmp/doma-mcp-get.json", "utf8"));
-            if (d.service !== "doma-catcher" || d.transport !== "Streamable HTTP" ||
-                d.endpoint !== "https://www.crytoedge.xyz/api/mcp" ||
-                d.version !== process.env.MCP_EXPECTED_VERSION || d.tools !== 18) {
-              console.error("Unexpected MCP discovery descriptor:", d);
+            const registry = JSON.parse(fs.readFileSync("/tmp/doma-mcp-registry.json", "utf8"));
+            const tools = JSON.parse(fs.readFileSync("/tmp/doma-mcp-tools.json", "utf8"));
+            if (registry.name !== "io.github.ogeth777/doma-catcher" ||
+                registry.version !== process.env.MCP_EXPECTED_VERSION ||
+                !registry.remotes?.some(r => r.url === "https://www.crytoedge.xyz/api/mcp" && r.type === "streamable-http")) {
+              console.error("Unexpected official MCP Registry manifest:", registry);
               process.exit(1);
             }
-            console.log("Public MCP descriptor is current:", JSON.stringify(d));
+            if (tools.server?.version !== process.env.MCP_EXPECTED_VERSION ||
+                tools.server?.endpoint !== "https://www.crytoedge.xyz/api/mcp" ||
+                tools.server?.toolCount !== 20 || tools.tools?.length !== 20) {
+              console.error("Unexpected public MCP tool inventory:", {
+                server: tools.server, actualToolCount: tools.tools?.length
+              });
+              process.exit(1);
+            }
+            console.log("Public Registry manifest and 20-tool inventory are current.");
           '
