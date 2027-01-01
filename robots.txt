@@ -52,6 +52,6 @@ User-agent: Bingbot
 Allow: /
 Disallow: /api/analytics
 
-Agentmap: https://www.crytoedge.xyz/.well-known/ard.json
+Agentmap: https://www.crytoedge.xyz/.well-known/ai-catalog.json
 Sitemap: https://www.crytoedge.xyz/sitemap.xml
 Sitemap: https://www.crytoedge.xyz/agent-sitemap.xml
