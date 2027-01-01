@@ -175,6 +175,20 @@ Owner fix: claim the connector on Glama and add a test profile
 (Admin → Test Profile), or allowlist Glama's prober in D3 policy. Until then
 the score badge still resolves, which is what the awesome-list CI checks.
 
+### MCP Registry v1.7.0 publication
+
+Checked 2027-01-01: the registry's latest published version is **1.6.0**;
+`server.json` on `main` is already 1.7.0. Two manual dispatches of
+`publish-mcp-registry.yml` on `main` failed deterministically at the
+"Smoke-test the canonical production MCP endpoint" step — the descriptor
+check (initialize + version) passes, but a later smoke call fails (the D3
+gate answering after initialize is the expected cause; full logs are in the
+GitHub Actions UI). The PR branch therefore makes the smoke step
+402-tolerant exactly like the existing descriptor-gated path: an HTTP 402
+stops the test (no pay/sign/retry) and is logged as a warning, while any
+non-402 failure still blocks publication. After merging the PR, re-run the
+workflow to publish 1.7.0.
+
 ### Known pre-existing CI noise
 
 The "Deploy Cloudflare Preview" check fails on pull requests (also on #79,

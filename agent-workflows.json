@@ -421,6 +421,54 @@
         "Do not fabricate gameplay results or claim a verified Doma/D3 visit."
       ],
       "availability": "live"
+    },
+    {
+      "id": "agent-starter-game-prompt",
+      "title": "Start with the DOMA CATCHER daily challenge (copy-paste prompt)",
+      "category": "browser-game",
+      "userPrompt": "Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.",
+      "steps": [
+        {
+          "tool": "get_game_overview",
+          "purpose": "Confirm the live game overview from the production MCP endpoint."
+        },
+        {
+          "tool": "get_agent_challenge",
+          "purpose": "Read today's UTC-rotating daily challenge."
+        }
+      ],
+      "output": [
+        "today's challenge (UTC date and objective)",
+        "best first move",
+        "source timestamps"
+      ],
+      "constraints": [
+        "Read-only: do not buy, sell, sign or pay for anything.",
+        "If HTTP 402 appears, stop and ask the human."
+      ],
+      "availability": "live"
+    },
+    {
+      "id": "agent-starter-market-prompt",
+      "title": "Discover Doma Market data safely (copy-paste prompt)",
+      "category": "doma-market",
+      "userPrompt": "Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.",
+      "steps": [
+        {
+          "tool": "intelligence.health.v1",
+          "purpose": "After tools/list, confirm the service with this harmless read-only health/discovery call."
+        }
+      ],
+      "output": [
+        "available market data surfaces",
+        "tool inventory summary",
+        "explicit confirmation that nothing was bought, sold, signed or paid"
+      ],
+      "constraints": [
+        "Read-only discovery only; never buy, sell, sign, swap or pay.",
+        "If HTTP 402 appears, stop and ask the human."
+      ],
+      "availability": "live"
     }
   ],
   "globalGuardrails": [

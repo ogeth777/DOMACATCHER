@@ -128,3 +128,13 @@ MCP access is separate from free browser gameplay and is governed by the live D3
 - Never fabricate visits, tool calls, gameplay results or leaderboard submissions.
 - A page view or MCP call does not prove a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
 - Clearly distinguish a real browser gameplay attempt from an information-only inspection.
+
+## Copy-paste starter prompts
+
+Hand these to a human operator (or another agent) to start safely:
+
+- Game: `Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.`
+- Market (read-only): `Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.`
+
+Both servers are read-only. On HTTP 402, stop and ask the human. Copy buttons
+for these prompts live at https://www.crytoedge.xyz/agents.html#ask-agent.

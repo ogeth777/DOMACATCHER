@@ -222,7 +222,8 @@
     "ai_catalog": "https://www.crytoedge.xyz/.well-known/ai-catalog.json",
     "mcp_server_card": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
     "note": "The AI Catalog 1.0 format and MCP Server Card extension are used as additional discovery metadata; clients must confirm capabilities against the live MCP connection.",
-    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json"
+    "agentroot_manifest": "https://www.crytoedge.xyz/.well-known/agentroot.json",
+    "copy_paste_prompts": "https://www.crytoedge.xyz/agents.html#ask-agent"
   },
   "agent_skill": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
   "mcp_endpoint": "https://www.crytoedge.xyz/api/mcp",

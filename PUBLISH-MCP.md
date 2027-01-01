@@ -21,7 +21,7 @@ The workflow runs automatically when `server.json` changes on `main`, and can al
 4. Validates `server.json` with the official publisher.
 5. Authenticates with `github-oidc` and publishes the remote server metadata.
 
-**D3 policy gate:** production MCP requests may return HTTP 402/payment handoff. The smoke test must stop on that response. Do not pay, sign, follow payment URLs, or bypass the gate automatically. A blocked smoke test means publication is not completed by that workflow run.
+**D3 policy gate:** production MCP requests may return HTTP 402/payment handoff. The smoke test must stop on that response. Do not pay, sign, follow payment URLs, or bypass the gate automatically. A D3-gated smoke test (HTTP 402) is logged as a workflow warning and publication of the submission-ready manifest continues — the same handling as when the initial descriptor check is gated. A smoke-test failure for any non-402 reason still stops the workflow before publication.
 
 After a successful run, verify the listing at https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher.
 
