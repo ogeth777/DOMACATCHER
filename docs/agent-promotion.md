@@ -177,17 +177,28 @@ the score badge still resolves, which is what the awesome-list CI checks.
 
 ### MCP Registry v1.7.0 publication
 
-Checked 2027-01-01: the registry's latest published version is **1.6.0**;
-`server.json` on `main` is already 1.7.0. Two manual dispatches of
-`publish-mcp-registry.yml` on `main` failed deterministically at the
-"Smoke-test the canonical production MCP endpoint" step — the descriptor
-check (initialize + version) passes, but a later smoke call fails (the D3
-gate answering after initialize is the expected cause; full logs are in the
-GitHub Actions UI). The PR branch therefore makes the smoke step
-402-tolerant exactly like the existing descriptor-gated path: an HTTP 402
-stops the test (no pay/sign/retry) and is logged as a warning, while any
-non-402 failure still blocks publication. After merging the PR, re-run the
-workflow to publish 1.7.0.
+Checked 2027-01-01: the registry's latest published `doma-catcher` version
+is **1.6.0** (the market server `crytoedge-doma-market` v1.1.0 is already
+published and latest). `server.json` on `main` is 1.7.0. Multiple manual
+dispatches of `publish-mcp-registry.yml` were run from the PR branch:
+
+1. The production smoke-test script had drifted from the deployed Worker
+   (SSE `initialize` stream parsing, flat `get_agent_quickstart` shape,
+   mission items use `tool` not `mcpTool`). Fixed in the PR branch — the
+   smoke-test step now **passes** against production (20 tools confirmed
+   live, not 18 as stale Glama crawl suggested).
+2. The workflow smoke step is now HTTP 402-tolerant exactly like the
+   existing descriptor-gated path: a 402 stops the test (no pay/sign/
+   retry) and is logged as a warning, while any non-402 failure still
+   blocks publication.
+3. Current blocker: the next step, production resource verification,
+   fails deterministically because live `GET /api/agent-progress` returns
+   **HTTP 503** `{"ok":false,"error":"Progress temporarily unavailable"}`.
+   The handler for this endpoint is not in this repository (deployed
+   Worker runtime only), so the fix belongs to the Worker/env side:
+   restore the endpoint, then re-dispatch `publish-mcp-registry.yml`
+   (from `main` after merging the PR branch, or from the branch itself)
+   to publish 1.7.0.
 
 ### Known pre-existing CI noise
 
