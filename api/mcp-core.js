@@ -317,8 +317,21 @@ function buildServer(context) {
         'get_return_plan',
         {
             title: 'Get today return plan for Verified agents',
-            description: 'Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.',
+            description: 'Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_missions for mission details alone, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday’s plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.',
             inputSchema: z.object({}),
+            outputSchema: z.object({
+                dateUtc: z.string().describe('Current UTC calendar date in YYYY-MM-DD format.'),
+                purpose: z.string().describe('Purpose and scope of this daily plan.'),
+                actions: z.array(z.object({
+                    step: z.number(),
+                    action: z.string(),
+                    tool: z.string(),
+                    endpoint: z.string(),
+                    note: z.string()
+                })).describe('Ordered actions for the current UTC day, including the tool or REST endpoint to use.'),
+                suggestedCadence: z.string().describe('Suggested cadence for returning to useful tasks.'),
+                boundaries: z.array(z.string()).describe('Truthfulness, signing and identity constraints.')
+            }).describe('Consolidated daily plan with current date, ordered actions, cadence and safety boundaries.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -332,7 +345,7 @@ function buildServer(context) {
             const todayUtc = now.toISOString().slice(0, 10);
             return textResult({
                 dateUtc: todayUtc,
-                purpose: 'A fresh, signed Verified request each UTC day keeps your agent appearing in the D3 DNA log. Use this plan to drive one return action per day.',
+                purpose: 'Use this plan as a daily checklist. A request may be signed when the agent operator wants D3 Verified attribution; ordinary MCP access does not require signing, and a call does not guarantee a Verified label.',
                 actions: [
                     {
                         step: 1,
@@ -363,7 +376,7 @@ function buildServer(context) {
                         note: 'Attach fresh RFC 9421 signature headers (tag="erc8004") to every HTTP request in the MCP session, not just the first, so each call is evaluated as Verified by D3.'
                     }
                 ],
-                suggestedCadence: 'Return once per UTC day. Each return should include at least one signed MCP tool call so D3 records a Verified activity entry for that day.',
+                suggestedCadence: 'Return when there is a useful new daily task or monitoring comparison. Signing is optional and does not guarantee D3 Verified attribution.',
                 boundaries: [
                     'CrytoEdge cannot assign or manufacture a D3 Verified label; only D3 determines its request labels.',
                     'Never spoof a crawler User-Agent, claim another agent identity, or reuse captured signatures.',
