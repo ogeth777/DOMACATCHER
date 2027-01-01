@@ -182,18 +182,16 @@ const GAME_REPOSITORY_TOOLS = [
   'audit_domain_dns_security', 'monitor_domain_changes', 'get_verified_onboarding'
 ];
 
-const PRODUCTION_TOOLS = [
-  ...GAME_REPOSITORY_TOOLS
-];
+const PRODUCTION_TOOLS = GAME_REPOSITORY_TOOLS.filter(name => !['get_return_plan', 'get_verified_onboarding'].includes(name));
 
-// The published Production inventory must remain exactly the 20 advertised tools.
+// The published Production inventory must remain exactly the 18 advertised tools.
 {
   const { readFile } = await import('node:fs/promises');
   const quickstart = JSON.parse(await readFile(new URL('../agent-quickstart.json', import.meta.url), 'utf8'));
-  assert.deepEqual(quickstart.mcp.tools, PRODUCTION_TOOLS, 'agent-quickstart.json must list the 20 Production tools in order');
+  assert.deepEqual(quickstart.mcp.tools, PRODUCTION_TOOLS, 'agent-quickstart.json must list the 18 Production tools in order');
   const manifest = JSON.parse(await readFile(new URL('../mcp-tools.json', import.meta.url), 'utf8'));
   const manifestNames = manifest.tools.map((tool) => tool.name).sort();
-  assert.deepEqual(manifestNames, [...PRODUCTION_TOOLS].sort(), 'mcp-tools.json must match the 20 Production tool inventory');
+  assert.deepEqual(manifestNames, [...PRODUCTION_TOOLS].sort(), 'mcp-tools.json must match the 18 Production tool inventory');
 }
 
 const INTELLIGENCE_TOOLS = [
