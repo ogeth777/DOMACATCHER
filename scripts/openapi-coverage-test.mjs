@@ -33,6 +33,7 @@ for (const file of files) {
     if (m.includes('-mcp')) continue;
     if (m.includes('domain-ledger')) continue; // staged, not live
     if (m === '/api/mcp') continue; // MCP JSON-RPC endpoint, not REST
+    if (m === '/api/badge/doma-catcher-crytoedge') continue; // External AllMCPs badge image, not a CrytoEdge REST endpoint
     referenced.add(m);
   }
 }
