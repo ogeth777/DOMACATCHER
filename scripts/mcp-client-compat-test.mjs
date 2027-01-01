@@ -100,6 +100,8 @@ async function runSuite(name, handler, expectedTools, env = {}, exampleArguments
       assert.ok(tool.description && tool.description.length > 0, `${name}: ${tool.name} must have a description`);
       assert.ok(tool.inputSchema && typeof tool.inputSchema === 'object', `${name}: ${tool.name} must expose a JSON Schema inputSchema`);
       assert.equal(tool.inputSchema.type, 'object', `${name}: ${tool.name} inputSchema must be an object`);
+      assert.ok(tool.outputSchema && typeof tool.outputSchema === 'object', `${name}: ${tool.name} must expose an outputSchema`);
+      assert.equal(tool.outputSchema.type, 'object', `${name}: ${tool.name} outputSchema must be an object`);
       // Every published tool must declare read-only annotations.
       assert.equal(tool.annotations?.readOnlyHint, true, `${name}: ${tool.name} must be marked read-only`);
     }
