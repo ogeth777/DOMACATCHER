@@ -52,7 +52,7 @@ operators search:
 
 ## Connect an AI agent (free, read-only)
 
-The production MCP endpoint exposes **20 read-only tools** at version 1.7.0.
+The production MCP endpoint exposes **15 read-only tools** at version 1.8.0.
 Doma Market is a separate endpoint with **9 read-only tools**. Both are governed
 by the D3 policy gate and may return HTTP 402/payment handoff — if that happens,
 stop and ask the human; never pay or sign automatically.
@@ -160,7 +160,7 @@ Runtime/API changes require a separate Worker bundle update.
 
 ## Agent platform resources
 
-- **Production MCP inventory:** https://www.crytoedge.xyz/mcp-tools.json — 20 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
+- **Production MCP inventory:** https://www.crytoedge.xyz/mcp-tools.json — 15 read-only tools from the deployed Worker bundle; live `tools/list` remains authoritative.
 - **Agent activity definitions:** https://www.crytoedge.xyz/agent-activity.json
 - **Agent activity dashboard:** https://www.crytoedge.xyz/agents.html#activity
 - **Agent analytics dashboard:** https://www.crytoedge.xyz/agent-analytics.html — real 24-hour, 7-day and 30-day windows with agent sessions, MCP calls, tool usage across all production MCP tools, daily activity, reliability and recent events. Renders only values returned by the read-only Agent Activity Feed; never estimates missing data.
@@ -234,4 +234,4 @@ ingestion contract -> real retrieval) and `node scripts/intelligence-analytics-t
 
 - [CrytoEdge DOMA CATCHER + Domain Intelligence](https://www.crytoedge.xyz/agents.html) `https://www.crytoedge.xyz/api/mcp`
   [![CrytoEdge DOMA CATCHER MCP connector](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher)
-  🔓 - 20 read-only tools for DNS/RDAP research, DNS security auditing, caller-managed domain monitoring, Knowledge Vault search and D3 Verified agent onboarding.
+  🔓 - 15 read-only tools for DNS/RDAP research, DNS security auditing, caller-managed domain monitoring, Knowledge Vault search and D3 Verified agent onboarding.

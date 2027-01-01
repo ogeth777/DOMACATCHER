@@ -54,8 +54,8 @@ async function rpc(method, id, params) {
   return message.result;
 }
 
-if (!Array.isArray(expectedTools) || expectedTools.length !== 20) {
-  throw new Error('agent.json must define the 20-tool Production observation before this smoke test can run.');
+if (!Array.isArray(expectedTools) || expectedTools.length !== 15) {
+  throw new Error('agent.json must define the 15-tool Production observation before this smoke test can run.');
 }
 const initialized = await rpc('initialize', 1, {
   protocolVersion,
@@ -87,12 +87,12 @@ if (searchResult?.isError || !Array.isArray(filtered?.domains) || !filtered.doma
     !filtered.domains.every(domain => domain.category === 'legendary')) {
   throw new Error('Catalog search failed');
 }
-const statsResult = await rpc('tools/call', 5, { name: 'get_domain_catalog_stats', arguments: {} });
+const statsResult = await rpc('tools/call', 5, { name: 'search_domain_catalog', arguments: { mode: 'stats' } });
 const stats = JSON.parse((statsResult?.content || []).find(item => item.type === 'text')?.text || 'null');
 if (statsResult?.isError || !stats?.totalDomains || !Array.isArray(stats.hazards)) {
   throw new Error('Catalog stats failed');
 }
-const quickResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
+const quickResult = await rpc('tools/call', 6, { name: 'get_agent_playbook', arguments: {} });
 const quick = JSON.parse((quickResult?.content || []).find(item => item.type === 'text')?.text || 'null');
 // The deployed Worker returns a flat quickstart payload (mcpEndpoint,
 // stateEvent, methods) while the repo's static agent-quickstart.json uses
@@ -122,8 +122,8 @@ if (!Array.isArray(missions.missions) || missions.missions.length !== 4 ||
     !missions.missions.every(item => item.id && item.title && (item.mcpTool || item.tool))) {
   throw new Error('Domain Intelligence mission catalog is missing its four read-only workflows: isArray=' + Array.isArray(missions.missions) + '; count=' + String(missions.missions?.length) + '; firstKeys=' + Object.keys(missions.missions?.[0] || {}).join(',') + '; topKeys=' + Object.keys(missions || {}).join(','));
 }
-const categoriesResult = await rpc('tools/call', 8, { name: 'list_knowledge_categories', arguments: {} });
-const categories = parseToolPayload(categoriesResult, 'list_knowledge_categories');
+const categoriesResult = await rpc('tools/call', 8, { name: 'search_knowledge', arguments: { mode: 'categories' } });
+const categories = parseToolPayload(categoriesResult, 'search_knowledge');
 if (!Array.isArray(categories.categories) || categories.totalArticles < 10) {
   throw new Error('Knowledge Vault category inventory is invalid: isArray=' + Array.isArray(categories.categories) + '; totalArticles=' + String(categories.totalArticles) + '; topKeys=' + Object.keys(categories || {}).join(','));
 }
@@ -153,12 +153,12 @@ if (dns.domain !== 'example.com' || !Array.isArray(dns.recordSets) || dns.record
   throw new Error('Public DNS lookup returned an invalid evidence structure: domain=' + String(dns.domain) + '; recordSets=' + String(dns.recordSets?.length) + '; firstType=' + String(dns.recordSets?.[0]?.type) + '; topKeys=' + Object.keys(dns || {}).join(','));
 }
 const rdapResult = await rpc('tools/call', 12, {
-  name: 'lookup_domain_rdap',
+  name: 'get_domain_snapshot',
   arguments: { domain: 'example.com' }
 });
-const rdap = parseToolPayload(rdapResult, 'lookup_domain_rdap');
-if (rdap.domain !== 'example.com' || typeof rdap.found !== 'boolean') {
-  throw new Error('Public RDAP lookup returned an invalid evidence structure: domain=' + String(rdap.domain) + '; found=' + String(rdap.found) + '; topKeys=' + Object.keys(rdap || {}).join(','));
+const rdap = parseToolPayload(rdapResult, 'get_domain_snapshot')?.rdap || {};
+if (typeof rdap.found !== 'boolean') {
+  throw new Error('Public RDAP lookup (via snapshot) returned an invalid evidence structure: found=' + String(rdap.found) + '; topKeys=' + Object.keys(rdap || {}).join(','));
 }
 const snapshotResult = await rpc('tools/call', 13, {
   name: 'get_domain_snapshot',

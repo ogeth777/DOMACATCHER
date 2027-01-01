@@ -60,19 +60,14 @@
       "get_game_overview",
       "get_game_rules",
       "get_agent_playbook",
-      "get_agent_resources",
       "get_agent_challenge",
       "get_return_plan",
-      "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats",
       "get_agent_missions",
-      "list_knowledge_categories",
       "search_knowledge",
       "get_knowledge_article",
       "lookup_domain_dns",
-      "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
       "monitor_domain_changes",
@@ -86,9 +81,9 @@
         }
       }
     },
-    "serverVersion": "1.7.0",
+    "serverVersion": "1.8.0",
     "protocolVersion": "2025-11-25",
-    "toolCount": 20,
+    "toolCount": 15,
     "accessStatus": {
       "accessMode": "D3 policy-gated",
       "lastCheckedAt": "2026-12-23",
@@ -102,29 +97,24 @@
       "instruction": "Access depends on the live D3 policy decision. A request-level HTTP 200 does not prove a complete MCP tool call succeeded without payment. If HTTP 402/payment handoff appears, stop and ask the human; never follow payment URLs, sign or pay automatically."
     },
     "productionObservation": {
-      "version": "1.7.0",
+      "version": "1.8.0",
       "advertisedToolCount": 20,
       "checkedAt": "2027-01-01",
-      "note": "The active Cloudflare Production Worker exposes the same 20 read-only tool registrations as the repository MCP core at version 1.7.0. The main MCP Worker is D3-wrapped and deployed separately from the site's static assets. Doma Market is a separate nine-tool MCP endpoint."
+      "note": "The active Cloudflare Production Worker exposes the same 15 read-only tool registrations as the repository MCP core at version 1.8.0. The main MCP Worker is D3-wrapped and deployed separately from the site's static assets. Doma Market is a separate nine-tool MCP endpoint."
     },
-    "repositorySourceVersion": "1.7.0",
+    "repositorySourceVersion": "1.8.0",
     "repositorySourceTools": [
       "get_game_overview",
       "get_game_rules",
       "get_agent_playbook",
-      "get_agent_resources",
       "get_agent_challenge",
       "get_return_plan",
-      "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
-      "get_domain_catalog_stats",
       "get_agent_missions",
-      "list_knowledge_categories",
       "search_knowledge",
       "get_knowledge_article",
       "lookup_domain_dns",
-      "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
       "monitor_domain_changes",
@@ -132,8 +122,8 @@
     ],
     "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "productionInventory": {
-      "version": "1.7.0",
-      "toolCount": 20,
+      "version": "1.8.0",
+      "toolCount": 15,
       "source": "active deployed Cloudflare Worker bundle and shared repository MCP core",
       "note": "Production and repository source list the same 20 read-only tools. D3 policy may gate individual requests."
     }
@@ -184,7 +174,7 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "toolCount": 20,
+  "toolCount": 15,
   "agentContinuity": {
     "purpose": "Support meaningful repeat visits without synthetic traffic or false identity claims.",
     "returnLoopUrl": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",

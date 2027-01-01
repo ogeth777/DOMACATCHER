@@ -30,11 +30,11 @@ import {
   assertNoDnaApiKeyInEnv
 } from "./cloudflare-bindings.mjs";
 
-// Deploys the CrytoEdge DOMA CATCHER main MCP (the full 20-tool /api/mcp
+// Deploys the CrytoEdge DOMA CATCHER main MCP (the full 15-tool /api/mcp
 // handler) as a SEPARATE Cloudflare Worker (domacatcher-mcp). This is the
 // fix for the production asset deployment stoppage caused by api/mcp.js,
 // knowledge-base.js and worker-dna.js changes: the main domacatcher-preview
-// Worker deliberately does not deploy runtime API code, so the 20-tool MCP
+// Worker deliberately does not deploy runtime API code, so the 15-tool MCP
 // handler is now served by its own Worker built from this repo and wrapped
 // with withD3Edge() for real D3 policy enforcement.
 //
@@ -285,9 +285,9 @@ async function main() {
     throw new Error("Refusing deployment: main MCP Worker bundle must be the DNA wrapper bundle (withD3Edge). Plain bundle detected — do NOT deploy a non-DNA main MCP Worker.");
   }
 
-  // Safety guard: the bundle must contain the 20-tool DOMA CATCHER MCP handler.
+  // Safety guard: the bundle must contain the 15-tool DOMA CATCHER MCP handler.
   if (!bundleSource.includes("buildServer")) {
-    throw new Error("Refusing deployment: main MCP Worker bundle missing buildServer (20-tool DOMA CATCHER MCP handler).");
+    throw new Error("Refusing deployment: main MCP Worker bundle missing buildServer (15-tool DOMA CATCHER MCP handler).");
   }
   if (!bundleSource.includes("registerTool")) {
     throw new Error("Refusing deployment: main MCP Worker bundle missing registerTool (MCP tool registration).");
@@ -406,7 +406,7 @@ async function main() {
     keep_bindings: plan.keepBindings,
     annotations: {
       "workers/commit_sha": process.env.GITHUB_SHA || "manual",
-      "workers/message": "Deploy CrytoEdge DOMA CATCHER main MCP (20-tool /api/mcp handler) as a separate stateless DNA-wrapped Worker (bundled); preserves existing bindings and secrets.",
+      "workers/message": "Deploy CrytoEdge DOMA CATCHER main MCP (15-tool /api/mcp handler) as a separate stateless DNA-wrapped Worker (bundled); preserves existing bindings and secrets.",
       "workers/repository_url": "https://github.com/ogeth777/DOMACATCHER"
     }
   };

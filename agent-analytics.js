@@ -30,21 +30,16 @@
     get_game_overview: 'game',
     get_game_rules: 'game',
     get_agent_playbook: 'game',
-    get_agent_resources: 'game',
     get_agent_challenge: 'game',
-    get_agent_quickstart: 'game',
     get_agent_missions: 'game',
     get_domain_catalog: 'catalog',
     search_domain_catalog: 'catalog',
-    get_domain_catalog_stats: 'catalog',
     // Production DOMA CATCHER tools — DNS/RDAP research
     lookup_domain_dns: 'dns_research',
-    lookup_domain_rdap: 'dns_research',
     get_domain_snapshot: 'dns_research',
     audit_domain_dns_security: 'dns_research',
     monitor_domain_changes: 'monitoring',
     // Production DOMA CATCHER tools — knowledge
-    list_knowledge_categories: 'knowledge',
     search_knowledge: 'knowledge',
     get_knowledge_article: 'knowledge'
   };
@@ -174,11 +169,11 @@
     const knownNames = [
       ...INTELLIGENCE_TOOLS,
       'get_game_overview', 'get_game_rules', 'get_agent_playbook',
-      'get_agent_resources', 'get_agent_challenge', 'get_agent_quickstart',
+      'get_agent_challenge',
       'get_agent_missions', 'get_domain_catalog', 'search_domain_catalog',
-      'get_domain_catalog_stats', 'lookup_domain_dns', 'lookup_domain_rdap',
+      'lookup_domain_dns',
       'get_domain_snapshot', 'audit_domain_dns_security',
-      'monitor_domain_changes', 'list_knowledge_categories',
+      'monitor_domain_changes',
       'search_knowledge', 'get_knowledge_article'
     ];
     const ordered = knownNames
