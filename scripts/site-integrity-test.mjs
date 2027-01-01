@@ -128,7 +128,7 @@ assert.ok(game.includes('DOMACatcherAgent') && game.includes('gameCanvas'), 'Gam
 assert.ok(css.includes('#gameCanvas') || css.includes('canvas'), 'Game stylesheet must style the game canvas');
 assert.ok(catalog.includes('legendary') && catalog.includes('danger'), 'Shared game catalog must include rewards and hazards');
 assert.ok(catalogApi.includes('searchPublicDomainCatalog'), 'Game catalog API must remain functional');
-assert.ok(mcpCore.includes('get_game_overview') && mcpCore.includes('get_game_rules') && mcpCore.includes('search_domain_catalog'), 'Game MCP tools must remain');
+assert.ok(mcpCore.includes('get_agent_reference') && mcpCore.includes("z.enum(['overview', 'rules', 'playbook', 'resources', 'quickstart', 'missions'])") && mcpCore.includes('search_domain_catalog'), 'Consolidated game reference and domain catalog MCP tools must remain');
 const navigationLinks = [
   ['DOMA S1', 'https://app.doma.xyz/join/puot3uu3rzm4m'],
   ['FRONTIER EPOCH 1', 'https://frontier.d3.com/r/84xwyxy58ctog'],
