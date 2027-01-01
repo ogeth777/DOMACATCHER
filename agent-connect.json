@@ -16,7 +16,7 @@
       "name": "DOMA CATCHER + Domain Intelligence",
       "url": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
-      "repositorySourceToolCount": 9,
+      "repositorySourceToolCount": 20,
       "productionAdvertisedToolCount": 20,
       "serverCard": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
       "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
