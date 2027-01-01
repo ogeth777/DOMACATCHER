@@ -449,7 +449,7 @@ jobs:
           const body=fs.readFileSync(0,"utf8");
           const card=JSON.parse(fs.readFileSync(".well-known/mcp/server-card.json","utf8"));
           let message=null;
-          for(const line of body.split(/\\r?\\n/).reverse()){
+          for(const line of body.split(/\r?\n/).reverse()){
             if(line.startsWith("data:")){try{message=JSON.parse(line.slice(5).trim());break}catch{}}
           }
           if(!message){try{message=JSON.parse(body)}catch{}}
@@ -458,7 +458,7 @@ jobs:
           const missing=expected.filter(name=>!actual.includes(name));
           const unexpected=actual.filter(name=>!expected.includes(name));
           console.log(JSON.stringify({toolCount:actual.length,expectedCount:expected.length,missing,unexpected,match:missing.length===0&&unexpected.length===0}));
-          ' 2>/dev/null) || VERIFY_RESULT='{"toolCount":0,"expectedCount":0,"missing":["parse-error"],"unexpected":[],"match":false}'
+          ' 2>/dev/null) || { echo "::error::MCP tools/list response parse failed; first 200 chars: $(printf '%s' "$TOOLS_BODY" | head -c 200 | tr '\\n' ' ' | tr '\\r' ' ')"; VERIFY_RESULT='{"toolCount":0,"expectedCount":20,"missing":["parse-error"],"unexpected":[],"match":false}'; }
           TOOL_COUNT=$(printf '%s' "$VERIFY_RESULT" | node -e 'const x=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(x.toolCount)')
           echo "tool count: $TOOL_COUNT"
           echo "server-card comparison: $VERIFY_RESULT"
