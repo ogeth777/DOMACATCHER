@@ -168,14 +168,13 @@
     },
     "production_observation": {
       "version": "1.7.0",
-      "advertised_tool_count": 20,
+      "advertised_tool_count": 18,
       "tools": [
         "get_game_overview",
         "get_game_rules",
         "get_agent_playbook",
         "get_agent_resources",
         "get_agent_challenge",
-        "get_return_plan",
         "get_agent_quickstart",
         "get_domain_catalog",
         "search_domain_catalog",
@@ -188,11 +187,10 @@
         "lookup_domain_rdap",
         "get_domain_snapshot",
         "audit_domain_dns_security",
-        "monitor_domain_changes",
-        "get_verified_onboarding"
+        "monitor_domain_changes"
       ],
       "checked_at": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 20 read-only tools and its live GET descriptor reports v1.7.0. The repository api/mcp.js file is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; it is not the deployed Worker bundle. Doma Market is a separate MCP endpoint with nine additional read-only tools."
+      "note": "Public production discovery currently advertises 18 read-only tools. The live tools/list response is authoritative; do not count source-only handlers or tools on the separate Doma Market endpoint."
     },
     "repository_source_version": "1.7.0",
     "repository_source_tools": [
