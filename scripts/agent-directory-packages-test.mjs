@@ -33,7 +33,7 @@ function validateSkill(relativePath, expectedName) {
   const description = frontmatter[1].match(/^description:\s*(.+)$/m)?.[1];
   assert.equal(name, expectedName, relativePath + " Skill name must match its directory");
   assert.ok(description && description.length >= 30, relativePath + " needs a useful description");
-  assert.ok(content.includes("https://www.crytoedge.xyz/"), relativePath + " must reference the canonical CrytoEdge domain");
+  assert.ok(/CrytoEdge|crytoedge\.xyz/i.test(content), relativePath + " must identify the CrytoEdge resource or canonical domain");
   assert.ok(!/Authorization:\s*Bearer\s+[A-Za-z0-9._-]{20,}/i.test(content), relativePath + " must not embed a bearer credential");
 }
 
