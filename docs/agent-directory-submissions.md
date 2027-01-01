@@ -39,7 +39,7 @@ References: [portable plugin structure](https://developers.openai.com/plugins/bu
 
 ## Submit to the Claude plugin directory
 
-Each Claude package has its own `.claude-plugin/plugin.json`, `version.json`, `README.md`, and `skills/` directory. Submit the corresponding package folder (or a ZIP containing its contents at the root) through the [Claude plugin directory submission portal](https://claude.com/plugins) using an eligible paid Claude developer account.
+Each Claude package has its own `.claude-plugin/plugin.json`, `version.json`, `README.md`, and `skills/` directory. Submit the corresponding package folder (or a ZIP containing its contents at the root) through the [Claude plugin directory submission portal](https://claude.ai/directory/manage/new/plugin) using an eligible paid Claude developer account.
 
 - `distribution/agent-directory/crytoedge-domain-intelligence/claude/`
 - `distribution/agent-directory/doma-catcher-agent-challenge/claude/`
