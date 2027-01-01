@@ -19,6 +19,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Do not claim that a page view or MCP call is a verified Doma Scouts visit. Only Doma/D3 can determine visit verification.
 
 ## Connect GPT, Claude and other MCP clients
+- Search guide: what an MCP server is, how remote MCP works, how to connect a client, and how to assess tools safely: https://www.crytoedge.xyz/mcp-server-guide.html
 - Canonical DOMA CATCHER MCP URL: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP; read-only; 20 Production tools).
 - Canonical Doma Market MCP URL: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP; read-only; nine market tools).
 - Canonical CrytoEdge Intelligence MCP URL: `https://www.crytoedge.xyz/api/intelligence-mcp` (Streamable HTTP; read-only; nine domain-intelligence tools; STAGED — returns HTTP 404 until a separate Worker is deployed; ledger also staged until enabled).
