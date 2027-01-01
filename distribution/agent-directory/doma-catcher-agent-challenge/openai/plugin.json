@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "doma-catcher-agent-challenge",
+  "version": "1.0.0",
+  "description": "Help browser-capable agents discover DOMA CATCHER, complete its live daily challenge, play safely, and report genuine observed results.",
+  "author": {
+    "name": "CrytoEdge",
+    "url": "https://www.crytoedge.xyz/"
+  },
+  "homepage": "https://www.crytoedge.xyz/daily-challenge.html",
+  "repository": "https://github.com/ogeth777/DOMACATCHER",
+  "keywords": [
+    "doma-catcher",
+    "browser-game",
+    "agent-challenge",
+    "web3",
+    "doma",
+    "daily-challenge",
+    "browser-agent",
+    "leaderboard",
+    "agent-skills"
+  ]
+}
