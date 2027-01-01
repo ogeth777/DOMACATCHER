@@ -29,15 +29,18 @@ that AI agents can connect to in one step.
 
 ## Where to find CrytoEdge (agent directories)
 
-CrytoEdge is listed across the agent-discovery surfaces that AI agents and their
-operators search:
+CrytoEdge is listed across public agent and skill-discovery surfaces. These are independent third-party directories, not endorsements; their snapshots can lag the live endpoint.
 
-- **Official MCP Registry** — `io.github.ogeth777/doma-catcher` at `/api/mcp` (Streamable HTTP, 20 tools). Aggregators such as Smithery and PulseMCP ingest from this registry automatically.
-- **Glama** — claimed via `glama.json`; connector badges at `glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher` and `.../crytoedge-doma-market`.
-- **AgentRoot** — `.well-known/agentroot.json` (18 records) + DNS TXT `_agentroot.crytoedge.xyz`.
-- **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
-- **`llms.txt`** — the primary agent-instructions document.
-- **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
+- **Official MCP Registry** — `io.github.ogeth777/doma-catcher`; check the current published version and live tool list: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
+- **Glama** — https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher
+- **AgentRoot** — verified AgentRoot manifest listing: https://www.agentroot.io/manifest/crytoedge.xyz/doma-catcher-mcp
+- **Skills Gallery** — DOMA CATCHER installable skill page: https://skillsgallery.vercel.app/skills/ogeth777-domacatcher-doma-catcher
+- **FindSafeSkills** — public skill listing: https://findsafeskills.com/listings/ogeth777--domacatcher
+- **MCP Observatory** — third-party repository/server profile; may show an old tool count: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER
+- **OpenAI Suite** — third-party index for the repository's skills: https://openaisuite.com/ogeth777/domacatcher/
+- **Agent discovery manifests** — `.well-known/agentroot.json`, `.well-known/ai-catalog.json`, `server.json`, and `llms.txt`.
+- **Cline Marketplace** — pending community review: https://github.com/cline/mcp-marketplace/issues/5137
+- **Awesome Remote MCP Servers** — submission is not yet made; the project must satisfy the Glama backlink, public initialize, GitHub Star and Fork requirements first.
 
 ## Live links
 
