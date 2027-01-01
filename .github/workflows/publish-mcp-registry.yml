@@ -1,12 +1,6 @@
 name: Publish CrytoEdge MCP Servers to MCP Registry
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'server.json'
-      - 'server.market.json'
-      - '.github/workflows/publish-mcp-registry.yml'
   workflow_dispatch:
 
 permissions:
