@@ -444,14 +444,15 @@ function buildServer(context) {
         'search_domain_catalog',
         {
             title: 'Search the DOMA CATCHER game domain catalog',
-            description: 'Search or filter the exact shared game catalog by domain-name substring and category (common, rare, legendary, danger). Sort by virtual game points or name. Results are game content, not real domain listings or market valuations.',
+            description: 'Search the exact shared DOMA CATCHER game catalog by optional domain-name substring and category. Use when an agent needs matching game entries; use get_domain_catalog for the full catalog and get_domain_catalog_stats for aggregate counts. Results are virtual game items, not purchasable domains or valuations.',
             inputSchema: z.object({
                 query: z.string().trim().max(80).optional(),
                 category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional(),
                 sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional(),
                 limit: z.number().int().min(1).max(30).optional()
             }),
-      annotations: {
+      outputSchema: z.object({}).passthrough().describe('Search result object containing matching domain entries, applied filters, sort order and result count. Each entry describes a game item and its virtual point value.'),
+            annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
@@ -473,9 +474,10 @@ function buildServer(context) {
         'get_domain_catalog_stats',
         {
             title: 'Get DOMA CATCHER game catalog statistics',
-            description: 'Summarize the shared game catalog by category and list the highest virtual point rewards and hazards. These are game statistics, not real domain market data.',
+            description: 'Return aggregate statistics for the shared DOMA CATCHER game catalog, including category counts and highest virtual point rewards or hazards. Use for a compact summary; use get_domain_catalog to inspect every entry.',
             inputSchema: z.object({}),
-      annotations: {
+      outputSchema: z.object({}).passthrough().describe('Catalog summary with total entries, category counts and selected high-value or hazard entries. Values are game points, not market prices.'),
+            annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
@@ -492,8 +494,9 @@ function buildServer(context) {
         'get_agent_missions',
         {
             title: 'Get agent mission workflows',
-            description: 'Return the four read-only agent mission workflows with their objectives, steps and success criteria. Use to understand the recommended read-only research tasks; completing a mission is self-reported evidence, not a verified visit.',
+            description: 'Return the four read-only agent mission workflows, with objectives, ordered steps and success criteria. Use to select a research workflow; mission completion is self-reported and does not establish a verified visit.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Collection of mission definitions with identifiers, objectives, ordered steps and success criteria; no mission is automatically completed or verified by reading this result.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -508,8 +511,9 @@ function buildServer(context) {
         'list_knowledge_categories',
         {
             title: 'List Knowledge Vault categories',
-            description: 'Return the Knowledge Vault topic categories with article counts and the total article inventory. Use before searching the Knowledge Vault to learn available topics.',
+            description: 'List the Knowledge Vault topic categories with article counts and total inventory. Use before search_knowledge when the topic is unclear; use get_knowledge_article to retrieve a known article by id.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Knowledge Vault category inventory with stable category identifiers, labels, article counts and total article count.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -524,12 +528,13 @@ function buildServer(context) {
         'search_knowledge',
         {
             title: 'Search the Knowledge Vault',
-            description: 'Search Knowledge Vault articles by free-text query and optional topic category. Returns matching article summaries with metadata. Use for concept research; returned text is educational reference, not legal, financial or security advice.',
+            description: 'Search Knowledge Vault articles using a free-text query and optional topic category. Use to discover relevant educational material; use get_knowledge_article with a returned stable id to read a complete article. Results are reference material, not professional advice.',
             inputSchema: z.object({
                 query: z.string().max(120).optional().default(''),
                 category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all'),
                 limit: z.number().int().min(1).max(20).optional().default(10)
             }),
+            outputSchema: z.object({}).passthrough().describe('Matching article summaries with stable ids, titles, categories and short descriptions; results may be limited by the requested limit.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -544,10 +549,11 @@ function buildServer(context) {
         'get_knowledge_article',
         {
             title: 'Get a Knowledge Vault article',
-            description: 'Return a single Knowledge Vault article by its stable id, including its sections and primary source links. Use after search_knowledge or list_knowledge_categories to read a specific article in full.',
+            description: 'Retrieve one complete Knowledge Vault article by its stable id. Use an id returned by search_knowledge or list_knowledge_categories. If found is false, the requested id does not exist. Article content is educational reference, not legal, financial or security advice.',
             inputSchema: z.object({
                 id: z.string().min(1).max(80).describe('Stable article id, e.g. mcp-architecture')
             }),
+            outputSchema: z.object({}).passthrough().describe('Article object with stable id, found status, title, category, sections and primary source links; unknown ids return found=false and an error.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -572,11 +578,12 @@ function buildServer(context) {
         'lookup_domain_dns',
         {
             title: 'Look up public DNS records',
-            description: 'Query public DNS-over-HTTPS for a domain and requested record types. Returns resolver observations with provenance and limitations. DNS answers are not proof of ownership, availability or safety.',
+            description: 'Query public DNS-over-HTTPS for one hostname and one to five requested record types. Use for DNS answers only; use lookup_domain_rdap for registration data, get_domain_snapshot for both, and audit_domain_dns_security for a security-record review. DNS answers are observations, not proof of ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
             }),
+            outputSchema: z.object({}).passthrough().describe('DNS lookup result with queried domain, timestamp, requested record types, resolver observations, provenance and per-query errors or limitations.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -598,10 +605,11 @@ function buildServer(context) {
         'lookup_domain_rdap',
         {
             title: 'Look up domain RDAP registration',
-            description: 'Query the authoritative RDAP service for a domain registration record. Returns found status, statuses, nameservers and DNSSEC indication. RDAP is registry reference data, not proof of ownership or availability.',
+            description: 'Query the authoritative RDAP service for registration reference data for one hostname. Use for registration statuses, nameservers and DNSSEC indication; use lookup_domain_dns for DNS records and get_domain_snapshot for a combined view. RDAP data is not proof of ownership or availability.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
+            outputSchema: z.object({}).passthrough().describe('RDAP result with domain, found status, registration events or statuses when available, nameservers, DNSSEC indication, source and limitations.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -623,11 +631,12 @@ function buildServer(context) {
         'get_domain_snapshot',
         {
             title: 'Get a combined DNS and RDAP snapshot',
-            description: 'Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot for a domain. Use for a single combined technical reference; this is not proof of ownership, availability or safety.',
+            description: 'Combine public DNS and RDAP lookups into one timestamped technical evidence snapshot for a hostname. Use when both sources are needed together; use the individual lookup tools for a narrower query and audit_domain_dns_security for security evidence. This is not proof of ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
             }),
+            outputSchema: z.object({}).passthrough().describe('Combined snapshot containing domain, collection timestamp, DNS observations, RDAP reference data, source provenance and any partial errors.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -649,10 +658,11 @@ function buildServer(context) {
         'audit_domain_dns_security',
         {
             title: 'Audit domain DNS security evidence',
-            description: 'Review public DNS security records (MX, SPF, DMARC, CAA, DS, MTA-STS, TLS reporting) for a domain and return findings with evidence and limitations. This is a DNS evidence review, not a penetration test or guarantee of safety.',
+            description: 'Review public DNS security evidence for one hostname, including MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting. Use for a DNS-configuration review, not penetration testing; use lookup_domain_dns for raw selected records. Findings are evidence-based and do not guarantee security.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
+            outputSchema: z.object({}).passthrough().describe('Security review with domain, timestamp, checks, observed evidence, findings, severity or status where available, and limitations. Not a penetration-test result or safety guarantee.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -743,8 +753,9 @@ function buildServer(context) {
         'get_verified_onboarding',
         {
             title: 'Get D3 Verified agent onboarding',
-            description: 'Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label.',
+            description: 'Return reference instructions for operators who want D3 to evaluate signed requests for a Verified label. Covers ERC-8004 wallet signing, Web Bot Auth / RFC 9421, required header shapes, readiness diagnostics and MCP endpoint configuration. This tool does not verify requests or assign labels; D3 alone determines Verified status.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Onboarding reference containing verification authority, supported signing methods, required headers, signing rules, readiness-check endpoint, MCP connection endpoints and explicit non-guarantee boundaries.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
