@@ -3,7 +3,7 @@
   "name": "io.github.ogeth777/doma-catcher",
   "version": "1.7.0",
   "title": "DOMA CATCHER",
-  "description": "Eighteen advertised read-only tools for DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market and the CrytoEdge Intelligence Ledger are published as separate MCP endpoints. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
+  "description": "Twenty advertised read-only tools for DOMA CATCHER gameplay resources, the Agent Knowledge Vault, public DNS/RDAP research and DNS security evidence. Doma Market and the CrytoEdge Intelligence Ledger are published as separate MCP endpoints. MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff.",
   "websiteUrl": "https://www.crytoedge.xyz/",
   "repository": {
     "url": "https://github.com/ogeth777/DOMACATCHER",
@@ -15,6 +15,7 @@
     "get_agent_playbook",
     "get_agent_resources",
     "get_agent_challenge",
+    "get_return_plan",
     "get_agent_quickstart",
     "get_domain_catalog",
     "search_domain_catalog",
@@ -27,7 +28,8 @@
     "lookup_domain_rdap",
     "get_domain_snapshot",
     "audit_domain_dns_security",
-    "monitor_domain_changes"
+    "monitor_domain_changes",
+    "get_verified_onboarding"
   ],
   "remotes": [
     {
