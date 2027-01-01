@@ -8,7 +8,7 @@
     "paymentGate": "Requests may be denied or return HTTP 402/payment handoff. Stop and ask the human; never follow payment URLs, sign or pay automatically.",
     "readOnly": true,
     "credentialsRequired": false,
-    "testClientMarker": "x-doma-test-client: 1"
+    "clientInstruction": "Do not send internal test or CI-only headers. Connect using the endpoint URL and the client configuration shown below."
   },
   "servers": [
     {
