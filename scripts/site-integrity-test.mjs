@@ -86,13 +86,24 @@ assert.ok(challenge.returnLoop?.persistence?.website?.includes('best score'), 'D
 assert.ok(challenge.returnLoop?.persistence?.agent?.includes('durable memory'), 'Daily challenge must define agent-side continuity');
 assert.ok(challenge.dailyRotation?.targetSelection?.source?.includes('/api/domain-catalog'), 'Daily focus target must come from the live game catalog');
 const server = await json('../server.json');
-assert.ok(server.description.includes('DNS/RDAP research') && server.description.includes('Knowledge Vault'), 'MCP Registry metadata must describe the active production tool scope');
+assert.equal(server.description, 'Free read-only MCP: DOMA CATCHER game, daily challenge, DNS/RDAP and security audit tools.', 'MCP Registry description must match the requested concise Registry copy');
+const domaBench = await json('../benchmark/doma-bench-tasks.json');
+assert.equal(domaBench.tasks.length, 50, 'DOMA-Bench must contain exactly 50 tasks');
+for (const category of ['dns-audit', 'rdap-snapshot', 'catalog', 'knowledge', 'game']) {
+  assert.equal(domaBench.tasks.filter((task) => task.category === category).length, 10, 'DOMA-Bench must contain ten ' + category + ' tasks');
+}
+assert.ok(domaBench.tasks.every((task) => task.id && task.prompt && Array.isArray(task.claims) && task.claims.length > 0), 'Every DOMA-Bench task must have an id, user prompt and atomic claims');
+const domaBenchPage = await read('../benchmark.html');
+assert.ok(domaBenchPage.includes('Run DOMA-Bench: read https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json'), 'DOMA-Bench page must include its copyable run prompt');
+assert.ok(index.includes('href="/benchmark.html"'), 'Homepage must link to DOMA-Bench');
+assert.ok(agentHub.includes('href="/benchmark.html"'), 'Agent Hub must link to DOMA-Bench');
 const serverCard = await json('../.well-known/mcp/server-card.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
 const domainSecuritySkill = await read('../skills/domain-security-audit/SKILL.md');
 const aiCatalog = await json('../.well-known/ai-catalog.json');
 const llms = await read('../llms.txt');
+assert.ok(llms.includes('https://www.crytoedge.xyz/benchmark/leaderboard.md'), 'llms.txt must advertise the DOMA-Bench leaderboard');
 const about = await read('../about.html');
 const faq = await read('../faq.html');
 const installGuide = await read('../llms-install.md');

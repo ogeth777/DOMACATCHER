@@ -63,7 +63,7 @@ const manifest = await json('mcp-tools.json');
 const quickstart = await json('agent-quickstart.json');
 const productionTools = manifest.tools.map((tool) => tool.name).sort();
 assert.equal(productionTools.length, 20, 'production manifest must list 20 tools');
-assert.match(server.description, /20 read-only tools/i, 'server.json must describe 20 read-only tools');
+assert.equal(server.description, 'Free read-only MCP: DOMA CATCHER game, daily challenge, DNS/RDAP and security audit tools.', 'server.json must retain the requested concise registry description');
 assert.equal(agent.mcp_tool_count, 20, 'agent.json must advertise 20 tools');
 assert.deepEqual(quickstart.mcp.tools.slice().sort(), productionTools, 'quickstart must match the production inventory');
 assert.equal(server.remotes[0].url, HOST + '/api/mcp', 'server.json remote URL must be the canonical MCP URL');
