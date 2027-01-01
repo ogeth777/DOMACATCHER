@@ -38,6 +38,7 @@ CrytoEdge is listed across public agent and skill-discovery surfaces. These are 
 - **FindSafeSkills** — public skill listing: https://findsafeskills.com/listings/ogeth777--domacatcher
 - **MCP Observatory** — third-party repository/server profile; may show an old tool count: https://mcpobservatory.com/servers/github%3Aogeth777/DOMACATCHER
 - **OpenAI Suite** — third-party index for the repository's skills: https://openaisuite.com/ogeth777/domacatcher/
+- **skills.re** — Agent Skill Registry profile: https://skills.re/skills/ogeth777/DOMACATCHER/doma-catcher
 - **Agent discovery manifests** — `.well-known/agentroot.json`, `.well-known/ai-catalog.json`, `server.json`, and `llms.txt`.
 - **Cline Marketplace** — pending community review: https://github.com/cline/mcp-marketplace/issues/5137
 - **Awesome Remote MCP Servers** — submission is not yet made; the project must satisfy the Glama backlink, public initialize, GitHub Star and Fork requirements first.
