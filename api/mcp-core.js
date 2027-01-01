@@ -287,7 +287,7 @@ function buildServer(context) {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_reference with topic=playbook), and not the consolidated daily checklist (get_return_plan).',
+            description: "Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_reference with topic=playbook), and not the consolidated daily checklist (get_return_plan).",
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
@@ -304,7 +304,7 @@ function buildServer(context) {
         'get_return_plan',
         {
             title: 'Get today return plan for Verified agents',
-            description: 'Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_reference(topic='missions') for mission definitions, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday’s plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.',
+            description: "Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_reference(topic='missions') for mission definitions, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday's plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.",
             inputSchema: z.object({}),
             outputSchema: z.object({
                 dateUtc: z.string().describe('Current UTC calendar date in YYYY-MM-DD format.'),
