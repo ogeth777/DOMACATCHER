@@ -236,7 +236,7 @@ function buildServer(context) {
         'get_game_overview',
         {
             title: 'Get DOMA CATCHER overview',
-            description: 'Return a concise project fact sheet: what DOMA CATCHER is, its scope, public features and canonical links. Use for basic project identity; use get_game_rules for gameplay mechanics.',
+            description: 'Use only to identify the project: returns its name, purpose, access requirements, supported platforms, public features and canonical URLs. Choose this for what DOMA CATCHER is or where its public resources are. Do not use it for controls (get_game_rules), browser operation steps (get_agent_playbook), client integration details (get_agent_quickstart), or current daily tasks (get_agent_challenge).',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Project identity, public feature summary, access requirements, platforms and canonical agent-resource URLs.'),
       annotations: {
@@ -253,7 +253,7 @@ function buildServer(context) {
         'get_game_rules',
         {
             title: 'Get game rules and controls',
-            description: 'Return gameplay mechanics only: objective, starting lives, speed options, keyboard, pointer and touch controls, scoring, hazards, penalties and safety boundaries. Use when explaining how to play; use get_agent_playbook for procedural browser steps.',
+            description: 'Use only to explain the human/gameplay rules: objective, starting lives, speed settings, keyboard/pointer/touch controls, scoring, hazards and penalties. It does not describe an agent workflow. For ordered browser actions choose get_agent_playbook; for JavaScript API methods and state schema choose get_agent_quickstart; for project identity choose get_game_overview.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Objective, lives, speed options, input controls, scoring categories, penalties and real-world asset/ownership disclaimer.'),
       annotations: {
@@ -270,7 +270,7 @@ function buildServer(context) {
         'get_agent_playbook',
         {
             title: 'Get browser-agent playbook',
-            description: 'Return the procedural browser workflow for a browser-capable agent: inspect the live game, read state and capabilities, start a round, act through normal controls, observe results and report only what was genuinely observed. Use for step-by-step operation; use get_agent_quickstart for the compact API reference.',
+            description: 'Use when a browser-capable agent needs an ordered procedure to inspect and play the live game: open the page, read live state, start a round, move using supported controls, observe outcomes and report only observed facts. This is the operational workflow, not an API reference. For method names, event names, state schema and limits choose get_agent_quickstart; for a daily task choose get_agent_challenge; for the mission catalogue choose get_agent_missions.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Live-game URLs, ordered browser workflow, supported observation and control steps, reporting requirements and safety constraints.'),
       annotations: {
@@ -287,7 +287,7 @@ function buildServer(context) {
         'get_agent_resources',
         {
             title: 'Get DOMA CATCHER agent resources',
-            description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the browser game, game catalog and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
+            description: 'Use only when an agent needs canonical URLs or endpoint discovery: manifests, llms.txt, Skills, REST APIs, game page, domain catalog API and MCP endpoints. This returns a link directory, not instructions or data. For setup methods and schemas choose get_agent_quickstart; for project facts choose get_game_overview; for actual DNS/RDAP data use the lookup tools.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Canonical links and version metadata for public manifests, docs, skills, REST APIs, game and MCP endpoints.'),
       annotations: {
@@ -305,7 +305,7 @@ function buildServer(context) {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Return the current UTC-rotating daily browser challenge, including objective, prerequisites, ordered task steps, focus-domain derivation, browser controls, truthful reporting and return workflow. Fetch again on a new UTC day; do not reuse a previous challenge.',
+            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_missions), not a general browser procedure (get_agent_playbook), and not the consolidated daily checklist (get_return_plan).',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
@@ -395,7 +395,7 @@ function buildServer(context) {
         'get_agent_quickstart',
         {
             title: 'Get DOMA CATCHER agent quickstart',
-            description: 'Return a compact machine-oriented integration reference: MCP endpoint, browser JavaScript API methods, state-event schema and version, control limits and safety boundaries. Use for client setup, not mission selection.',
+            description: 'Use for implementation or client setup: returns the MCP connection endpoint, browser JavaScript API method signatures, state-change event name, state schema version, control limits and safety constraints. This is a technical reference, not a step-by-step play session (get_agent_playbook), URL directory (get_agent_resources), or daily task (get_agent_challenge).',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Quickstart URL, browser API name, state event and schema version, MCP endpoint, supported methods, control limits and reporting rule.'),
       annotations: {
@@ -423,7 +423,7 @@ function buildServer(context) {
         'get_domain_catalog',
         {
             title: 'Get the DOMA CATCHER domain catalog',
-            description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag. Values are game content, not real-world domain prices or valuations.',
+            description: 'Return every entry in the shared game catalog, without filtering or pagination, including each game domain, category, virtual point value and hazard flag. Use only when the complete catalogue is required; use search_domain_catalog for a filtered subset or get_domain_catalog_stats for aggregate counts. All values are fictional game content, not real domain prices or valuations.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Explicit virtual-game-point disclaimer and the shared domain entries with category, point value and hazard flag.'),
       annotations: {
@@ -474,7 +474,7 @@ function buildServer(context) {
         'get_domain_catalog_stats',
         {
             title: 'Get DOMA CATCHER game catalog statistics',
-            description: 'Return aggregate statistics for the shared DOMA CATCHER game catalog, including category counts and highest virtual point rewards or hazards. Use for a compact summary; use get_domain_catalog to inspect every entry.',
+            description: 'Return aggregate counts and summary statistics only: total catalogue size, counts by game category and selected high/low virtual-point or hazard summaries. Use when aggregate numbers are needed; use search_domain_catalog for matching entries or get_domain_catalog for the full entry list. It does not perform DNS/RDAP research or return real domain market data.',
             inputSchema: z.object({}),
       outputSchema: z.object({}).passthrough().describe('Catalog summary with total entries, category counts and selected high-value or hazard entries. Values are game points, not market prices.'),
             annotations: {
@@ -494,7 +494,7 @@ function buildServer(context) {
         'get_agent_missions',
         {
             title: 'Get agent mission workflows',
-            description: 'Return the four read-only agent mission workflows, with objectives, ordered steps and success criteria. Use to select a research workflow; mission completion is self-reported and does not establish a verified visit.',
+            description: 'Return the catalogue of four distinct read-only mission definitions, including mission IDs, objectives, ordered steps and success criteria. Use to choose a mission; this does not return the current date-specific browser challenge (get_agent_challenge), run a mission, or verify completion. Completion evidence is self-reported and is not a D3 Verified visit.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Collection of mission definitions with identifiers, objectives, ordered steps and success criteria; no mission is automatically completed or verified by reading this result.'),
             annotations: {
@@ -511,7 +511,7 @@ function buildServer(context) {
         'list_knowledge_categories',
         {
             title: 'List Knowledge Vault categories',
-            description: 'List the Knowledge Vault topic categories with article counts and total inventory. Use before search_knowledge when the topic is unclear; use get_knowledge_article to retrieve a known article by id.',
+            description: 'List only the Knowledge Vault category directory, category identifiers/names and article counts. Use when you need to discover available topics or category IDs. For matching articles by words choose search_knowledge; for a complete article when its stable ID is already known choose get_knowledge_article.',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Knowledge Vault category inventory with stable category identifiers, labels, article counts and total article count.'),
             annotations: {
@@ -528,7 +528,7 @@ function buildServer(context) {
         'search_knowledge',
         {
             title: 'Search the Knowledge Vault',
-            description: 'Search Knowledge Vault articles using a free-text query and optional topic category. Use to discover relevant educational material; use get_knowledge_article with a returned stable id to read a complete article. Results are reference material, not professional advice.',
+            description: 'Find Knowledge Vault articles by free-text keywords and optional category; returns matching article summaries and stable IDs, not full article text. Use this for discovery when the article ID is unknown, then call get_knowledge_article with a returned ID for the complete article. Use list_knowledge_categories only to browse topic names/counts. Content is educational reference, not professional advice.',
             inputSchema: z.object({
                 query: z.string().max(120).optional().default(''),
                 category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all'),
@@ -549,7 +549,7 @@ function buildServer(context) {
         'get_knowledge_article',
         {
             title: 'Get a Knowledge Vault article',
-            description: 'Retrieve one complete Knowledge Vault article by its stable id. Use an id returned by search_knowledge or list_knowledge_categories. If found is false, the requested id does not exist. Article content is educational reference, not legal, financial or security advice.',
+            description: 'Retrieve the full text and structured sections of exactly one Knowledge Vault article by stable article ID. Use after search_knowledge returns the ID, or when the caller already knows the ID. This does not search by keywords or list categories. If found is false, no article exists for that ID. Content is educational reference, not legal, financial or security advice.',
             inputSchema: z.object({
                 id: z.string().min(1).max(80).describe('Stable article id, e.g. mcp-architecture')
             }),
@@ -578,7 +578,7 @@ function buildServer(context) {
         'lookup_domain_dns',
         {
             title: 'Look up public DNS records',
-            description: 'Query public DNS-over-HTTPS for one hostname and one to five requested record types. Use for DNS answers only; use lookup_domain_rdap for registration data, get_domain_snapshot for both, and audit_domain_dns_security for a security-record review. DNS answers are observations, not proof of ownership, availability or safety.',
+            description: 'Query live public DNS-over-HTTPS records for one hostname and selected record types (A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS or SVCB). Choose this for raw DNS answers only. For registry registration/events/nameservers choose lookup_domain_rdap; for DNS plus RDAP in one response choose get_domain_snapshot; for interpreted email/DNS security checks choose audit_domain_dns_security; for comparison with a prior baseline choose monitor_domain_changes. DNS answers do not prove ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
@@ -605,7 +605,7 @@ function buildServer(context) {
         'lookup_domain_rdap',
         {
             title: 'Look up domain RDAP registration',
-            description: 'Query the authoritative RDAP service for registration reference data for one hostname. Use for registration statuses, nameservers and DNSSEC indication; use lookup_domain_dns for DNS records and get_domain_snapshot for a combined view. RDAP data is not proof of ownership or availability.',
+            description: 'Query the relevant authoritative RDAP registry for one hostname and return public domain-registration reference data such as registration status, events, nameservers and DNSSEC indication. Choose this for registry data, not live DNS records (lookup_domain_dns), combined DNS plus RDAP evidence (get_domain_snapshot), or a DNS security configuration review (audit_domain_dns_security). RDAP is not proof of legal ownership or availability.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
@@ -631,7 +631,7 @@ function buildServer(context) {
         'get_domain_snapshot',
         {
             title: 'Get a combined DNS and RDAP snapshot',
-            description: 'Combine public DNS and RDAP lookups into one timestamped technical evidence snapshot for a hostname. Use when both sources are needed together; use the individual lookup tools for a narrower query and audit_domain_dns_security for security evidence. This is not proof of ownership, availability or safety.',
+            description: 'Collect a one-time combined snapshot for one hostname, joining current public DNS answers with RDAP registration reference data and timestamps. Choose this when both DNS and registration evidence are needed in a single response. For DNS only choose lookup_domain_dns; for RDAP only choose lookup_domain_rdap; for security-record interpretation choose audit_domain_dns_security; for repeat comparison against a caller-supplied prior snapshot choose monitor_domain_changes. A snapshot is evidence, not proof of ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
@@ -658,7 +658,7 @@ function buildServer(context) {
         'audit_domain_dns_security',
         {
             title: 'Audit domain DNS security evidence',
-            description: 'Review public DNS security evidence for one hostname, including MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting. Use for a DNS-configuration review, not penetration testing; use lookup_domain_dns for raw selected records. Findings are evidence-based and do not guarantee security.',
+            description: 'Perform a focused configuration review of public DNS/email-security controls for one hostname, including MX, SPF, DMARC, CAA, DS/DNSSEC, MTA-STS and SMTP TLS reporting. Choose this for interpreted security findings and configuration gaps, not raw DNS record retrieval (lookup_domain_dns), RDAP registration data (lookup_domain_rdap), a combined technical snapshot (get_domain_snapshot), or historical change comparison (monitor_domain_changes). This is not a penetration test or security guarantee.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
