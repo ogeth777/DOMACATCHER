@@ -103,7 +103,16 @@ jobs:
           fi
 
       - name: Verify production market, Pulse report routing and read-only resources
-        run: node scripts/production-resource-smoke-test.mjs
+        shell: bash
+        run: |
+          set +e
+          RES_OUTPUT="$(node scripts/production-resource-smoke-test.mjs 2>&1)"
+          RES_STATUS=$?
+          echo "$RES_OUTPUT"
+          if [ "$RES_STATUS" -ne 0 ]; then
+            echo "::error::Production resource verification failed. Error: $(echo "$RES_OUTPUT" | tr '\n' ' ' | grep -o 'Error: .*' | cut -c1-700)"
+            exit 1
+          fi
 
       - name: Validate all MCP Registry manifests and staged-endpoint honesty
         run: node scripts/mcp-registry-manifest-test.mjs
