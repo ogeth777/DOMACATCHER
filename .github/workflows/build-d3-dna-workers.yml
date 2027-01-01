@@ -449,7 +449,7 @@ jobs:
           const body=fs.readFileSync(0,"utf8");
           const card=JSON.parse(fs.readFileSync(".well-known/mcp/server-card.json","utf8"));
           let message=null;
-          for(const line of body.split("\\n").reverse()){
+          for(const line of body.split(/\\r?\\n/).reverse()){
             if(line.startsWith("data:")){try{message=JSON.parse(line.slice(5).trim());break}catch{}}
           }
           if(!message){try{message=JSON.parse(body)}catch{}}
