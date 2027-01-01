@@ -205,3 +205,45 @@ dispatches of `publish-mcp-registry.yml` were run from the PR branch:
 The "Deploy Cloudflare Preview" check fails on pull requests (also on #79,
 merged before the promotion changes) — pre-existing, unrelated to these
 docs/HTML edits. `site-integrity` passes.
+
+---
+
+## 6. Additional free directories (researched 2027-01-01)
+
+More free submission channels found via web research. All of them need the
+owner's web form / account (an automation token cannot submit web forms and
+gets HTTP 403 on third-party GitHub repos). Pre-filled values for every form:
+
+- **Server name:** DOMA CATCHER (market server: CrytoEdge Doma Market)
+- **Registry name:** `io.github.ogeth777/doma-catcher`
+- **Endpoint:** `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP, remote)
+- **Repository:** https://github.com/ogeth777/DOMACATCHER
+- **Website:** https://www.crytoedge.xyz/agents.html
+- **Short description:** use the §1 universal block.
+- **Logo:** `logo.png` in the repo root (400×400, also used by server.json icons)
+
+| Directory | Submit at | Cost / timing | Notes |
+|---|---|---|---|
+| mcpservers.org | https://mcpservers.org/submit | Free (review ≤ 2 weeks), $39 expedite | Form: name, category, short description, repo/site URL, registry name, "supports remote connections", contact email. Behind the wong2 list. |
+| MCP Market | https://mcpmarket.com/submit | Free queue 4–6 weeks, $29/24h; remote servers use a separate expedited form | Submit the GitHub repo URL. |
+| mcp.directory | https://mcp.directory | Free, ~1 day review | Paste repo URL; also imports the official registry. |
+| LobeHub MCP | https://lobehub.com/mcp | Free | Sign in, submit from the MCP marketplace. |
+| Launch MCP | via submitmcp.com links | Free | Indexes tools and writes install configs; free web form. |
+| Smithery | https://smithery.ai/new | Free, reviewed | Now directory-only (Arcade.dev); registry entries appear automatically, form is for corrections/new pointers. |
+| Cursor Directory | https://cursor.directory | Free | Web form; targets Cursor users. |
+| Cline Marketplace | GitHub issue on cline/cline | Free, review aimed ~2 days | Issue must contain repo link + 400×400 PNG logo (`logo.png` qualifies) + short reason. |
+| wong2/awesome-mcp-servers | PR from fork | Free | Same fork constraint as the punkpeye list (owner action); feeds mcpservers.org. |
+| Microsoft MCP Center | https://mcp.microsoft.com (apply via GitHub issue comment) | Free, onboarding 1–2 weeks | Curated showcase (~110 servers) for Azure API Center import. |
+| Axorail | suggest-a-tool form | Free | URL-based; team tests the endpoint over Streamable HTTP, then lists with a backlink. |
+
+**Auto-ingestion once 1.7.0 is published to the official registry:** Glama,
+Smithery, PulseMCP (submissions paused — it imports from the official
+registry and freezes existing listings meanwhile), the GitHub MCP catalog at
+github.com/mcp (which powers the VS Code gallery), and mcp.directory. So
+publishing 1.7.0 (§5 blocker: `/api/agent-progress` 503) remains the
+highest-leverage step; the forms above are parallel accelerators.
+
+Sources: https://www.apideck.com/blog/mcp-server-directories ·
+https://submitmcp.com/ · https://mcpservers.org/submit ·
+https://builtbyme.io/blog/where-to-list-your-mcp-server ·
+https://dev.to/pickaplugin/where-to-submit-your-mcp-server-in-2026-a-free-first-checklist-2o26
