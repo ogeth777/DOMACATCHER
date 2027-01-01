@@ -1,6 +1,12 @@
 name: Publish CrytoEdge MCP Servers to MCP Registry
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'server.json'
+      - 'server.market.json'
+      - '.github/workflows/publish-mcp-registry.yml'
   workflow_dispatch:
 
 permissions:
@@ -59,23 +65,16 @@ jobs:
               console.log(body?.result?.serverInfo?.version || "");
             } catch (e) { console.log(""); }
           ')"
-          # The MCP Registry publication only needs a submission-ready manifest,
-          # not a successful live tool call. Log the descriptor status honestly
-          # but never block publication on the live endpoint state. If the
-          # endpoint returns 200 with the expected version, run the live
-          # smoke-test; otherwise skip it and proceed to manifest validation.
           echo "Production MCP descriptor check: HTTP $STATUS (expected $EXPECTED_VERSION; received '${ACTUAL_VERSION:-unknown}')."
-          if [ "$STATUS" = "200" ] && [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ]; then
-            echo "Production MCP descriptor is serving $EXPECTED_VERSION."
-            echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
-          else
-            echo "Endpoint is not serving the expected version directly (D3 policy gate or version skew). Skipping live smoke-test; proceeding with Registry manifest publication."
-            echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
-            echo "MCP_ENDPOINT_GATED=true" >> "$GITHUB_ENV"
+          if [ "$STATUS" != "200" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+            echo "::error::Production MCP did not prove the manifest version. Registry publication is blocked to prevent an unverified or stale listing."
+            cat /tmp/doma-mcp-version.json || true
+            exit 1
           fi
+          echo "Production MCP initialize confirmed version $EXPECTED_VERSION."
+          echo "MCP_EXPECTED_VERSION=$EXPECTED_VERSION" >> "$GITHUB_ENV"
 
       - name: Smoke-test the canonical production MCP endpoint
-        if: env.MCP_ENDPOINT_GATED != 'true'
         env:
           MCP_URL: https://www.crytoedge.xyz/api/mcp
           MCP_EXPECTED_VERSION: ${{ env.MCP_EXPECTED_VERSION }}
