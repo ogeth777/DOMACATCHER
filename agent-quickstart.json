@@ -103,7 +103,7 @@
       "version": "1.7.0",
       "advertisedToolCount": 18,
       "checkedAt": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 20 read-only tools and its live GET descriptor reports v1.7.0. The separate repository api/mcp.js Node handler is a legacy nine-tool game-only implementation at source version 1.7.0 and is not the deployed Worker bundle. Doma Market uses a separate nine-tool MCP endpoint."
+      "note": "Public Production discovery currently advertises 18 read-only tools. The repository source handler contains 20 registrations, including two source-only handlers not present in the live Production inventory."
     },
     "repositorySourceVersion": "1.7.0",
     "repositorySourceTools": [
@@ -131,9 +131,9 @@
     "toolManifest": "https://www.crytoedge.xyz/mcp-tools.json",
     "productionInventory": {
       "version": "1.7.0",
-      "toolCount": 20,
+      "toolCount": 18,
       "source": "deployed Cloudflare Worker bundle",
-      "note": "Production Worker bundle v1.7.0 exposes 20 tools. The repository api/mcp.js is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
+      "note": "Public Production discovery currently advertises 18 read-only tools. The repository source handler has 20 registrations; two are source-only."
     },
     "note": "The public Production Worker advertises 18 read-only tools. The separate repository source handler contains 20 registrations, including two source-only handlers not present in the live Production inventory."
   },
@@ -183,7 +183,7 @@
     "scope": "gameplay_only",
     "note": "These free-access fields describe browser gameplay only. MCP is separate and governed by D3 policy; observed production responses have included both HTTP 200 and HTTP 402. Verify the current response and never bypass a payment gate."
   },
-  "toolCount": 20,
+  "toolCount": 18,
   "agentContinuity": {
     "purpose": "Support meaningful repeat visits without synthetic traffic or false identity claims.",
     "returnLoopUrl": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
