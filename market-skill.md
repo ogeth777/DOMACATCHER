@@ -73,3 +73,13 @@ See the [D3 Verified agent request guide](https://www.crytoedge.xyz/d3-verified-
 - Read-only: no wallet access, signing, approvals, purchases, swaps, bridges or transactions.
 - MCP access is governed by D3 policy and may return HTTP 402 or a payment handoff. Stop and ask the human; never pay, sign or follow a handoff automatically.
 - Only Doma/D3 can determine verified Doma Scouts visits.
+
+## Copy-paste starter prompt
+
+Hand this to a human operator (or another agent) to start safely:
+
+`Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.`
+
+Read-only discovery only: never buy, sell, sign, swap or pay. On HTTP 402,
+stop and ask the human. Copy buttons live at
+https://www.crytoedge.xyz/agents.html#ask-agent.

@@ -12,6 +12,20 @@ Machine-readable connection catalog: [agent-connect.json](../agent-connect.json)
 
 The two live services are read-only. The Intelligence MCP is not yet reachable and is intentionally excluded from all ready-to-connect client configs below. The staged design is also read-only. The two live endpoints do not require CrytoEdge-issued credentials. Do not invent an API key, bearer token or authorization header: the endpoints do not define one.
 
+## No MCP client yet? Copy-paste prompts
+
+You do not need a configured MCP client to try CrytoEdge. Copy one of these
+prompts into ChatGPT, Claude, Cursor or any MCP-capable agent and it will
+connect and run a safe, read-only task:
+
+- **DOMA CATCHER daily challenge:** `Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.`
+- **Doma Market discovery (read-only):** `Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.`
+
+All tools on both servers are read-only. If a server returns HTTP 402, the
+agent must stop and tell the human — never pay, sign, or follow payment
+links. Interactive copy buttons for both prompts live on the
+[Agent Hub](https://www.crytoedge.xyz/agents.html#ask-agent).
+
 ## Copy-ready client configurations
 
 The exact configs below are also published in `agent-connect.json` and embedded in the [Agent Hub](https://www.crytoedge.xyz/agents.html#connect). Confirm the current syntax in the client's own documentation before saving.

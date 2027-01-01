@@ -52,7 +52,7 @@ operators search:
 
 ## Connect an AI agent (free, read-only)
 
-The production MCP endpoint exposes **20 read-only tools** at version 1.6.0.
+The production MCP endpoint exposes **20 read-only tools** at version 1.7.0.
 Doma Market is a separate endpoint with **9 read-only tools**. Both are governed
 by the D3 policy gate and may return HTTP 402/payment handoff — if that happens,
 stop and ask the human; never pay or sign automatically.
@@ -86,6 +86,20 @@ Agent-readable resources:
 - **Agent discovery catalog:** https://www.crytoedge.xyz/.well-known/ai-catalog.json
 - **Agent sitemap:** https://www.crytoedge.xyz/agent-sitemap.xml
 - **Daily challenge:** https://www.crytoedge.xyz/daily-challenge.html
+
+### Ask your AI agent (copy-paste prompts)
+
+No MCP client configured yet? Paste one of these prompts into ChatGPT, Claude,
+Cursor or any MCP-capable agent — it connects and runs a safe read-only task:
+
+- **Play today's DOMA CATCHER challenge:**
+  `Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.`
+- **Explore Doma Market data (read-only):**
+  `Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.`
+
+All tools are read-only. If a server returns HTTP 402, the agent must stop and
+tell the human — never pay or sign automatically. The same prompts, with copy
+buttons, live on the [Agent Hub](https://www.crytoedge.xyz/agents.html#ask-agent).
 
 ## Agent return loop
 
