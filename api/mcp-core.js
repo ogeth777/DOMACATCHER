@@ -653,17 +653,51 @@ function buildServer(context) {
     server.registerTool(
         'monitor_domain_changes',
         {
-            title: 'Monitor domains for changes (stateless)',
-            description: 'Run stateless repeat monitoring for one to five domains. Compares the current DNS/RDAP snapshot against a provided baseline and returns a reusable baseline for the next run. Never invents history that was not provided.',
+            title: 'Monitor DNS and registration changes for domains',
+            description: 'Compare current public DNS and RDAP observations for one to five domains with a baseline returned by an earlier call. On the first call, omit baseline to create it; store baselineForNextRun exactly as returned and pass it back on the next visit to detect changes. This tool is stateless: it does not save watchlists, schedule checks, or retain history. Use get_domain_snapshot for a one-time combined lookup, lookup_domain_dns or lookup_domain_rdap for a single-source lookup, and audit_domain_dns_security for a standalone security-record review. Set recordTypes to the DNS record types relevant to your monitoring; the default is A, AAAA, MX, NS and TXT. Set includeSecurityAudit to true when SPF, DMARC, CAA, DS, MTA-STS and TLS-reporting findings should be included and compared. Each domain is checked independently; inspect per-domain status and errors before treating the run as complete. DNS and RDAP observations are not proof of ownership, availability, or safety.',
             inputSchema: z.object({
-                domains: z.array(z.string().min(1).max(253)).min(1).max(5).describe('One to five hostnames, e.g. example.com.'),
+                domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5)
+                    .describe('One to five domain hostnames to check, for example ["example.com", "example.org"]. Do not include URL paths.'),
                 baseline: z.array(z.object({
                     domain: z.string().min(1).max(253),
                     snapshot: z.object({}).passthrough()
-                })).optional().default([]),
-                recordTypes: z.array(z.enum(['A', 'AAAA', 'MX', 'NS', 'TXT'])).min(1).max(5).optional().default(['A', 'AAAA', 'MX', 'NS', 'TXT']),
+                })).optional().default([])
+                    .describe('The baselineForNextRun array from the previous response. Omit or pass [] on the first run; store and pass the returned array unchanged on later runs.'),
+                recordTypes: z.array(z.enum(['A', 'AAAA', 'MX', 'NS', 'TXT'])).min(1).max(5).optional().default(['A', 'AAAA', 'MX', 'NS', 'TXT'])
+                    .describe('DNS record types to include in each snapshot. Defaults to A, AAAA, MX, NS and TXT. Request only the types relevant to the change you want to monitor.'),
                 includeSecurityAudit: z.boolean().optional().default(false)
+                    .describe('When true, include DNS security evidence for MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting. This adds security findings to snapshots and change comparisons.')
             }),
+            outputSchema: z.object({
+                checkedAt: z.string().describe('UTC timestamp when this monitoring run completed.'),
+                mode: z.literal('stateless_repeat_monitoring'),
+                domainsRequested: z.number(),
+                domainsChecked: z.number().describe('Number of domains successfully queried.'),
+                domainsWithChanges: z.number().describe('Number of domains whose comparable snapshot differs from the supplied baseline.'),
+                domainsWithErrors: z.number().describe('Number of domains that could not be checked; inspect the corresponding result.error.'),
+                recordTypes: z.array(z.string()),
+                securityAuditIncluded: z.boolean(),
+                results: z.array(z.object({
+                    domain: z.string(),
+                    status: z.enum(['checked', 'error']),
+                    changeStatus: z.enum(['baseline_created', 'changed', 'unchanged', 'not_compared']),
+                    changeCount: z.number().optional(),
+                    changes: z.array(z.object({
+                        area: z.string(),
+                        previous: z.unknown().nullable(),
+                        current: z.unknown().nullable()
+                    })).optional(),
+                    checkedAt: z.string().optional(),
+                    currentSnapshot: z.object({}).passthrough().optional(),
+                    error: z.string().optional()
+                }).passthrough()),
+                baselineForNextRun: z.array(z.object({
+                    domain: z.string(),
+                    snapshot: z.object({}).passthrough()
+                })),
+                baselineInstructions: z.string(),
+                limitations: z.array(z.string())
+            }).describe('Per-domain DNS/RDAP comparison results and the baseline to retain for the next call.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -685,7 +719,6 @@ function buildServer(context) {
             }
         }
     );
-
     server.registerTool(
         'get_verified_onboarding',
         {
