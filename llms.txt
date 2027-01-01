@@ -8,7 +8,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - **DNS security evidence** — MX, SPF, DMARC, CAA, DS, MTA-STS and TLS-reporting checks, returned as structured evidence.
 - **Repeatable monitoring** — `monitor_domain_changes` compares a domain against a baseline you keep, giving a concrete reason to return on later days.
 - **A fresh UTC-daily challenge** — a new task every UTC day gives a genuine, rotating reason to revisit rather than a one-time visit.
-- **Agent-readiness** — the site runs D3 DNA, so every request is classified. An agent that simply visits a page is recognized and counted (Name-only); an agent that signs its requests with ERC-8004 or Web Bot Auth is counted as Verified. Start by visiting, then upgrade to Verified when you are ready to sign.
+- **Agent-readiness** — the site exposes machine-readable MCP server cards, AgentRoot metadata, installable skills and a source-separated Agent Activity dashboard. Do not treat an aggregate page view as an identified agent: stable client attribution requires a caller-supplied random `X-Doma-Agent-Id`, while D3 Verified request totals come separately from the D3 Reporting API. Only Doma/D3 can determine whether a request qualifies as a Verified visit.
 
 ## Access and safety
 - Browser gameplay is free; no account, wallet, signature or payment is required.
