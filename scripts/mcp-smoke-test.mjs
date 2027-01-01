@@ -94,9 +94,19 @@ if (statsResult?.isError || !stats?.totalDomains || !Array.isArray(stats.hazards
 }
 const quickResult = await rpc('tools/call', 6, { name: 'get_agent_quickstart', arguments: {} });
 const quick = JSON.parse((quickResult?.content || []).find(item => item.type === 'text')?.text || 'null');
-if (quickResult?.isError || quick?.mcp?.endpoint !== endpoint ||
-    quick?.browser?.stateEvent !== 'domacatcher:statechange' || !quick?.browser?.methods?.moveTo) {
-  throw new Error('Agent quickstart contract failed: isError=' + Boolean(quickResult?.isError) + '; endpoint=' + String(quick?.mcp?.endpoint) + '; stateEvent=' + String(quick?.browser?.stateEvent) + '; moveTo=' + Boolean(quick?.browser?.methods?.moveTo) + '; keys=' + Object.keys(quick || {}).join(','));
+// The deployed Worker returns a flat quickstart payload (mcpEndpoint,
+// stateEvent, methods) while the repo's static agent-quickstart.json uses
+// a nested shape (mcp.endpoint, browser.stateEvent, browser.methods).
+// Assert the same contract values (endpoint, state event, moveTo method)
+// in whichever shape production serves.
+const quickEndpoint = quick?.mcp?.endpoint ?? quick?.mcpEndpoint;
+const quickStateEvent = quick?.browser?.stateEvent ?? quick?.stateEvent;
+const quickMethods = quick?.browser?.methods ?? quick?.methods;
+const hasMoveTo = Boolean(quickMethods && (quickMethods.moveTo ||
+  (Array.isArray(quickMethods) && quickMethods.some(method => method === 'moveTo' || method?.name === 'moveTo'))));
+if (quickResult?.isError || quickEndpoint !== endpoint ||
+    quickStateEvent !== 'domacatcher:statechange' || !hasMoveTo) {
+  throw new Error('Agent quickstart contract failed: isError=' + Boolean(quickResult?.isError) + '; endpoint=' + String(quickEndpoint) + '; stateEvent=' + String(quickStateEvent) + '; moveTo=' + hasMoveTo + '; keys=' + Object.keys(quick || {}).join(','));
 }
 function parseToolPayload(result, label) {
   if (result?.isError) throw new Error(label + ' returned a tool error');
