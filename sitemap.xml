@@ -15,7 +15,6 @@
   <url><loc>https://www.crytoedge.xyz/agent.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/agent-quickstart.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/agent-challenge</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://www.crytoedge.xyz/api/mcp</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/agentroot.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/ai-catalog.json</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/.well-known/mcp/server-card.json</loc><lastmod>2026-12-27</lastmod></url>
@@ -26,10 +25,7 @@
   <url><loc>https://www.crytoedge.xyz/market-agent.json</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/market-server.json</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/knowledge-base</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://www.crytoedge.xyz/api/domain-intel</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://www.crytoedge.xyz/api/domain-security</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/domain-catalog</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://www.crytoedge.xyz/api/market-mcp</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/market-mcp-health</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/market/domains</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.crytoedge.xyz/api/market/tokens</loc><lastmod>2026-12-27</lastmod></url>
