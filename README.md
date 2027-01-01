@@ -32,12 +32,12 @@ that AI agents can connect to in one step.
 CrytoEdge is listed across the agent-discovery surfaces that AI agents and their
 operators search:
 
-- **Official MCP Registry** — `io.github.ogeth777/doma-catcher` at `/api/mcp` (Streamable HTTP, 20 tools). Aggregators such as Smithery and PulseMCP ingest from this registry automatically.
+- **Official MCP Registry** — publication of `io.github.ogeth777/doma-catcher` is not yet independently confirmed. The repository includes registry metadata and a publishing guide; do not treat these as proof of a live registry listing.
 - **Glama** — claimed via `glama.json`; connector badges at `glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher` and `.../crytoedge-doma-market`.
 - **AgentRoot** — `.well-known/agentroot.json` (18 records) + DNS TXT `_agentroot.crytoedge.xyz`.
 - **AI Catalog** — `.well-known/ai-catalog.json` (32 entries).
 - **`llms.txt`** — the primary agent-instructions document.
-- **Smithery** — reachable via the official-registry ingestion and the static server card at `/.well-known/mcp/server-card.json` (Smithery reads it instead of probing).
+- **Smithery / PulseMCP** — directory ingestion or listing is not confirmed. Treat these as pending discovery targets until a public listing can be independently verified.
 
 ## Live links
 
