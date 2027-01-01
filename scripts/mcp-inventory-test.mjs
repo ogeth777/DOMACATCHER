@@ -13,15 +13,11 @@ import { readFile } from "node:fs/promises";
 //      - Intelligence (Worker fetch handler): runtime tools ==
 //        INTELLIGENCE_TOOL_NAMES == intelligence card (order-sensitive);
 //        initialize version == card/registry version.
-//      - Production legacy handler (api/mcp.js): its runtime tools are a
-//        SUBSET of the 18-tool production manifest. The deployed production
-//        bundle is not built from this repo, so parity for Production is
-//        manifest-vs-manifest (below) — and whenever the local handler
-//        diverges from the manifest (tools or version), the manifest must
-//        honestly disclose the legacy divergence. This prevents the local
-//        9-tool handler from ever being mistaken for production parity.
+//      - Production handler (api/mcp.js): its 20 registered tools match the
+//        published Production manifest. The same shared MCP core is bundled
+//        into the deployed DNA-wrapped Worker.
 //   2. Production manifest parity: mcp-tools.json == server card ==
-//      agent.json == agent-quickstart.json (same 18 tools in order, same
+//      agent.json == agent-quickstart.json (same 20 tools in order, same
 //      version, same endpoint, consistent tool counts).
 //   3. Registry manifests (server*.json) agree with cards on URL + version.
 //   4. Catalog parity: every ARD / AI Catalog entry that points at a server
@@ -188,18 +184,13 @@ try {
   const prodHandler = (await import("../api/mcp.js")).default;
   const prodProbe = await probeNodeHandler(prodHandler);
   assert.ok(prodProbe.tools.length > 0, "Repository source handler must list tools");
-  const sourceOnlyTools = ["get_return_plan", "get_verified_onboarding"];
   const declaredSourceTools = agentJson.mcp_server.repository_source_tools;
   assert.deepEqual(prodProbe.tools.slice().sort(), declaredSourceTools.slice().sort(),
-    "Repository source handler must match its separately declared source inventory");
-  for (const tool of productionTools) {
-    assert.ok(prodProbe.tools.includes(tool), "public Production tool " + tool + " must exist in repository source");
-  }
-  assert.deepEqual(sourceOnlyTools.filter(name => prodProbe.tools.includes(name)).sort(),
-    sourceOnlyTools.slice().sort(), "The two source-only registrations must remain explicitly distinguished");
-  assert.equal(productionTools.length, 18, "Public Production inventory must contain 18 advertised tools");
-  console.log("PASS 1c: repository source handler (" + prodProbe.tools.length +
-    ") is distinguished from public Production inventory (" + productionTools.length + ").");
+    "Repository source handler must match its declared source inventory");
+  assert.deepEqual(prodProbe.tools.slice().sort(), productionTools.slice().sort(),
+    "Repository source handler must match the public Production inventory");
+  assert.equal(productionTools.length, 20, "Public Production inventory must contain 20 advertised tools");
+  console.log("PASS 1c: repository source handler and public Production inventory both expose " + productionTools.length + " tools.");
 
   // === 2: Production manifest parity across surfaces ===
   assert.deepEqual(toolNames(gameCard.tools), productionTools, "game card tools must equal the production manifest (in order)");
