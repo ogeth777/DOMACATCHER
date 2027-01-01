@@ -591,5 +591,52 @@ Accept: application/json, text/event-stream
 })();
 </script>
 
+<div class="wrap" style="margin-bottom:70px">
+  <section class="connect-panel" id="ask-agent" aria-labelledby="ask-agent-title">
+    <h2 id="ask-agent-title">Ask your AI agent</h2>
+    <p>Copy a ready-made prompt into your AI agent (ChatGPT, Claude, Cursor, or any MCP client). The agent connects to the live CrytoEdge MCP server and runs a harmless read-only task — no wallet, account, or payment needed to start.</p>
+    <div class="endpoint-list">
+      <div class="endpoint"><div><strong>DOMA CATCHER game — today's challenge</strong><code>Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.</code></div><button class="copy-endpoint" type="button" data-copy-prompt="Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move.">Copy prompt</button></div>
+      <div class="endpoint"><div><strong>Doma Market — read-only discovery</strong><code>Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.</code></div><button class="copy-endpoint" type="button" data-copy-prompt="Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything.">Copy prompt</button></div>
+    </div>
+    <p class="copy-status" id="prompt-copy-status" role="status" aria-live="polite"></p>
+    <p class="activity-note"><strong>Read-only only.</strong> All tools on both servers are read-only. If the server returns HTTP 402 (payment required), stop and tell the human — do not pay, sign, or follow payment links.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const status = document.getElementById("prompt-copy-status");
+  async function copyText(value) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const area = document.createElement("textarea");
+    area.value = value;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  document.querySelectorAll("[data-copy-prompt]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy-prompt");
+      try {
+        await copyText(value);
+        status.textContent = "Prompt copied — paste it into your AI agent.";
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = "Copy prompt"; }, 2000);
+      } catch {
+        status.textContent = "Clipboard access is unavailable. Select the prompt text and copy it manually.";
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
