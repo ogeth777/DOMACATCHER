@@ -290,7 +290,7 @@
       "type": "application/json",
       "url": "https://www.crytoedge.xyz/mcp-tools.json",
       "version": "1.0.0",
-      "description": "Machine-readable snapshot of the 18 read-only tools in the deployed DOMA CATCHER MCP Worker. The live tools/list response remains authoritative and access is D3-policy-gated.",
+      "description": "Machine-readable snapshot of the 20 read-only tools in the deployed DOMA CATCHER MCP Worker. The live tools/list response remains authoritative and access is D3-policy-gated.",
       "tags": [
         "MCP",
         "Tool-Manifest",
