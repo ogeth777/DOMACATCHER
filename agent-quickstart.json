@@ -62,7 +62,6 @@
       "get_agent_playbook",
       "get_agent_resources",
       "get_agent_challenge",
-      "get_return_plan",
       "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
@@ -75,8 +74,7 @@
       "lookup_domain_rdap",
       "get_domain_snapshot",
       "audit_domain_dns_security",
-      "monitor_domain_changes",
-      "get_verified_onboarding"
+      "monitor_domain_changes"
     ],
     "configuration": {
       "mcpServers": {
@@ -88,7 +86,7 @@
     },
     "serverVersion": "1.7.0",
     "protocolVersion": "2025-11-25",
-    "toolCount": 20,
+    "toolCount": 18,
     "accessStatus": {
       "accessMode": "D3 policy-gated",
       "lastCheckedAt": "2026-12-23",
@@ -136,7 +134,8 @@
       "toolCount": 20,
       "source": "deployed Cloudflare Worker bundle",
       "note": "Production Worker bundle v1.7.0 exposes 20 tools. The repository api/mcp.js is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
-    }
+    },
+    "note": "The public Production Worker advertises 18 read-only tools. The separate repository source handler contains 20 registrations, including two source-only handlers not present in the live Production inventory."
   },
   "machineReadableResources": {
     "overview": "https://www.crytoedge.xyz/llms.txt",
