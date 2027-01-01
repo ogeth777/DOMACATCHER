@@ -24,6 +24,8 @@ function isPublicAsset(path) {
   if (path === "docs/connect-ai-agents.md") return true;
   if (lower.startsWith(".well-known/")) return [".json", ".txt", ".xml"].some((ext) => lower.endsWith(ext));
   if (lower.startsWith("knowledge/")) return lower.endsWith(".html");
+  // DOMA-Bench public dataset and leaderboard are nested static assets.
+  if (lower.startsWith("benchmark/")) return lower.endsWith(".json") || lower.endsWith(".md");
   if (lower.startsWith("skills/")) return lower.endsWith(".md");
   if (path.includes("/") || ROOT_EXCLUDED.has(path)) return false;
   return [".html", ".css", ".js", ".json", ".xml", ".txt", ".svg", ".jpg", ".jpeg", ".png", ".md"].some((ext) => lower.endsWith(ext));
@@ -91,6 +93,9 @@ async function buildAssets() {
   const paths = tracked.filter(isPublicAsset).sort();
   const required = [
     "index.html",
+    "benchmark.html",
+    "benchmark/doma-bench-tasks.json",
+    "benchmark/leaderboard.md",
     "doma-intelligence.html",
     "doma-intelligence.js",
     "agent-sitemap.xml",
@@ -191,9 +196,12 @@ async function verifyPublicPages() {
   const checks = [
     // Home + static assets
     ["https://www.crytoedge.xyz/", "DOMA CATCHER"],
+    ["https://www.crytoedge.xyz/benchmark.html", "DOMA-Bench"],
+    ["https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json", '"tasks"'],
+    ["https://www.crytoedge.xyz/benchmark/leaderboard.md", "DOMA-Bench leaderboard"],
     ["https://www.crytoedge.xyz/style.css", "AURORA ARCADE"],
     // Documentation + discovery
-    ["https://www.crytoedge.xyz/llms.txt", "doma-intelligence.html"],
+    ["https://www.crytoedge.xyz/llms.txt", "DOMA-Bench"],
     ["https://www.crytoedge.xyz/llms-install.md", "DOMA CATCHER"],
     ["https://www.crytoedge.xyz/docs/connect-ai-agents.md", "Connect CrytoEdge to ChatGPT, Claude and MCP clients"],
     ["https://www.crytoedge.xyz/agent.json", "DOMA CATCHER"],
