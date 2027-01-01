@@ -136,3 +136,47 @@ exactly that.
 ---
 
 *Drafts only — not published anywhere. Review and post manually.*
+
+---
+
+## 5. Manual steps status (checked 2027-01-01)
+
+Some promotion actions need the account owner's own GitHub/Glama session —
+an automated integration token gets HTTP 403 ("Resource not accessible by
+integration") for starring, forking, and editing repository metadata. Exact
+remaining owner actions:
+
+### GitHub repository "About" (1 minute)
+
+In the repo sidebar, gear icon next to "About":
+
+- **Topics to add:** `model-context-protocol`, `mcp-server`, `remote-mcp`,
+  `streamable-http`, `ai-agent`
+- **Description:** `Free read-only remote MCP servers for AI agents: DOMA CATCHER game + DNS/RDAP research & security audit (20 tools) and Doma Market data (9 tools). Streamable HTTP.`
+- **Homepage:** `https://www.crytoedge.xyz/agents.html`
+
+### awesome-remote-mcp-servers PR (5 minutes, instructions ready)
+
+Formatting re-verified against the current upstream README: entries are
+alphabetical per category, 3-line blocks with a Glama score badge and a
+`🔓` marker — exactly the text prepared in
+`docs/awesome-remote-mcp-servers-PR.md` (category "Search & Data Extraction",
+name "CrytoEdge DOMA CATCHER + Domain Intelligence"). CrytoEdge is not listed
+yet. Only the owner steps remain: star `punkpeye/awesome-remote-mcp-servers`,
+fork, paste the prepared entry, open PR titled
+`🤖🤖🤖 Add CrytoEdge DOMA CATCHER + Domain Intelligence MCP`.
+
+### Glama connector health
+
+The connector exists and indexes the server (18 tools at last crawl; live
+server advertises 20), but its status is **Unhealthy** — recent health checks
+fail, most likely because Glama's prober hits the D3 policy gate (HTTP 402).
+Owner fix: claim the connector on Glama and add a test profile
+(Admin → Test Profile), or allowlist Glama's prober in D3 policy. Until then
+the score badge still resolves, which is what the awesome-list CI checks.
+
+### Known pre-existing CI noise
+
+The "Deploy Cloudflare Preview" check fails on pull requests (also on #79,
+merged before the promotion changes) — pre-existing, unrelated to these
+docs/HTML edits. `site-integrity` passes.

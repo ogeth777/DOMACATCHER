@@ -32,6 +32,11 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Verified setup guide for ChatGPT, Claude, Cursor and other remote MCP clients: https://www.crytoedge.xyz/docs/connect-ai-agents.md
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
+## Copy-paste prompts for your AI agent
+- Game prompt: "Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move."
+- Market prompt: "Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything."
+- If either server returns HTTP 402, stop and tell the human; never pay, sign, or follow payment URLs automatically. All tools on both servers are read-only.
+
 ## Agent discovery
 - Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
 - Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
