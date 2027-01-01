@@ -25,7 +25,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - ChatGPT: where custom MCP connectors are enabled for the account/workspace, add a custom connector in ChatGPT Settings → Apps (or the workspace's Apps/Connectors controls) and enter the relevant URL above. Availability and approval depend on the ChatGPT plan and workspace administrator. If custom connectors are unavailable, use the public REST APIs and Knowledge Vault links in this file.
 - Claude: in Claude's supported MCP integrations, add a remote connector using the relevant Streamable HTTP URL above. For Claude Desktop local configuration, use an MCP client configuration that supports remote HTTP servers; do not assume the desktop JSON transport format is interchangeable with remote HTTP. Follow Anthropic's current connector UI and authorization requirements.
 - Cursor and other MCP clients: add a remote Streamable HTTP server with the URL above; query live `tools/list` after connecting.
-- Verify a connection by listing tools and calling a harmless read-only discovery tool. For DOMA CATCHER, start with `get_game_overview` or `get_agent_resources`; for Doma Market, start with `intelligence.health.v1` or the live tool-list. Do not report a client as connected until its own UI confirms the connection and a read-only tool call succeeds.
+- Verify a connection by listing tools and calling a harmless read-only discovery tool. For DOMA CATCHER, start with `get_agent_reference` using topic `overview` or `resources`; for Doma Market, start with `intelligence.health.v1` or the live tool-list. Do not report a client as connected until its own UI confirms the connection and a read-only tool call succeeds.
 - Important: MCP access is subject to D3 policy and may return HTTP 402/payment handoff. Stop and ask the human if that happens. Never pay, sign, or follow a payment URL automatically. A visible server listing is not proof of a successful client connection or agent usage.
 
 ## Connect AI agents
@@ -33,7 +33,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
 ## Copy-paste prompts for your AI agent
-- Game prompt: "Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move."
+- Game prompt: "Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_agent_reference with topic `overview` and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move."
 - Market prompt: "Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything."
 - If either server returns HTTP 402, stop and tell the human; never pay, sign, or follow payment URLs automatically. All tools on both servers are read-only.
 

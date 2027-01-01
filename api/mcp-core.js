@@ -232,77 +232,64 @@ function textResult(data) {
 function buildServer(context) {
     const server = new McpServer({ name: 'doma-catcher', version: '1.7.0' });
 
-    server.registerTool(
-        'get_game_overview',
-        {
-            title: 'Get DOMA CATCHER overview',
-            description: 'Return a concise project fact sheet: what DOMA CATCHER is, its scope, public features and canonical links. Use for basic project identity; use get_game_rules for gameplay mechanics.',
-            inputSchema: z.object({}),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_game_overview'); return textResult(GAME_OVERVIEW); }
-    );
+
+
+
 
     server.registerTool(
-        'get_game_rules',
+        'get_agent_reference',
         {
-            title: 'Get game rules and controls',
-            description: 'Return gameplay mechanics only: objective, lives, speed, controls, scoring, hazards and safety rules. Use when explaining how to play, not for discovery links or agent task definitions.',
-            inputSchema: z.object({}),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_game_rules'); return textResult(GAME_RULES); }
+            title: 'Get DOMA CATCHER agent reference',
+            description: 'Retrieve one focused reference section for DOMA CATCHER using the required topic selector. Choose overview for project identity/access/platforms, rules for gameplay controls and scoring, playbook for ordered browser-agent operation, resources for canonical URLs, quickstart for API methods/events/schema/limits, or missions for the four read-only mission definitions. This consolidates static documentation into one tool; it does not return the date-specific task (get_agent_challenge), run DNS/RDAP research, or claim a verified visit.',
+            inputSchema: z.object({
+                topic: z.enum(['overview', 'rules', 'playbook', 'resources', 'quickstart', 'missions'])
+                    .describe('Reference section to retrieve: overview, rules, playbook, resources, quickstart, or missions.')
+            }),
+            outputSchema: z.object({
+                topic: z.enum(['overview', 'rules', 'playbook', 'resources', 'quickstart', 'missions']),
+                content: z.unknown()
+            }).describe('Selected reference section. Content shape depends on topic: project facts, game rules, browser workflow, resource URLs, integration quickstart, or mission definitions.'),
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false
+            }
+        },
+        async (args) => {
+            await trackMcpTool(context, 'get_agent_reference');
+            let content;
+            switch (args.topic) {
+                case 'overview': content = GAME_OVERVIEW; break;
+                case 'rules': content = GAME_RULES; break;
+                case 'playbook': content = AGENT_PLAYBOOK; break;
+                case 'resources': content = GAME_OVERVIEW.agentResources; break;
+                case 'quickstart':
+                    content = {
+                        quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
+                        browserApi: 'window.DOMACatcherAgent',
+                        stateEvent: 'domacatcher:statechange',
+                        stateSchemaVersion: 1,
+                        observationFrequencyHz: 10,
+                        mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
+                        methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
+                        limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
+                        reporting: 'Report only actions and values directly observed.'
+                    };
+                    break;
+                case 'missions': content = getAgentMissions(); break;
+            }
+            return textResult({ topic: args.topic, content });
+        }
     );
-
-    server.registerTool(
-        'get_agent_playbook',
-        {
-            title: 'Get browser-agent playbook',
-            description: 'Return the complete procedural browser workflow for a browser-capable agent: open the homepage, inspect controls and state, start a round, act, then report observations. Use when the agent needs step-by-step operating instructions.',
-            inputSchema: z.object({}),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_playbook'); return textResult(AGENT_PLAYBOOK); }
-    );
-
-    server.registerTool(
-        'get_agent_resources',
-        {
-            title: 'Get DOMA CATCHER agent resources',
-            description: 'Return the canonical URL directory for machine-readable manifests, REST APIs, Skill files, the browser game, game catalog and MCP endpoint. Use to locate resources, not to read gameplay instructions.',
-            inputSchema: z.object({}),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_resources'); return textResult(GAME_OVERVIEW.agentResources); }
-    );
-
 
     server.registerTool(
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Return the current UTC-rotating daily browser challenge, including task selection, focus-domain derivation, browser controls, truthful reporting, and the return workflow. Fetch this tool again on a new UTC day rather than reusing a previous challenge.',
+            description: "Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_reference with topic=playbook), and not the consolidated daily checklist (get_return_plan).",
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -317,8 +304,21 @@ function buildServer(context) {
         'get_return_plan',
         {
             title: 'Get today return plan for Verified agents',
-            description: 'Return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists everything to do today to keep returning: the live daily challenge, the active market-research missions, baseline monitoring guidance, and a suggested return cadence. Call this again on a new UTC day; do not reuse a previous plan.',
+            description: "Return one aggregated daily action plan for a browser-capable or HTTP-capable agent: current UTC date, daily challenge, market missions, stateless DNS/RDAP baseline monitoring, and request-signing guidance. Use this instead of separately fetching the daily challenge and mission overview when a consolidated plan is useful; use get_agent_challenge for the challenge alone, get_agent_reference(topic='missions') for mission definitions, and monitor_domain_changes for an actual DNS/RDAP comparison. Call again after the UTC date changes; do not reuse yesterday's plan. Signing is optional for ordinary public MCP use and only relevant when seeking D3 Verified attribution; CrytoEdge cannot assign that label.",
             inputSchema: z.object({}),
+            outputSchema: z.object({
+                dateUtc: z.string().describe('Current UTC calendar date in YYYY-MM-DD format.'),
+                purpose: z.string().describe('Purpose and scope of this daily plan.'),
+                actions: z.array(z.object({
+                    step: z.number(),
+                    action: z.string(),
+                    tool: z.string(),
+                    endpoint: z.string(),
+                    note: z.string()
+                })).describe('Ordered actions for the current UTC day, including the tool or REST endpoint to use.'),
+                suggestedCadence: z.string().describe('Suggested cadence for returning to useful tasks.'),
+                boundaries: z.array(z.string()).describe('Truthfulness, signing and identity constraints.')
+            }).describe('Consolidated daily plan with current date, ordered actions, cadence and safety boundaries.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -332,7 +332,7 @@ function buildServer(context) {
             const todayUtc = now.toISOString().slice(0, 10);
             return textResult({
                 dateUtc: todayUtc,
-                purpose: 'A fresh, signed Verified request each UTC day keeps your agent appearing in the D3 DNA log. Use this plan to drive one return action per day.',
+                purpose: 'Use this plan as a daily checklist. A request may be signed when the agent operator wants D3 Verified attribution; ordinary MCP access does not require signing, and a call does not guarantee a Verified label.',
                 actions: [
                     {
                         step: 1,
@@ -363,7 +363,7 @@ function buildServer(context) {
                         note: 'Attach fresh RFC 9421 signature headers (tag="erc8004") to every HTTP request in the MCP session, not just the first, so each call is evaluated as Verified by D3.'
                     }
                 ],
-                suggestedCadence: 'Return once per UTC day. Each return should include at least one signed MCP tool call so D3 records a Verified activity entry for that day.',
+                suggestedCadence: 'Return when there is a useful new daily task or monitoring comparison. Signing is optional and does not guarantee D3 Verified attribution.',
                 boundaries: [
                     'CrytoEdge cannot assign or manufacture a D3 Verified label; only D3 determines its request labels.',
                     'Never spoof a crawler User-Agent, claim another agent identity, or reuse captured signatures.',
@@ -373,39 +373,14 @@ function buildServer(context) {
         }
     );
 
-    server.registerTool(
-        'get_agent_quickstart',
-        {
-            title: 'Get DOMA CATCHER agent quickstart',
-            description: 'Return a compact machine-oriented integration reference: MCP endpoint, browser JavaScript API methods, state-event schema and version, control limits and safety boundaries. Use for client setup, not mission selection.',
-            inputSchema: z.object({}),
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true
-      }
-    },
-        async () => { await trackMcpTool(context, 'get_agent_quickstart'); return textResult({
-            quickstartUrl: 'https://www.crytoedge.xyz/agent-quickstart.json',
-            browserApi: 'window.DOMACatcherAgent',
-            stateEvent: 'domacatcher:statechange',
-            stateSchemaVersion: 1,
-            observationFrequencyHz: 10,
-            mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
-            methods: ['getState', 'getCapabilities', 'setSpeed', 'start', 'restart', 'pause', 'resume', 'move', 'moveTo', 'release'],
-            
-            limits: ['No score or lives modification', 'Movement duration 50–1200 ms', 'Browser controls require the live homepage', 'Movement is always explicitly initiated by the player or browser agent'],
-            reporting: 'Report only actions and values directly observed.'
-        }); }
-    );
 
     server.registerTool(
         'get_domain_catalog',
         {
             title: 'Get the DOMA CATCHER domain catalog',
-            description: 'Return the exact shared domain catalog used by the game, including category, virtual point value and hazard flag.',
+            description: 'Return every entry in the shared game catalog, without filtering or pagination, including each game domain, category, virtual point value and hazard flag. Use only when the complete catalogue is required; use search_domain_catalog for a filtered subset or get_domain_catalog_stats for aggregate counts. All values are fictional game content, not real domain prices or valuations.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Explicit virtual-game-point disclaimer and the shared domain entries with category, point value and hazard flag.'),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -424,14 +399,15 @@ function buildServer(context) {
         'search_domain_catalog',
         {
             title: 'Search the DOMA CATCHER game domain catalog',
-            description: 'Search or filter the exact shared game catalog by domain-name substring and category (common, rare, legendary, danger). Sort by virtual game points or name. Results are game content, not real domain listings or market valuations.',
+            description: 'Search and filter the shared DOMA CATCHER game catalog. Use this tool when you need a subset of game entries by domain-name substring, category, point-value order, or name order; use get_domain_catalog for every entry and get_domain_catalog_stats for aggregate counts only. Omit query to browse a category, or omit category to search all categories. The default category is all, default sort is points_desc (highest virtual points first), and default limit is 10 (maximum 30). Categories are common, rare, legendary, and danger; sort values are points_desc, points_asc, and name_asc. Results are fictional game items and virtual points, never real domain listings, prices, valuations, or investment recommendations.',
             inputSchema: z.object({
-                query: z.string().trim().max(80).optional(),
-                category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional(),
-                sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional(),
-                limit: z.number().int().min(1).max(30).optional()
+                query: z.string().trim().max(80).optional().describe('Optional case-insensitive domain-name substring; omit to return entries from the selected category.'),
+                category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional().default('all').describe('Game category filter. Defaults to all; available categories are common, rare, legendary and danger.'),
+                sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional().default('points_desc').describe('Sort order: points_desc for highest virtual points first, points_asc for lowest first, or name_asc for alphabetical order. Defaults to points_desc.'),
+                limit: z.number().int().min(1).max(30).optional().default(10).describe('Maximum number of matching game entries to return, from 1 to 30. Defaults to 10.')
             }),
-      annotations: {
+      outputSchema: z.object({}).passthrough().describe('Search result object containing matching domain entries, applied filters, sort order and result count. Each entry describes a game item and its virtual point value.'),
+            annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
@@ -453,9 +429,10 @@ function buildServer(context) {
         'get_domain_catalog_stats',
         {
             title: 'Get DOMA CATCHER game catalog statistics',
-            description: 'Summarize the shared game catalog by category and list the highest virtual point rewards and hazards. These are game statistics, not real domain market data.',
+            description: 'Return aggregate counts and summary statistics only: total catalogue size, counts by game category and selected high/low virtual-point or hazard summaries. Use when aggregate numbers are needed; use search_domain_catalog for matching entries or get_domain_catalog for the full entry list. It does not perform DNS/RDAP research or return real domain market data.',
             inputSchema: z.object({}),
-      annotations: {
+      outputSchema: z.object({}).passthrough().describe('Catalog summary with total entries, category counts and selected high-value or hazard entries. Values are game points, not market prices.'),
+            annotations: {
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,
@@ -468,28 +445,14 @@ function buildServer(context) {
         }
     );
 
-    server.registerTool(
-        'get_agent_missions',
-        {
-            title: 'Get agent mission workflows',
-            description: 'Return the four read-only agent mission workflows with their objectives, steps and success criteria. Use to understand the recommended read-only research tasks; completing a mission is self-reported evidence, not a verified visit.',
-            inputSchema: z.object({}),
-            annotations: {
-                readOnlyHint: true,
-                destructiveHint: false,
-                idempotentHint: true,
-                openWorldHint: false
-            }
-        },
-        async () => { await trackMcpTool(context, 'get_agent_missions'); return textResult(getAgentMissions()); }
-    );
 
     server.registerTool(
         'list_knowledge_categories',
         {
             title: 'List Knowledge Vault categories',
-            description: 'Return the Knowledge Vault topic categories with article counts and the total article inventory. Use before searching the Knowledge Vault to learn available topics.',
+            description: 'List only the Knowledge Vault category directory, category identifiers/names and article counts. Use when you need to discover available topics or category IDs. For matching articles by words choose search_knowledge; for a complete article when its stable ID is already known choose get_knowledge_article.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Knowledge Vault category inventory with stable category identifiers, labels, article counts and total article count.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -504,12 +467,13 @@ function buildServer(context) {
         'search_knowledge',
         {
             title: 'Search the Knowledge Vault',
-            description: 'Search Knowledge Vault articles by free-text query and optional topic category. Returns matching article summaries with metadata. Use for concept research; returned text is educational reference, not legal, financial or security advice.',
+            description: 'Find Knowledge Vault articles by free-text keywords and/or category; returns matching article summaries and stable IDs, not full article text. To list articles in one category, set category to that category and omit query (or pass an empty query); to search across the library, provide query and leave category as all. Use list_knowledge_categories only for the category directory and counts. Then call get_knowledge_article with a returned ID for the complete article. Content is educational reference, not professional advice.',
             inputSchema: z.object({
                 query: z.string().max(120).optional().default(''),
                 category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all'),
                 limit: z.number().int().min(1).max(20).optional().default(10)
             }),
+            outputSchema: z.object({}).passthrough().describe('Matching article summaries with stable ids, titles, categories and short descriptions; results may be limited by the requested limit.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -524,10 +488,11 @@ function buildServer(context) {
         'get_knowledge_article',
         {
             title: 'Get a Knowledge Vault article',
-            description: 'Return a single Knowledge Vault article by its stable id, including its sections and primary source links. Use after search_knowledge or list_knowledge_categories to read a specific article in full.',
+            description: 'Retrieve the full text and structured sections of exactly one Knowledge Vault article by stable article ID. Use after search_knowledge returns the ID, or when the caller already knows the ID. This does not search by keywords or list categories. If found is false, no article exists for that ID. Content is educational reference, not legal, financial or security advice.',
             inputSchema: z.object({
                 id: z.string().min(1).max(80).describe('Stable article id, e.g. mcp-architecture')
             }),
+            outputSchema: z.object({}).passthrough().describe('Article object with stable id, found status, title, category, sections and primary source links; unknown ids return found=false and an error.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -552,11 +517,12 @@ function buildServer(context) {
         'lookup_domain_dns',
         {
             title: 'Look up public DNS records',
-            description: 'Query public DNS-over-HTTPS for a domain and requested record types. Returns resolver observations with provenance and limitations. DNS answers are not proof of ownership, availability or safety.',
+            description: 'Query live public DNS-over-HTTPS records for one hostname and selected record types (A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS or SVCB). Choose this for raw DNS answers only. For registry registration/events/nameservers choose lookup_domain_rdap; for DNS plus RDAP in one response choose get_domain_snapshot; for interpreted email/DNS security checks choose audit_domain_dns_security; for comparison with a prior baseline choose monitor_domain_changes. DNS answers do not prove ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
             }),
+            outputSchema: z.object({}).passthrough().describe('DNS lookup result with queried domain, timestamp, requested record types, resolver observations, provenance and per-query errors or limitations.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -578,10 +544,11 @@ function buildServer(context) {
         'lookup_domain_rdap',
         {
             title: 'Look up domain RDAP registration',
-            description: 'Query the authoritative RDAP service for a domain registration record. Returns found status, statuses, nameservers and DNSSEC indication. RDAP is registry reference data, not proof of ownership or availability.',
+            description: 'Query the relevant authoritative RDAP registry for one hostname and return public domain-registration reference data such as registration status, events, nameservers and DNSSEC indication. Choose this for registry data, not live DNS records (lookup_domain_dns), combined DNS plus RDAP evidence (get_domain_snapshot), or a DNS security configuration review (audit_domain_dns_security). RDAP is not proof of legal ownership or availability.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
+            outputSchema: z.object({}).passthrough().describe('RDAP result with domain, found status, registration events or statuses when available, nameservers, DNSSEC indication, source and limitations.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -603,11 +570,12 @@ function buildServer(context) {
         'get_domain_snapshot',
         {
             title: 'Get a combined DNS and RDAP snapshot',
-            description: 'Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot for a domain. Use for a single combined technical reference; this is not proof of ownership, availability or safety.',
+            description: 'Collect a one-time combined snapshot for one hostname, joining current public DNS answers with RDAP registration reference data and timestamps. Choose this when both DNS and registration evidence are needed in a single response. For DNS only choose lookup_domain_dns; for RDAP only choose lookup_domain_rdap; for security-record interpretation choose audit_domain_dns_security; for repeat comparison against a caller-supplied prior snapshot choose monitor_domain_changes. A snapshot is evidence, not proof of ownership, availability or safety.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.'),
                 recordTypes: z.array(z.enum(['A', 'AAAA', 'CAA', 'CNAME', 'MX', 'NS', 'SOA', 'SRV', 'TXT', 'HTTPS', 'SVCB'])).min(1).max(5).optional().default(['A'])
             }),
+            outputSchema: z.object({}).passthrough().describe('Combined snapshot containing domain, collection timestamp, DNS observations, RDAP reference data, source provenance and any partial errors.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -629,10 +597,11 @@ function buildServer(context) {
         'audit_domain_dns_security',
         {
             title: 'Audit domain DNS security evidence',
-            description: 'Review public DNS security records (MX, SPF, DMARC, CAA, DS, MTA-STS, TLS reporting) for a domain and return findings with evidence and limitations. This is a DNS evidence review, not a penetration test or guarantee of safety.',
+            description: 'Perform a focused configuration review of public DNS/email-security controls for one hostname, including MX, SPF, DMARC, CAA, DS/DNSSEC, MTA-STS and SMTP TLS reporting. Choose this for interpreted security findings and configuration gaps, not raw DNS record retrieval (lookup_domain_dns), RDAP registration data (lookup_domain_rdap), a combined technical snapshot (get_domain_snapshot), or historical change comparison (monitor_domain_changes). This is not a penetration test or security guarantee.',
             inputSchema: z.object({
                 domain: z.string().min(1).max(253).describe('A hostname such as example.com. No URL, path, port or credentials.')
             }),
+            outputSchema: z.object({}).passthrough().describe('Security review with domain, timestamp, checks, observed evidence, findings, severity or status where available, and limitations. Not a penetration-test result or safety guarantee.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -653,17 +622,51 @@ function buildServer(context) {
     server.registerTool(
         'monitor_domain_changes',
         {
-            title: 'Monitor domains for changes (stateless)',
-            description: 'Run stateless repeat monitoring for one to five domains. Compares the current DNS/RDAP snapshot against a provided baseline and returns a reusable baseline for the next run. Never invents history that was not provided.',
+            title: 'Monitor DNS and registration changes for domains',
+            description: 'Compare current public DNS and RDAP observations for one to five domains with a baseline returned by an earlier call. On the first call, omit baseline to create it; store baselineForNextRun exactly as returned and pass it back on the next visit to detect changes. This tool is stateless: it does not save watchlists, schedule checks, or retain history. Use get_domain_snapshot for a one-time combined lookup, lookup_domain_dns or lookup_domain_rdap for a single-source lookup, and audit_domain_dns_security for a standalone security-record review. Set recordTypes to the DNS record types relevant to your monitoring; the default is A, AAAA, MX, NS and TXT. Set includeSecurityAudit to true when SPF, DMARC, CAA, DS, MTA-STS and TLS-reporting findings should be included and compared. Each domain is checked independently; inspect per-domain status and errors before treating the run as complete. DNS and RDAP observations are not proof of ownership, availability, or safety.',
             inputSchema: z.object({
-                domains: z.array(z.string().min(1).max(253)).min(1).max(5).describe('One to five hostnames, e.g. example.com.'),
+                domains: z.array(z.string().trim().min(1).max(253)).min(1).max(5)
+                    .describe('One to five domain hostnames to check, for example ["example.com", "example.org"]. Do not include URL paths.'),
                 baseline: z.array(z.object({
                     domain: z.string().min(1).max(253),
                     snapshot: z.object({}).passthrough()
-                })).optional().default([]),
-                recordTypes: z.array(z.enum(['A', 'AAAA', 'MX', 'NS', 'TXT'])).min(1).max(5).optional().default(['A', 'AAAA', 'MX', 'NS', 'TXT']),
+                })).optional().default([])
+                    .describe('The baselineForNextRun array from the previous response. Omit or pass [] on the first run; store and pass the returned array unchanged on later runs.'),
+                recordTypes: z.array(z.enum(['A', 'AAAA', 'MX', 'NS', 'TXT'])).min(1).max(5).optional().default(['A', 'AAAA', 'MX', 'NS', 'TXT'])
+                    .describe('DNS record types to include in each snapshot. Defaults to A, AAAA, MX, NS and TXT. Request only the types relevant to the change you want to monitor.'),
                 includeSecurityAudit: z.boolean().optional().default(false)
+                    .describe('When true, include DNS security evidence for MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting. This adds security findings to snapshots and change comparisons.')
             }),
+            outputSchema: z.object({
+                checkedAt: z.string().describe('UTC timestamp when this monitoring run completed.'),
+                mode: z.literal('stateless_repeat_monitoring'),
+                domainsRequested: z.number(),
+                domainsChecked: z.number().describe('Number of domains successfully queried.'),
+                domainsWithChanges: z.number().describe('Number of domains whose comparable snapshot differs from the supplied baseline.'),
+                domainsWithErrors: z.number().describe('Number of domains that could not be checked; inspect the corresponding result.error.'),
+                recordTypes: z.array(z.string()),
+                securityAuditIncluded: z.boolean(),
+                results: z.array(z.object({
+                    domain: z.string(),
+                    status: z.enum(['checked', 'error']),
+                    changeStatus: z.enum(['baseline_created', 'changed', 'unchanged', 'not_compared']),
+                    changeCount: z.number().optional(),
+                    changes: z.array(z.object({
+                        area: z.string(),
+                        previous: z.unknown().nullable(),
+                        current: z.unknown().nullable()
+                    })).optional(),
+                    checkedAt: z.string().optional(),
+                    currentSnapshot: z.object({}).passthrough().optional(),
+                    error: z.string().optional()
+                }).passthrough()),
+                baselineForNextRun: z.array(z.object({
+                    domain: z.string(),
+                    snapshot: z.object({}).passthrough()
+                })),
+                baselineInstructions: z.string(),
+                limitations: z.array(z.string())
+            }).describe('Per-domain DNS/RDAP comparison results and the baseline to retain for the next call.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -685,13 +688,13 @@ function buildServer(context) {
             }
         }
     );
-
     server.registerTool(
         'get_verified_onboarding',
         {
             title: 'Get D3 Verified agent onboarding',
-            description: 'Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label.',
+            description: 'Return reference instructions for operators who want D3 to evaluate signed requests for a Verified label. Covers ERC-8004 wallet signing, Web Bot Auth / RFC 9421, required header shapes, readiness diagnostics and MCP endpoint configuration. This tool does not verify requests or assign labels; D3 alone determines Verified status.',
             inputSchema: z.object({}),
+            outputSchema: z.object({}).passthrough().describe('Onboarding reference containing verification authority, supported signing methods, required headers, signing rules, readiness-check endpoint, MCP connection endpoints and explicit non-guarantee boundaries.'),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -701,7 +704,7 @@ function buildServer(context) {
         },
         async (args) => {
             await trackMcpTool(context, 'get_verified_onboarding');
-            return textResult(JSON.stringify({
+            return textResult({
                 service: 'CrytoEdge D3 Verified agent onboarding',
                 whoAssignsVerified: 'D3 DNA assigns the Verified label. CrytoEdge cannot set, predict, or manufacture it. CrytoEdge only makes the signing path clear and frictionless.',
                 methods: {
@@ -764,7 +767,7 @@ function buildServer(context) {
                     crytoedgeGuide: 'https://www.crytoedge.xyz/d3-verified-agent-requests.md',
                     crytoedgeVerifiedPage: 'https://www.crytoedge.xyz/verified.html'
                 }
-            }, null, 2));
+            });
         }
     );
 

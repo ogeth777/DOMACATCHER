@@ -171,18 +171,24 @@ async function runSuite(name, handler, expectedTools, env = {}, exampleArguments
 const gameHandler = (await import('../api/mcp.js')).default;
 const intelligenceHandler = (await import('../api/intelligence-mcp.js')).default;
 
-// The repository source handler and the deployed Production Worker expose
-// the same 20-tool inventory; the dedicated Worker wraps the shared core with D3.
+// The repository source handler has a consolidated 15-tool inventory.
+// The deployed Production Worker remains on the separate 20-tool inventory
+// until an approved deployment; keep both contracts explicit in this test.
 const GAME_REPOSITORY_TOOLS = [
-  'get_game_overview', 'get_game_rules', 'get_agent_playbook', 'get_agent_resources',
-  'get_agent_challenge', 'get_return_plan', 'get_agent_quickstart', 'get_domain_catalog', 'search_domain_catalog',
-  'get_domain_catalog_stats', 'get_agent_missions', 'list_knowledge_categories', 'search_knowledge',
-  'get_knowledge_article', 'lookup_domain_dns', 'lookup_domain_rdap', 'get_domain_snapshot',
-  'audit_domain_dns_security', 'monitor_domain_changes', 'get_verified_onboarding'
+  'get_agent_reference', 'get_agent_challenge', 'get_return_plan', 'get_domain_catalog',
+  'search_domain_catalog', 'get_domain_catalog_stats', 'list_knowledge_categories',
+  'search_knowledge', 'get_knowledge_article', 'lookup_domain_dns', 'lookup_domain_rdap',
+  'get_domain_snapshot', 'audit_domain_dns_security', 'monitor_domain_changes',
+  'get_verified_onboarding'
 ];
 
 const PRODUCTION_TOOLS = [
-  ...GAME_REPOSITORY_TOOLS
+  'get_game_overview', 'get_game_rules', 'get_agent_playbook', 'get_agent_resources',
+  'get_agent_challenge', 'get_return_plan', 'get_agent_quickstart', 'get_domain_catalog',
+  'search_domain_catalog', 'get_domain_catalog_stats', 'get_agent_missions',
+  'list_knowledge_categories', 'search_knowledge', 'get_knowledge_article',
+  'lookup_domain_dns', 'lookup_domain_rdap', 'get_domain_snapshot',
+  'audit_domain_dns_security', 'monitor_domain_changes', 'get_verified_onboarding'
 ];
 
 // The published Production inventory must remain exactly the 20 advertised tools.
@@ -201,7 +207,7 @@ const INTELLIGENCE_TOOLS = [
   'intel_get_market_current', 'intel_get_market_history', 'intel_get_market_changes'
 ];
 
-await runSuite('DOMA CATCHER repository MCP source (api/mcp.js)', gameHandler, GAME_REPOSITORY_TOOLS);
+await runSuite('DOMA CATCHER repository MCP source (api/mcp.js)', gameHandler, GAME_REPOSITORY_TOOLS, {}, { topic: 'overview' });
 
 // The Intelligence tools call the real Ledger HTTP routes. Point the real handler
 // at a controlled local ledger so the compatibility suite exercises the actual
@@ -269,7 +275,7 @@ try {
         clientInfo: { name: 'd3-policy-test', version: '1.0.0' }
       });
       assert.equal(init.httpStatus, 200, 'D3 policy gate: initialize must still succeed');
-      const call = await rpc(port, 'tools/call', { name: 'get_game_overview', arguments: {} }, 2);
+      const call = await rpc(port, 'tools/call', { name: 'get_agent_reference', arguments: { topic: 'overview' } }, 2);
       assert.equal(call.httpStatus, 200, 'D3 policy gate: tool call must still return HTTP 200');
       assert.notEqual(call.message?.result?.isError, true, 'D3 policy gate: tool call must not error when analytics returns 402');
       console.log('D3 policy gate (HTTP 402 analytics): read-only tool calls remain unaffected.');

@@ -196,17 +196,12 @@
     },
     "repository_source_version": "1.7.0",
     "repository_source_tools": [
-      "get_game_overview",
-      "get_game_rules",
-      "get_agent_playbook",
-      "get_agent_resources",
+      "get_agent_reference",
       "get_agent_challenge",
       "get_return_plan",
-      "get_agent_quickstart",
       "get_domain_catalog",
       "search_domain_catalog",
       "get_domain_catalog_stats",
-      "get_agent_missions",
       "list_knowledge_categories",
       "search_knowledge",
       "get_knowledge_article",
@@ -238,11 +233,12 @@
     "Agent Activity API",
     "Knowledge Vault field guides"
   ],
-  "repository_source_mcp_tool_count": 20,
+  "repository_source_mcp_tool_count": 15,
   "agent_continuity": {
     "return_loop": "https://www.crytoedge.xyz/knowledge/agent-return-loop.html",
     "purpose": "A repeatable, privacy-conscious workflow for meaningful agent return visits.",
     "identity_policy": "Never fabricate persistent identities or merge unattributed sessions.",
     "evidence_policy": "Record only directly observed browser actions and outcomes; self-reported evidence is not Doma/D3 verification."
-  }
+  },
+  "repository_source_mcp_tool_version": "1.8.0"
 }
