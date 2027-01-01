@@ -28,6 +28,20 @@
       "representativeQueries": [
         "Find the DOMA CATCHER browser game and its documented AI-agent controls.",
         "Research public DNS/RDAP evidence and compare domain snapshots across visits."
+      ],
+      "capabilities": [
+        "get_game_overview",
+        "get_agent_challenge",
+        "get_agent_missions",
+        "search_domain_catalog",
+        "search_knowledge",
+        "get_knowledge_article",
+        "lookup_domain_dns",
+        "lookup_domain_rdap",
+        "get_domain_snapshot",
+        "audit_domain_dns_security",
+        "monitor_domain_changes",
+        "get_verified_onboarding"
       ]
     },
     {
@@ -50,12 +64,23 @@
       "representativeQueries": [
         "Search the Doma tokenized-domain registry.",
         "Inspect fractional-token market metrics and active marketplace listings."
+      ],
+      "capabilities": [
+        "domains.search.v1",
+        "tokens.fractional.v1",
+        "marketplace.listings.v1",
+        "intelligence.snapshot.v1",
+        "intelligence.history.v1",
+        "intelligence.daily-report.v1",
+        "intelligence.weekly-report.v1",
+        "intelligence.rolling-30-day-report.v1",
+        "intelligence.health.v1"
       ]
     },
     {
       "identifier": "urn:air:crytoedge.xyz:skill:doma-catcher",
       "displayName": "DOMA CATCHER Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md",
       "version": "1.0.0",
       "description": "Reusable workflow for discovering DOMA CATCHER, inspecting live game state, using documented browser controls and reporting genuine gameplay observations.",
@@ -67,13 +92,15 @@
         "Doma"
       ],
       "representativeQueries": [
-        "Find an agent skill for exploring and playing DOMA CATCHER."
+        "Find an agent skill for exploring and playing DOMA CATCHER.",
+        "How can an AI agent play DOMA CATCHER using its browser interface and complete today's daily challenge?",
+        "Find a browser-agent skill for safe gameplay and reporting a genuine DOMA CATCHER result."
       ]
     },
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-security-audit",
       "displayName": "Domain Security Audit Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md",
       "version": "1.0.0",
       "description": "Read-only workflow for public DNS and RDAP snapshots, email-security record review and caller-managed domain-change monitoring.",
@@ -95,7 +122,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:doma-market",
       "displayName": "CrytoEdge Doma Market Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/market-skill.md",
       "version": "1.0.0",
       "description": "Reusable read-only workflow for searching Doma tokenized domains, inspecting fractional-token market data and browsing marketplace listings.",
@@ -108,7 +135,9 @@
         "AI-Agents"
       ],
       "representativeQueries": [
-        "Find an agent skill for querying Doma tokenized-domain market data."
+        "Find an agent skill for querying Doma tokenized-domain market data.",
+        "Find a skill to search Doma tokenized-domain records and marketplace listings.",
+        "Compare fractionalized Doma token market data using a read-only agent workflow."
       ]
     },
     {
@@ -124,7 +153,10 @@
         "MCP",
         "Agent-Skill"
       ],
-      "representativeQueries": []
+      "representativeQueries": [
+        "Where can an AI agent find CrytoEdge's official MCP endpoints and installable Skills?",
+        "Discover all machine-readable tools and Skills published by crytoedge.xyz."
+      ]
     },
     {
       "identifier": "urn:air:crytoedge.xyz:data:doma-market",
@@ -141,7 +173,9 @@
         "Marketplace"
       ],
       "representativeQueries": [
-        "Find the public APIs and MCP configuration for Doma tokenized-domain market data."
+        "Find the public APIs and MCP configuration for Doma tokenized-domain market data.",
+        "What API can retrieve Doma tokenized-domain listings and fractional-token metrics?",
+        "Find read-only endpoint and MCP connection details for Doma Market research."
       ]
     },
     {
@@ -182,7 +216,9 @@
         "JSON"
       ],
       "representativeQueries": [
-        "Find a read-only HTTP API for DNS, RDAP, domain security and Knowledge Vault queries."
+        "Find a read-only HTTP API for DNS, RDAP, domain security and Knowledge Vault queries.",
+        "Find the public API contract for DNS, RDAP, and domain-security checks.",
+        "How can an agent call CrytoEdge's DNS/RDAP and Knowledge Vault REST APIs?"
       ]
     },
     {
@@ -220,7 +256,9 @@
         "Change-Monitoring"
       ],
       "representativeQueries": [
-        "Compare a domain's current DNS and RDAP records with a previous snapshot."
+        "Compare a domain's current DNS and RDAP records with a previous snapshot.",
+        "How can I save a DNS/RDAP baseline and detect domain-record changes later?",
+        "Compare a domain's current DNS and RDAP observations with a previous baseline."
       ]
     },
     {
@@ -245,7 +283,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-intelligence",
       "displayName": "CrytoEdge Domain Intelligence Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md",
       "version": "1.0.0",
       "description": "Reusable workflow for source-backed DNS/RDAP research, DNS security evidence, freshness interpretation and cross-visit domain monitoring.",
@@ -267,7 +305,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-research-report",
       "displayName": "CrytoEdge Domain Research Report Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md",
       "version": "1.0.0",
       "description": "Reusable workflow for assembling a cited, source-separated domain research report from DNS/RDAP evidence, cross-source verification, change history and Evidence receipts.",
@@ -327,7 +365,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-research",
       "displayName": "CrytoEdge Domain Research Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-research/SKILL.md",
       "version": "1.0.0",
       "description": "Reusable workflow for researching a domain's public DNS/RDAP evidence with live lookups, source separation and explicit unknowns.",
@@ -346,7 +384,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-verification",
       "displayName": "CrytoEdge Domain Verification Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-verification/SKILL.md",
       "version": "1.0.0",
       "description": "Cross-check normalized DNS, RDAP, DNSSEC (reported separately) and optional Doma observations with explicit classifications and provenance.",
@@ -366,7 +404,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:domain-history",
       "displayName": "CrytoEdge Domain History Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/domain-history/SKILL.md",
       "version": "1.0.0",
       "description": "Read stored domain history and change events with explicit coverage, missing dates and evidence provenance.",
@@ -385,7 +423,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:evidence-retrieval",
       "displayName": "CrytoEdge Evidence Retrieval Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md",
       "version": "1.0.0",
       "description": "Retrieve stored historical observations and Evidence receipts for a domain, citing only observations that actually exist.",
@@ -403,7 +441,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:intelligence-mcp",
       "displayName": "CrytoEdge Intelligence MCP Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md",
       "version": "1.0.0",
       "description": "Use the nine read-only Intelligence MCP tools for current snapshots, change detection, history, verification, evidence and market metrics.",
@@ -423,7 +461,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:intelligence-ledger",
       "displayName": "CrytoEdge Intelligence Ledger Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md",
       "version": "1.0.0",
       "description": "Staged stored history and Evidence on INTEL_DB behind ENABLE_INTELLIGENCE_LEDGER; read-only and explicitly unavailable until enabled.",
@@ -442,7 +480,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:vet-tokenized-domain",
       "displayName": "Vet a Tokenized Domain Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md",
       "version": "1.0.0",
       "description": "Vet a tokenized domain by separating on-chain token records from public DNS/RDAP evidence and stating what each source does not prove.",
@@ -461,7 +499,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:weekly-doma-changes",
       "displayName": "Review Weekly Doma Changes Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md",
       "version": "1.0.0",
       "description": "Review weekly Doma market changes from captured snapshots and reports with explicit coverage and missing dates.",
@@ -479,7 +517,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:check-dns-drift",
       "displayName": "Check DNS Drift Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md",
       "version": "1.0.0",
       "description": "Check DNS drift by comparing current DNS observations against a stored baseline and reporting only observed changes.",
@@ -527,7 +565,9 @@
         "Server-Manifest"
       ],
       "representativeQueries": [
-        "Inspect the current Doma Market MCP endpoint, protocol versions and read-only tool inventory."
+        "Inspect the current Doma Market MCP endpoint, protocol versions and read-only tool inventory.",
+        "Which read-only tools are available on the CrytoEdge Doma Market MCP server?",
+        "How do I connect to Doma Market MCP using Streamable HTTP?"
       ]
     },
     {
@@ -545,7 +585,9 @@
         "MCP"
       ],
       "representativeQueries": [
-        "How can an ERC-8004 agent make verified requests to CrytoEdge?"
+        "How can an ERC-8004 agent make verified requests to CrytoEdge?",
+        "How can an AI agent sign HTTP requests so D3 can recognize it as Verified?",
+        "What Web Bot Auth or ERC-8004 signature headers are supported by CrytoEdge?"
       ]
     },
     {
@@ -611,7 +653,7 @@
     {
       "identifier": "urn:air:crytoedge.xyz:skill:d3-verified-agent",
       "displayName": "D3 Verified Agent Skill",
-      "type": "text/markdown",
+      "type": "application/agent-skills+md",
       "url": "https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md",
       "version": "1.0.0",
       "description": "Installable workflow for AI agents to reach D3 Verified on CrytoEdge by signing HTTP requests with ERC-8004 wallet signatures or Web Bot Auth (RFC 9421). Covers header construction, freshness rules, the signing-readiness self-check, and honest boundaries.",
