@@ -14,7 +14,7 @@
 //     Worker directly and are NOT intercepted by the standalone DNA edge
 //     Worker. Therefore the main MCP Worker must run its own DNA check via
 //     withD3Edge().
-//   - The base main-mcp Worker serves the 18-tool DOMA CATCHER MCP handler;
+//   - The base main-mcp Worker serves the 20-tool DOMA CATCHER MCP handler;
 //     withD3Edge wraps it so the policy gate is enforced in-Worker.
 //
 // No request-header bypass is permitted here. Every request, including CI

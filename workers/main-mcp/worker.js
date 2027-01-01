@@ -1,6 +1,6 @@
 // DOMA CATCHER main MCP server — Cloudflare Worker entry.
 //
-// Serves the full 18-tool DOMA CATCHER MCP server (get_game_overview,
+// Serves the full 20-tool DOMA CATCHER MCP server (get_game_overview,
 // search_domain_catalog, lookup_domain_dns, ... audit_domain_dns_security)
 // as a stateless Cloudflare Worker at /api/mcp. The tool registration logic
 // and all Worker-compatible helpers are imported unchanged from
