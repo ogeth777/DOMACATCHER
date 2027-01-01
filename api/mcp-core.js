@@ -36,7 +36,7 @@ const GAME_OVERVIEW = {
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
         serverVersion: '1.7.0',
-        toolCount: 18
+        toolCount: 20
     }
 };
 
