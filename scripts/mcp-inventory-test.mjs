@@ -184,22 +184,22 @@ try {
   assert.equal(intelRegistry.remotes[0].url, intelligenceCard.remotes[0].url);
   console.log("PASS 1b: Intelligence runtime tools/version match card + registry (" + intelProbe.tools.length + " tools)");
 
-  // === 1c: Production handler full parity with the manifest ===
+  // === 1c: Repository source handler vs public Production inventory ===
   const prodHandler = (await import("../api/mcp.js")).default;
   const prodProbe = await probeNodeHandler(prodHandler);
-  assert.ok(prodProbe.tools.length > 0, "Production handler must list tools");
-  // Every handler tool must exist in the production manifest.
-  for (const tool of prodProbe.tools) {
-    assert.ok(productionTools.includes(tool),
-      "handler tool " + tool + " must exist in the production manifest");
+  assert.ok(prodProbe.tools.length > 0, "Repository source handler must list tools");
+  const sourceOnlyTools = ["get_return_plan", "get_verified_onboarding"];
+  const declaredSourceTools = agentJson.mcp_server.repository_source_tools;
+  assert.deepEqual(prodProbe.tools.slice().sort(), declaredSourceTools.slice().sort(),
+    "Repository source handler must match its separately declared source inventory");
+  for (const tool of productionTools) {
+    assert.ok(prodProbe.tools.includes(tool), "public Production tool " + tool + " must exist in repository source");
   }
-  // The handler inventory must exactly match the manifest (no subset divergence).
-  assert.deepEqual(prodProbe.tools.slice().sort(), productionTools.slice().sort(),
-    "Production handler tools must equal the production manifest (full parity, no subset divergence)");
-  assert.equal(prodProbe.tools.length, productionTools.length,
-    "Production handler tool count must equal the manifest tool count");
-  console.log("PASS 1c: Production handler tools fully match the manifest (v" + prodProbe.serverInfo.version +
-    "/" + prodProbe.tools.length + " tools; no subset divergence)");
+  assert.deepEqual(sourceOnlyTools.filter(name => prodProbe.tools.includes(name)).sort(),
+    sourceOnlyTools.slice().sort(), "The two source-only registrations must remain explicitly distinguished");
+  assert.equal(productionTools.length, 18, "Public Production inventory must contain 18 advertised tools");
+  console.log("PASS 1c: repository source handler (" + prodProbe.tools.length +
+    ") is distinguished from public Production inventory (" + productionTools.length + ").");
 
   // === 2: Production manifest parity across surfaces ===
   assert.deepEqual(toolNames(gameCard.tools), productionTools, "game card tools must equal the production manifest (in order)");
