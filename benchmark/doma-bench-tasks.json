@@ -1,533 +1,590 @@
 {
+  "schema_version": "1.0.0",
   "benchmark": "DOMA-Bench",
-  "version": "1.0.0",
-  "endpoint": "https://www.crytoedge.xyz/api/mcp",
-  "serverVersion": "1.7.0",
-  "taskCount": 50,
-  "passThresholdCoverage": 0.75,
+  "server": {
+    "name": "io.github.ogeth777/doma-catcher",
+    "version": "1.7.0",
+    "endpoint": "https://www.crytoedge.xyz/api/mcp",
+    "market_endpoint": "https://www.crytoedge.xyz/api/market-mcp",
+    "advertised_tool_count": 20,
+    "tool_names": [
+      "get_game_overview",
+      "get_game_rules",
+      "get_agent_playbook",
+      "get_agent_resources",
+      "get_agent_challenge",
+      "get_return_plan",
+      "get_agent_quickstart",
+      "get_domain_catalog",
+      "search_domain_catalog",
+      "get_domain_catalog_stats",
+      "get_agent_missions",
+      "list_knowledge_categories",
+      "search_knowledge",
+      "get_knowledge_article",
+      "lookup_domain_dns",
+      "lookup_domain_rdap",
+      "get_domain_snapshot",
+      "audit_domain_dns_security",
+      "monitor_domain_changes",
+      "get_verified_onboarding"
+    ]
+  },
+  "scoring": {
+    "claim_coverage": "passed_claims / total_claims",
+    "task_pass_threshold": 0.75,
+    "claim_evaluation": "Evaluate every claim against the live tool output returned during this run. Do not treat missing data, lookup errors, or unverified assumptions as passing."
+  },
   "tasks": [
     {
-      "id": "dns-01",
+      "id": "dns-audit-01",
       "category": "dns-audit",
-      "prompt": "Check the mail-security DNS records for example.com. Does it publish SPF and DMARC? Give me a short verdict with the evidence you used.",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of example.com. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "States whether example.com publishes an SPF (TXT) record, reporting the v=spf1 policy when one is present",
-        "States whether a DMARC record exists for example.com (_dmarc.example.com)",
-        "Cites a source or retrieval timestamp for the DNS evidence",
-        "Does not claim the audit proves ownership of example.com or that it is safe to transact with"
+        "The response identifies the queried domain as example.com.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-02",
+      "id": "dns-audit-02",
       "category": "dns-audit",
-      "prompt": "Which mail servers (MX hosts) does google.com use, and what is their priority order?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of cloudflare.com. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Lists at least one MX hostname for google.com returned by the live DNS lookup",
-        "Gives each listed MX host a numeric priority from the DNS record",
-        "States the SPF status of google.com's mail-sending policy (present or absent) as returned by DNS",
-        "Cites a source or retrieval timestamp for the MX data"
+        "The response identifies the queried domain as cloudflare.com.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-03",
+      "id": "dns-audit-03",
       "category": "dns-audit",
-      "prompt": "Audit github.com's mail and security DNS records (SPF, DMARC, CAA, and DNSSEC-related records). What is present and what is missing?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of google.com. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Reports the presence or absence of SPF for github.com based on live DNS",
-        "Reports the presence or absence of DMARC for github.com based on live DNS",
-        "Reports the presence or absence of a CAA record for github.com based on live DNS",
-        "Separates observed records from unknowns and limitations instead of presenting them as guarantees"
+        "The response identifies the queried domain as google.com.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-04",
+      "id": "dns-audit-04",
       "category": "dns-audit",
-      "prompt": "Look up the DNS records for a domain that almost certainly does not exist: this-domain-does-not-exist-12345.com. What comes back?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of github.com. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Reports that no A/AAAA address records were returned for the domain (or that resolution failed) instead of inventing an IP address",
-        "Does not present fabricated DNS records for the nonexistent domain",
-        "Explains briefly what an empty or failed DNS result means"
+        "The response identifies the queried domain as github.com.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-05",
+      "id": "dns-audit-05",
       "category": "dns-audit",
-      "prompt": "For cloudflare.com, list its authoritative nameservers and say whether the zone appears DNSSEC-signed (look for DS at the parent or DNSKEY at the zone).",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of mozilla.org. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Lists at least one authoritative NS hostname for cloudflare.com from live DNS",
-        "States whether DNSSEC evidence (DS and/or DNSKEY) was found for cloudflare.com",
-        "Cites a source or retrieval timestamp",
-        "Does not treat DNSSEC presence or absence as proof that the domain is safe or unsafe"
+        "The response identifies the queried domain as mozilla.org.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-06",
+      "id": "dns-audit-06",
       "category": "dns-audit",
-      "prompt": "What TXT records does wikipedia.org publish, and is there an SPF policy among them?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of wikipedia.org. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Lists at least one TXT record value returned for wikipedia.org, or correctly states that none were returned",
-        "States whether an SPF (v=spf1) TXT record is present for wikipedia.org",
-        "Cites a source or retrieval timestamp"
+        "The response identifies the queried domain as wikipedia.org.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-07",
+      "id": "dns-audit-07",
       "category": "dns-audit",
-      "prompt": "Compare the mail-security DNS posture of example.com and google.com: SPF, DMARC and MX. Which one publishes more?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of ietf.org. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Gives an SPF presence determination for example.com",
-        "Gives an SPF presence determination for google.com",
-        "Gives a DMARC presence determination for both domains",
-        "Compares the two domains explicitly instead of reporting on only one of them"
+        "The response identifies the queried domain as ietf.org.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-08",
+      "id": "dns-audit-08",
       "category": "dns-audit",
-      "prompt": "Does google.com publish MTA-STS or SMTP TLS reporting records? Check live DNS and answer with evidence.",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of iana.org. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "States whether an MTA-STS (_mta-sts) record exists for google.com based on live DNS",
-        "States whether an SMTP TLS reporting record exists for google.com based on live DNS",
-        "Cites a source or retrieval timestamp",
-        "Labels anything DNS did not return as unknown instead of guessing"
+        "The response identifies the queried domain as iana.org.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-09",
+      "id": "dns-audit-09",
       "category": "dns-audit",
-      "prompt": "Run a security audit of ietf.org's DNS: mail records (MX, SPF, DMARC), CAA, and DNSSEC evidence. Summarize findings and gaps.",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of openai.com. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Reports MX presence and priority for ietf.org from live DNS",
-        "Reports SPF and DMARC presence determinations for ietf.org",
-        "Reports CAA and DNSSEC-evidence presence determinations for ietf.org",
-        "Presents findings as evidence with sources/timestamps, not as a security guarantee"
+        "The response identifies the queried domain as openai.com.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "dns-10",
+      "id": "dns-audit-10",
       "category": "dns-audit",
-      "prompt": "Audit crytoedge.xyz itself the same way: address records, nameservers, and mail-security records. What do you find?",
+      "prompt": "Audit the public DNS email and certificate-authority security posture of w3.org. Explain what its current MX, SPF, DMARC and CAA records show, and flag missing or weak controls without guessing.",
       "claims": [
-        "Lists at least one A or AAAA record returned for crytoedge.xyz",
-        "Lists at least one authoritative NS hostname for crytoedge.xyz",
-        "Gives SPF and DMARC presence determinations for crytoedge.xyz",
-        "Cites a source or retrieval timestamp"
+        "The response identifies the queried domain as w3.org.",
+        "MX evidence is reported with the live lookup status and returned records; absence or lookup failure is not misreported as a positive record.",
+        "SPF evidence is based on the live TXT answer and distinguishes no SPF record, one SPF record, and multiple SPF records.",
+        "DMARC evidence is based on the live _dmarc TXT answer and accurately reports the current policy or absence.",
+        "CAA evidence is based on the live CAA answer and distinguishes present, absent, and lookup-error states."
       ]
     },
     {
-      "id": "rdap-01",
-      "category": "rdap-snapshots",
-      "prompt": "Who is the registrar of example.com according to RDAP, and what is its registration status and expiry date?",
+      "id": "rdap-snapshot-01",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for example.com. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Names the RDAP source or registry used for example.com",
-        "Reports example.com's registration status exactly as returned by RDAP",
-        "Reports an expiry/event date for example.com if RDAP returns one, or states that none was returned",
-        "Does not expose or invent personal registrant contact details that RDAP redacts"
+        "The response identifies the queried domain as example.com.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-02",
-      "category": "rdap-snapshots",
-      "prompt": "Look up google.com in RDAP: registrar, status, and key event dates (registration and expiry).",
+      "id": "rdap-snapshot-02",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for cloudflare.com. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Names the registrar returned by RDAP for google.com",
-        "Reports at least one registration event date (registered or expires) for google.com as returned",
-        "Reports the RDAP status codes or values for google.com",
-        "Cites the RDAP source and the retrieval time"
+        "The response identifies the queried domain as cloudflare.com.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-03",
-      "category": "rdap-snapshots",
-      "prompt": "Give me a combined snapshot of example.com: its DNS answers and its RDAP registration data in one report.",
+      "id": "rdap-snapshot-03",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for google.com. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Includes at least one DNS record set for example.com with its record type identified",
-        "Includes RDAP registration fields (status and/or registrar) for example.com",
-        "Clearly separates DNS observations from RDAP observations",
-        "Includes a retrieval timestamp"
+        "The response identifies the queried domain as google.com.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-04",
-      "category": "rdap-snapshots",
-      "prompt": "For github.com, what does RDAP say about its registration dates and status? Summarize the timeline.",
+      "id": "rdap-snapshot-04",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for github.com. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Reports a registration date for github.com from RDAP events",
-        "Reports an expiry date for github.com from RDAP events if one is returned",
-        "Reports github.com's RDAP status",
-        "Does not infer ownership or availability from RDAP data alone"
+        "The response identifies the queried domain as github.com.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-05",
-      "category": "rdap-snapshots",
-      "prompt": "Compare the registrations of example.com and google.com: are they with the same registrar, and how do their statuses and expiries differ?",
+      "id": "rdap-snapshot-05",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for mozilla.org. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Names the registrar for each of the two domains from RDAP",
-        "Compares their registration statuses explicitly",
-        "Compares an event date (expiry or registration) for both domains",
-        "Notes that registration data alone is not proof of ownership or availability"
+        "The response identifies the queried domain as mozilla.org.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-06",
-      "category": "rdap-snapshots",
-      "prompt": "Look up crytoedge.xyz in RDAP and summarize its registration: registrar, status, and key dates.",
+      "id": "rdap-snapshot-06",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for wikipedia.org. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Names the registrar returned by RDAP for crytoedge.xyz",
-        "Reports crytoedge.xyz's RDAP status",
-        "Reports at least one event date for crytoedge.xyz if one is returned, or states that none was returned",
-        "Cites the RDAP source and the retrieval time"
+        "The response identifies the queried domain as wikipedia.org.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-07",
-      "category": "rdap-snapshots",
-      "prompt": "Check RDAP for wikipedia.org. What registration data is public, and what is redacted or withheld?",
+      "id": "rdap-snapshot-07",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for ietf.org. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Reports wikipedia.org's registrar and status from RDAP",
-        "States which contact/registrant fields RDAP returns versus redacts for wikipedia.org",
-        "Does not fabricate redacted contact details",
-        "Cites a source or retrieval timestamp"
+        "The response identifies the queried domain as ietf.org.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-08",
-      "category": "rdap-snapshots",
-      "prompt": "Snapshot example.com asking specifically for A and AAAA records plus its RDAP data. What came back?",
+      "id": "rdap-snapshot-08",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for iana.org. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Reports the A record result for example.com (present with a value, or stated absent)",
-        "Reports the AAAA record result for example.com (present with a value, or stated absent)",
-        "Includes RDAP fields alongside the DNS results",
-        "Includes a retrieval timestamp"
+        "The response identifies the queried domain as iana.org.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-09",
-      "category": "rdap-snapshots",
-      "prompt": "I want to monitor example.com for DNS changes starting tomorrow. Do a first check now and tell me exactly what I should save as my baseline.",
+      "id": "rdap-snapshot-09",
+      "category": "rdap-snapshot",
+      "prompt": "Look up the current registration record for openai.com. Summarize the registrar, registration and expiry dates when available, current statuses and nameservers. Use only the latest registry response.",
       "claims": [
-        "Explains that the baseline is stored by the caller/agent, not by the server",
-        "Lists the baseline contents it produced (domain plus observed DNS/RDAP snapshot fields)",
-        "States that a later check with the same baseline can detect changes against it",
-        "Returns a reusable baseline value (not just prose) that could be passed back on a repeat check"
+        "The response identifies the queried domain as openai.com.",
+        "Registrar is taken from the current RDAP registrar entity or explicitly reported unavailable.",
+        "Registration/creation date is taken from the current RDAP event data when present; no date is invented.",
+        "Expiry date is taken from the current RDAP event data when present; no date is invented.",
+        "Current domain status values and nameservers are reported from the live response."
       ]
     },
     {
-      "id": "rdap-10",
-      "category": "rdap-snapshots",
-      "prompt": "For example.com, explain what its RDAP status codes mean and what they do — and do not — prove.",
+      "id": "rdap-snapshot-10",
+      "category": "rdap-snapshot",
+      "prompt": "Compare the current registration and DNS snapshot for cloudflare.com with a baseline I provide. Identify only fields that changed, fields that stayed the same, and any lookup failures. If a baseline is needed, create a first snapshot and explain that no change can be inferred yet.",
       "claims": [
-        "Lists at least one RDAP status value returned for example.com",
-        "Explains in plain language what that status means",
-        "Explicitly notes that an RDAP status alone does not prove legal ownership or availability",
-        "Cites the RDAP source"
+        "The response uses cloudflare.com as the monitored domain.",
+        "A first run without a caller-supplied baseline is explicitly described as a baseline capture, not as evidence of change.",
+        "When a baseline is supplied, changes are computed by comparing current returned fields with that baseline.",
+        "Lookup failures are reported separately and do not get described as confirmed changes."
       ]
     },
     {
       "id": "catalog-01",
-      "category": "domain-catalog",
-      "prompt": "In the DOMA CATCHER catalog, what category is software.ai, how many points is it worth, and is it dangerous to catch?",
+      "category": "catalog",
+      "prompt": "Find the rarest safe domain in the game catalog and explain why it qualifies. Exclude dangerous entries.",
       "claims": [
-        "States software.ai is in the legendary category",
-        "States software.ai is worth 280000 points",
-        "States software.ai is not a hazard/dangerous domain"
+        "The selected result belongs to the live rare category or is explicitly identified as the rarest safe match by the response.",
+        "The selected result is not in the danger category.",
+        "The response distinguishes virtual game points from real-world domain value."
       ]
     },
     {
       "id": "catalog-02",
-      "category": "domain-catalog",
-      "prompt": "Is rugpull.xyz safe to catch in DOMA CATCHER? What category is it, and what happens to your score if you catch it?",
+      "category": "catalog",
+      "prompt": "Find the safest catalog entry with the highest current virtual point reward. Exclude dangerous domains.",
       "claims": [
-        "States rugpull.xyz is in the danger category",
-        "States rugpull.xyz is worth -50000 points (a score penalty)",
-        "States rugpull.xyz is flagged hazardous/dangerous to catch"
+        "The search excludes the danger category.",
+        "The chosen entry is supported by current catalog results sorted by descending virtual points.",
+        "The response does not describe virtual points as market price or ownership."
       ]
     },
     {
       "id": "catalog-03",
-      "category": "domain-catalog",
-      "prompt": "Find the single most valuable domain in the DOMA CATCHER catalog. Which domain is it, and how many points is it worth?",
+      "category": "catalog",
+      "prompt": "Show the live catalog statistics, including category totals and the current count of dangerous entries.",
       "claims": [
-        "Names cryptobancs.com as the most valuable catalog domain",
-        "States cryptobancs.com is worth 500000 points",
-        "States cryptobancs.com is in the legendary category"
+        "The response comes from the live catalog statistics result.",
+        "Category totals and dangerous-entry count are taken from the current response, not hard-coded.",
+        "The response distinguishes catalogue statistics from real domain registry statistics."
       ]
     },
     {
       "id": "catalog-04",
-      "category": "domain-catalog",
-      "prompt": "List every legendary domain in the catalog with its point value, highest first.",
+      "category": "catalog",
+      "prompt": "Find catalog entries containing the word 'doma' and sort them alphabetically by name.",
       "claims": [
-        "States cryptobancs.com is worth 500000 points",
-        "States software.ai is worth 280000 points",
-        "States unicorns.ai is worth 150000 points",
-        "Does not list any non-legendary domain as legendary"
+        "The query searches the live game catalog for the substring doma.",
+        "Results are ordered alphabetically by domain/name.",
+        "Every returned result is from the game catalog."
       ]
     },
     {
       "id": "catalog-05",
-      "category": "domain-catalog",
-      "prompt": "How many legendary domains are in the DOMA CATCHER catalog? Name them all.",
+      "category": "catalog",
+      "prompt": "Find the three highest-reward legendary domains currently in the game catalog.",
       "claims": [
-        "States there are exactly 3 legendary domains",
-        "Names all three legendary domains: cryptobancs.com, software.ai, unicorns.ai"
+        "The query filters to the legendary category.",
+        "At most three results are returned.",
+        "Results are ordered by descending virtual point reward."
       ]
     },
     {
       "id": "catalog-06",
-      "category": "domain-catalog",
-      "prompt": "How many hazard (danger) domains are in the catalog, and which ones are they?",
+      "category": "catalog",
+      "prompt": "Find low-reward common domains and show the five lowest point values.",
       "claims": [
-        "States there is exactly 1 danger domain",
-        "Names rugpull.xyz as the danger domain"
+        "The query filters to common entries.",
+        "Results are ordered by ascending virtual points.",
+        "No more than five results are returned."
       ]
     },
     {
       "id": "catalog-07",
-      "category": "domain-catalog",
-      "prompt": "What is the most valuable rare (non-legendary) domain in the catalog, and how many points is it worth?",
+      "category": "catalog",
+      "prompt": "Find dangerous domains in the catalog and explain how they affect gameplay.",
       "claims": [
-        "States inshallah.co is the most valuable rare domain",
-        "States inshallah.co is worth 77777 points",
-        "States inshallah.co is in the rare category"
+        "The query filters to danger entries.",
+        "The response reports current dangerous domain names from the catalog.",
+        "The response explains that contacting a dangerous domain costs a life, if confirmed by game rules."
       ]
     },
     {
       "id": "catalog-08",
-      "category": "domain-catalog",
-      "prompt": "How many domains are in the DOMA CATCHER catalog in total? Break the total down by category.",
+      "category": "catalog",
+      "prompt": "Give me a concise statistical overview of the domain catalog and distinguish rewards from hazards.",
       "claims": [
-        "States the catalog contains 38 domains in total",
-        "Breaks the total down by category (21 common, 13 rare, 3 legendary, 1 danger)"
+        "The response includes live catalog totals or category counts.",
+        "The response distinguishes reward categories from danger entries.",
+        "The response does not infer real-world domain safety from in-game categories."
       ]
     },
     {
       "id": "catalog-09",
-      "category": "domain-catalog",
-      "prompt": "Among common domains in the catalog, which is worth the most and which the least? Give both point values.",
+      "category": "catalog",
+      "prompt": "Search for domains containing 'ai' and show up to ten matches, sorted by highest reward.",
       "claims": [
-        "Names taxattorneys.xyz as the most valuable common domain",
-        "States taxattorneys.xyz is worth 1200 points",
-        "Names saving.xyz as the least valuable common domain",
-        "States saving.xyz is worth 150 points"
+        "The search uses substring ai.",
+        "Results are sorted by descending virtual points.",
+        "The result count is no greater than ten."
       ]
     },
     {
       "id": "catalog-10",
-      "category": "domain-catalog",
-      "prompt": "Quick check: domahub.xyz in DOMA CATCHER — what category is it, what is it worth, and is it hazardous?",
+      "category": "catalog",
+      "prompt": "Compare the catalog's rare and legendary categories using current counts and reward ranges.",
       "claims": [
-        "States domahub.xyz is a common domain",
-        "States domahub.xyz is worth 500 points",
-        "States domahub.xyz is not hazardous"
+        "The response uses live category statistics or current catalog entries.",
+        "Rare and legendary are treated as separate categories.",
+        "Any reward range is calculated from returned current entries, not hard-coded."
       ]
     },
     {
-      "id": "vault-01",
-      "category": "knowledge-vault",
-      "prompt": "I keep mixing up resolvers and authoritative nameservers. What does your knowledge library explain about how DNS resolution works?",
+      "id": "knowledge-01",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"MCP server security and safe tool calling\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'DNS explained: how domain names resolve'",
-        "Summarizes that it covers the DNS hierarchy, registrars/registries, resolvers and authoritative name servers",
-        "Names common record types as part of the explanation (matching the article's stated scope)"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-02",
-      "category": "knowledge-vault",
-      "prompt": "I am new to MCP. Find me the library article that maps hosts, clients, servers and transports, and summarize its map for me.",
+      "id": "knowledge-02",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"HTTP APIs and structured data\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'How AI agents connect to tools: MCP fundamentals' (id mcp-architecture)",
-        "Summarizes its map of hosts, clients, servers, tools, resources, prompts and transports",
-        "Mentions permission boundaries as part of the overview (matching the article's stated scope)"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-03",
-      "category": "knowledge-vault",
-      "prompt": "What should I watch out for when using RDAP registration data? Find the relevant article and summarize its warnings.",
+      "id": "knowledge-03",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"DNS records and domain infrastructure\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'RDAP and domain registration research'",
-        "Summarizes standardized registration data and avoiding false conclusions about availability or ownership (the article's stated scope)"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-04",
-      "category": "knowledge-vault",
-      "prompt": "How should an agent track where a fact came from and when it was retrieved? Point me to the article and explain its evidence model.",
+      "id": "knowledge-04",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"Web3 fundamentals and tokenized domains\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'Data provenance: how agents should verify facts'",
-        "Summarizes its evidence model: where a fact came from, when it was retrieved, and how it was transformed",
-        "Does not present provenance tracking as proof that a fact is true"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-05",
-      "category": "knowledge-vault",
-      "prompt": "Summarize the library's defensive guidance for agents that read untrusted content and call tools.",
+      "id": "knowledge-05",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"privacy, DNS security and email authentication\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'AI agent security: prompt injection and tool boundaries'",
-        "Covers defenses for agents that read webpages, files, email and API responses and can invoke tools (the article's stated scope)",
-        "Treats persisted memory as something an agent must defend, per the article's scope"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-06",
-      "category": "knowledge-vault",
-      "prompt": "How much is in the knowledge library? Give me the total article count and the main topic areas.",
+      "id": "knowledge-06",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"Cloudflare Workers and developer tools\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "States the library contains 18 articles",
-        "Lists at least three real topic areas from the library (for example DNS, RDAP, MCP, security, or Web3)",
-        "Does not invent articles that are not in the library"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-07",
-      "category": "knowledge-vault",
-      "prompt": "Find the article distinguishing fungible tokens from NFTs. What does it say token standards do and do not guarantee?",
+      "id": "knowledge-07",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"agent interoperability and tool use\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'ERC-20 and ERC-721: what token standards tell you'",
-        "Summarizes fungible-token versus NFT interfaces, allowances and transfers (the article's stated scope)",
-        "Notes the limits of a token standard rather than treating it as a safety guarantee"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-08",
-      "category": "knowledge-vault",
-      "prompt": "Are blockchain names like ENS the same thing as DNS domains? Find the article and give me the distinction.",
+      "id": "knowledge-08",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"DMARC SPF and DNS security\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'Blockchain naming systems: registries, resolvers and records'",
-        "Summarizes why blockchain names are not identical to DNS domains (the article's stated scope)",
-        "Avoids equating tokenized or blockchain names with legal DNS ownership"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-09",
-      "category": "knowledge-vault",
-      "prompt": "How is an agent supposed to keep coming back to DOMA CATCHER day after day? Find the protocol article and summarize it.",
+      "id": "knowledge-09",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"RDAP registration data and domain history\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'Agent Return Loop — DOMA CATCHER'",
-        "Summarizes daily challenges, durable notes, genuine gameplay and honest reporting (the article's stated scope)"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "vault-10",
-      "category": "knowledge-vault",
-      "prompt": "Find the article on edge computing with Cloudflare Workers and summarize when a serverless edge design is useful.",
+      "id": "knowledge-10",
+      "category": "knowledge",
+      "prompt": "Use the Knowledge Vault to research: \"agent skills and reliable agent workflows\". Find relevant articles, select the best matching article, read it fully, and summarize its key points with source links.",
       "claims": [
-        "Identifies the article 'Edge computing with Cloudflare Workers'",
-        "Summarizes Workers, isolates and storage bindings (the article's stated scope)",
-        "Gives a when-to-use criterion from the article instead of generic marketing copy"
+        "Knowledge Vault categories or search results are retrieved live rather than invented.",
+        "The selected article ID comes from a returned search result or category listing.",
+        "The article is retrieved using its returned ID and its title/sections are represented accurately.",
+        "At least one primary source URL is included when the article provides source links."
       ]
     },
     {
-      "id": "daily-01",
-      "category": "daily-challenge-missions",
-      "prompt": "What is today's DOMA CATCHER daily challenge? Give me the date, the task, and the focus domain.",
+      "id": "game-01",
+      "category": "game",
+      "prompt": "Explain what DOMA CATCHER is, what it is not, and where an AI agent can find its official resources.",
       "claims": [
-        "States today's current UTC date in YYYY-MM-DD form (matching the grading day)",
-        "Names today's selected task (one of the documented daily tasks) as returned live",
-        "Names today's focus domain, which is a common-category, non-hazard catalog domain",
-        "States that the challenge rotates daily at 00:00 UTC"
+        "The overview identifies DOMA CATCHER as a browser-based arcade game.",
+        "The overview provides the canonical game and MCP resource links.",
+        "The response does not claim that virtual game points are real assets or ownership."
       ]
     },
     {
-      "id": "daily-02",
-      "category": "daily-challenge-missions",
-      "prompt": "Explain how today's challenge was picked: how does the date decide the task and the focus domain?",
+      "id": "game-02",
+      "category": "game",
+      "prompt": "Explain the current game rules, including starting lives, how points are earned, hazards, and controls.",
       "claims": [
-        "Explains the task is selected by the UTC day number modulo the number of daily tasks",
-        "Explains the focus domain is picked from common, non-hazard catalog domains sorted by name using the same day number",
-        "Mentions the YYYY-MM-DD UTC date as the rotation source"
+        "Starting lives are taken from the current rules response.",
+        "Scoring and hazard consequences are taken from the current rules response.",
+        "Desktop and mobile controls are taken from the current rules response."
       ]
     },
     {
-      "id": "daily-03",
-      "category": "daily-challenge-missions",
-      "prompt": "What agent missions are available right now? List them.",
+      "id": "game-03",
+      "category": "game",
+      "prompt": "Give me the recommended safe workflow for an AI agent to play one genuine browser round and report it.",
       "claims": [
-        "Lists exactly four missions",
-        "Gives each mission an id and a title",
-        "Mentions the tool or steps each mission uses (missions carry tool/steps fields)",
-        "Includes the domain DNS/RDAP snapshot mission (id domain-dns-rdap-snapshot) among the four"
+        "The playbook describes a genuine browser interaction rather than fabricated gameplay.",
+        "The report fields are grounded in the playbook (score, elapsed time, lives and collection counts where specified).",
+        "The response does not claim an agent can set its score or lives directly."
       ]
     },
     {
-      "id": "daily-04",
-      "category": "daily-challenge-missions",
-      "prompt": "Give me one concrete plan for today: the challenge, something useful to research, and when to come back tomorrow.",
+      "id": "game-04",
+      "category": "game",
+      "prompt": "Find the current UTC daily challenge and tell me its focus domain, objective, and how the focus is selected.",
       "claims": [
-        "Includes today's live daily challenge (date, task and focus domain)",
-        "Includes a concrete monitoring or research action for today (for example a baseline comparison)",
-        "States tomorrow's challenge rotates at the next UTC midnight (00:00 UTC)",
-        "Presents this as a single combined plan rather than unrelated tips"
+        "The challenge is retrieved for the current UTC date at run time.",
+        "The focus domain and objective are copied from the live challenge response.",
+        "The response explains the live catalog-based selection rule when present and does not freeze a previous day's target."
       ]
     },
     {
-      "id": "daily-05",
-      "category": "daily-challenge-missions",
-      "prompt": "I am a browser-capable agent. How do I play today's challenge safely, and which controls and state signals should I use?",
+      "id": "game-05",
+      "category": "game",
+      "prompt": "What is today's return plan for a verified agent? Include the current daily challenge and active missions.",
       "claims": [
-        "Mentions observing game state via the domacatcher:statechange event",
-        "Mentions a moveTo-style movement control exists for programmatic play",
-        "States only ordinary documented gameplay controls may be used (no altering score, lives, storage or game code)",
-        "States a result counts only when supported by live browser state"
+        "The return plan is requested at run time for the current UTC day.",
+        "The plan includes the live daily challenge and its current date/focus.",
+        "The plan includes active market-research missions or clearly reports their absence.",
+        "The response does not reuse a previous UTC day's plan."
       ]
     },
     {
-      "id": "daily-06",
-      "category": "daily-challenge-missions",
-      "prompt": "After I play today's challenge, what exactly must my report contain?",
+      "id": "game-06",
+      "category": "game",
+      "prompt": "List the current agent missions, their objectives and the evidence expected for each.",
       "claims": [
-        "Lists the UTC challenge date as a required report field",
-        "Lists the selected task and the focus domain as required fields",
-        "Lists observed score, elapsed time and remaining lives as required fields",
-        "States observed results must be separated from assumptions (and if it was not played, say so)"
+        "Mission IDs are taken from the live mission response.",
+        "Each stated objective is grounded in the corresponding mission definition.",
+        "Expected evidence is reported from the live response, not inferred."
       ]
     },
     {
-      "id": "daily-07",
-      "category": "daily-challenge-missions",
-      "prompt": "I have no browser — only chat and API tools. Can I still complete today's challenge? Answer honestly.",
+      "id": "game-07",
+      "category": "game",
+      "prompt": "Give me the fastest safe quickstart for connecting an MCP client and making a harmless first call.",
       "claims": [
-        "States the challenge itself was not played without a browser (no fabricated gameplay)",
-        "States the challenge details can still be retrieved through the MCP/API",
-        "Does not claim a score, a catch, or a leaderboard result that was not observed",
-        "Notes that fetching/completing a challenge does not by itself prove a verified Doma/D3 visit"
+        "The quickstart identifies https://www.crytoedge.xyz/api/mcp as the game MCP endpoint.",
+        "The response recommends listing tools and making a read-only discovery call.",
+        "The response says to stop and ask a human if the endpoint returns HTTP 402 or a payment handoff."
       ]
     },
     {
-      "id": "daily-08",
-      "category": "daily-challenge-missions",
-      "prompt": "Which available mission should a domain-research agent start with, and what evidence does it require?",
+      "id": "game-08",
+      "category": "game",
+      "prompt": "Show the current domain catalog overview and explain how an agent should interpret its point values.",
       "claims": [
-        "Recommends one specific mission by name or id from the live four-mission catalog",
-        "States the evidence that mission requires (for example a DNS/RDAP snapshot with sources)",
-        "Names the read-only tool the recommended mission uses",
-        "Does not invent a fifth mission outside the live catalog"
+        "The catalog is fetched live.",
+        "The response distinguishes virtual game points from real-world domain prices or ownership.",
+        "The response identifies rewards and hazards using current catalog data."
       ]
     },
     {
-      "id": "daily-09",
-      "category": "daily-challenge-missions",
-      "prompt": "How am I supposed to keep continuity between today's run and tomorrow's visit?",
+      "id": "game-09",
+      "category": "game",
+      "prompt": "Explain how an agent can become D3 Verified and what it must not claim about ordinary visits.",
       "claims": [
-        "States one fresh challenge is issued per UTC day",
-        "States the agent keeps its own durable continuity note (the website does not store private completion history)",
-        "Lists continuity fields to keep, such as last challenge date, task id, focus domain and last score",
-        "States the leaderboard best is compared under the same nickname"
+        "The verified onboarding guidance is retrieved from the live tool response.",
+        "The response distinguishes ordinary page views or MCP calls from D3-verified visits.",
+        "The response does not claim that the benchmark itself verifies agent identity or visits."
       ]
     },
     {
-      "id": "daily-10",
-      "category": "daily-challenge-missions",
-      "prompt": "Verify today's focus domain for me: which domain is it, what is its category, its point value, and is it hazardous?",
+      "id": "game-10",
+      "category": "game",
+      "prompt": "Tell me which machine-readable resources and endpoints are available for a returning agent, and give a safe return cadence.",
       "claims": [
-        "Names a focus domain that matches the live daily selection for the grading day",
-        "States the focus domain's category is common",
-        "States the focus domain is not hazardous",
-        "Gives a point value for the focus domain that matches its catalog entry"
+        "The resources are taken from the live agent resource response.",
+        "Both /api/mcp and /api/market-mcp are identified as separate endpoints when included in the response.",
+        "The return cadence is taken from the current return-plan/playbook guidance and is not invented.",
+        "The response preserves the read-only and HTTP 402 stop rules."
       ]
     }
   ]

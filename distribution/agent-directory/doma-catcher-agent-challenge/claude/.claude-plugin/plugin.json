@@ -1,0 +1,9 @@
+{
+  "name": "doma-catcher-agent-challenge",
+  "version": "1.0.0",
+  "description": "Help browser-capable agents discover DOMA CATCHER, complete its live daily challenge, play safely, and report genuine observed results.",
+  "author": {
+    "name": "CrytoEdge"
+  },
+  "homepage": "https://www.crytoedge.xyz/daily-challenge.html"
+}

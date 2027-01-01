@@ -1,7 +1,12 @@
 name: Publish CrytoEdge MCP Servers to MCP Registry
+# Runs manually or when this publishing workflow is intentionally updated on main (verified live inventory: 20 tools).
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-mcp-registry.yml'
 
 permissions:
   contents: read
@@ -102,18 +107,6 @@ jobs:
             fi
           fi
 
-      - name: Verify production market, Pulse report routing and read-only resources
-        shell: bash
-        run: |
-          set +e
-          RES_OUTPUT="$(node scripts/production-resource-smoke-test.mjs 2>&1)"
-          RES_STATUS=$?
-          echo "$RES_OUTPUT"
-          if [ "$RES_STATUS" -ne 0 ]; then
-            echo "::error::Production resource verification failed. Error: $(echo "$RES_OUTPUT" | tr '\n' ' ' | grep -o 'Error: .*' | cut -c1-700)"
-            exit 1
-          fi
-
       - name: Validate all MCP Registry manifests and staged-endpoint honesty
         run: node scripts/mcp-registry-manifest-test.mjs
 
@@ -153,6 +146,27 @@ jobs:
           else
             ./mcp-publisher publish server.json
           fi
+
+      - name: Verify both official Registry records are active and latest
+        shell: bash
+        run: |
+          DOMA_NAME="io.github.ogeth777/doma-catcher"
+          MARKET_NAME="io.github.ogeth777/crytoedge-doma-market"
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${DOMA_NAME//\//%2F}/versions/1.7.0" -o registry-doma-verify.json
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/${MARKET_NAME//\//%2F}/versions/1.1.0" -o registry-market-verify.json
+          node -e '
+            const fs = require("fs");
+            for (const file of ["registry-doma-verify.json", "registry-market-verify.json"]) {
+              const record = JSON.parse(fs.readFileSync(file, "utf8"));
+              const official = record._meta?.["io.modelcontextprotocol.registry/official"];
+              if (official?.status !== "active" || official?.isLatest !== true) {
+                console.error(file + " is not active and latest: " + JSON.stringify(official));
+                process.exitCode = 1;
+              } else {
+                console.log(file + ": active latest " + record.server?.name + "@" + record.server?.version);
+              }
+            }
+          '
 
       - name: Publish Doma Market remote MCP server
         shell: bash

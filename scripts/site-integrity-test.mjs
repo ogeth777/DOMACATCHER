@@ -8,6 +8,7 @@ const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
+const mcpToolsPage = await read('../mcp-tools.html');
 const methodology = await read('../methodology.html');
 const intelligenceLanding = await read('../intelligence.html');
 const privacyPage = await read('../privacy.html');
@@ -86,13 +87,24 @@ assert.ok(challenge.returnLoop?.persistence?.website?.includes('best score'), 'D
 assert.ok(challenge.returnLoop?.persistence?.agent?.includes('durable memory'), 'Daily challenge must define agent-side continuity');
 assert.ok(challenge.dailyRotation?.targetSelection?.source?.includes('/api/domain-catalog'), 'Daily focus target must come from the live game catalog');
 const server = await json('../server.json');
-assert.ok(server.description.includes('DNS/RDAP research') && server.description.includes('Knowledge Vault'), 'MCP Registry metadata must describe the active production tool scope');
+assert.equal(server.description, 'Free read-only MCP: DOMA CATCHER game, daily challenge, DNS/RDAP and security audit tools.', 'MCP Registry description must match the requested concise Registry copy');
+const domaBench = await json('../benchmark/doma-bench-tasks.json');
+assert.equal(domaBench.tasks.length, 50, 'DOMA-Bench must contain exactly 50 tasks');
+for (const category of ['dns-audit', 'rdap-snapshot', 'catalog', 'knowledge', 'game']) {
+  assert.equal(domaBench.tasks.filter((task) => task.category === category).length, 10, 'DOMA-Bench must contain ten ' + category + ' tasks');
+}
+assert.ok(domaBench.tasks.every((task) => task.id && task.prompt && Array.isArray(task.claims) && task.claims.length > 0), 'Every DOMA-Bench task must have an id, user prompt and atomic claims');
+const domaBenchPage = await read('../benchmark.html');
+assert.ok(domaBenchPage.includes('Run DOMA-Bench: read https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json'), 'DOMA-Bench page must include its copyable run prompt');
+assert.ok(index.includes('href="/benchmark.html"'), 'Homepage must link to DOMA-Bench');
+assert.ok(agentHub.includes('href="/benchmark.html"'), 'Agent Hub must link to DOMA-Bench');
 const serverCard = await json('../.well-known/mcp/server-card.json');
 const agentRoot = await json('../.well-known/agentroot.json');
 const skill = await read('../skills/doma-catcher/SKILL.md');
 const domainSecuritySkill = await read('../skills/domain-security-audit/SKILL.md');
 const aiCatalog = await json('../.well-known/ai-catalog.json');
 const llms = await read('../llms.txt');
+assert.ok(llms.includes('https://www.crytoedge.xyz/benchmark/leaderboard.md'), 'llms.txt must advertise the DOMA-Bench leaderboard');
 const about = await read('../about.html');
 const faq = await read('../faq.html');
 const installGuide = await read('../llms-install.md');
@@ -138,7 +150,8 @@ assert.ok(!faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
-assert.ok(agentHub.includes('href="/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose the MCP endpoint and server card');
+assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose a copyable MCP endpoint and the server card');
+assert.ok(!agentHub.includes('href="/api/mcp"') && !agentHub.includes('href="/api/market-mcp"'), 'POST-only MCP endpoints must not be ordinary page links');
 assert.ok(agentHub.includes('id="connect-title"') && agentHub.includes('Connect your AI agent'), 'Agent Hub must provide a visible MCP onboarding section');
 assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('data-copy="https://www.crytoedge.xyz/api/market-mcp"'), 'Agent Hub must provide copyable canonical URLs for both MCP servers');
 assert.ok(agentHub.includes('/docs/connect-ai-agents.md') && agentHub.includes('role="status"'), 'Agent Hub must link the connection guide and announce copy feedback accessibly');
@@ -152,6 +165,10 @@ assert.equal(agent.type, 'interactive_browser_game');
 const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_return_plan","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding"];
 const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_return_plan","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding"];
 assert.equal(quickstart.mcp.toolCount, 20, 'Quickstart must describe all 20 advertised Production Worker tools');
+assert.ok(mcpToolsPage.includes('<title>MCP Tool Catalog — CrytoEdge | 20 Read-Only Tools</title>'), 'MCP catalog page must show the 20-tool inventory');
+assert.ok(mcpToolsPage.includes("name:'get_return_plan'") && mcpToolsPage.includes("name:'get_verified_onboarding'"), 'MCP catalog page must show all 20 tool cards');
+assert.ok(mcpToolsPage.includes('All (20)') && mcpToolsPage.includes('Agent Workflow (6)'), 'MCP catalog page must expose category filters for all 20 tools');
+assert.ok(!mcpToolsPage.includes('href="/api/mcp"'), 'MCP catalog must not present a POST-only endpoint as a normal page link');
 assert.equal(quickstart.toolCount, 20, 'Quickstart root toolCount must match the Production MCP inventory');
 assert.equal(quickstart.mcp.tools.length, 20, 'Production MCP inventory must contain 20 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');

@@ -63,7 +63,7 @@ const manifest = await json('mcp-tools.json');
 const quickstart = await json('agent-quickstart.json');
 const productionTools = manifest.tools.map((tool) => tool.name).sort();
 assert.equal(productionTools.length, 20, 'production manifest must list 20 tools');
-assert.match(server.description, /20 read-only tools/i, 'server.json must describe 20 read-only tools');
+assert.equal(server.description, 'Free read-only MCP: DOMA CATCHER game, daily challenge, DNS/RDAP and security audit tools.', 'server.json must retain the requested concise registry description');
 assert.equal(agent.mcp_tool_count, 20, 'agent.json must advertise 20 tools');
 assert.deepEqual(quickstart.mcp.tools.slice().sort(), productionTools, 'quickstart must match the production inventory');
 assert.equal(server.remotes[0].url, HOST + '/api/mcp', 'server.json remote URL must be the canonical MCP URL');
@@ -138,6 +138,26 @@ assert.ok(catalogUrls.has(HOST + '/agent-connect.json'), 'AI Catalog must discov
 assert.ok(catalogUrls.has(HOST + '/market-agent.json'), 'AI Catalog must discover the market machine guide');
 assert.ok(catalogUrls.has(HOST + '/market-server.json'), 'AI Catalog must discover the current server manifest');
 assert.ok(catalogUrls.has(HOST + '/d3-verified-agent-requests.md'), 'AI Catalog must discover the D3 Verified guide');
+
+// ARD 1.0 semantic discovery and capability metadata.
+for (const entry of aiCatalog.entries) {
+  const queries = entry.representativeQueries || [];
+  assert.ok(queries.length >= 2 && queries.length <= 5, `${entry.identifier} must provide 2–5 representative queries`);
+}
+const skillEntries = aiCatalog.entries.filter((entry) => entry.identifier.startsWith('urn:air:crytoedge.xyz:skill:'));
+for (const entry of skillEntries) assert.equal(entry.type, 'application/agent-skills+md', `${entry.identifier} must use ARD's Agent Skill media type`);
+const gameEntry = aiCatalog.entries.find((entry) => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-catcher');
+assert.deepEqual(gameEntry.capabilities.slice().sort(), productionTools, 'ARD capability filters must match all 20 DOMA CATCHER tools');
+const marketEntry = aiCatalog.entries.find((entry) => entry.identifier === 'urn:air:crytoedge.xyz:mcp:doma-market');
+const marketTools = await json('docs/cloudflare/doma-market-mcp-tools.json');
+assert.deepEqual(marketEntry.capabilities.slice().sort(), marketTools.tools.map((tool) => tool.name).sort(), 'Doma Market capabilities must match its nine tools');
+const robotsTxt = await read('robots.txt');
+assert.ok(robotsTxt.includes('Agentmap: ' + HOST + '/.well-known/ai-catalog.json'), 'Agentmap must point at the primary AI Catalog 1.0 document');
+for (const path of ['agents.html', 'market.html']) {
+  const html = await read(path);
+  assert.ok(html.includes('rel="ai-catalog"') && html.includes('href="/.well-known/ai-catalog.json"'), `${path} must announce the primary AI Catalog`);
+  assert.ok(html.includes('rel="ard"') && html.includes('href="/.well-known/ard.json"'), `${path} must announce the ARD compatibility manifest`);
+}
 
 // 9. llms.txt must link every installable skill and the three MCP endpoints.
 const llms = await read('llms.txt');

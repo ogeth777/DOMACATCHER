@@ -675,7 +675,7 @@
     "productionWorkerVersion": "1.7.0",
     "confirmedProtocolVersion": "2025-11-25",
     "toolCount": 20,
-    "note": "Curated repository inventory mirroring the live api/mcp-core.js tool definitions (descriptions, documented parameters and declared output contracts). Do not treat metadata fields in this file as proof of the live tools/list payload. Live tools/list is authoritative; MCP access remains D3 policy-gated.",
+    "note": "Curated repository inventory mirroring the live api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
     "liveAnnotations": false,
     "liveOutputSchemas": true
   }

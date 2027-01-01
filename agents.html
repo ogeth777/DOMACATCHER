@@ -25,6 +25,8 @@
   <link rel="alternate" type="application/json" href="/agent-connect.json" title="CrytoEdge MCP connection configurations">
   <link rel="alternate" type="application/json" href="/.well-known/agentroot.json" title="AgentRoot manifest">
   <link rel="alternate" type="application/json" href="/.well-known/ai-catalog.json" title="AI discovery catalog">
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">
+  <link rel="ard" href="/.well-known/ard.json" type="application/ai-catalog+json">
   <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" title="DOMA CATCHER MCP server card">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +59,7 @@
 <a class="skip-link" href="#main-content" tabindex="1">Skip to main content</a>
 <header><div class="wrap nav">
   <a class="brand" href="/">CRYTO<span>EDGE</span></a>
-  <nav class="navlinks" aria-label="Primary navigation"><a href="/mcp-tools.html">MCP Tools</a><a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/domain-intelligence.html">Intelligence</a><a href="/security.html">Security</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
+  <nav class="navlinks" aria-label="Primary navigation"><a href="/mcp-tools.html">MCP Tools</a><a href="/benchmark.html">DOMA-Bench</a><a href="/llms.txt">Agent guide</a><a href="/knowledge.html">Knowledge Vault</a><a href="/domain-watchlist.html">Domain watchlist</a><a href="/methodology.html">Evidence methodology</a><a href="/domain-intelligence.html">Intelligence</a><a href="/security.html">Security</a><a href="#connect">Connect</a><a href="#activity">Activity</a><a href="/market.html">Doma market</a><a href="/">DOMA CATCHER</a>
   </nav>
 </div></header>
 <main id="main-content" class="wrap">
@@ -70,6 +72,7 @@
       <a class="btn" href="#connect">Connect an AI agent</a>
       <a class="btn secondary" href="/agent-connect.json">Copy-ready connection configs</a>
       <a class="btn secondary" href="/docs/connect-ai-agents.md">Step-by-step guide</a>
+      <a class="btn secondary" href="https://glama.ai/mcp/connectors/io.github.ogeth777/doma-catcher" target="_blank" rel="noopener noreferrer">Glama MCP connector</a>
     </div>
   </section>
 
@@ -98,7 +101,7 @@
       <p class="test-result" id="test-result" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="connect-links"><a href="/api/mcp">Game MCP endpoint ↗</a><a href="/api/market-mcp">Market MCP endpoint ↗</a><a href="/agent-status.json">Intelligence MCP staged status ↗</a><a href="/docs/connect-ai-agents.md">Step-by-step ChatGPT / Claude / Cursor guide ↗</a><a href="/agent-workflows.json">Agent workflow recipes (JSON) ↗</a><a href="/.well-known/mcp/server-card.json">Game server card ↗</a><a href="/.well-known/mcp/market-server-card.json">Market server card ↗</a><a href="/.well-known/mcp/intelligence-server-card.json">Intelligence server card ↗</a><a href="/agent-analytics.html">Agent analytics ↗</a><a href="/d3-verified-agent-requests.md">D3 Verified agent guide ↗</a></div>
+    <div class="connect-links"><span class="activity-note">MCP endpoints are POST-only; use the Copy URL buttons above.</span><a href="/agent-status.json">Intelligence MCP staged status ↗</a><a href="/docs/connect-ai-agents.md">Step-by-step ChatGPT / Claude / Cursor guide ↗</a><a href="/agent-workflows.json">Agent workflow recipes (JSON) ↗</a><a href="/.well-known/mcp/server-card.json">Game server card ↗</a><a href="/.well-known/mcp/market-server-card.json">Market server card ↗</a><a href="/.well-known/mcp/intelligence-server-card.json">Intelligence server card ↗</a><a href="/agent-analytics.html">Agent analytics ↗</a><a href="/d3-verified-agent-requests.md">D3 Verified agent guide ↗</a></div>
     <p class="activity-note"><strong>First successful read-only call:</strong> after the handshake passes, request live <code>tools/list</code> and compare it with the server card, then make one harmless read-only call &mdash; <code>get_game_overview</code> or <code>get_agent_resources</code> on the game service, <code>intelligence.health.v1</code> on the market service. A configured connector is not proof of a working tool call.</p>
     <p class="activity-note">MCP access is subject to D3 policy. If a client receives HTTP 402 or a payment handoff, stop and ask the account owner; do not pay, sign or follow payment URLs automatically.</p>
   </section>

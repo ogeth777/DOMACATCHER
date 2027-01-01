@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MCP Tool Catalog — CrytoEdge | 18 Read-Only Tools</title>
+  <title>MCP Tool Catalog — CrytoEdge | 20 Read-Only Tools</title>
   <link rel="icon" href="/logo.jpg" type="image/jpeg">
   <meta name="description" content="Browse all 20 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries.">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.crytoedge.xyz/mcp-tools.html" />
   <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
-  <meta name="twitter:title" content="MCP Tool Catalog — CrytoEdge | 18 Read-Only Tools" />
+  <meta name="twitter:title" content="MCP Tool Catalog — CrytoEdge | 20 Read-Only Tools" />
   <meta name="twitter:description" content="Browse all 20 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries." />
   <meta name="twitter:card" content="summary" />
 
@@ -74,14 +74,14 @@
     <h1>MCP Tool <span>Catalog</span></h1>
     <p>Browse every tool exposed by the DOMA CATCHER MCP server. All tools are read-only, return structured JSON, and follow the Model Context Protocol Streamable HTTP transport. Filter by category to find the right tool for your task.</p>
     <div class="actions">
-      <a class="btn" href="/api/mcp">Connect to MCP</a>
+      <a class="btn" href="/agents.html">Connect an AI agent</a>
       <a class="btn secondary" href="/mcp-tools.json">Manifest (JSON)</a>
       <a class="btn secondary" href="/agents.html">Agent Hub</a>
     </div>
   </section>
 
   <div class="stats">
-    <div class="stat"><span>Total tools</span><strong>18</strong></div>
+    <div class="stat"><span>Total tools</span><strong>20</strong></div>
     <div class="stat"><span>Transport</span><strong>HTTP</strong></div>
     <div class="stat"><span>Access</span><strong>D3</strong></div>
     <div class="stat"><span>Mutating</span><strong>0</strong></div>
@@ -97,7 +97,11 @@
 
   <div class="section-head"><h2>All Tools</h2><p>Filter by category</p></div>
   <div class="filters" id="filters" role="group" aria-label="Tool category filters">
-    <button type="button" class="filter" data-category="all" aria-pressed="true">All (18)<button type="button" class="filter" data-category="game" aria-pressed="false">essed="fa<button type="button" class="filter" data-category="domain" aria-pressed="false">omain" aria-pressed<button type="button" class="filter" data-category="knowledge" aria-pressed="false">category="knowledge" aria-pressed="false">Knowledge (3)</button>
+    <button type="button" class="filter" data-category="all" aria-pressed="true">All (20)</button>
+     <button type="button" class="filter" data-category="game" aria-pressed="false">Game (6)</button>
+     <button type="button" class="filter" data-category="agent" aria-pressed="false">Agent Workflow (6)</button>
+     <button type="button" class="filter" data-category="domain" aria-pressed="false">Domain Research (5)</button>
+     <button type="button" class="filter" data-category="knowledge" aria-pressed="false">Knowledge Vault (3)</button>
   </div>
   <section class="grid" id="tools-grid" aria-label="MCP tools"></section>
 
@@ -114,10 +118,11 @@
     {name:'get_game_overview',title:'Get DOMA CATCHER overview',desc:'Project identity, scope, public features and canonical links.',cat:'game',params:''},
     {name:'get_game_rules',title:'Get game rules',desc:'Objective, lives, speed, controls, scoring, hazards and safety rules.',cat:'game',params:''},
     {name:'get_agent_playbook',title:'Get agent playbook',desc:'Step-by-step genuine browser gameplay workflow and reporting boundaries.',cat:'game',params:''},
-    {name:'get_agent_resources',title:'Get agent resources',desc:'Canonical machine-readable manifests, REST APIs, Skill files, Knowledge Vault, browser interface and discovery links.',cat:'game',params:''},
-    {name:'get_agent_challenge',title:'Get current daily challenge',desc:'Current rotating UTC daily challenge and genuine gameplay evidence workflow.',cat:'game',params:''},
-    {name:'get_agent_quickstart',title:'Get agent quickstart',desc:'MCP endpoint, browser interface, schema and safety boundaries.',cat:'game',params:''},
-    {name:'get_agent_missions',title:'Get DOMA CATCHER agent missions',desc:'Distinct mission IDs, objectives and expected evidence.',cat:'game',params:''},
+    {name:'get_agent_resources',title:'Get agent resources',desc:'Canonical machine-readable manifests, REST APIs, Skill files, Knowledge Vault, browser interface and discovery links.',cat:'agent',params:''},
+    {name:'get_agent_challenge',title:'Get current daily challenge',desc:'Current rotating UTC daily challenge and genuine gameplay evidence workflow.',cat:'agent',params:''},
+    {name:'get_return_plan',title:'Get daily agent return plan',desc:'Current UTC return workflow covering daily challenge, market missions, DNS baseline monitoring and safe D3 signing guidance.',cat:'agent',params:''},
+    {name:'get_agent_quickstart',title:'Get agent quickstart',desc:'MCP endpoint, browser interface, schema and safety boundaries.',cat:'agent',params:''},
+    {name:'get_agent_missions',title:'Get DOMA CATCHER agent missions',desc:'Distinct mission IDs, objectives and expected evidence.',cat:'agent',params:''},
     {name:'get_domain_catalog',title:'Get domain catalog',desc:'Exact shared game catalog. Values are virtual game points, not real-world domain prices.',cat:'game',params:''},
     {name:'search_domain_catalog',title:'Search domain catalog',desc:'Search by domain substring/category and sort virtual game point values.',cat:'game',params:'query, category, limit'},
     {name:'get_domain_catalog_stats',title:'Get catalog statistics',desc:'Summarize the game catalog by category, rewards and hazards.',cat:'game',params:''},
@@ -126,6 +131,7 @@
     {name:'get_domain_snapshot',title:'Get domain snapshot',desc:'Combine public DNS answers and IANA-bootstrapped RDAP metadata.',cat:'domain',params:'domain, types'},
     {name:'audit_domain_dns_security',title:'Audit DNS security',desc:'Review MX, SPF, DMARC, CAA, DS, MTA-STS discovery and SMTP TLS reporting evidence.',cat:'domain',params:'domain'},
     {name:'monitor_domain_changes',title:'Monitor domain changes',desc:'Compare up to five domains against caller-supplied baselines; preserve the previous snapshot.',cat:'domain',params:'domains, baselineForNextRun'},
+    {name:'get_verified_onboarding',title:'Get D3 Verified onboarding',desc:'Read-only guide to agent signing readiness and D3 Verified prerequisites; it does not assign a Verified identity.',cat:'agent',params:''},
     {name:'list_knowledge_categories',title:'List knowledge categories',desc:'Knowledge categories and article counts.',cat:'knowledge',params:''},
     {name:'search_knowledge',title:'Search knowledge',desc:'Search source-linked educational articles by keyword and category.',cat:'knowledge',params:'query, category'},
     {name:'get_knowledge_article',title:'Get knowledge article',desc:'Retrieve a complete article by ID with sections and primary source URLs.',cat:'knowledge',params:'articleId'}
@@ -139,7 +145,7 @@
     for (const tool of filtered) {
       const card = document.createElement('article');
       card.className = 'card';
-      const catLabel = tool.cat === 'game' ? 'Game' : tool.cat === 'domain' ? 'Domain Research' : 'Knowledge';
+      const catLabel = tool.cat === 'game' ? 'Game' : tool.cat === 'agent' ? 'Agent Workflow' : tool.cat === 'domain' ? 'Domain Research' : 'Knowledge Vault';
 
       const tag = document.createElement('div');
       tag.className = 'tag';

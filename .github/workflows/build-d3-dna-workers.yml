@@ -418,7 +418,8 @@ jobs:
           # for MCP-handler skipTracking only — it does NOT bypass the D3 policy
           # gate (the client-controlled bypass was removed in commit 04b3dcc).
           # The request is evaluated by D3 DNA; if D3 allows it, the deployed
-          # bundle must serve the full 18-tool DOMA CATCHER MCP server.
+          # bundle must serve exactly the tool names advertised by the production
+          # MCP server-card. Count-only checks can pass with the wrong inventory.
           MCP_URL="https://www.crytoedge.xyz/api/mcp"
           INIT_RESP=$(curl --silent --show-error --write-out "\n%{http_code}" \
             --header "Content-Type: application/json" \
@@ -443,10 +444,27 @@ jobs:
           # The MCP SDK returns SSE (text/event-stream) by default for Streamable
           # HTTP. Parse both SSE (data: lines) and plain JSON, mirroring the
           # mcp-smoke-test rpc() helper. Node.js is available in this job.
-          TOOL_COUNT=$(echo "$TOOLS_BODY" | node -e 'const b=require("fs").readFileSync(0,"utf8");let m=null;for(const l of b.split("\n").reverse()){if(l.startsWith("data:")){try{m=JSON.parse(l.slice(5).trim());break}catch{}}if(!m){try{m=JSON.parse(b)}catch{}}}console.log(m&&m.result&&Array.isArray(m.result.tools)?m.result.tools.length:0);' 2>/dev/null || echo "0")
+          VERIFY_RESULT=$(printf '%s' "$TOOLS_BODY" | node -e '
+          const fs=require("fs");
+          const body=fs.readFileSync(0,"utf8");
+          const card=JSON.parse(fs.readFileSync(".well-known/mcp/server-card.json","utf8"));
+          let message=null;
+          for(const line of body.split(/\r?\n/).reverse()){
+            if(line.startsWith("data:")){try{message=JSON.parse(line.slice(5).trim());break}catch{}}
+          }
+          if(!message){try{message=JSON.parse(body)}catch{}}
+          const actual=(message?.result?.tools||[]).map(tool=>tool.name).sort();
+          const expected=(card.tools||[]).slice().sort();
+          const missing=expected.filter(name=>!actual.includes(name));
+          const unexpected=actual.filter(name=>!expected.includes(name));
+          console.log(JSON.stringify({toolCount:actual.length,expectedCount:expected.length,missing,unexpected,match:missing.length===0&&unexpected.length===0}));
+          ' 2>/dev/null) || { echo "::error::MCP tools/list response parse failed; first 200 chars: $(printf '%s' "$TOOLS_BODY" | head -c 200 | tr '\\n' ' ' | tr '\\r' ' ')"; VERIFY_RESULT='{"toolCount":0,"expectedCount":20,"missing":["parse-error"],"unexpected":[],"match":false}'; }
+          TOOL_COUNT=$(printf '%s' "$VERIFY_RESULT" | node -e 'const x=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(x.toolCount)')
           echo "tool count: $TOOL_COUNT"
-          if [ "$INIT_CODE" != "200" ] || [ "$TOOLS_CODE" != "200" ] || [ "$TOOL_COUNT" != "18" ]; then
-            echo "::error::Main MCP live verification failed: initialize=$INIT_CODE tools/list=$TOOLS_CODE toolCount=$TOOL_COUNT"
+          echo "server-card comparison: $VERIFY_RESULT"
+          MATCH=$(printf '%s' "$VERIFY_RESULT" | node -e 'const x=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(x.match)')
+          if [ "$INIT_CODE" != "200" ] || [ "$TOOLS_CODE" != "200" ] || [ "$TOOL_COUNT" != "20" ] || [ "$MATCH" != "true" ]; then
+            echo "::error::Main MCP live verification failed: initialize=$INIT_CODE tools/list=$TOOLS_CODE toolCount=$TOOL_COUNT expected=20 inventoryMatch=$MATCH"
             exit 1
           fi
-          echo "::notice::Main MCP live verification PASS: initialize HTTP 200, tools/list HTTP 200, $TOOL_COUNT tools."
+          echo "::notice::Main MCP live verification PASS: initialize HTTP 200, tools/list HTTP 200, toolCount=20, exact server-card inventory match."

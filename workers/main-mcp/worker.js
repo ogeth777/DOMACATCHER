@@ -1,6 +1,6 @@
 // DOMA CATCHER main MCP server — Cloudflare Worker entry.
 //
-// Serves the full 18-tool DOMA CATCHER MCP server (get_game_overview,
+// Serves the full 20-tool DOMA CATCHER MCP server (get_game_overview,
 // search_domain_catalog, lookup_domain_dns, ... audit_domain_dns_security)
 // as a stateless Cloudflare Worker at /api/mcp. The tool registration logic
 // and all Worker-compatible helpers are imported unchanged from
@@ -56,13 +56,17 @@ export default {
     try {
       const handler = makeHandler();
       const response = await handler.fetch(request);
-      // The MCP SDK returns its own Response for successful requests, which does
-      // NOT carry our CORS headers (and sets its own cache-control). Override
-      // with our CORS + no-store policy so browser-based cross-origin MCP
-      // clients are not blocked and MCP responses are never cached.
+      // Headers is not a plain object: spreading response.headers silently
+      // drops every SDK response header, including Content-Type and MCP session
+      // headers. Copy it with the Headers API, then apply our CORS/cache policy.
+      const headers = new Headers(response.headers);
+      for (const [name, value] of Object.entries(CORS_HEADERS)) {
+        headers.set(name, value);
+      }
       return new Response(response.body, {
         status: response.status,
-        headers: { ...CORS_HEADERS, ...response.headers }
+        statusText: response.statusText,
+        headers
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error || "Unknown error");

@@ -9,7 +9,7 @@ const ROOT = new URL("..", import.meta.url);
 const SCHEMA_2025_12_11 = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json";
 
 const manifests = [
-  { path: "server.json", available: true, endpoint: "/api/mcp", tools: 18 },
+  { path: "server.json", available: true, endpoint: "/api/mcp", tools: 20 },
   { path: "server.market.json", available: true, endpoint: "/api/market-mcp", tools: 9 },
   { path: "server.intelligence.json", available: false, endpoint: "/api/intelligence-mcp", tools: 9 }
 ];

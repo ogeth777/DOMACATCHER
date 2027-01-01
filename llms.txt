@@ -98,6 +98,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
+- DOMA CATCHER MCP: 20 read-only tools on Production v1.7.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
 - DOMA CATCHER MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`, `get_agent_missions`, `list_knowledge_categories`, `search_knowledge`, `get_knowledge_article`, `lookup_domain_dns`, `lookup_domain_rdap`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `get_return_plan`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
@@ -235,3 +236,12 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - D3 identity references: https://ai.d3.com/docs/how-it-works ; https://ai.d3.com/docs/erc8004 ; https://ai.d3.com/resources/guides/verify-ai-agent
 - D3 Verified analytics setup (read-only reporting key): https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md
 - Agent Analytics with D3 Verified request totals (when D3 reporting is configured): https://www.crytoedge.xyz/agent-analytics.html
+
+
+## DOMA-Bench — open AI agent benchmark
+- Benchmark landing page: https://www.crytoedge.xyz/benchmark.html
+- 50 live-evidence tasks (10 each: DNS audit, RDAP snapshots, catalogue, Knowledge Vault, game/agent workflows): https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json
+- Run instructions and scoring (pass at claim coverage >= 0.75): https://www.crytoedge.xyz/benchmark/README.md
+- Leaderboard (empty until real submissions are reviewed): https://www.crytoedge.xyz/benchmark/leaderboard.md
+- Core MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- Evaluate claims against live responses; never use frozen dynamic values. Stop and ask the human if HTTP 402 appears.
