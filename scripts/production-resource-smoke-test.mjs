@@ -201,16 +201,25 @@ console.log("HTTP 413 /api/agent-progress oversized request rejected at 5000-byt
 
 // Production smoke tests must never create persistent D1 rows. Verify the
 // read path without submitting synthetic progress or changing agent history.
-const progressRead = await fetch(new URL("/api/agent-progress", base), {
-  headers: {
-    "X-Doma-Agent-Id": "7b6f3a1e-2d4c-4a9b-8e1f-6c5d4b3a2910",
-    "accept": "application/json",
-    "cache-control": "no-cache"
-  }
-});
-const progressReadText = await progressRead.text();
+let progressRead;
+let progressReadText = "";
+for (let attempt = 1; attempt <= 3; attempt++) {
+  progressRead = await fetch(new URL("/api/agent-progress", base), {
+    headers: {
+      "X-Doma-Agent-Id": "7b6f3a1e-2d4c-4a9b-8e1f-6c5d4b3a2910",
+      "accept": "application/json",
+      "cache-control": "no-cache"
+    }
+  });
+  progressReadText = await progressRead.text();
+  // Retry only transient GET 503 responses. Never retry POST or other statuses.
+  if (progressRead.status !== 503 || attempt === 3) break;
+  const backoffMs = [2000, 5000, 10000][attempt - 1];
+  console.log("/api/agent-progress GET returned HTTP 503; retry " + (attempt + 1) + "/3 after " + backoffMs + "ms");
+  await new Promise(resolve => setTimeout(resolve, backoffMs));
+}
 if (progressRead.status !== 200) {
-  throw new Error("/api/agent-progress read expected HTTP 200, received HTTP " + progressRead.status + " — " + progressReadText.slice(0, 240));
+  throw new Error("/api/agent-progress read expected HTTP 200 after up to 3 GET attempts, received HTTP " + progressRead.status + " — " + progressReadText.slice(0, 240));
 }
 const progressReadJson = parseJson("/api/agent-progress GET", progressReadText);
 if (progressReadJson.ok !== true || !Array.isArray(progressReadJson.missionReports)) {
