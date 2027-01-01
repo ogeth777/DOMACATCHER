@@ -1,5 +1,5 @@
 name: Publish CrytoEdge MCP Servers to MCP Registry
-# Runs manually or when this publishing workflow is intentionally updated on main.
+# Runs manually or when this publishing workflow is intentionally updated on main (verified live inventory: 20 tools).
 
 on:
   workflow_dispatch:
