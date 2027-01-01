@@ -528,7 +528,7 @@ function buildServer(context) {
         'search_knowledge',
         {
             title: 'Search the Knowledge Vault',
-            description: 'Find Knowledge Vault articles by free-text keywords and optional category; returns matching article summaries and stable IDs, not full article text. Use this for discovery when the article ID is unknown, then call get_knowledge_article with a returned ID for the complete article. Use list_knowledge_categories only to browse topic names/counts. Content is educational reference, not professional advice.',
+            description: 'Find Knowledge Vault articles by free-text keywords and/or category; returns matching article summaries and stable IDs, not full article text. To list articles in one category, set category to that category and omit query (or pass an empty query); to search across the library, provide query and leave category as all. Use list_knowledge_categories only for the category directory and counts. Then call get_knowledge_article with a returned ID for the complete article. Content is educational reference, not professional advice.',
             inputSchema: z.object({
                 query: z.string().max(120).optional().default(''),
                 category: z.enum(['all', 'ai-agent-systems', 'web-apis-data', 'domains-and-infrastructure', 'web3-fundamentals', 'security-and-privacy', 'cloud-and-devtools']).optional().default('all'),
