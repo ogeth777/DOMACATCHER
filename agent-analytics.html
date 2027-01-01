@@ -57,6 +57,19 @@ main{padding:52px 0 76px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:8
   <article class="card"><div class="metric-label">Aggregate page views</div><div class="metric" id="metric-pageviews">—</div><div class="metric-note">Site-wide counters; not agent-specific</div></article>
   <article class="card"><div class="metric-label">D3 Verified requests</div><div class="metric" id="metric-d3-verified">—</div><div class="metric-note" id="note-d3-verified">Awaiting D3 reporting feed</div></article>
 </section>
+<section class="section card" aria-labelledby="d3-agents-title">
+  <div class="section-head">
+    <div><p class="eyebrow">D3 DNA · observed agent traffic</p><h2 id="d3-agents-title">Observed agents by request volume</h2></div>
+    <span class="meta" id="d3-agent-total">Awaiting D3 aggregate</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Agent label (D3)</th><th>Requests</th><th>Impersonator requests using this label</th></tr></thead>
+      <tbody id="d3-agent-rows"><tr><td colspan="3" class="loading">Loading D3 agent aggregates…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="meta" id="d3-agent-note">D3 agent labels are visitor-supplied metadata. This aggregate does not classify each agent's requests as Verified or Name only; the Verified request total above remains a separate organization-wide D3 measurement.</p>
+</section>
 <section class="section card" aria-labelledby="tools-title"><div class="section-head"><div><p class="eyebrow">Tool usage</p><h2 id="tools-title">Usage by all production MCP tools</h2></div><span class="meta" id="tools-total">Total pending</span></div><div class="bars" id="tool-bars" aria-label="Calls per MCP tool"></div><div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Tool</th><th>Category</th><th>Calls</th><th>Identified sessions</th><th>Stable client IDs</th><th>Last called (UTC)</th></tr></thead><tbody id="tool-rows"><tr><td colspan="6" class="loading">Loading tool usage…</td></tr></tbody></table></div></section>
 <section class="section card" aria-labelledby="categories-title"><div class="section-head"><div><p class="eyebrow">Capability usage</p><h2 id="categories-title">Research, verification, evidence and market intelligence</h2></div></div><div class="bars" id="category-bars" aria-label="Calls by capability"></div></section>
 <section class="section card" aria-labelledby="daily-title"><div class="section-head"><div><p class="eyebrow">Daily activity</p><h2 id="daily-title">Daily MCP and browser activity</h2></div><span class="meta" id="daily-coverage">Coverage pending</span></div><div id="daily-chart" aria-label="Daily activity chart"></div></section>

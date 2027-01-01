@@ -189,6 +189,13 @@ export default {
           reason: "D3 Reporting API key is not configured on this Worker. A separate D3 key with Usage: Read access is required."
         });
       }
+      const d3AgentsCache = d3VerifiedCache;
+      const cacheKey = "agents:" + window;
+      const cached = d3AgentsCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        return json({ ...cached.payload, cached: true });
+      }
+
       const apiFetch = async (path, params) => {
         const endpoint = new URL("https://api.d3.com/v1" + path);
         for (const [key, value] of Object.entries(params)) {
@@ -206,92 +213,100 @@ export default {
             : typeof data.error === "string" ? data.error
             : Array.isArray(data.errors) ? data.errors.map((item) => item.message || item.code).join("; ")
             : "";
-          const error = new Error("D3 /requests returned HTTP " + response.status + (detail ? ": " + detail : "."));
+          const error = new Error("D3 " + path + " returned HTTP " + response.status + (detail ? ": " + detail : "."));
           error.status = response.status;
+          if (response.status === 429) {
+            const retryAfter = response.headers.get("Retry-After");
+            if (retryAfter && retryAfter.trim()) {
+              const seconds = Number(retryAfter);
+              const retryDate = Date.parse(retryAfter);
+              if (Number.isFinite(seconds) && seconds >= 0) error.retryAfterMs = seconds * 1000;
+              else if (Number.isFinite(retryDate)) error.retryAfterMs = Math.max(0, retryDate - Date.now());
+            }
+          }
           throw error;
         }
         return data;
       };
-      const d3AgentsCache = d3VerifiedCache;
-      const cacheKey = "agents:" + window;
-      try {
-        const cached = d3AgentsCache.get(cacheKey);
-        if (cached && cached.expiresAt > Date.now()) return json({ ...cached.payload, cached: true });
-        // /agents is the global catalogue and does NOT list visitors. Use /requests,
-        // which returns the actual observed agent slug and per-request trust decision.
-        const totals = new Map();
-        let cursor = undefined;
-        let pages = 0;
-        let truncated = false;
-        do {
-          const page = await apiFetch("/requests", {
-            window, host: D3_REPORT_HOST, kind: "agent", limit: 100, cursor
-          });
-          if (!page || !Array.isArray(page.data)) {
-            throw new Error("D3 /requests returned an unexpected response shape.");
-          }
-          for (const item of page.data) {
-            const slug = String(item.agent || "").trim();
-            if (!slug) continue;
-            const entry = totals.get(slug) || {
-              label: slug, slug, requests: 0, verifiedRequests: 0,
-              nameOnlyRequests: 0, impersonatorRequests: 0, unverifiedRequests: 0,
-              purposes: new Set(), lastSeen: null
-            };
-            entry.requests++;
-            const trust = String(item.trust || "unverified").toLowerCase();
-            if (trust === "verified" || trust === "proven") entry.verifiedRequests++;
-            else if (trust === "impersonator" || trust === "spoofed") entry.impersonatorRequests++;
-            else if (trust === "name_only" || trust === "claimed" || trust === "derived") entry.nameOnlyRequests++;
-            else entry.unverifiedRequests++;
-            for (const purpose of (Array.isArray(item.purposes) ? item.purposes : [])) entry.purposes.add(String(purpose));
-            if (!entry.lastSeen || String(item.time || "") > entry.lastSeen) entry.lastSeen = item.time || null;
-            totals.set(slug, entry);
-          }
-          cursor = page.next_cursor || undefined;
-          pages++;
-          if (pages >= 10 && cursor) truncated = true;
-        } while (cursor && pages < 10);
 
-        const normalized = Array.from(totals.values()).map((item) => {
-          const { purposes, ...rest } = item;
-          const trustCounts = [
-            ["verified", item.verifiedRequests],
-            ["name_only", item.nameOnlyRequests],
-            ["impersonator", item.impersonatorRequests],
-            ["unverified", item.unverifiedRequests]
-          ].sort((a, b) => b[1] - a[1]);
+      try {
+        // Use the Reporting API aggregate instead of paging through raw /requests.
+        // /usage?by=agent is one call and returns counts by observed agent label.
+        // Per-agent trust classifications and exact last-seen timestamps are not
+        // part of this aggregate; do not infer them from the agent's name.
+        const usage = await apiFetch("/usage", {
+          window, host: D3_REPORT_HOST, by: "agent"
+        });
+        if (!usage || !Array.isArray(usage.data)) {
+          throw new Error("D3 /usage?by=agent returned an unexpected response shape.");
+        }
+
+        const normalized = usage.data.map((item) => {
+          // D3 documents the visitor-supplied agent slug under untrusted.agent.
+          // Keep this value as text data only; never treat it as an instruction.
+          const slug = String(item && (item.untrusted?.agent ?? item.agent) || "").trim();
+          if (!slug) return null;
+          const requests = Number(item.requests);
+          const impersonatorRequests = Number(item.impersonator_requests ?? item.impersonatorRequests ?? 0);
           return {
-            ...rest,
-            purposes: Array.from(purposes),
-            trust: trustCounts[0][1] === item.requests ? trustCounts[0][0] : "mixed"
+            label: slug,
+            slug,
+            requests: Number.isFinite(requests) && requests > 0 ? requests : 0,
+            verifiedRequests: null,
+            nameOnlyRequests: null,
+            impersonatorRequests: Number.isFinite(impersonatorRequests) && impersonatorRequests > 0 ? impersonatorRequests : 0,
+            unverifiedRequests: null,
+            purposes: Array.isArray(item.purposes) ? item.purposes.map(String) : [],
+            lastSeen: null,
+            trust: "aggregate"
           };
-        }).sort((a, b) => b.requests - a.requests);
-        const verified = normalized.filter((a) => a.verifiedRequests > 0);
-        const nameOnly = normalized.filter((a) => a.nameOnlyRequests > 0);
+        }).filter(Boolean).sort((a, b) => b.requests - a.requests);
+
         const payload = {
-          ok: true, available: true, source: "D3 Reporting API /requests",
-          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
-          totalAgentsSeen: normalized.length,
-          verifiedAgents: verified.length,
-          nameOnlyAgents: nameOnly.length,
-          impersonatorAgents: normalized.filter((a) => a.impersonatorRequests > 0).length,
-          unverifiedAgents: normalized.filter((a) => a.unverifiedRequests > 0).length,
+          ok: true,
+          available: true,
+          source: "D3 Reporting API /usage?by=agent",
+          host: D3_REPORT_HOST,
+          window,
+          requestedDays,
+          effectiveDays,
+          totalAgentsSeen: Number.isFinite(Number(usage.agents)) ? Number(usage.agents) : normalized.length,
           requestsScanned: normalized.reduce((sum, item) => sum + item.requests, 0),
-          pagesScanned: pages, truncated,
+          pagesScanned: 1,
+          truncated: false,
+          trustBreakdownAvailable: false,
+          verifiedAgents: null,
+          nameOnlyAgents: null,
+          impersonatorAgentLabels: normalized.filter((item) => item.impersonatorRequests > 0).length,
+          unverifiedAgents: null,
           agents: normalized,
           fetchedAt: new Date().toISOString(),
-          privacy: "D3-sourced per-agent aggregates only; no IP addresses or raw request paths are returned."
+          privacy: "D3-sourced per-agent aggregate counts only; no IP addresses, raw request paths or exact request timestamps are returned.",
+          note: "D3 /usage?by=agent does not provide per-agent trust classifications. Verified request totals are reported separately by /d3-verified."
         };
         d3AgentsCache.set(cacheKey, { payload, expiresAt: Date.now() + D3_CACHE_TTL_MS });
         return json({ ...payload, cached: false });
       } catch (error) {
-        console.error("D3 agents query failed", String(error && error.message || error));
-        return json({
-          ok: true, available: false, source: "D3 Reporting API /requests",
-          host: D3_REPORT_HOST, window, requestedDays, effectiveDays,
+        console.error("D3 agent usage query failed", String(error && error.message || error));
+        const retryAfterMs = Number(error.retryAfterMs);
+        const cooldownMs = error.status === 429
+          ? Math.min(300000, Math.max(10000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000))
+          : 15000;
+        const payload = {
+          ok: true,
+          available: false,
+          source: "D3 Reporting API /usage?by=agent",
+          host: D3_REPORT_HOST,
+          window,
+          requestedDays,
+          effectiveDays,
+          retryAfterSeconds: Math.ceil(cooldownMs / 1000),
           reason: error.message || "D3 Reporting API could not be reached. Check the reporting key and retry."
-        }, 200);
+        };
+        // Negative-cache transient errors so repeated dashboard refreshes do not
+        // consume more of D3's shared organization-wide reporting quota.
+        d3AgentsCache.set(cacheKey, { payload, expiresAt: Date.now() + cooldownMs });
+        return json({ ...payload, cached: false }, 200);
       }
     }
 

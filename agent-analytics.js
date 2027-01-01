@@ -109,6 +109,7 @@
     setValue('metric-browser', '—');
     setValue('metric-pageviews', '—');
     setValue('metric-d3-verified', '—');
+    renderD3Agents(null);
     setValue('note-d3-verified', 'D3 reporting feed unavailable');
     setValue('note-sessions', 'Unavailable');
     setValue('note-unique-agents', 'Unavailable');
@@ -352,6 +353,47 @@
     }
   }
 
+  function renderD3Agents(report) {
+    const rows = el('d3-agent-rows');
+    const total = el('d3-agent-total');
+    const note = el('d3-agent-note');
+    if (!rows || !total || !note) return;
+    rows.textContent = '';
+
+    if (!report || report.available !== true) {
+      total.textContent = 'Unavailable';
+      note.textContent = report?.reason || 'D3 per-agent aggregate is unavailable.';
+      rows.appendChild(textRow(3, 'D3 per-agent aggregate unavailable.'));
+      return;
+    }
+
+    const agents = Array.isArray(report.agents) ? report.agents : [];
+    total.textContent = (Number(report.totalAgentsSeen) || agents.length).toLocaleString() +
+      ' labels · ' + (Number(report.requestsScanned) || 0).toLocaleString() + ' requests';
+    note.textContent = report.note ||
+      'D3 returns aggregate request counts by observed label only. Per-agent trust classification is not included.';
+
+    if (agents.length === 0) {
+      rows.appendChild(textRow(3, 'No agent labels were returned for this window.'));
+      return;
+    }
+
+    for (const agent of agents.slice(0, 100)) {
+      const row = document.createElement('tr');
+      const values = [
+        String(agent.label || agent.slug || 'unknown'),
+        (Number(agent.requests) || 0).toLocaleString(),
+        (Number(agent.impersonatorRequests) || 0).toLocaleString()
+      ];
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      rows.appendChild(row);
+    }
+  }
+
   function render(model) {
     lastModel = model;
     if (!model.ok) {
@@ -373,6 +415,7 @@
     setValue('note-d3-verified', d3.available
       ? 'Verified requests · D3 source · last: ' + (d3.lastVerifiedAt || 'not yet recorded') + (d3.truncated ? ' · result capped at 1,000' : '')
       : (d3.reason || 'Requires a separate D3 Reporting key with Usage read access.'));
+    renderD3Agents(model.d3AgentUsage);
     renderToolUsage(model.toolUsage);
     renderCategories(model.toolUsage.byCategory);
     renderDailyChart(model.daily);
@@ -390,11 +433,12 @@
     try {
       const res = await fetch(feedBase + '/overview?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } });
       const overview = await res.json();
-      const [daily, tools, activity, d3] = await Promise.all([
+      const [daily, tools, activity, d3, d3Agents] = await Promise.all([
         fetch(feedBase + '/daily?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
         fetch(feedBase + '/tools?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()),
         fetch(feedBase + '/activity', { headers: { accept: 'application/json' } }).then((r) => r.json()),
-        fetch(feedBase + '/d3-verified?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()).catch(() => ({ ok: false, available: false, reason: 'D3 reporting feed could not be reached.' }))
+        fetch(feedBase + '/d3-verified?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()).catch(() => ({ ok: false, available: false, reason: 'D3 reporting feed could not be reached.' })),
+        fetch(feedBase + '/d3-agents?days=' + WINDOWS[windowId], { headers: { accept: 'application/json' } }).then((r) => r.json()).catch(() => ({ ok: false, available: false, reason: 'D3 per-agent aggregate could not be reached.' }))
       ]);
       if (!res.ok || overview?.ok !== true) {
         render({ ok: false, unavailableReason: 'The analytics feed returned HTTP ' + res.status + '.' });
@@ -442,6 +486,14 @@
           lastVerifiedAt: d3?.lastVerifiedAt || null,
           truncated: d3?.truncated === true,
           reason: d3?.reason || (d3?.ok === false ? 'D3 reporting API returned an error.' : 'Requires a separate D3 Reporting key with Usage read access.')
+        },
+        d3AgentUsage: {
+          available: d3Agents?.ok === true && d3Agents?.available === true,
+          totalAgentsSeen: Number(d3Agents?.totalAgentsSeen) || 0,
+          requestsScanned: Number(d3Agents?.requestsScanned) || 0,
+          agents: Array.isArray(d3Agents?.agents) ? d3Agents.agents : [],
+          reason: d3Agents?.reason || null,
+          note: d3Agents?.note || null
         },
         unavailable: {
           latency: 'The supported Agent Activity Feed does not expose per-call latency.',
