@@ -640,8 +640,8 @@
   "metadataParity": {
     "productionWorkerVersion": "1.7.0",
     "confirmedProtocolVersion": "2025-11-25",
-    "toolCount": 18,
-    "note": "Curated repository inventory. Do not treat metadata fields in this file as proof of the live tools/list payload. Live tools/list is authoritative; MCP access remains D3 policy-gated.",
+    "toolCount": 20,
+    "note": "Curated repository inventory. The deployed Production Worker bundle was rechecked on 2027-01-01 and exposes the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
     "liveAnnotations": false,
     "liveOutputSchemas": false
   }
