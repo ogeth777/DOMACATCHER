@@ -287,7 +287,7 @@ function buildServer(context) {
         'get_agent_challenge',
         {
             title: 'Get DOMA CATCHER browser challenge',
-            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_playbook), and not the consolidated daily checklist (get_return_plan).',
+            description: 'Use when an agent needs the single current UTC-day browser challenge: its date-specific objective, prerequisites, focus item, ordered gameplay task and reporting criteria. Fetch again after the UTC date changes. This is one challenge, not the full mission catalogue (get_agent_reference with topic='missions'), not a general browser procedure (get_agent_reference with topic=playbook), and not the consolidated daily checklist (get_return_plan).',
             inputSchema: z.object({}),
             outputSchema: z.object({}).passthrough().describe('Current daily challenge identifier, UTC date/task data, prerequisites, ordered steps, constraints and reporting instructions.'),
       annotations: {
