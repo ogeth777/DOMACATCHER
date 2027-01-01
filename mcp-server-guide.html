@@ -136,7 +136,7 @@
     <div class="card"><strong>Remote / Streamable HTTP</strong><p>The server runs on hosted infrastructure. A compatible client connects to a public HTTPS endpoint; the server can serve multiple clients without requiring a local process.</p></div>
     <div class="card"><strong>Choose by capability</strong><p>Prefer remote where the task only needs a hosted API. Use local when the task genuinely needs local machine access.</p></div>
   </div>
-  <p>Streamable HTTP is the standard remote transport described in the current MCP specification. The July 2026 specification revision changed request and discovery mechanics, so clients and servers must agree on a supported protocol version. Do not assume that every remote MCP endpoint uses identical handshake or session behaviour. <a href="https://modelcontextprotocol.org/specification/2026-07-28/basic/transports/streamable-http" target="_blank" rel="noopener noreferrer">Read the current transport specification ↗</a>.</p>
+  <p>Streamable HTTP is the standard remote transport described in the current MCP specification. The July 2026 specification revision changed request and discovery mechanics, so clients and servers must agree on a supported protocol version. Do not assume that every remote MCP endpoint uses identical handshake or session behaviour. <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports" target="_blank" rel="noopener noreferrer">Read the current transport specification ↗</a>.</p>
 
   <h2>How to connect a remote MCP server</h2>
   <ol>
@@ -165,7 +165,7 @@
     <li><strong>Check data handling:</strong> understand what requests are stored, what is sent to upstream providers, how long data is retained and whether identifiers are self-declared.</li>
     <li><strong>Test incrementally:</strong> begin with a harmless read-only request; do not start with a transaction, account change or destructive action.</li>
   </ul>
-  <p>A listing in a registry or directory is a discovery mechanism, not an endorsement or security certification. The MCP security guidance recommends evaluating the operator, tool definitions and trust boundary rather than treating protocol compatibility as proof of safety. <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/docs/2026-07-28/tutorials/security/local-server-security.mdx" target="_blank" rel="noopener noreferrer">Read the security guidance ↗</a>.</p>
+  <p>A listing in a registry or directory is a discovery mechanism, not an endorsement or security certification. The MCP security guidance recommends evaluating the operator, tool definitions and trust boundary rather than treating protocol compatibility as proof of safety. <a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener noreferrer">Read the security guidance ↗</a>.</p>
 
   <h2>Frequently asked questions</h2>
   <section class="faq"><h3>What is an MCP server in AI?</h3><p>It is an interface that lets an AI application discover and use external tools and context through a standard protocol, instead of requiring a one-off integration for every service.</p></section>
