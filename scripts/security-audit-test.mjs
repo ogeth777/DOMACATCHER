@@ -72,7 +72,7 @@ for (const file of jsFiles) {
 
 // 2. No dangerous eval/exec — check for eval, Function(), exec, spawn
 const dangerousPatterns = [
-  /[^.]eval\s*\(/,
+  /(^|[^.\w])eval\s*\(/,
   /new\s+Function\s*\(/,
   /child_process.*exec/,
   /execSync\s*\(/,
