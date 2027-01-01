@@ -15,7 +15,6 @@
     "get_agent_playbook",
     "get_agent_resources",
     "get_agent_challenge",
-    "get_return_plan",
     "get_agent_quickstart",
     "get_domain_catalog",
     "search_domain_catalog",
@@ -28,8 +27,7 @@
     "lookup_domain_rdap",
     "get_domain_snapshot",
     "audit_domain_dns_security",
-    "monitor_domain_changes",
-    "get_verified_onboarding"
+    "monitor_domain_changes"
   ],
   "remotes": [
     {
