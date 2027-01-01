@@ -319,7 +319,7 @@ assert.equal(productionMcpManifest.tools.length, 20);
 assert.equal(new Set(productionMcpManifest.tools.map(tool => tool.name)).size, 20, 'Production MCP manifest tool names must be unique');
 assert.deepEqual(productionMcpManifest.server.protocolVersions, ['2025-11-25'], 'Production MCP protocol claims must match the deployed Worker');
 assert.equal(productionMcpManifest.metadataParity.liveAnnotations, false);
-assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, false);
+assert.equal(productionMcpManifest.metadataParity.liveOutputSchemas, true, 'Live api/mcp-core.js declares outputSchema contracts; manifest parity flag must say true');
 assert.ok(productionMcpManifest.tools.every(tool => tool.inputSchema?.type === 'object'), 'Every published MCP tool must include an input schema');
 assert.ok(productionMcpManifest.tools.some(tool => tool.name === 'monitor_domain_changes' && tool.inputSchema.properties.baseline), 'MCP manifest must include the caller-owned domain baseline schema');
 assert.ok(agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/overview')) && agentActivityManifest.endpoints.some(endpoint => endpoint.path.startsWith('/d3-verified')), 'Agent activity manifest must expose local metrics and the separate D3 Verified feed');
