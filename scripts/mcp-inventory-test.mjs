@@ -180,22 +180,18 @@ try {
   assert.equal(intelRegistry.remotes[0].url, intelligenceCard.remotes[0].url);
   console.log("PASS 1b: Intelligence runtime tools/version match card + registry (" + intelProbe.tools.length + " tools)");
 
-  // === 1c: Production handler full parity with the manifest ===
+  // === 1c: Repository handler source inventory ===
+  // The PR intentionally reduces the shared repository handler to 15 tools.
+  // The deployed Production Worker and its public discovery manifests remain
+  // at 20 tools until a separately approved deployment. Do not conflate them.
   const prodHandler = (await import("../api/mcp.js")).default;
   const prodProbe = await probeNodeHandler(prodHandler);
-  assert.ok(prodProbe.tools.length > 0, "Production handler must list tools");
-  // Every handler tool must exist in the production manifest.
-  for (const tool of prodProbe.tools) {
-    assert.ok(productionTools.includes(tool),
-      "handler tool " + tool + " must exist in the production manifest");
-  }
-  // The handler inventory must exactly match the manifest (no subset divergence).
-  assert.deepEqual(prodProbe.tools.slice().sort(), productionTools.slice().sort(),
-    "Production handler tools must equal the production manifest (full parity, no subset divergence)");
-  assert.equal(prodProbe.tools.length, productionTools.length,
-    "Production handler tool count must equal the manifest tool count");
-  console.log("PASS 1c: Production handler tools fully match the manifest (v" + prodProbe.serverInfo.version +
-    "/" + prodProbe.tools.length + " tools; no subset divergence)");
+  assert.equal(prodProbe.tools.length, 15, "Repository api/mcp.js handler must expose the 15-tool source inventory");
+  assert.ok(prodProbe.tools.includes("get_agent_reference"),
+    "Repository handler must expose consolidated get_agent_reference");
+  assert.ok(!prodProbe.tools.includes("get_game_overview"),
+    "Repository handler must not expose removed legacy reference tools");
+  console.log("PASS 1c: Repository MCP handler exposes the 15-tool source inventory; Production manifest remains separately at " + productionTools.length + " tools");
 
   // === 2: Production manifest parity across surfaces ===
   assert.deepEqual(toolNames(gameCard.tools), productionTools, "game card tools must equal the production manifest (in order)");
