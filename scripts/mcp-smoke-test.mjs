@@ -120,12 +120,12 @@ const missionsResult = await rpc('tools/call', 7, { name: 'get_agent_missions', 
 const missions = parseToolPayload(missionsResult, 'get_agent_missions');
 if (!Array.isArray(missions.missions) || missions.missions.length !== 4 ||
     !missions.missions.every(item => item.id && item.title && item.mcpTool)) {
-  throw new Error('Domain Intelligence mission catalog is missing its four read-only workflows');
+  throw new Error('Domain Intelligence mission catalog is missing its four read-only workflows: isArray=' + Array.isArray(missions.missions) + '; count=' + String(missions.missions?.length) + '; firstKeys=' + Object.keys(missions.missions?.[0] || {}).join(',') + '; topKeys=' + Object.keys(missions || {}).join(','));
 }
 const categoriesResult = await rpc('tools/call', 8, { name: 'list_knowledge_categories', arguments: {} });
 const categories = parseToolPayload(categoriesResult, 'list_knowledge_categories');
 if (!Array.isArray(categories.categories) || categories.totalArticles < 10) {
-  throw new Error('Knowledge Vault category inventory is invalid');
+  throw new Error('Knowledge Vault category inventory is invalid: isArray=' + Array.isArray(categories.categories) + '; totalArticles=' + String(categories.totalArticles) + '; topKeys=' + Object.keys(categories || {}).join(','));
 }
 const searchResultKnowledge = await rpc('tools/call', 9, {
   name: 'search_knowledge',
@@ -142,7 +142,7 @@ const articleResult = await rpc('tools/call', 10, {
 const article = parseToolPayload(articleResult, 'get_knowledge_article');
 if (article.id !== 'mcp-architecture' || !Array.isArray(article.sections) ||
     !article.sections.length || !Array.isArray(article.sources) || !article.sources.some(source => source.url)) {
-  throw new Error('Knowledge Vault article retrieval is invalid');
+  throw new Error('Knowledge Vault article retrieval is invalid: id=' + String(article.id) + '; sections=' + String(article.sections?.length) + '; sources=' + String(article.sources?.length) + '; topKeys=' + Object.keys(article || {}).join(','));
 }
 const dnsResult = await rpc('tools/call', 11, {
   name: 'lookup_domain_dns',
@@ -150,7 +150,7 @@ const dnsResult = await rpc('tools/call', 11, {
 });
 const dns = parseToolPayload(dnsResult, 'lookup_domain_dns');
 if (dns.domain !== 'example.com' || !Array.isArray(dns.recordSets) || dns.recordSets[0]?.type !== 'A') {
-  throw new Error('Public DNS lookup returned an invalid evidence structure');
+  throw new Error('Public DNS lookup returned an invalid evidence structure: domain=' + String(dns.domain) + '; recordSets=' + String(dns.recordSets?.length) + '; firstType=' + String(dns.recordSets?.[0]?.type) + '; topKeys=' + Object.keys(dns || {}).join(','));
 }
 const rdapResult = await rpc('tools/call', 12, {
   name: 'lookup_domain_rdap',
@@ -158,7 +158,7 @@ const rdapResult = await rpc('tools/call', 12, {
 });
 const rdap = parseToolPayload(rdapResult, 'lookup_domain_rdap');
 if (rdap.domain !== 'example.com' || typeof rdap.found !== 'boolean') {
-  throw new Error('Public RDAP lookup returned an invalid evidence structure');
+  throw new Error('Public RDAP lookup returned an invalid evidence structure: domain=' + String(rdap.domain) + '; found=' + String(rdap.found) + '; topKeys=' + Object.keys(rdap || {}).join(','));
 }
 const snapshotResult = await rpc('tools/call', 13, {
   name: 'get_domain_snapshot',
@@ -166,7 +166,7 @@ const snapshotResult = await rpc('tools/call', 13, {
 });
 const snapshot = parseToolPayload(snapshotResult, 'get_domain_snapshot');
 if (snapshot.domain !== 'example.com' || !snapshot.dns?.recordSets || !snapshot.rdap) {
-  throw new Error('Combined DNS/RDAP snapshot is invalid');
+  throw new Error('Combined DNS/RDAP snapshot is invalid: domain=' + String(snapshot.domain) + '; hasDnsRecordSets=' + Boolean(snapshot.dns?.recordSets) + '; hasRdap=' + Boolean(snapshot.rdap) + '; topKeys=' + Object.keys(snapshot || {}).join(','));
 }
 const auditResult = await rpc('tools/call', 14, {
   name: 'audit_domain_dns_security',
@@ -174,7 +174,7 @@ const auditResult = await rpc('tools/call', 14, {
 });
 const audit = parseToolPayload(auditResult, 'audit_domain_dns_security');
 if (audit.domain !== 'example.com' || !Array.isArray(audit.findings) || !audit.evidence) {
-  throw new Error('DNS security evidence audit is invalid');
+  throw new Error('DNS security evidence audit is invalid: domain=' + String(audit.domain) + '; findings=' + String(audit.findings?.length) + '; hasEvidence=' + Boolean(audit.evidence) + '; topKeys=' + Object.keys(audit || {}).join(','));
 }
 const monitorResult = await rpc('tools/call', 15, {
   name: 'monitor_domain_changes',
@@ -183,7 +183,7 @@ const monitorResult = await rpc('tools/call', 15, {
 const monitor = parseToolPayload(monitorResult, 'monitor_domain_changes');
 if (monitor.mode !== 'stateless_repeat_monitoring' || !Array.isArray(monitor.results) ||
     !Array.isArray(monitor.baselineForNextRun)) {
-  throw new Error('Stateless domain monitoring did not return a reusable baseline');
+  throw new Error('Stateless domain monitoring did not return a reusable baseline: mode=' + String(monitor.mode) + '; results=' + String(monitor.results?.length) + '; baselineForNextRun=' + String(monitor.baselineForNextRun?.length) + '; topKeys=' + Object.keys(monitor || {}).join(','));
 }
 console.log('Production mission, Knowledge Vault and Domain Intelligence tools passed read-only smoke checks');
 
