@@ -210,15 +210,15 @@ console.log('PASS market: upstream failure -> structured upstream_unavailable, n
 // --- 6. Game handler: client_class emission --------------------------------
 section('section 6');
 events.length = 0;
-r = await toolCall(game.port, 'get_game_overview', {}, { 'mcp-session-id': 'game-session-1' });
+r = await toolCall(game.port, 'get_agent_reference', { topic: 'overview' }, { 'mcp-session-id': 'game-session-1' });
 assert.equal(r.status, 200);
-const gameEvent = events.find((e) => e.parsed?.tool_name === 'get_game_overview');
+const gameEvent = events.find((e) => e.parsed?.tool_name === 'get_agent_reference');
 assert.ok(gameEvent, 'game analytics event expected');
 assert.equal(gameEvent.parsed.properties.client_class, 'mcp_session_attributed');
 assert.equal(gameEvent.parsed.properties.mcp_project, 'doma-catcher');
 events.length = 0;
-r = await toolCall(game.port, 'get_game_overview', {});
-assert.equal(events.find((e) => e.parsed?.tool_name === 'get_game_overview')?.parsed?.properties?.client_class, 'mcp_unattributed');
+r = await toolCall(game.port, 'get_agent_reference', { topic: 'overview' });
+assert.equal(events.find((e) => e.parsed?.tool_name === 'get_agent_reference')?.parsed?.properties?.client_class, 'mcp_unattributed');
 console.log('PASS game: client_class emitted for attributed and unattributed calls');
 
 // --- 7.
