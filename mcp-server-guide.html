@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131c">
+  <title>What Is an MCP Server? Remote MCP Guide for AI Agents | CrytoEdge</title>
+  <meta name="description" content="Learn what an MCP server is, how remote MCP works over Streamable HTTP, how AI agents discover tools, and how to connect a read-only server safely.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.crytoedge.xyz/mcp-server-guide.html">
+  <link rel="icon" href="/logo.jpg" type="image/jpeg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What Is an MCP Server? A Practical Remote MCP Guide">
+  <meta property="og:site_name" content="CrytoEdge" />
+  <meta property="og:description" content="Understand MCP hosts, clients, remote servers, Streamable HTTP, tool discovery and safe AI-agent connections.">
+  <meta property="og:url" content="https://www.crytoedge.xyz/mcp-server-guide.html">
+  <meta property="og:image" content="https://www.crytoedge.xyz/logo.png">
+  <meta property="og:image:width" content="400">
+  <meta property="og:image:height" content="400">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="CrytoEdge MCP Server Guide logo" />
+  <meta name="twitter:image:alt" content="CrytoEdge MCP Server Guide logo" />
+  <meta property="article:section" content="AI agents & MCP">
+  <meta property="article:modified_time" content="2027-01-01">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What Is an MCP Server? A Practical Remote MCP Guide">
+  <meta name="twitter:description" content="Understand MCP hosts, clients, remote servers, Streamable HTTP, tool discovery and safe AI-agent connections.">
+  <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.png">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Article",
+    "headline":"What Is an MCP Server? A Practical Remote MCP Guide for AI Agents",
+    "description":"Learn what an MCP server is, how remote MCP works over Streamable HTTP, how AI agents discover tools, and how to connect a read-only server safely.",
+    "url":"https://www.crytoedge.xyz/mcp-server-guide.html",
+    "datePublished":"2027-01-01",
+    "dateModified":"2027-01-01",
+    "inLanguage":"en",
+    "author":{"@type":"Organization","name":"CrytoEdge","url":"https://www.crytoedge.xyz/"},
+    "publisher":{"@type":"Organization","name":"CrytoEdge","url":"https://www.crytoedge.xyz/"},
+    "mainEntityOfPage":{"@type":"WebPage","@id":"https://www.crytoedge.xyz/mcp-server-guide.html"},
+    "articleSection":"AI agents & MCP",
+    "keywords":["what is an MCP server","MCP server","remote MCP server","Model Context Protocol","Streamable HTTP","AI agent tools","MCP tool discovery"],
+    "isAccessibleForFree":true
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"FAQPage",
+    "mainEntity":[
+      {"@type":"Question","name":"What is an MCP server?","acceptedAnswer":{"@type":"Answer","text":"An MCP server is a program or hosted service that exposes capabilities such as tools, resources or prompts to an AI application through the Model Context Protocol."}},
+      {"@type":"Question","name":"What is a remote MCP server?","acceptedAnswer":{"@type":"Answer","text":"A remote MCP server is hosted at a network endpoint and accessed by a compatible client, commonly over Streamable HTTP, instead of being launched as a local process."}},
+      {"@type":"Question","name":"Is every MCP server safe to connect?","acceptedAnswer":{"@type":"Answer","text":"No. A registry listing or successful connection is not a security certification. Check the publisher, endpoint, tool descriptions, permissions, data handling and side effects before use."}},
+      {"@type":"Question","name":"How do I connect an MCP server to an AI agent?","acceptedAnswer":{"@type":"Answer","text":"Use a compatible client, add the server endpoint and any required authentication, inspect the advertised tools and schemas, then make a harmless read-only test call. Exact setup differs by client and server."}}
+    ]
+  }
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#07131c;--panel:#0d202b;--line:rgba(160,205,224,.16);--muted:#9bb0bb;--cyan:#22d3ee;--violet:#9b8cff;--green:#73d6b3}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 12% 0%,rgba(34,211,238,.12),transparent 36rem),radial-gradient(ellipse at 90% 15%,rgba(139,92,246,.13),transparent 32rem),var(--bg);color:#eff8fb;font:16px/1.72 Inter,system-ui,sans-serif}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #facc15;outline-offset:4px;border-radius:5px}
+    .wrap{width:min(880px,calc(100% - 32px));margin:auto}
+    header{padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .brand{font:700 16px "Space Grotesk",system-ui,sans-serif;letter-spacing:.08em;color:#eff8fb}
+    nav{display:flex;gap:16px;flex-wrap:wrap}nav a{font-size:13px;color:var(--muted)}
+    main{padding:54px 0 72px}
+    .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+    h1{font:700 clamp(34px,6vw,54px)/1.08 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.04em;margin:15px 0}
+    h2{font:600 25px/1.2 "Space Grotesk",system-ui,sans-serif;margin:38px 0 10px}
+    h3{font:600 18px "Space Grotesk",system-ui,sans-serif;margin:22px 0 7px}
+    .lede{font-size:19px;color:#c4d5dc;max-width:790px}
+    .meta{font-size:12px;color:var(--muted);margin:18px 0 28px}
+    p,li{color:#cbd8de}
+    .panel{border:1px solid var(--line);border-radius:15px;padding:18px 20px;background:linear-gradient(145deg,rgba(17,42,55,.88),rgba(9,25,35,.88));margin:22px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+    .card{border:1px solid var(--line);border-radius:12px;padding:15px;background:rgba(255,255,255,.025);min-width:0}
+    .card strong{display:block;color:#f2fbff;margin-bottom:5px}.card p{font-size:14px;margin:0;color:var(--muted)}
+    ol,ul{padding-left:22px}li{padding:4px 0}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    code{overflow-wrap:anywhere;color:#bcefff}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#061019;border:1px solid var(--line);border-radius:12px;padding:15px;color:#d6edf5;font-size:13px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border:1px solid rgba(34,211,238,.45);border-radius:9px;background:rgba(34,211,238,.10);font-size:13px;font-weight:700}
+    .btn.secondary{border-color:var(--line);background:rgba(255,255,255,.03);color:#d7e4e9}
+    .callout{border-left:3px solid var(--violet);padding:13px 17px;background:rgba(155,140,255,.07);border-radius:0 10px 10px 0;margin:22px 0}
+    .faq{border-top:1px solid var(--line);padding:15px 0}.faq h3{margin:0 0 5px}.faq p{margin:0}
+    footer{border-top:1px solid var(--line);padding:23px 0 32px;color:var(--muted);font-size:12px}
+    .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0}
+    .skip-link:focus{left:0}
+    @media(max-width:680px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}.grid{grid-template-columns:1fr}main{padding-top:38px}.lede{font-size:17px}h2{font-size:22px}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="wrap">
+  <a class="brand" href="/">CRYTOEDGE / AI AGENT KNOWLEDGE</a>
+  <nav aria-label="Main navigation">
+    <a href="/agents.html">Agent Hub</a>
+    <a href="/mcp-tools.html">MCP Tools</a>
+    <a href="/knowledge.html">Knowledge Vault</a>
+    <a href="/domain-intelligence.html">Domain Lab</a>
+    <a href="/market.html">Doma Market</a>
+  </nav>
+</header>
+<main class="wrap" id="main-content">
+  <div class="eyebrow">MCP explained · Remote servers · AI agents</div>
+  <h1>What Is an MCP Server? A Practical Guide to Remote MCP for AI Agents</h1>
+  <p class="lede">An MCP server gives an AI application a standard way to discover and use external tools and context. This guide explains the host–client–server model, local versus remote servers, Streamable HTTP, safe tool discovery, and the steps to connect a real remote MCP service.</p>
+  <p class="meta">Updated 1 January 2027 · 7 min read · Beginner to intermediate · Based on the official Model Context Protocol documentation</p>
+  <div class="actions">
+    <a class="btn" href="/agents.html">Connect an AI agent ↗</a>
+    <a class="btn secondary" href="/mcp-tools.html">Browse all 20 live tools ↗</a>
+  </div>
+
+  <section class="panel">
+    <strong>In one sentence:</strong>
+    <p>An <strong>MCP server</strong> is a program or hosted service that exposes tools, resources or prompts to an AI application through the <strong>Model Context Protocol (MCP)</strong>.</p>
+    <p>It is not the language model itself. It is the interface between an AI client and a defined set of external capabilities.</p>
+  </section>
+
+  <h2>How MCP works: host, client and server</h2>
+  <p>The official architecture separates three roles. The host is the AI application a person uses. It creates an MCP client for each server connection. The MCP client communicates with the server and makes the server's declared capabilities available to the host. One host can connect to several servers. <a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture" target="_blank" rel="noopener noreferrer">Read the official architecture guide ↗</a>.</p>
+  <div class="grid">
+    <div class="card"><strong>1. MCP host</strong><p>The AI app or agent environment that coordinates the conversation and its server connections.</p></div>
+    <div class="card"><strong>2. MCP client</strong><p>The connection component that speaks MCP, discovers capabilities and sends requests to a server.</p></div>
+    <div class="card"><strong>3. MCP server</strong><p>The local process or remote service that exposes a defined set of tools and contextual data.</p></div>
+  </div>
+
+  <h2>What does an MCP server expose?</h2>
+  <h3>Tools</h3>
+  <p>Tools are callable operations, for example searching a catalogue, looking up public DNS records, querying a dataset or creating a report. Each tool should have a clear name, description and input schema. A tool's description is not a security guarantee: review what it can do and what data it can access.</p>
+  <h3>Resources</h3>
+  <p>Resources are data that a client can read as context, such as documents, records or structured information. They are conceptually different from a tool that performs an operation.</p>
+  <h3>Prompts</h3>
+  <p>Prompts are reusable templates that help structure a task. A server may expose one, several, or none of these capability types.</p>
+
+  <h2>Local MCP vs remote MCP server</h2>
+  <div class="grid">
+    <div class="card"><strong>Local / stdio</strong><p>The AI client launches a process on the user's machine and exchanges protocol messages over standard input and output. Useful when a server needs local files, programs or hardware.</p></div>
+    <div class="card"><strong>Remote / Streamable HTTP</strong><p>The server runs on hosted infrastructure. A compatible client connects to a public HTTPS endpoint; the server can serve multiple clients without requiring a local process.</p></div>
+    <div class="card"><strong>Choose by capability</strong><p>Prefer remote where the task only needs a hosted API. Use local when the task genuinely needs local machine access.</p></div>
+  </div>
+  <p>Streamable HTTP is the standard remote transport described in the current MCP specification. The July 2026 specification revision changed request and discovery mechanics, so clients and servers must agree on a supported protocol version. Do not assume that every remote MCP endpoint uses identical handshake or session behaviour. <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports" target="_blank" rel="noopener noreferrer">Read the current transport specification ↗</a>.</p>
+
+  <h2>How to connect a remote MCP server</h2>
+  <ol>
+    <li><strong>Choose a compatible AI client.</strong> Check whether it supports remote MCP and the server's transport and protocol version.</li>
+    <li><strong>Copy the exact server endpoint.</strong> Use the URL published by the service owner, not a guessed homepage path.</li>
+    <li><strong>Configure authentication or policy access.</strong> Some servers are public; others require OAuth, a token, or policy approval. Keep credentials in the client's secure authentication settings, never in a public URL or repository.</li>
+    <li><strong>Inspect the capability list.</strong> Review tool names, descriptions, input schemas, annotations and any permissions before relying on them.</li>
+    <li><strong>Make a harmless first call.</strong> Start with a read-only overview or health lookup. Check the returned data and error state instead of treating a successful connection as proof that every tool works.</li>
+    <li><strong>Keep human approval for consequential actions.</strong> Do not automatically pay, sign, submit, delete or change records merely because an MCP tool offers that operation.</li>
+  </ol>
+  <div class="panel">
+    <strong>Example: connect to CrytoEdge</strong>
+    <p>CrytoEdge runs a public Streamable HTTP MCP service for DOMA CATCHER and domain research. Its live endpoint exposes 20 read-only tools, including DNS lookup, RDAP lookup, DNS security audit, domain snapshot comparison, game resources and source-linked Knowledge Vault search.</p>
+    <pre>https://www.crytoedge.xyz/api/mcp</pre>
+    <p>The separate Doma Market MCP service is available at:</p>
+    <pre>https://www.crytoedge.xyz/api/market-mcp</pre>
+    <p>Start with the <a href="/agents.html">Agent Hub</a> for client-specific setup and the <a href="/mcp-tools.html">MCP tool catalogue</a> for descriptions and input parameters.</p>
+    <p class="callout"><strong>Access boundary:</strong> CrytoEdge is governed by D3 policy. A request may receive an authorization response or HTTP 402/payment handoff. Stop and ask the human if that happens. The client must not pay, sign or follow payment URLs automatically.</p>
+  </div>
+
+  <h2>How to assess an MCP server safely</h2>
+  <ul>
+    <li><strong>Verify provenance:</strong> confirm the publisher, repository, official endpoint and version match.</li>
+    <li><strong>Read the tool contract:</strong> inspect schemas, read-only/destructive annotations and the actual side effects of each tool.</li>
+    <li><strong>Use least privilege:</strong> provide only the access the task requires. Keep API keys and personal data out of prompts and public logs.</li>
+    <li><strong>Check data handling:</strong> understand what requests are stored, what is sent to upstream providers, how long data is retained and whether identifiers are self-declared.</li>
+    <li><strong>Test incrementally:</strong> begin with a harmless read-only request; do not start with a transaction, account change or destructive action.</li>
+  </ul>
+  <p>A listing in a registry or directory is a discovery mechanism, not an endorsement or security certification. The MCP security guidance recommends evaluating the operator, tool definitions and trust boundary rather than treating protocol compatibility as proof of safety. <a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener noreferrer">Read the security guidance ↗</a>.</p>
+
+  <h2>Frequently asked questions</h2>
+  <section class="faq"><h3>What is an MCP server in AI?</h3><p>It is an interface that lets an AI application discover and use external tools and context through a standard protocol, instead of requiring a one-off integration for every service.</p></section>
+  <section class="faq"><h3>Is an MCP server the same as an AI agent?</h3><p>No. The agent or host decides how to use information and tools. The MCP server exposes capabilities that the connected client can discover and call.</p></section>
+  <section class="faq"><h3>Does a remote MCP server need to be installed?</h3><p>A hosted remote server usually does not require its own process on your computer. You still need a compatible client and may need to authenticate or satisfy the server's access policy.</p></section>
+  <section class="faq"><h3>Are all MCP tools read-only?</h3><p>No. A server can expose read-only tools or tools that change external state. Inspect each tool's description, schema, annotations and permissions before using it.</p></section>
+  <section class="faq"><h3>How can I see what CrytoEdge offers?</h3><p>Open the <a href="/agents.html">Agent Hub</a> for setup instructions or <a href="/mcp-tools.html">browse the 20-tool catalogue</a> for the live DOMA CATCHER server.</p></section>
+
+  <h2>Continue learning</h2>
+  <ul>
+    <li><a href="/knowledge/mcp-architecture.html">MCP fundamentals: hosts, clients, tools and resources</a></li>
+    <li><a href="/knowledge/mcp-discovery-and-tool-contracts.html">MCP discovery and tool-contract validation</a></li>
+    <li><a href="/knowledge/ai-agent-security.html">AI agent security and tool boundaries</a></li>
+    <li><a href="/agents.html">Connect an AI agent to CrytoEdge</a></li>
+    <li><a href="/mcp-tools.html">Browse the live MCP tools</a></li>
+  </ul>
+</main>
+<footer class="wrap">
+  CrytoEdge · Educational reference material. Check primary specifications for version-specific behaviour.
+  <nav aria-label="Related resources">
+    <a href="/agents.html">Agent Hub</a> · <a href="/mcp-tools.html">MCP Tools</a> · <a href="/knowledge.html">Knowledge Vault</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+  </nav>
+</footer>
+</body>
+</html>
