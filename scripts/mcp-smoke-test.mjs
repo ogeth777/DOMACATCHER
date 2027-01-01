@@ -25,14 +25,30 @@ async function rpc(method, id, params) {
     throw new Error(`${method}: HTTP ${response.status} — ${body.slice(0, 1000)}`);
   }
   let message;
-  if (response.headers.get('content-type')?.includes('text/event-stream')) {
-    for (const line of body.split(/\\r?\\n/).filter(x => x.startsWith('data:')).reverse()) {
-      try { message = JSON.parse(line.slice(5).trim()); break; } catch {}
+  // Production may answer with an SSE stream even when the content-type
+  // header is missing or differently cased, and a stream may carry
+  // notifications alongside the JSON-RPC response (the production
+  // initialize response starts with an `event: message` frame). Parse SSE
+  // frames properly (multi-line data joined per frame) and select the
+  // message whose id answers this request; servers occasionally echo the
+  // id as a string, so selection compares stringified ids. The checks
+  // after this block (response present, no JSON-RPC error, id answers
+  // our request) are unchanged in substance.
+  const looksSse = body.startsWith('event:') || body.startsWith('data:') || body.includes('\ndata:');
+  if (response.headers.get('content-type')?.toLowerCase().includes('text/event-stream') || looksSse) {
+    const candidates = [];
+    for (const frame of body.split(/\r?\n\r?\n/)) {
+      const dataLines = frame.split(/\r?\n/)
+        .filter(x => x.startsWith('data:'))
+        .map(x => x.slice(5).replace(/^ /, ''));
+      if (!dataLines.length) continue;
+      try { candidates.push(JSON.parse(dataLines.join('\n'))); } catch {}
     }
+    message = candidates.find(candidate => candidate && String(candidate.id) === String(id)) || candidates[candidates.length - 1];
   } else {
     try { message = JSON.parse(body); } catch {}
   }
-  if (!message || message.error || message.id !== id) {
+  if (!message || message.error || String(message.id) !== String(id)) {
     throw new Error(`${method}: invalid JSON-RPC response ${body.slice(0, 1000)}`);
   }
   return message.result;
