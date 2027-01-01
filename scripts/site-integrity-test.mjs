@@ -138,7 +138,8 @@ assert.ok(!faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
-assert.ok(agentHub.includes('href="/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose the MCP endpoint and server card');
+assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose a copyable MCP endpoint and the server card');
+assert.ok(!agentHub.includes('href="/api/mcp"') && !agentHub.includes('href="/api/market-mcp"'), 'POST-only MCP endpoints must not be ordinary page links');
 assert.ok(agentHub.includes('id="connect-title"') && agentHub.includes('Connect your AI agent'), 'Agent Hub must provide a visible MCP onboarding section');
 assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('data-copy="https://www.crytoedge.xyz/api/market-mcp"'), 'Agent Hub must provide copyable canonical URLs for both MCP servers');
 assert.ok(agentHub.includes('/docs/connect-ai-agents.md') && agentHub.includes('role="status"'), 'Agent Hub must link the connection guide and announce copy feedback accessibly');
