@@ -6,13 +6,12 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/mcp-smoke-test.yml'
       - 'scripts/mcp-protocol-compat-test.mjs'
       - 'scripts/mcp-smoke-test.mjs'
-      - 'agent.json'
-      - 'server.json'
-      - 'mcp-tools.json'
-      - '.well-known/mcp/server-card.json'
+  workflow_run:
+    workflows: ["Site integrity checks"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +19,7 @@ permissions:
 
 jobs:
   smoke-test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -61,6 +61,5 @@ jobs:
         run: node scripts/mcp-smoke-test.mjs
         env:
           MCP_URL: https://www.crytoedge.xyz/api/mcp
-          MCP_EXPECTED_VERSION: ${{ env.MCP_EXPECTED_VERSION }}
       - name: Verify production agent resources and crawler headers
         run: node scripts/production-resource-smoke-test.mjs
