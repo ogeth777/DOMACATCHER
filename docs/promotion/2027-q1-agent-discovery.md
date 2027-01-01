@@ -112,6 +112,32 @@ AllMCPs states that listings are free and manually reviewed. The form has not be
 
 Tracked discovery link: [AllMCPs referral](https://www.crytoedge.xyz/agents.html?utm_source=allmcps&utm_medium=referral&utm_campaign=2027-q1-agent-discovery&utm_content=listing-allmcps)
 
+### Claude Code Agents — free automatic submission (highest priority)
+
+Submission page: `https://www.claudecodeagents.com/mcp/submit`
+
+The directory says submissions are free, require no account/key, and go live after an automatic check of either a public GitHub repository that mentions MCP or a remote endpoint that answers like an MCP server. Existing listings are matched by repository, URL or package to avoid duplicates.
+
+The required JSON API fields are:
+```json
+{
+  "name": "DOMA CATCHER",
+  "description": "Read-only remote MCP server for the DOMA CATCHER browser game, Doma domain catalogue, public DNS/RDAP research, DNS-security evidence and a source-linked Knowledge Vault.",
+  "repoUrl": "https://github.com/ogeth777/DOMACATCHER",
+  "remoteUrl": "https://www.crytoedge.xyz/api/mcp",
+  "homepage": "https://www.crytoedge.xyz/agents.html"
+}
+```
+API: `POST https://www.claudecodeagents.com/api/mcp/submit`; the directory instructs agents to GET `/api/mcp/submit` for the full schema before posting. This request has **not** been submitted from this session because no connected tool here can perform the external POST. Do not claim it is listed until the returned page is visible and the live endpoint has been checked.
+
+Tracked discovery link: [Claude Code Agents referral](https://www.crytoedge.xyz/agents.html?utm_source=cline&utm_medium=referral&utm_campaign=2027-q1-agent-discovery&utm_content=listing-claudecodeagents)
+
+### MCPBundles — free directory, account required
+
+Directory: `https://mcpbundles.com`
+
+The directory allows an account holder to publish a reachable public remote server URL for free. Its public submission guidance says the endpoint must be HTTPS and answer `tools/list` over Streamable HTTP or SSE. Because CrytoEdge is D3 policy-gated, verify that its automated probe can use the correct test path without counting as audience traffic before creating a listing. Not submitted.
+
 ### Agents Index — free listing
 
 Submission page: `https://agentsindex.org/submit/`
