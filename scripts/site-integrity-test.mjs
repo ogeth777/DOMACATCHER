@@ -138,7 +138,7 @@ assert.ok(!faq.includes('href="/domain-explorer.html'), 'FAQ navigation must not
 assert.ok(index.includes('name="robots" content="index,follow,max-image-preview:large"'), 'Homepage must expose crawler indexing directives');
 assert.ok(agentHub.includes('<title>AI Agent Hub — CrytoEdge</title>'), 'Published Agent Hub must have a unique title');
 assert.ok(agentHub.includes('href="/llms.txt"') && agentHub.includes('href="/agent.json"') && agentHub.includes('href="/.well-known/agentroot.json"'), 'Agent Hub must link to the canonical machine-readable discovery resources');
-assert.ok(agentHub.includes('href="/api/mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'Agent Hub must expose the MCP endpoint and server card');
+assert.ok(!agentHub.includes('href="/api/mcp"') && !agentHub.includes('href="/api/market-mcp"') && agentHub.includes('href="/.well-known/mcp/server-card.json"'), 'POST-only MCP endpoints must not be exposed as ordinary GET links; the server card must remain linked');
 assert.ok(agentHub.includes('id="connect-title"') && agentHub.includes('Connect your AI agent'), 'Agent Hub must provide a visible MCP onboarding section');
 assert.ok(agentHub.includes('data-copy="https://www.crytoedge.xyz/api/mcp"') && agentHub.includes('data-copy="https://www.crytoedge.xyz/api/market-mcp"'), 'Agent Hub must provide copyable canonical URLs for both MCP servers');
 assert.ok(agentHub.includes('/docs/connect-ai-agents.md') && agentHub.includes('role="status"'), 'Agent Hub must link the connection guide and announce copy feedback accessibly');
@@ -208,6 +208,7 @@ for (const file of ['domain-explorer.html','market-charts.html','security.html']
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
 assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
+assert.ok(!sitemap.includes('<loc>https://www.crytoedge.xyz/api/'), 'Search sitemap must not submit request-only API endpoints as indexable pages');
 assert.ok(!sitemap.includes('market-charts.html'));
 for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json','/market.html']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
