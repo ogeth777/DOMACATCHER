@@ -444,12 +444,12 @@ function buildServer(context) {
         'search_domain_catalog',
         {
             title: 'Search the DOMA CATCHER game domain catalog',
-            description: 'Search the exact shared DOMA CATCHER game catalog by optional domain-name substring and category. Use when an agent needs matching game entries; use get_domain_catalog for the full catalog and get_domain_catalog_stats for aggregate counts. Results are virtual game items, not purchasable domains or valuations.',
+            description: 'Search and filter the shared DOMA CATCHER game catalog. Use this tool when you need a subset of game entries by domain-name substring, category, point-value order, or name order; use get_domain_catalog for every entry and get_domain_catalog_stats for aggregate counts only. Omit query to browse a category, or omit category to search all categories. The default category is all, default sort is points_desc (highest virtual points first), and default limit is 10 (maximum 30). Categories are common, rare, legendary, and danger; sort values are points_desc, points_asc, and name_asc. Results are fictional game items and virtual points, never real domain listings, prices, valuations, or investment recommendations.',
             inputSchema: z.object({
-                query: z.string().trim().max(80).optional(),
-                category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional(),
-                sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional(),
-                limit: z.number().int().min(1).max(30).optional()
+                query: z.string().trim().max(80).optional().describe('Optional case-insensitive domain-name substring; omit to return entries from the selected category.'),
+                category: z.enum(['all', 'common', 'rare', 'legendary', 'danger']).optional().default('all').describe('Game category filter. Defaults to all; available categories are common, rare, legendary and danger.'),
+                sort: z.enum(['points_desc', 'points_asc', 'name_asc']).optional().default('points_desc').describe('Sort order: points_desc for highest virtual points first, points_asc for lowest first, or name_asc for alphabetical order. Defaults to points_desc.'),
+                limit: z.number().int().min(1).max(30).optional().default(10).describe('Maximum number of matching game entries to return, from 1 to 30. Defaults to 10.')
             }),
       outputSchema: z.object({}).passthrough().describe('Search result object containing matching domain entries, applied filters, sort order and result count. Each entry describes a game item and its virtual point value.'),
             annotations: {
@@ -765,7 +765,7 @@ function buildServer(context) {
         },
         async (args) => {
             await trackMcpTool(context, 'get_verified_onboarding');
-            return textResult(JSON.stringify({
+            return textResult({
                 service: 'CrytoEdge D3 Verified agent onboarding',
                 whoAssignsVerified: 'D3 DNA assigns the Verified label. CrytoEdge cannot set, predict, or manufacture it. CrytoEdge only makes the signing path clear and frictionless.',
                 methods: {
@@ -828,7 +828,7 @@ function buildServer(context) {
                     crytoedgeGuide: 'https://www.crytoedge.xyz/d3-verified-agent-requests.md',
                     crytoedgeVerifiedPage: 'https://www.crytoedge.xyz/verified.html'
                 }
-            }, null, 2));
+            });
         }
     );
 
