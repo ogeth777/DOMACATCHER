@@ -13,15 +13,11 @@ import { readFile } from "node:fs/promises";
 //      - Intelligence (Worker fetch handler): runtime tools ==
 //        INTELLIGENCE_TOOL_NAMES == intelligence card (order-sensitive);
 //        initialize version == card/registry version.
-//      - Production legacy handler (api/mcp.js): its runtime tools are a
-//        SUBSET of the 18-tool production manifest. The deployed production
-//        bundle is not built from this repo, so parity for Production is
-//        manifest-vs-manifest (below) — and whenever the local handler
-//        diverges from the manifest (tools or version), the manifest must
-//        honestly disclose the legacy divergence. This prevents the local
-//        9-tool handler from ever being mistaken for production parity.
+//      - Production handler (api/mcp.js): its runtime tools match the
+//        20-tool Production manifest. The deployed Worker wraps the shared
+//        MCP core with the D3 adapter.
 //   2. Production manifest parity: mcp-tools.json == server card ==
-//      agent.json == agent-quickstart.json (same 18 tools in order, same
+//      agent.json == agent-quickstart.json (same 20 tools in order, same
 //      version, same endpoint, consistent tool counts).
 //   3. Registry manifests (server*.json) agree with cards on URL + version.
 //   4. Catalog parity: every ARD / AI Catalog entry that points at a server

@@ -171,9 +171,8 @@ async function runSuite(name, handler, expectedTools, env = {}, exampleArguments
 const gameHandler = (await import('../api/mcp.js')).default;
 const intelligenceHandler = (await import('../api/intelligence-mcp.js')).default;
 
-// The repository source handler registers nine tools. The deployed Production
-// Worker advertises 18; that bundle is not part of this repository, so it is
-// validated separately from the published inventory manifests.
+// The repository source handler and the deployed Production Worker expose
+// the same 20-tool inventory; the dedicated Worker wraps the shared core with D3.
 const GAME_REPOSITORY_TOOLS = [
   'get_game_overview', 'get_game_rules', 'get_agent_playbook', 'get_agent_resources',
   'get_agent_challenge', 'get_return_plan', 'get_agent_quickstart', 'get_domain_catalog', 'search_domain_catalog',

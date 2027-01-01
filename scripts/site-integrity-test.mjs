@@ -8,6 +8,7 @@ const json = async (path) => JSON.parse(await read(path));
 
 const index = await read('../index.html');
 const agentHub = await read('../agents.html');
+const mcpToolsPage = await read('../mcp-tools.html');
 const methodology = await read('../methodology.html');
 const intelligenceLanding = await read('../intelligence.html');
 const privacyPage = await read('../privacy.html');
@@ -164,6 +165,10 @@ assert.equal(agent.type, 'interactive_browser_game');
 const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_return_plan","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding"];
 const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_resources","get_agent_challenge","get_return_plan","get_agent_quickstart","get_domain_catalog","search_domain_catalog","get_domain_catalog_stats","get_agent_missions","list_knowledge_categories","search_knowledge","get_knowledge_article","lookup_domain_dns","lookup_domain_rdap","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding"];
 assert.equal(quickstart.mcp.toolCount, 20, 'Quickstart must describe all 20 advertised Production Worker tools');
+assert.ok(mcpToolsPage.includes('<title>MCP Tool Catalog — CrytoEdge | 20 Read-Only Tools</title>'), 'MCP catalog page must show the 20-tool inventory');
+assert.ok(mcpToolsPage.includes("name:'get_return_plan'") && mcpToolsPage.includes("name:'get_verified_onboarding'"), 'MCP catalog page must show all 20 tool cards');
+assert.ok(mcpToolsPage.includes('All (20)') && mcpToolsPage.includes('Agent Workflow (6)'), 'MCP catalog page must expose category filters for all 20 tools');
+assert.ok(!mcpToolsPage.includes('href="/api/mcp"'), 'MCP catalog must not present a POST-only endpoint as a normal page link');
 assert.equal(quickstart.toolCount, 20, 'Quickstart root toolCount must match the Production MCP inventory');
 assert.equal(quickstart.mcp.tools.length, 20, 'Production MCP inventory must contain 20 tools');
 assert.deepEqual(quickstart.mcp.tools, productionMcpTools, 'Quickstart tools must match the live Cloudflare Worker inventory');

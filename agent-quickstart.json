@@ -103,9 +103,9 @@
     },
     "productionObservation": {
       "version": "1.7.0",
-      "advertisedToolCount": 18,
-      "checkedAt": "2026-12-28",
-      "note": "The active Cloudflare Production Worker exposes 20 read-only tools and its live GET descriptor reports v1.7.0. The separate repository api/mcp.js Node handler is a legacy nine-tool game-only implementation at source version 1.7.0 and is not the deployed Worker bundle. Doma Market uses a separate nine-tool MCP endpoint."
+      "advertisedToolCount": 20,
+      "checkedAt": "2027-01-01",
+      "note": "The active Cloudflare Production Worker exposes the same 20 read-only tool registrations as the repository MCP core at version 1.7.0. The main MCP Worker is D3-wrapped and deployed separately from the site's static assets. Doma Market is a separate nine-tool MCP endpoint."
     },
     "repositorySourceVersion": "1.7.0",
     "repositorySourceTools": [
@@ -134,8 +134,8 @@
     "productionInventory": {
       "version": "1.7.0",
       "toolCount": 20,
-      "source": "deployed Cloudflare Worker bundle",
-      "note": "Production Worker bundle v1.7.0 exposes 20 tools. The repository api/mcp.js is a separate legacy Node handler at source version 1.7.0 with nine game-only tools; do not treat it as the deployed Cloudflare runtime."
+      "source": "active deployed Cloudflare Worker bundle and shared repository MCP core",
+      "note": "Production and repository source list the same 20 read-only tools. D3 policy may gate individual requests."
     }
   },
   "machineReadableResources": {
