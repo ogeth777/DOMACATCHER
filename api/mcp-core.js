@@ -35,8 +35,8 @@ const GAME_OVERVIEW = {
         activityStats: 'https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview',
         mcpEndpoint: 'https://www.crytoedge.xyz/api/mcp',
         domainCatalogApi: 'https://www.crytoedge.xyz/api/domain-catalog',
-        serverVersion: '1.10.0',
-        toolCount: 14
+        serverVersion: '1.11.0',
+        toolCount: 15
     }
 };
 
@@ -237,7 +237,7 @@ function textResult(data) {
 }
 
 function buildServer(context) {
-    const server = new McpServer({ name: 'doma-catcher', version: '1.10.0' });
+    const server = new McpServer({ name: 'doma-catcher', version: '1.11.0' });
 
     // Declared output contracts (TDQS): documented fields are typed, extra
     // fields handlers add over time stay valid via passthrough, so a schema
@@ -738,7 +738,52 @@ function buildServer(context) {
         async () => { await trackMcpTool(context, 'list_agent_skills'); return textResult(getAgentSkills()); }
     );
 
+
+    server.registerTool(
+        'get_doma_wallet_profile',
+        {
+            title: 'Get Doma wallet profile',
+            description: 'Validate a public EVM wallet address and return only wallet-linked Doma data supported by the live source. The current Doma Market domains.search.v1 schema exposes no owner or wallet filter and its records contain no owner fields, so domains, points, level and global rank are individually unavailable. Never infer ownership from tokenization or catalogue membership. Read-only; no signature or authentication.',
+            inputSchema: z.object({
+                walletAddress: z.string().regex(/^0x[a-fA-F0-9]{40}$/, 'walletAddress must be a 0x-prefixed 20-byte EVM address.')
+            }),
+            outputSchema: z.object({
+                walletAddress: z.string(),
+                domains: z.object({ status: z.literal('unavailable'), value: z.null(), reason: z.string() }),
+                points: z.object({ status: z.literal('unavailable'), value: z.null(), reason: z.string() }),
+                level: z.object({ status: z.literal('unavailable'), value: z.null(), reason: z.string() }),
+                globalRank: z.object({ status: z.literal('unavailable'), value: z.null(), reason: z.string() }),
+                checkedAt: z.string(),
+                source: z.string()
+            }).passthrough(),
+            annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+        },
+        async ({ walletAddress }) => {
+            await trackMcpTool(context, 'get_doma_wallet_profile');
+            return textResult(getDomaWalletProfile(walletAddress));
+        }
+    );
+
     return server;
+}
+
+
+function getDomaWalletProfile(walletAddress) {
+    const address = String(walletAddress || '');
+    if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
+        throw new Error('walletAddress must be a 0x-prefixed 20-byte EVM address.');
+    }
+    const reason = 'The live Doma Market domains.search.v1 schema has no owner/wallet filter, and returned domain records contain no owner field. No wallet-to-domain relationship can be verified.';
+    const unavailable = () => ({ status: 'unavailable', value: null, reason });
+    return {
+        walletAddress: address,
+        domains: unavailable(),
+        points: { status: 'unavailable', value: null, reason: 'No verified wallet-linked domain source is exposed by the live Doma Market route; catalogue results cannot establish ownership.' },
+        level: { status: 'unavailable', value: null, reason: 'No public verified wallet-level source is configured in the existing integration.' },
+        globalRank: { status: 'unavailable', value: null, reason: 'No public verified wallet-ranking source is configured in the existing integration.' },
+        checkedAt: new Date().toISOString(),
+        source: 'https://www.crytoedge.xyz/api/market-mcp (domains.search.v1 schema and live response inspected)'
+    };
 }
 
 function errorResult(toolName, error) {
