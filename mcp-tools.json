@@ -679,13 +679,13 @@
     "MCP access is separate from free browser gameplay.",
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
-    "The Doma Market MCP is a separate endpoint and is not included in this 14-tool inventory."
+    "The Doma Market MCP is a separate endpoint and is not included in this 15-tool inventory."
   ],
   "metadataParity": {
-    "productionWorkerVersion": "1.10.0",
+    "productionWorkerVersion": "1.11.0",
     "confirmedProtocolVersion": "2025-11-25",
-    "toolCount": 14,
-    "note": "Curated repository inventory mirroring the live api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
+    "toolCount": 15,
+    "note": "Curated repository inventory for the v1.11.0 api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 15 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
     "liveAnnotations": false,
     "liveOutputSchemas": true
   }
