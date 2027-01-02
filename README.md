@@ -1,6 +1,7 @@
 # DOMA CATCHER · CrytoEdge
 
 [![MCP](https://img.shields.io/badge/MCP-29%20read--only%20tools-22d3ee)](https://www.crytoedge.xyz/mcp-tools.json)
+[![MCPi verified owner](https://mcpi.app/servers/doma-catcher/badge.svg)](https://mcpi.app/servers/doma-catcher)
 [![Game](https://img.shields.io/badge/Game-free%20to%20play-67e8a5)](https://www.crytoedge.xyz/)
 [![Agents](https://img.shields.io/badge/Agents-D3%20policy%20gated-8b5cf6)](https://www.crytoedge.xyz/agents.html)
 [![Domain Intelligence](https://img.shields.io/badge/Domain%20Intelligence-DNS%20%2B%20RDAP-f59e0b)](https://www.crytoedge.xyz/domain-intelligence.html)
