@@ -246,11 +246,12 @@ async function validateRoute() {
   const marketRoute = routeState(routes, D3_DNA_MARKET_ROUTE_PATTERN);
   const intelligenceWorkerName = "domacatcher-intelligence-mcp";
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_APEX_HOST + "/*"]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
     !canonicalPatterns.has(route.pattern) &&
+    route.pattern !== D3_DNA_APEX_HOST + "/*" &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName &&
     route.script !== MAIN_MCP_WORKER_NAME
