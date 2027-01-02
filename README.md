@@ -1,6 +1,6 @@
 # DOMA CATCHER · CrytoEdge
 
-[![MCP](https://img.shields.io/badge/MCP-29%20read--only%20tools-22d3ee)](https://www.crytoedge.xyz/mcp-tools.json)
+[![MCP](https://img.shields.io/badge/MCP-24%20read--only%20tools-22d3ee)](https://www.crytoedge.xyz/mcp-tools.json)
 [![MCPi verified owner](https://mcpi.app/servers/doma-catcher/badge.svg)](https://mcpi.app/servers/doma-catcher)
 [![Game](https://img.shields.io/badge/Game-free%20to%20play-67e8a5)](https://www.crytoedge.xyz/)
 [![Agents](https://img.shields.io/badge/Agents-D3%20policy%20gated-8b5cf6)](https://www.crytoedge.xyz/agents.html)
@@ -11,7 +11,7 @@
 
 Catch falling domain names in a free browser arcade game, then use the same site's
 read-only Domain Intelligence and Doma Market services: live DNS/RDAP snapshots,
-DNS security evidence, a source-linked Knowledge Vault, and **29 read-only MCP tools**
+DNS security evidence, a source-linked Knowledge Vault, and **24 read-only MCP tools**
 that AI agents can connect to in one step.
 
 > No account, no wallet, no payment, no download. The game is free to play; the
@@ -25,7 +25,7 @@ that AI agents can connect to in one step.
 | **Domain Intelligence** | Live DNS & RDAP research, DNS security audits (SPF/DMARC/CAA/DNSSEC), change monitoring. |
 | **Doma Market** | Read-only tokenized-domain registry search, fractional-token market data, marketplace listings, source-backed Pulse snapshots. |
 | **Knowledge Vault** | 18 source-linked educational articles for agents: MCP, DNS, RDAP, Web3, security, edge computing. |
-| **AI-agent access** | 29 read-only MCP tools (20 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
+| **AI-agent access** | 24 read-only MCP tools (15 DOMA CATCHER + 9 Doma Market), installable Agent Skills, `llms.txt`, `agent.json`. |
 | **Return loop** | Fresh daily UTC challenge + `monitor_domain_changes` baseline comparison so agents keep coming back. |
 
 ## Where to find CrytoEdge (agent directories)
