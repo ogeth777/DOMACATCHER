@@ -202,11 +202,11 @@ try {
   assert.equal(lastPolicyPayload.mcp.tool, "search_domain_catalog", "DNA must see the MCP tool name");
   assert.equal(lastPolicyPayload.mcp.source, "body", "MCP facts must be extracted from the JSON-RPC body");
 
-  // 4a. Test-client bypass — x-doma-test-client: 1 reaches origin without a D3 policy call.
+  // 4a. A client-supplied test header must NEVER bypass the D3 policy gate.
   policyMode = "block";
   policyCallCount = 0;
-  const beforeBypass = mainOriginHitCount;
-  const bypassRes = await worker.fetch(
+  const beforeSpoofedHeader = mainOriginHitCount;
+  const spoofedHeaderRes = await worker.fetch(
     new Request("http://dna.local/api/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", "x-doma-test-client": "1" },
@@ -215,9 +215,9 @@ try {
     makeEnv(),
     makeCtx()
   );
-  assert.equal(bypassRes.status, 200, "test-client probe must reach origin even when D3 policy is blocking");
-  assert.equal(policyCallCount, 0, "test-client probe must NOT invoke the D3 policy endpoint");
-  assert.equal(mainOriginHitCount, beforeBypass + 1, "test-client probe must reach the main origin");
+  assert.equal(spoofedHeaderRes.status, 403, "client-supplied test header must not bypass a D3 block");
+  assert.ok(policyCallCount > 0, "client-supplied test header must still invoke the D3 policy endpoint");
+  assert.equal(mainOriginHitCount, beforeSpoofedHeader, "blocked spoofed-header request must not reach the origin");
 
   // 4b. Market MCP dispatch reaches origin.
   const marketHitsBeforeMarket = marketOriginHitCount;
@@ -278,7 +278,14 @@ try {
   );
   assert.equal(optionsRes.status, 200, "OPTIONS preflight must pass through to origin");
 
-  // 6. Fail-open — when the policy endpoint is unreachable, traffic passes.
+  // 6. Fail-open — when the policy endpoint is unreachable, traffic passes
+  // AND emits one structured local log event for every fail-open response.
+  const originalConsoleError = console.error;
+  const failOpenLogs = [];
+  console.error = (...args) => {
+    if (String(args[0] || "").includes("d3_dna_fail_open")) failOpenLogs.push(args.join(" "));
+    originalConsoleError(...args);
+  };
   // Make the policy fetch throw. Report calls also go to policy.local — handle them.
   globalThis.fetch = async (url, init) => {
     const urlStr = String(url);
@@ -302,6 +309,10 @@ try {
   );
   assert.equal(failOpenRes.status, 200, "fail-open: traffic must pass when policy endpoint is unreachable");
   assert.equal(failOpenRes.headers.get("x-d3-edge"), "fail-open", "fail-open must set x-d3-edge: fail-open");
+  assert.equal(failOpenLogs.length, 1, "each fail-open response must emit one local structured error log");
+  assert.ok(failOpenLogs[0].includes('"event":"d3_dna_fail_open"'), "fail-open log must include the event name");
+  assert.ok(failOpenLogs[0].includes('"timeoutMs":5000'), "fail-open log must record the default D3 decision cutoff");
+  console.error = originalConsoleError;
 
   // 7. Fail-closed — when DNA_FAIL_MODE=closed and policy unreachable, traffic is blocked.
   const failClosedEnv = makeEnv();
