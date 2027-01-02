@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 //      fetch preload): only GET is issued, VERIFIED www routes pass, apex
 //      absence is reported honestly (NOT_VERIFIED), account ID not required.
 //   3. Pure auditReport() fixtures: missing/wrong www routes produce errors;
-//      apex-to-DNA reports VERIFIED_EDGE_ROUTE; apex-to-other reports
+//      apex wildcard-to-DNA reports VERIFIED_ALL_PATHS; apex-to-other reports
 //      NOT_COVERED without failing the www audit.
 
 const SCRIPT = fileURLToPath(new URL("./d3-dna-route-audit.mjs", import.meta.url));
@@ -59,6 +59,7 @@ export async function fetch(url, options = {}) {
   calls.push({ method, url: String(url) });
   writeFileSync(CALLS, JSON.stringify(calls));
   return new Response(JSON.stringify({ success: true, result: [
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
@@ -127,7 +128,7 @@ globalThis.fetch = fetch;
   assert.equal(liveOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(liveOut.coverage.www.intelligenceExact.status, "VERIFIED");
   assert.equal(liveOut.coverage.www.intelligenceWildcard.status, "VERIFIED");
-  assert.equal(liveOut.coverage.apex.dnaCoverage, "VERIFIED_SPECIFIC_ROUTES", "all explicit apex Worker routes must be protected by the D3 edge");
+  assert.equal(liveOut.coverage.apex.dnaCoverage, "VERIFIED_ALL_PATHS", "all explicit apex Worker routes must be protected by the D3 edge");
   assert.equal(liveOut.coverage.apex.routeCount > 0, true);
   assert.equal(liveOut.apexVerified, true);
   const liveCalls = JSON.parse(readFileSync(callsPath, "utf8"));
