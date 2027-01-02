@@ -12,7 +12,7 @@
 // Response for successful requests which does not carry our headers.
 
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { buildServer, trackingContextFromRequest } from "../../api/mcp-core.js";
+import { buildServer, trackingContextFromRequest, getDomaWalletProfile } from "../../api/mcp-core.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +32,19 @@ function makeHandler() {
 
 export default {
   async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/wallet-profile" && request.method === "GET") {
+      const walletAddress = url.searchParams.get("wallet") || "";
+      if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
+        return new Response(JSON.stringify({ error: "wallet must be a 0x-prefixed 20-byte EVM address." }), {
+          status: 400, headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+        });
+      }
+      return new Response(JSON.stringify(getDomaWalletProfile(walletAddress)), {
+        status: 200, headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+      });
+    }
+
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
