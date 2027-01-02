@@ -248,3 +248,5 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Leaderboard (empty until real submissions are reviewed): https://www.crytoedge.xyz/benchmark/leaderboard.md
 - Core MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - Evaluate claims against live responses; never use frozen dynamic values. Stop and ask the human if HTTP 402 appears.
+
+- `get_doma_wallet_profile`: validates a public EVM wallet address; domains, points, level and global rank each return explicit unavailable reasons until a verified owner-linked source exists.
