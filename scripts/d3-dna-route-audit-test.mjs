@@ -265,16 +265,12 @@ globalThis.fetch = fetch;
     "a partially installed Intelligence MCP route pair must fail the audit");
   assert.equal(partialIntelligence.coverage.www.intelligenceStatus, "PARTIAL_OR_MISMATCH");
 
-  const apexCovered = auditReport([...goodRoutes, {
-    pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna"
-  }]);
+  const apexCovered = auditReport(goodRoutes);
   assert.deepEqual(apexCovered.errors, [], "www + apex wildcard and all specific routes through D3 → no errors");
   assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_ALL_PATHS");
   assert.equal(apexCovered.coverage.apex.verified, true);
 
-  const apexOther = auditReport([...goodRoutes, {
-    pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna"
-  }].map((r) =>
+  const apexOther = auditReport(goodRoutes.map((r) =>
     r.pattern === "crytoedge.xyz/agents*" ? { ...r, script: "crytoedge-agent-discovery" } : r));
   assert.ok(apexOther.errors.some((e) => e.includes("bypassing D3 DNA") && e.includes("crytoedge.xyz/agents*")),
     "any more-specific apex route outside D3 must fail the audit");
@@ -286,9 +282,8 @@ globalThis.fetch = fetch;
   assert.equal(apexMissingWildcard.coverage.apex.dnaCoverage, "NOT_VERIFIED");
   assert.equal(apexMissingWildcard.coverage.apex.verified, false);
 
-  const apexWrongWildcard = auditReport([...goodRoutes, {
-    pattern: "crytoedge.xyz/*", script: "domacatcher-preview"
-  }]);
+  const apexWrongWildcard = auditReport(goodRoutes.map((r) =>
+    r.pattern === "crytoedge.xyz/*" ? { ...r, script: "domacatcher-preview" } : r));
   assert.ok(apexWrongWildcard.errors.some((e) => e.includes("crytoedge.xyz/*") && e.includes("domacatcher-preview")));
   assert.equal(apexWrongWildcard.coverage.apex.dnaCoverage, "MISMATCH");
 
