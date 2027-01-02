@@ -79,7 +79,6 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 - `get_game_rules` — game objective, controls, lives, speeds and scoring.
 - `get_agent_playbook` — browser-agent gameplay instructions plus compact integration details (endpoint, DOMACatcherAgent methods, limits).
 - `get_agent_challenge` — current daily challenge specification.
-- `get_domain_catalog` — shared in-game catalog.
 - `search_domain_catalog` — catalog search.
 - `get_agent_missions` — current UTC-rotating mission catalog and evidence requirements.
 - `search_knowledge` — search source-linked educational articles by keyword and category.
@@ -93,7 +92,7 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The live Production GET descriptor reports version 1.8.0 and 15 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor reports version 1.9.0 and 14 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 

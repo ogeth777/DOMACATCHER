@@ -49,8 +49,8 @@ Deployment: `node scripts/deploy-agent-feed-worker.mjs`. The script reads curren
 - DOMA CATCHER MCP: `/api/mcp` exposes 20 read-only tools covering game resources, UTC mission discovery, the Knowledge Vault and Domain Intelligence.
 - The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools. It is not the source bundle running in the Production Cloudflare Worker; do not deploy it over the Worker. Production runtime inventory is documented in `mcp-tools.json` and confirmed by live `tools/list`.
 - Doma Market MCP is a separate Worker and endpoint, `/api/market-mcp`, with nine additional read-only tools (three live registry/token/listing queries and six Market Pulse intelligence tools).
-- Therefore the product exposes 24 tools across two independent MCP endpoints; the 15-tool DOMA CATCHER Production manifest must not be conflated with the legacy nine-tool Node handler or the separate nine-tool Doma Market manifest.
-- `mcp-tools.json` is the 15-tool DOMA CATCHER inventory. `doma-market-mcp-tools.json` is the 9-tool Doma Market inventory. Live `tools/list` responses remain authoritative.
+- Therefore the product exposes 23 tools across two independent MCP endpoints; the 14-tool DOMA CATCHER Production manifest must not be conflated with the legacy nine-tool Node handler or the separate nine-tool Doma Market manifest.
+- `mcp-tools.json` is the 14-tool DOMA CATCHER inventory. `doma-market-mcp-tools.json` is the 9-tool Doma Market inventory. Live `tools/list` responses remain authoritative.
 
 ### Endpoint provenance (which source serves what)
 
@@ -62,7 +62,7 @@ Static/advertised URLs resolve against this repository (enforced by `scripts/dis
 | `/api/pulse*`, `/api/domain-ledger/*` | In repo: `workers/market-pulse/` (source snapshot; production Worker deployed separately — see top of this file) |
 | Agent feed (`/overview`, `/daily`, `/tools`, `/retention`, `/activity`, `/sources`, `/health`) | In repo: `workers/agent-feed/worker.js` |
 | `/api/domain-catalog` | In repo: `api/domain-catalog.js` |
-| `/api/mcp` (15 tools), `/api/domain-intel`, `/api/domain-security`, `/api/knowledge-base`, `/api/agent-challenge`, `/api/agent-overview` | Production Worker `domacatcher-preview` — source is **not** in this repository; `mcp-tools.json` is the frozen 15-tool inventory until the Worker source is upstreamed |
+| `/api/mcp` (15 tools), `/api/domain-intel`, `/api/domain-security`, `/api/knowledge-base`, `/api/agent-challenge`, `/api/agent-overview` | Production Worker `domacatcher-preview` — source is **not** in this repository; `mcp-tools.json` is the frozen 14-tool inventory until the Worker source is upstreamed |
 | `/api/market-mcp` (9 tools), `/api/market-mcp-tools`, `/api/market-mcp-health`, `/api/market/summary`, `/api/market/domains`, `/api/market/tokens`, `/api/market/listings` | Production Worker `crytoedge-doma-market` — source is **not** in this repository; `api/market-mcp.js` is the in-repo Node implementation of the same tool contract |
 
 Routes served by out-of-repo Workers are allowlisted as dynamic in `scripts/discovery-links-test.mjs` and must be verified with live smoke tests (`scripts/*production-smoke*`); they are never silently assumed live from this repository alone.

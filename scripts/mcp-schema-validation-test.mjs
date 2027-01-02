@@ -42,8 +42,7 @@ for (const tool of manifestTools) {
 //    Worker-compatible core); api/mcp.js is the thin Node wrapper.
 const mcpJs = readFileSync(`${root}/api/mcp-core.js`, 'utf8');
 const gameTools = ['get_game_overview', 'get_game_rules', 'get_agent_playbook',
-  'get_agent_challenge', 'get_return_plan',
-  'get_domain_catalog', 'search_domain_catalog',
+  'get_agent_challenge', 'get_return_plan', 'search_domain_catalog',
   'get_agent_missions', 'search_knowledge',
   'get_knowledge_article', 'lookup_domain_dns',
   'get_domain_snapshot', 'audit_domain_dns_security', 'monitor_domain_changes', 'get_verified_onboarding'];

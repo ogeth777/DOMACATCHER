@@ -54,8 +54,8 @@ async function rpc(method, id, params) {
   return message.result;
 }
 
-if (!Array.isArray(expectedTools) || expectedTools.length !== 15) {
-  throw new Error('agent.json must define the 15-tool Production observation before this smoke test can run.');
+if (!Array.isArray(expectedTools) || expectedTools.length !== 14) {
+  throw new Error('agent.json must define the 14-tool Production observation before this smoke test can run.');
 }
 const initialized = await rpc('initialize', 1, {
   protocolVersion,
@@ -73,7 +73,7 @@ if (names.length !== expectedTools.length || missing.length || unexpected.length
   throw new Error(`Production MCP tool inventory mismatch: expected ${expectedTools.length}; received ${names.length}; missing=${missing.join(',')}; unexpected=${unexpected.join(',')}`);
 }
 
-const catalogResult = await rpc('tools/call', 3, { name: 'get_domain_catalog', arguments: {} });
+const catalogResult = await rpc('tools/call', 3, { name: 'search_domain_catalog', arguments: { limit: 40 } });
 const catalog = JSON.parse((catalogResult?.content || []).find(item => item.type === 'text')?.text || 'null');
 if (catalogResult?.isError || !Array.isArray(catalog?.domains) || catalog.domains.length < 10) {
   throw new Error('Game catalog tool failed');

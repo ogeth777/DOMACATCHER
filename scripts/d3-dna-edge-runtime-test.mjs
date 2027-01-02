@@ -191,7 +191,7 @@ try {
     new Request("http://dna.local/api/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_domain_catalog", arguments: {} } })
     }),
     makeEnv(),
     makeCtx()
@@ -199,7 +199,7 @@ try {
   assert.equal(mcpRes.status, 200, "MCP tool call must pass and reach origin");
   assert.ok(lastPolicyPayload, "policy endpoint must receive the MCP request payload");
   assert.equal(lastPolicyPayload.mcp.method, "tools/call", "DNA must see the MCP method (tools/call)");
-  assert.equal(lastPolicyPayload.mcp.tool, "get_domain_catalog", "DNA must see the MCP tool name");
+  assert.equal(lastPolicyPayload.mcp.tool, "search_domain_catalog", "DNA must see the MCP tool name");
   assert.equal(lastPolicyPayload.mcp.source, "body", "MCP facts must be extracted from the JSON-RPC body");
 
   // 4a. Test-client bypass — x-doma-test-client: 1 reaches origin without a D3 policy call.
@@ -210,7 +210,7 @@ try {
     new Request("http://dna.local/api/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", "x-doma-test-client": "1" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_domain_catalog", arguments: {} } })
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_domain_catalog", arguments: {} } })
     }),
     makeEnv(),
     makeCtx()

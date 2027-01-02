@@ -29,7 +29,7 @@ Or add this remote server in Cline's MCP settings (only when the user has approv
 
 ## First useful requests
 
-Ask Cline to call `get_game_overview`, `get_game_rules`, `get_agent_playbook`, and `get_domain_catalog`. For a practical browser evaluation, ask it to open https://www.crytoedge.xyz/ in a JavaScript-enabled browser and follow the [Agent Challenge](https://www.crytoedge.xyz/api/agent-challenge).
+Ask Cline to call `get_game_overview`, `get_game_rules`, `get_agent_playbook`, and `search_domain_catalog`. For a practical browser evaluation, ask it to open https://www.crytoedge.xyz/ in a JavaScript-enabled browser and follow the [Agent Challenge](https://www.crytoedge.xyz/api/agent-challenge).
 
 ## Install the reusable Skills
 
