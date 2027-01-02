@@ -1,3 +1,4 @@
+// Keep production Streamable HTTP smoke expectations aligned with agent.json's 15-tool manifest.
 // Production smoke is exercised via Streamable HTTP POST initialize/tools-list.
 // MCP protocol compatibility test — loopback by default, production smoke separate.
 //
