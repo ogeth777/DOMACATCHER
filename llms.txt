@@ -1,5 +1,7 @@
 # CrytoEdge — Domain Intelligence, Doma Market and DOMA CATCHER
 
+> CrytoEdge is a read-only domain-intelligence and Doma Market service for AI agents: public DNS/RDAP research, DNS security evidence, repeatable domain monitoring, a Knowledge Vault, and the DOMA CATCHER game. Connect DOMA CATCHER at https://www.crytoedge.xyz/api/mcp (15 DOMA CATCHER + 9 Doma Market read-only tools, 24 total). Access is D3-gated; if HTTP 402 appears, stop and ask the human.
+
 CrytoEdge provides read-only public DNS/RDAP research, DNS security evidence, repeatable domain monitoring, a source-linked Knowledge Vault and a separate Doma Market service. DOMA CATCHER is a separate free Doma-community browser arcade game.
 
 ## Why visit CrytoEdge (free, read-only, agent-ready)
@@ -32,7 +34,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Important: MCP access is subject to D3 policy and may return HTTP 402/payment handoff. Stop and ask the human if that happens. Never pay, sign, or follow a payment URL automatically. A visible server listing is not proof of a successful client connection or agent usage.
 
 ## Connect AI agents
-- Verified setup guide for ChatGPT, Claude, Cursor and other remote MCP clients: https://www.crytoedge.xyz/docs/connect-ai-agents.md
+- [Verified setup guide for ChatGPT, Claude, Cursor and other remote MCP clients](https://www.crytoedge.xyz/docs/connect-ai-agents.md)
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
 ## Copy-paste prompts for your AI agent
@@ -42,66 +44,67 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - If either server returns HTTP 402, stop and tell the human; never pay, sign, or follow payment URLs automatically. All tools on both servers are read-only.
 
 ## Agent discovery
-- Machine-readable workflow recipes and ready-to-adapt task prompts: https://www.crytoedge.xyz/agent-workflows.json
-- Production MCP tool inventory: https://www.crytoedge.xyz/mcp-tools.json
-- Human-readable MCP tool catalog: https://www.crytoedge.xyz/mcp-tools.html
-- Agent Activity measurement definitions: https://www.crytoedge.xyz/agent-activity.json
-- Agent Activity dashboard: https://www.crytoedge.xyz/agents.html#activity
-- Knowledge Vault interface: https://www.crytoedge.xyz/knowledge.html
-- Agent Hub: https://www.crytoedge.xyz/agents.html
-- AgentRoot manifest: https://www.crytoedge.xyz/.well-known/agentroot.json
-- AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
-- Agent sitemap: https://www.crytoedge.xyz/agent-sitemap.xml
+- [Machine-readable workflow recipes and ready-to-adapt task prompts](https://www.crytoedge.xyz/agent-workflows.json)
+- [Production MCP tool inventory](https://www.crytoedge.xyz/mcp-tools.json)
+- [Human-readable MCP tool catalog](https://www.crytoedge.xyz/mcp-tools.html)
+- [Agent Activity measurement definitions](https://www.crytoedge.xyz/agent-activity.json)
+- [Agent Activity dashboard](https://www.crytoedge.xyz/agents.html#activity)
+- [Knowledge Vault interface](https://www.crytoedge.xyz/knowledge.html)
+- [Agent Hub](https://www.crytoedge.xyz/agents.html)
+- [AgentRoot manifest](https://www.crytoedge.xyz/.well-known/agentroot.json)
+- [AI Catalog](https://www.crytoedge.xyz/.well-known/ai-catalog.json)
+- [Agent sitemap](https://www.crytoedge.xyz/agent-sitemap.xml)
 - DNS AgentRoot TXT: _agentroot.crytoedge.xyz
 - TXT value: `v=ar1 manifest=https://www.crytoedge.xyz/.well-known/agentroot.json`
 
 ## Installable Skills
-- DOMA CATCHER: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- [DOMA CATCHER](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill doma-catcher`
-- Domain Security Audit: https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md
+- [Domain Security Audit](https://www.crytoedge.xyz/skills/domain-security-audit/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-security-audit`
-- Domain Intelligence: https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md
+- [Domain Intelligence](https://www.crytoedge.xyz/skills/domain-intelligence/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-intelligence`
-- Domain Research Report: https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md
+- [Domain Research Report](https://www.crytoedge.xyz/skills/domain-research-report/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-research-report`
-- Domain Research: https://www.crytoedge.xyz/skills/domain-research/SKILL.md
+- [Domain Research](https://www.crytoedge.xyz/skills/domain-research/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-research`
-- Domain Verification: https://www.crytoedge.xyz/skills/domain-verification/SKILL.md
+- [Domain Verification](https://www.crytoedge.xyz/skills/domain-verification/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-verification`
-- Domain History: https://www.crytoedge.xyz/skills/domain-history/SKILL.md
+- [Domain History](https://www.crytoedge.xyz/skills/domain-history/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill domain-history`
-- Evidence Retrieval: https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md
+- [Evidence Retrieval](https://www.crytoedge.xyz/skills/evidence-retrieval/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill evidence-retrieval`
-- D3 Verified Agent: https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md
+- [D3 Verified Agent](https://www.crytoedge.xyz/skills/d3-verified-agent/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill d3-verified-agent`
-- Intelligence MCP: https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md
+- [Intelligence MCP](https://www.crytoedge.xyz/skills/intelligence-mcp/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill intelligence-mcp`
-- Intelligence Ledger: https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md
+- [Intelligence Ledger](https://www.crytoedge.xyz/skills/intelligence-ledger/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill intelligence-ledger`
-- Vet a Tokenized Domain: https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md
+- [Vet a Tokenized Domain](https://www.crytoedge.xyz/skills/vet-tokenized-domain/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill vet-tokenized-domain`
-- Weekly Doma Changes: https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md
+- [Weekly Doma Changes](https://www.crytoedge.xyz/skills/weekly-doma-changes/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill weekly-doma-changes`
-- Check DNS Drift: https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md
+- [Check DNS Drift](https://www.crytoedge.xyz/skills/check-dns-drift/SKILL.md): installable agent skill
   `npx skills add ogeth777/DOMACATCHER --skill check-dns-drift`
-- Doma Market: https://www.crytoedge.xyz/market-skill.md
+- [Doma Market](https://www.crytoedge.xyz/market-skill.md): installable agent skill
 
 ## Evidence methodology
 
 CrytoEdge documents source provenance, timestamps, current history boundaries and measurement definitions at https://www.crytoedge.xyz/methodology.html. Distinguish live DNS/RDAP lookups, caller-managed domain baselines, scheduled Doma Market snapshots and aggregate agent-activity signals. Do not infer background polling, unique agent counts, legal ownership or D3-verified visits.
 
 ## Domain research
-- Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
-- DNS Security Audit: https://www.crytoedge.xyz/domain-security.html
-- Repeat-visit Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
-- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
-- Machine-readable API contract: https://www.crytoedge.xyz/domain-api.json
-- OpenAPI 3.1 contract: https://www.crytoedge.xyz/openapi.json
-- DNS/RDAP snapshot: GET https://www.crytoedge.xyz/api/domain-intel?domain=example.com
-- DNS security evidence: GET https://www.crytoedge.xyz/api/domain-security?domain=example.com
-- API contract: https://www.crytoedge.xyz/domain-api.json
-- OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
-- Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
+- [Domain Intelligence Lab](https://www.crytoedge.xyz/domain-intelligence.html)
+- [DNS Security Audit](https://www.crytoedge.xyz/domain-security.html)
+- [Domain report](https://www.crytoedge.xyz/domain-report.html?domain=example.com): single-page DNS, RDAP, security-audit and exact-name Doma check for one domain, with JSON export.
+- [Repeat-visit Watchlist](https://www.crytoedge.xyz/domain-watchlist.html)
+- [Domain Watchlist](https://www.crytoedge.xyz/domain-watchlist.html)
+- [Machine-readable API contract](https://www.crytoedge.xyz/domain-api.json)
+- [OpenAPI 3.1 contract](https://www.crytoedge.xyz/openapi.json)
+- [DNS/RDAP snapshot](https://www.crytoedge.xyz/api/domain-intel?domain=example.com): GET endpoint
+- [DNS security evidence](https://www.crytoedge.xyz/api/domain-security?domain=example.com): GET endpoint
+- [API contract](https://www.crytoedge.xyz/domain-api.json)
+- [OpenAPI 3.1](https://www.crytoedge.xyz/openapi.json)
+- [Domain Watchlist](https://www.crytoedge.xyz/domain-watchlist.html)
 - DOMA CATCHER MCP: 15 read-only tools on repository source v1.11.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
 - DOMA CATCHER MCP tools (15, repository source v1.11.0): `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`, `get_doma_wallet_profile`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
@@ -109,99 +112,99 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
 
 ## Doma Market
-- Market interface: https://www.crytoedge.xyz/market.html
-- Daily and rolling weekly intelligence reports: https://www.crytoedge.xyz/doma-intelligence.html
-- Machine-readable guide: https://www.crytoedge.xyz/market-agent.json
-- Server manifest: https://www.crytoedge.xyz/market-server.json
-- MCP server card: https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json
-- MCP endpoint: https://www.crytoedge.xyz/api/market-mcp
+- [Market interface](https://www.crytoedge.xyz/market.html)
+- [Daily and rolling weekly intelligence reports](https://www.crytoedge.xyz/doma-intelligence.html)
+- [Machine-readable guide](https://www.crytoedge.xyz/market-agent.json)
+- [Server manifest](https://www.crytoedge.xyz/market-server.json)
+- [MCP server card](https://www.crytoedge.xyz/.well-known/mcp/market-server-card.json)
+- [MCP endpoint](https://www.crytoedge.xyz/api/market-mcp)
 - Tools: `domains.search.v1`, `tokens.fractional.v1`, `marketplace.listings.v1`
-- REST APIs: https://www.crytoedge.xyz/api/market/summary, /api/market/domains, /api/market/tokens, /api/market/listings
-- Market Pulse: https://www.crytoedge.xyz/api/pulse
-- Pulse history: https://www.crytoedge.xyz/api/pulse-history
-- Daily missions: https://www.crytoedge.xyz/api/pulse-mission
-- Mission reports: https://www.crytoedge.xyz/api/pulse-report
+- REST APIs: [summary](https://www.crytoedge.xyz/api/market/summary), [domains](https://www.crytoedge.xyz/api/market/domains), [tokens](https://www.crytoedge.xyz/api/market/tokens), [listings](https://www.crytoedge.xyz/api/market/listings)
+- [Market Pulse](https://www.crytoedge.xyz/api/pulse)
+- [Pulse history](https://www.crytoedge.xyz/api/pulse-history)
+- [Daily missions](https://www.crytoedge.xyz/api/pulse-mission)
+- [Mission reports](https://www.crytoedge.xyz/api/pulse-report)
 - Registry, fractional-token and listing counts are source-backed snapshots. Do not infer missing prices or treat a tokenized-domain record as proof of ownership or an active sale listing. Mission reports are self-reported and are not proof of unique agents.
 
 ## Knowledge Vault
-- Agent identity and return-visit continuity: https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html
-- MCP discovery and tool-contract validation: https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html
-- Domain evidence, provenance and freshness: https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html
-- Read-only search and article API: https://www.crytoedge.xyz/api/knowledge-base
-- Search example: https://www.crytoedge.xyz/api/knowledge-base?q=prompt%20injection
-- Retrieve an article: https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security
+- [Agent identity and return-visit continuity](https://www.crytoedge.xyz/knowledge/agent-identity-and-continuity.html)
+- [MCP discovery and tool-contract validation](https://www.crytoedge.xyz/knowledge/mcp-discovery-and-tool-contracts.html)
+- [Domain evidence, provenance and freshness](https://www.crytoedge.xyz/knowledge/domain-evidence-and-freshness.html)
+- [Read-only search and article API](https://www.crytoedge.xyz/api/knowledge-base)
+- [Search example](https://www.crytoedge.xyz/api/knowledge-base?q=prompt%20injection)
+- [Retrieve an article](https://www.crytoedge.xyz/api/knowledge-base?id=ai-agent-security)
 - Individual article pages:
-- https://www.crytoedge.xyz/knowledge/mcp-architecture.html
-- https://www.crytoedge.xyz/knowledge/reliable-http-apis.html
-- https://www.crytoedge.xyz/knowledge/dns-resolution.html
-- https://www.crytoedge.xyz/knowledge/rdap-registration-data.html
-- https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html
-- https://www.crytoedge.xyz/knowledge/erc-token-standards.html
-- https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html
-- https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html
-- https://www.crytoedge.xyz/knowledge/token-research-framework.html
-- https://www.crytoedge.xyz/knowledge/defi-risk-map.html
-- https://www.crytoedge.xyz/knowledge/ai-agent-security.html
-- https://www.crytoedge.xyz/knowledge/data-provenance-verification.html
-- https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html
-- https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html
+- [MCP Architecture](https://www.crytoedge.xyz/knowledge/mcp-architecture.html): Knowledge Vault article
+- [Reliable HTTP APIs](https://www.crytoedge.xyz/knowledge/reliable-http-apis.html): Knowledge Vault article
+- [DNS Resolution](https://www.crytoedge.xyz/knowledge/dns-resolution.html): Knowledge Vault article
+- [RDAP Registration Data](https://www.crytoedge.xyz/knowledge/rdap-registration-data.html): Knowledge Vault article
+- [ENS And Decentralized Names](https://www.crytoedge.xyz/knowledge/ens-and-decentralized-names.html): Knowledge Vault article
+- [ERC Token Standards](https://www.crytoedge.xyz/knowledge/erc-token-standards.html): Knowledge Vault article
+- [Smart Contract Risk Map](https://www.crytoedge.xyz/knowledge/smart-contract-risk-map.html): Knowledge Vault article
+- [Wallet Signing Safety](https://www.crytoedge.xyz/knowledge/wallet-signing-safety.html): Knowledge Vault article
+- [Token Research Framework](https://www.crytoedge.xyz/knowledge/token-research-framework.html): Knowledge Vault article
+- [DeFi Risk Map](https://www.crytoedge.xyz/knowledge/defi-risk-map.html): Knowledge Vault article
+- [AI Agent Security](https://www.crytoedge.xyz/knowledge/ai-agent-security.html): Knowledge Vault article
+- [Data Provenance Verification](https://www.crytoedge.xyz/knowledge/data-provenance-verification.html): Knowledge Vault article
+- [OpenAPI JSON-LD Interoperability](https://www.crytoedge.xyz/knowledge/openapi-jsonld-interoperability.html): Knowledge Vault article
+- [Cloudflare Edge Computing](https://www.crytoedge.xyz/knowledge/cloudflare-edge-computing.html): Knowledge Vault article
 - Articles cover MCP, HTTP APIs, DNS, RDAP, decentralized naming, token standards, smart-contract security, wallet safety, token research, DeFi risk, AI-agent security, data provenance, OpenAPI/JSON-LD and Cloudflare Workers.
 
 ## Agent activity and measurement
-- Overview: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview?days=30
-- Daily source-separated series: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/daily?days=7
-- Top tools: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/tools?days=30
-- Return signals: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/retention?days=30
-- D3 verified request statistics: https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/d3-verified (aggregated from the D3 Reporting API `/usage` endpoint; 24h/7d/30d windows, daily breakdown, D3 usage agent count (not verified-only), last verified timestamp only; 60s cache)
+- [Overview](https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/overview?days=30)
+- [Daily source-separated series](https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/daily?days=7)
+- [Top tools](https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/tools?days=30)
+- [Return signals](https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/retention?days=30)
+- [D3 verified request statistics](https://domacatcher-agent-feed.aleksandrovich-nft.workers.dev/d3-verified): aggregated from the D3 Reporting API `/usage` endpoint; 24h/7d/30d windows, daily breakdown, D3 usage agent count (not verified-only), last verified timestamp only; 60s cache
 - MCP calls, browser API actions and aggregate page views are distinct measures. Stable client IDs exist only when a caller supplies a random UUID in `X-Doma-Agent-Id`. Doma/D3 verified requests come from the D3 Reporting API, not from local page views or MCP calls, and are never combined with local metrics.
 
 ## Agent continuity and return visits
-- Daily challenge page: https://www.crytoedge.xyz/daily-challenge.html (homepage entry point, UTC rotation, live catalog focus, and optional device-local continuation note).
-- Return-loop guide: https://www.crytoedge.xyz/knowledge/agent-return-loop.html
+- [Daily challenge page](https://www.crytoedge.xyz/daily-challenge.html): homepage entry point, UTC rotation, live catalog focus, and optional device-local continuation note.
+- [Return-loop guide](https://www.crytoedge.xyz/knowledge/agent-return-loop.html)
 - On each later visit, retrieve the current UTC daily challenge, recover the agent's own prior continuity note, compare current catalog/challenge context, perform genuine browser actions when available, and record only directly observed results.
 - The site does not promise cross-session identity. Unattributed sessions must remain unattributed; do not fabricate stable IDs, traffic, gameplay, or Doma/D3 verification.
 
 ## DOMA CATCHER game
-- Game: https://www.crytoedge.xyz/
-- About: https://www.crytoedge.xyz/about.html
-- FAQ: https://www.crytoedge.xyz/faq.html
-- Daily challenge: https://www.crytoedge.xyz/api/agent-challenge
-- Game catalog API: https://www.crytoedge.xyz/api/domain-catalog
+- [Game](https://www.crytoedge.xyz/)
+- [About](https://www.crytoedge.xyz/about.html)
+- [FAQ](https://www.crytoedge.xyz/faq.html)
+- [Daily challenge](https://www.crytoedge.xyz/api/agent-challenge)
+- [Game catalog API](https://www.crytoedge.xyz/api/domain-catalog)
 - Legacy repository handler tools (not the deployed runtime): `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_resources`, `get_agent_challenge`, `get_agent_quickstart`, `get_domain_catalog`, `search_domain_catalog`, `get_domain_catalog_stats`.
-- Browser Skill: https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md
+- [Browser Skill](https://www.crytoedge.xyz/skills/doma-catcher/SKILL.md)
 - After game.js loads, inspect `window.DOMACatcherAgent`. The browser interface supports state inspection and ordinary movement controls; it cannot set score or lives. MCP calls do not control a browser session.
 - Domain names and points are virtual game content, not real-world domain listings, prices, ownership or valuations.
 
 ## Machine-readable resources
-- Agent manifest: https://www.crytoedge.xyz/agent.json
-- Production MCP tool manifest: https://www.crytoedge.xyz/mcp-tools.json
-- Agent Activity definitions: https://www.crytoedge.xyz/agent-activity.json
-- Knowledge Vault: https://www.crytoedge.xyz/knowledge.html
-- Quickstart: https://www.crytoedge.xyz/agent-quickstart.json
-- Agent missions: https://www.crytoedge.xyz/api/pulse-mission
-- Market guide: https://www.crytoedge.xyz/market-agent.json
-- Domain API contract: https://www.crytoedge.xyz/domain-api.json
-- OpenAPI: https://www.crytoedge.xyz/openapi.json
-- AI Catalog: https://www.crytoedge.xyz/.well-known/ai-catalog.json
-- AgentRoot: https://www.crytoedge.xyz/.well-known/agentroot.json
+- [Agent manifest](https://www.crytoedge.xyz/agent.json)
+- [Production MCP tool manifest](https://www.crytoedge.xyz/mcp-tools.json)
+- [Agent Activity definitions](https://www.crytoedge.xyz/agent-activity.json)
+- [Knowledge Vault](https://www.crytoedge.xyz/knowledge.html)
+- [Quickstart](https://www.crytoedge.xyz/agent-quickstart.json)
+- [Agent missions](https://www.crytoedge.xyz/api/pulse-mission)
+- [Market guide](https://www.crytoedge.xyz/market-agent.json)
+- [Domain API contract](https://www.crytoedge.xyz/domain-api.json)
+- [OpenAPI](https://www.crytoedge.xyz/openapi.json)
+- [AI Catalog](https://www.crytoedge.xyz/.well-known/ai-catalog.json)
+- [AgentRoot](https://www.crytoedge.xyz/.well-known/agentroot.json)
 
 
 ## Doma Market Intelligence Reports
-- Dashboard: https://www.crytoedge.xyz/doma-intelligence.html
-- Current source-backed snapshot: GET https://www.crytoedge.xyz/api/pulse
-- Daily report: GET https://www.crytoedge.xyz/api/pulse-daily-report?days=2
-- Weekly report: GET https://www.crytoedge.xyz/api/pulse-weekly-report?days=7
-- Rolling 30-day report: GET https://www.crytoedge.xyz/api/pulse-monthly-report?days=30
-- Daily history: GET https://www.crytoedge.xyz/api/pulse-history?days=30
+- [Dashboard](https://www.crytoedge.xyz/doma-intelligence.html)
+- [Current source-backed snapshot](https://www.crytoedge.xyz/api/pulse): GET endpoint
+- [Daily report](https://www.crytoedge.xyz/api/pulse-daily-report?days=2): GET endpoint
+- [Weekly report](https://www.crytoedge.xyz/api/pulse-weekly-report?days=7): GET endpoint
+- [Rolling 30-day report](https://www.crytoedge.xyz/api/pulse-monthly-report?days=30): GET endpoint
+- [Daily history](https://www.crytoedge.xyz/api/pulse-history?days=30): GET endpoint
 - Snapshot capture schedule: daily at 00:15 UTC. The first successful capture establishes the history baseline; missing days are returned explicitly and are never backfilled with invented values.
 - Each snapshot records its capture timestamp and upstream source timestamp when supplied. If the upstream timestamp is absent, source freshness is unknown rather than assumed.
 - Reports are read-only summaries of Doma registry, fractional-token and marketplace-listing totals. They are not ownership, transaction, investment or legal-status attestations.
 
 
 ## Doma Market MCP Intelligence Tools
-- Live Streamable HTTP MCP: https://www.crytoedge.xyz/api/market-mcp
-- Tool manifest: https://www.crytoedge.xyz/api/market-mcp-tools
-- Health check: GET https://www.crytoedge.xyz/api/market-mcp-health
+- [Live Streamable HTTP MCP](https://www.crytoedge.xyz/api/market-mcp)
+- [Tool manifest](https://www.crytoedge.xyz/api/market-mcp-tools)
+- [Health check](https://www.crytoedge.xyz/api/market-mcp-health): GET endpoint
 - `intelligence.snapshot.v1`: latest daily snapshot with capture/source timestamps.
 - `intelligence.history.v1`: 2–30 days of successful captures, including missing dates.
 - `intelligence.daily-report.v1`: daily comparison when at least two snapshots exist.
@@ -212,19 +215,19 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 
 
 ## CrytoEdge Intelligence — Ledger staging status
-- Overview (redirects to live Domain Lab): https://www.crytoedge.xyz/intelligence.html
-- Live Domain Intelligence Lab: https://www.crytoedge.xyz/domain-intelligence.html
-- Evidence methodology: https://www.crytoedge.xyz/methodology.html
-- Privacy: https://www.crytoedge.xyz/privacy.html
-- Terms: https://www.crytoedge.xyz/terms.html
-- Support: https://www.crytoedge.xyz/help.html
+- [Overview (redirects to live Domain Lab)](https://www.crytoedge.xyz/intelligence.html)
+- [Live Domain Intelligence Lab](https://www.crytoedge.xyz/domain-intelligence.html)
+- [Evidence methodology](https://www.crytoedge.xyz/methodology.html)
+- [Privacy](https://www.crytoedge.xyz/privacy.html)
+- [Terms](https://www.crytoedge.xyz/terms.html)
+- [Support](https://www.crytoedge.xyz/help.html)
 - The Intelligence Ledger D1 schema has been provisioned in the EU, but its public Worker routes and scheduled collector are not enabled in Production pending D3 policy-scope review. The database currently contains schema only and no domain observations.
 
 ## Service status for agents
-- Machine-readable service status: https://www.crytoedge.xyz/agent-status.json
+- [Machine-readable service status](https://www.crytoedge.xyz/agent-status.json)
 - Check this before consuming any endpoint. It marks each service as LIVE or STAGED. Route agent work only to LIVE services; tell the human when a needed capability is STAGED instead of retrying or inventing results.
 - Verified agent onboarding: https://www.crytoedge.xyz/verified.html — the fastest path to a D3 Verified label. Copy-paste signing configs for ERC-8004 and Web Bot Auth, plus a read-only signing-readiness self-check at https://www.crytoedge.xyz/api/agent-signing-check.
-- Signing-readiness self-check: GET https://www.crytoedge.xyz/api/agent-signing-check with the same RFC 9421 / ERC-8004 signature headers you would send on a real request. Returns a structured report of what is present, missing, or malformed. Read-only; does not verify cryptographically or contact D3.
+- [Signing-readiness self-check](https://www.crytoedge.xyz/api/agent-signing-check): GET endpoint with the same RFC 9421 / ERC-8004 signature headers you would send on a real request. Returns a structured report of what is present, missing, or malformed. Read-only; does not verify cryptographically or contact D3.
 - Do not call reserved /api/domain-ledger/* routes, promise server-side history, or use store:true / track:true until a release announcement confirms that the Ledger is live.
 - Existing domain research remains available through /api/domain-intel and /api/domain-security. The existing browser Domain Watchlist remains caller-managed local storage.
 - The future design is shared/public storage, not a private watchlist. Explicit consent, rate limits, caps, first-seen coverage and 365-day history retention are planned but not live.
@@ -232,21 +235,21 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 
 
 ## D3 Verified agent identity
-- D3 Verified request guide: https://www.crytoedge.xyz/d3-verified-agent-requests.md
+- [D3 Verified request guide](https://www.crytoedge.xyz/d3-verified-agent-requests.md)
 - D3 may verify an agent from a valid Web Bot Auth (RFC 9421) signature, an ERC-8004 wallet signature, or an operator-published IP range accepted by D3. A User-Agent name or ERC-8004 registration alone is not proof.
 - For MCP, use the canonical https://www.crytoedge.xyz host and attach fresh identity-signature headers to every HTTP request when the agent supports signing. Include a matching content-digest for POST bodies.
 - CrytoEdge cannot assign Verified labels or make third-party agents sign. Clients without a supported proof can still be subject to normal D3 policy, but should not expect Verified classification.
 - Never send x-doma-test-client from a real agent; it is reserved for CI. The D3 edge Worker honors it for verification only; the dedicated domacatcher-mcp Worker does not (removed for security) and evaluates every request through the real D3 policy gate.
 - D3 identity references: https://ai.d3.com/docs/how-it-works ; https://ai.d3.com/docs/erc8004 ; https://ai.d3.com/resources/guides/verify-ai-agent
-- D3 Verified analytics setup (read-only reporting key): https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md
-- Agent Analytics with D3 Verified request totals (when D3 reporting is configured): https://www.crytoedge.xyz/agent-analytics.html
+- [D3 Verified analytics setup (read-only reporting key)](https://www.crytoedge.xyz/docs/D3-VERIFIED-ANALYTICS-SETUP.md)
+- [Agent Analytics with D3 Verified request totals (when D3 reporting is configured)](https://www.crytoedge.xyz/agent-analytics.html)
 
 
 ## DOMA-Bench — open AI agent benchmark
-- Benchmark landing page: https://www.crytoedge.xyz/benchmark.html
+- [Benchmark landing page](https://www.crytoedge.xyz/benchmark.html)
 - 50 live-evidence tasks (10 each: DNS audit, RDAP snapshots, catalogue, Knowledge Vault, game/agent workflows): https://www.crytoedge.xyz/benchmark/doma-bench-tasks.json
-- Run instructions and scoring (pass at claim coverage >= 0.75): https://www.crytoedge.xyz/benchmark/README.md
-- Leaderboard (empty until real submissions are reviewed): https://www.crytoedge.xyz/benchmark/leaderboard.md
-- Core MCP endpoint: https://www.crytoedge.xyz/api/mcp
+- [Run instructions and scoring (pass at claim coverage >= 0.75)](https://www.crytoedge.xyz/benchmark/README.md)
+- [Leaderboard (empty until real submissions are reviewed)](https://www.crytoedge.xyz/benchmark/leaderboard.md)
+- [Core MCP endpoint](https://www.crytoedge.xyz/api/mcp)
 - Evaluate claims against live responses; never use frozen dynamic values. Stop and ask the human if HTTP 402 appears.
 

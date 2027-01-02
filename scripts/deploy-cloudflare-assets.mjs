@@ -115,6 +115,7 @@ async function buildAssets() {
     "domain-intelligence.html",
     "domain-security.html",
     "domain-watchlist.html",
+    "domain-report.html",
     "methodology.html",
     "intelligence.html",
     "privacy.html",
@@ -257,6 +258,7 @@ async function verifyPublicPages() {
     ["https://www.crytoedge.xyz/domain-intelligence.html", "Domain Intelligence Lab"],
     ["https://www.crytoedge.xyz/domain-security.html", "DNS Security Audit"],
     ["https://www.crytoedge.xyz/domain-watchlist.html", "Domain Watchlist"],
+    ["https://www.crytoedge.xyz/domain-report.html", "Domain report"],
     ["https://www.crytoedge.xyz/intelligence.html", "Intelligence has moved"],
     ["https://www.crytoedge.xyz/intelligence-ledger.html", "Intelligence Ledger"],
     // Knowledge Vault

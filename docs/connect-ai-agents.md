@@ -1,12 +1,12 @@
 # Connect CrytoEdge to ChatGPT, Claude and MCP clients
 
-Machine-readable connection catalog: [agent-connect.json](../agent-connect.json). Always refresh live `tools/list` after connecting; static manifests are discovery aids, not authoritative live schemas. A human-readable catalog of all 18 production MCP tools is available at [mcp-tools.html](https://www.crytoedge.xyz/mcp-tools.html).
+Machine-readable connection catalog: [agent-connect.json](../agent-connect.json). Always refresh live `tools/list` after connecting; static manifests are discovery aids, not authoritative live schemas. A human-readable catalog of all 24 live read-only MCP tools across the two services is available at [mcp-tools.html](https://www.crytoedge.xyz/mcp-tools.html).
 
 ## Services
 
 | Service | Endpoint | Transport | Tools | Status |
 | --- | --- | --- | --- | --- |
-| DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 20 advertised in Production | D3 policy-gated |
+| DOMA CATCHER + Domain Intelligence | https://www.crytoedge.xyz/api/mcp | Streamable HTTP | 15 | D3 policy-gated |
 | Doma Market Intelligence | https://www.crytoedge.xyz/api/market-mcp | Streamable HTTP | 9 | D3 policy-gated |
 | CrytoEdge Intelligence MCP + Ledger | https://www.crytoedge.xyz/api/intelligence-mcp | Streamable HTTP | 0 reachable (9 planned) | STAGED: endpoint returns HTTP 404; separate Worker/routes required. Stored history and Evidence also require `INTEL_DB` + `ENABLE_INTELLIGENCE_LEDGER=true`. |
 

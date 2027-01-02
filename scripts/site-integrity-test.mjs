@@ -105,6 +105,22 @@ const domainSecuritySkill = await read('../skills/domain-security-audit/SKILL.md
 const aiCatalog = await json('../.well-known/ai-catalog.json');
 const llms = await read('../llms.txt');
 assert.ok(llms.includes('https://www.crytoedge.xyz/benchmark/leaderboard.md'), 'llms.txt must advertise the DOMA-Bench leaderboard');
+const verifiedPage = await read('../verified.html');
+const agentStatusText = await read('../agent-status.json');
+const agentStatus = JSON.parse(agentStatusText);
+assert.ok(agentStatus.generatedAt >= '2027-01-01', 'agent-status.json generatedAt must be current');
+assert.equal(agentStatus.services.find(service => service.id === 'doma-catcher-mcp')?.toolCount, 15, 'agent-status.json must list 15 DOMA CATCHER tools');
+assert.equal(agentStatus.summary?.totalMcpToolsLive, 24, 'agent-status.json must list 24 live MCP tools total (15 + 9)');
+assert.ok(agentStatus.summary?.recommendedFirstAction?.includes('15 tools'), 'agent-status.json recommendedFirstAction must mention 15 tools');
+assert.ok(verifiedPage.includes('24 read-only tools (15 DOMA CATCHER + 9 Doma Market)'), 'verified.html must state 24 tools as 15 DOMA CATCHER + 9 Doma Market');
+assert.ok(agentHub.includes('15-tool service') && !agentHub.includes('14-tool service'), 'agents.html must describe the live 15-tool service, not a stale 14-tool service');
+for (const [fileName, contents] of [['llms.txt', llms], ['index.html', index], ['agents.html', agentHub], ['verified.html', verifiedPage], ['agent-status.json', agentStatusText]]) {
+  for (const staleClaim of ['20 Production tools', '20 advertised', '27 read-only', '29 read-only tools']) {
+    assert.ok(!contents.includes(staleClaim), fileName + ' must not contain stale tool-count claim: ' + staleClaim);
+  }
+}
+assert.ok(llms.includes('> CrytoEdge is a read-only domain-intelligence') && llms.includes('https://www.crytoedge.xyz/api/mcp') && llms.includes('15 DOMA CATCHER + 9 Doma Market') && llms.includes('D3-gated'), 'llms.txt must open with a quoted summary naming /api/mcp, 15 + 9 tools, and D3 gating');
+assert.ok(llms.includes('- [Domain report](https://www.crytoedge.xyz/domain-report.html?domain=example.com):'), 'llms.txt main link sections must use markdown link format');
 const about = await read('../about.html');
 const faq = await read('../faq.html');
 const installGuide = await read('../llms-install.md');
@@ -224,7 +240,7 @@ assert.ok(llms.includes('DOMA CATCHER') && llms.includes('DNS/RDAP') && llms.inc
 for (const file of ['domain-explorer.html','market-charts.html','security.html']) {
   assert.ok(!index.includes('href="/' + file + '"'), 'Homepage must not link to removed feature ' + file);
 }
-assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html'), 'Sitemap must discover the three public domain research tools');
+assert.ok(sitemap.includes('domain-intelligence.html') && sitemap.includes('domain-security.html') && sitemap.includes('domain-watchlist.html') && sitemap.includes('domain-report.html'), 'Sitemap must discover the public domain research tools and the single-domain report');
 assert.ok(!sitemap.includes('market-charts.html'));
 for (const url of ['/daily-challenge.html','/llms.txt','/agent.json','/agent-quickstart.json','/skills/doma-catcher/SKILL.md','/skills/domain-security-audit/SKILL.md','/market-skill.md','/market-agent.json','/market.html']) assert.ok(sitemap.includes(url), 'Public sitemap must include ' + url);
 assert.ok(agentSitemap.includes('/api/agent-challenge') && agentSitemap.includes('/.well-known/ai-catalog.json') && agentSitemap.includes('/skills/domain-security-audit/SKILL.md') && agentSitemap.includes('/market-skill.md') && agentSitemap.includes('/api/market-mcp') && agentSitemap.includes('/api/knowledge-base'), 'Agent sitemap must include live challenge, discovery, market and knowledge resources');
@@ -297,9 +313,14 @@ console.log('Domain Intelligence contracts, AgentRoot, AI Catalog, sitemap and s
 const domainIntelligencePage = await read('../domain-intelligence.html');
 const domainSecurityPage = await read('../domain-security.html');
 const domainWatchlistPage = await read('../domain-watchlist.html');
+const domainReportPage = await read('../domain-report.html');
 for (const marker of ['Domain Intelligence Lab','lookupForm','/api/domain-intel','/domain-watchlist.html','/domain-security.html']) assert.ok(domainIntelligencePage.includes(marker), 'Domain Intelligence Lab missing ' + marker);
 for (const marker of ['DNS Security Audit','/api/domain-security','SPF','DMARC','CAA']) assert.ok(domainSecurityPage.includes(marker), 'DNS Security Audit missing ' + marker);
 for (const marker of ['Domain Watchlist','crytoedge.domainWatchlist.v1','exportBaselines','importBaselines','loadSaved','baseline_created','localStorage']) assert.ok(domainWatchlistPage.includes(marker), 'Domain Watchlist missing ' + marker);
+for (const marker of ['Domain report','/api/domain-intel','/api/domain-security','/api/market/domains','Export JSON','white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;max-width:100%']) assert.ok(domainReportPage.includes(marker), 'Domain Report missing ' + marker);
+assert.ok(domainIntelligencePage.includes('/domain-report.html?domain='), 'Domain Intelligence Lab must link to the Domain Report');
+assert.ok(domainWatchlistPage.includes('/domain-report.html?domain='), 'Domain Watchlist must link to the Domain Report');
+assert.ok(!domainReportPage.includes('innerHTML'), 'Domain Report must render API values as text, not HTML');
 assert.ok(!domainIntelligencePage.includes('href="/knowledge.html"') && !domainSecurityPage.includes('href="/knowledge.html"'), 'Domain research pages must not link to a missing Knowledge landing page');
 console.log('Domain Intelligence Lab, DNS Security Audit and portable local Watchlist integrity verified');
 

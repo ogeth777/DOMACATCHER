@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2027-01-02",
   "service": "CrytoEdge service status for AI agents",
   "description": "Machine-readable readiness map. Check this before consuming any CrytoEdge endpoint. LIVE means reachable on a Production endpoint. STAGED means documented but intentionally not reachable. agents should prefer LIVE tools and never assume a STAGED tool works.",
   "howToUse": "Fetch this document, then route agent work only to LIVE services. If a needed capability is STAGED, tell the human that it is not available yet instead of retrying or inventing results.",
@@ -18,7 +18,7 @@
       "status": "live",
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
-      "toolCount": 14,
+      "toolCount": 15,
       "readOnly": true,
       "accessPolicy": "D3 policy governed; may return HTTP 402 payment handoff. Never pay, sign, or follow payment URLs automatically; require explicit human approval.",
       "page": "https://www.crytoedge.xyz/agents.html",
@@ -109,8 +109,8 @@
     "liveServices": 6,
     "stagedServices": 2,
     "downServices": 0,
-    "totalMcpToolsLive": 29,
-    "recommendedFirstAction": "Connect to the DOMA CATCHER MCP (14 tools) and the Doma Market MCP (9 tools). Both are live, read-only and D3-gated. Use the Domain Intelligence Lab REST for direct lookups without MCP."
+    "totalMcpToolsLive": 24,
+    "recommendedFirstAction": "Connect to the DOMA CATCHER MCP (15 tools) and the Doma Market MCP (9 tools) — 24 live read-only tools total. Both are live, read-only and D3-gated. Use the Domain Intelligence Lab REST for direct lookups without MCP."
   },
   "discovery": {
     "agentManifest": "https://www.crytoedge.xyz/agent.json",
