@@ -3,18 +3,18 @@
   "name": "DOMA CATCHER Production MCP Tool Inventory",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "transport": "streamable-http",
     "protocolVersions": [
       "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
-    "toolCount": 14
+    "toolCount": 15
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.10.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 14-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "inventory": "Production MCP inventory target for v1.11.0; live tools/list is authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -653,6 +653,25 @@
         "additionalProperties": false
       },
       "outputFields": "skills[] {id, purpose, whenToUse, entryTools[], availability, skillUrl}, totalSkills"
+    },
+    {
+      "name": "get_doma_wallet_profile",
+      "title": "Get Doma wallet profile",
+      "description": "Returns the validated wallet address and explicitly unavailable domains, points, level and rank with per-field reasons until a verified owner-linked source exists.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "walletAddress": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$"
+          }
+        },
+        "required": [
+          "walletAddress"
+        ],
+        "additionalProperties": false
+      },
+      "outputFields": "walletAddress, domains{status,value,reason}, points{status,value,reason}, level{status,value,reason}, globalRank{status,value,reason}, checkedAt, source"
     }
   ],
   "limitations": [
