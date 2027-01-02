@@ -146,6 +146,7 @@ globalThis.fetch = fetch;
   assert.equal(hasCredentials({}), false);
 
   const goodRoutes = [
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
@@ -280,7 +281,7 @@ globalThis.fetch = fetch;
   assert.equal(apexOther.coverage.apex.dnaCoverage, "NOT_COVERED");
   assert.equal(apexOther.coverage.apex.verified, false);
 
-  const apexMissingWildcard = auditReport(goodRoutes);
+  const apexMissingWildcard = auditReport(goodRoutes.filter((route) => route.pattern !== "crytoedge.xyz/*"));
   assert.ok(apexMissingWildcard.errors.some((e) => e.includes("D3 DNA apex wildcard route") && e.includes("MISSING")));
   assert.equal(apexMissingWildcard.coverage.apex.dnaCoverage, "NOT_VERIFIED");
   assert.equal(apexMissingWildcard.coverage.apex.verified, false);
