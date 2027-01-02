@@ -11,7 +11,7 @@
       "displayName": "DOMA CATCHER MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://www.crytoedge.xyz/.well-known/mcp/server-card.json",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "description": "Read-only MCP for DOMA CATCHER gameplay guidance, agent missions, virtual game catalog, source-linked Knowledge Vault and public DNS/RDAP research. Query the live tools/list response; production access is governed by D3 policy.",
       "tags": [
         "MCP",
@@ -36,14 +36,14 @@
         "get_agent_challenge",
         "get_return_plan",
         "search_domain_catalog",
-        "get_agent_missions",
         "search_knowledge",
-        "get_knowledge_article",
         "lookup_domain_dns",
         "get_domain_snapshot",
         "audit_domain_dns_security",
         "monitor_domain_changes",
-        "get_verified_onboarding"
+        "get_verified_onboarding",
+        "plan_agent_session",
+        "list_agent_skills"
       ]
     },
     {

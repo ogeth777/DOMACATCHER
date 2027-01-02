@@ -116,11 +116,11 @@ function parseToolPayload(result, label) {
   catch (error) { throw new Error(label + ' returned invalid JSON: ' + error.message); }
 }
 
-const missionsResult = await rpc('tools/call', 7, { name: 'get_agent_missions', arguments: {} });
-const missions = parseToolPayload(missionsResult, 'get_agent_missions');
-if (!Array.isArray(missions.missions) || missions.missions.length !== 4 ||
+const missionsResult = await rpc('tools/call', 7, { name: 'get_return_plan', arguments: { mode: 'missions' } });
+const missions = parseToolPayload(missionsResult, 'get_return_plan');
+if (!Array.isArray(missions.missions) || missions.missions.length !== 7 ||
     !missions.missions.every(item => item.id && item.title && (item.mcpTool || item.tool))) {
-  throw new Error('Domain Intelligence mission catalog is missing its four read-only workflows: isArray=' + Array.isArray(missions.missions) + '; count=' + String(missions.missions?.length) + '; firstKeys=' + Object.keys(missions.missions?.[0] || {}).join(',') + '; topKeys=' + Object.keys(missions || {}).join(','));
+  throw new Error('Domain Intelligence mission catalog is missing its seven read-only workflows: isArray=' + Array.isArray(missions.missions) + '; count=' + String(missions.missions?.length) + '; firstKeys=' + Object.keys(missions.missions?.[0] || {}).join(',') + '; topKeys=' + Object.keys(missions || {}).join(','));
 }
 const categoriesResult = await rpc('tools/call', 8, { name: 'search_knowledge', arguments: { mode: 'categories' } });
 const categories = parseToolPayload(categoriesResult, 'search_knowledge');
@@ -136,10 +136,10 @@ if (!Array.isArray(knowledgeSearch.articles) || !knowledgeSearch.articles.length
   throw new Error('Knowledge Vault search returned no matching MCP articles');
 }
 const articleResult = await rpc('tools/call', 10, {
-  name: 'get_knowledge_article',
-  arguments: { id: 'mcp-architecture' }
+  name: 'search_knowledge',
+  arguments: { mode: 'article', id: 'mcp-architecture' }
 });
-const article = parseToolPayload(articleResult, 'get_knowledge_article');
+const article = parseToolPayload(articleResult, 'search_knowledge');
 if (article.id !== 'mcp-architecture' || !Array.isArray(article.sections) ||
     !article.sections.length || !Array.isArray(article.sources) || !article.sources.some(source => source.url)) {
   throw new Error('Knowledge Vault article retrieval is invalid: id=' + String(article.id) + '; sections=' + String(article.sections?.length) + '; sources=' + String(article.sources?.length) + '; topKeys=' + Object.keys(article || {}).join(','));

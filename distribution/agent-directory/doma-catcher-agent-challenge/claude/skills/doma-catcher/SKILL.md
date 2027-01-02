@@ -80,19 +80,19 @@ Use `GET https://www.crytoedge.xyz/api/domain-catalog` to retrieve the public ga
 - `get_agent_playbook` — browser-agent gameplay instructions plus compact integration details (endpoint, DOMACatcherAgent methods, limits).
 - `get_agent_challenge` — current daily challenge specification.
 - `search_domain_catalog` — catalog search.
-- `get_agent_missions` — current UTC-rotating mission catalog and evidence requirements.
-- `search_knowledge` — search source-linked educational articles by keyword and category.
-- `get_knowledge_article` — retrieve a complete article by ID with sections and source URLs.
+- `search_knowledge` — search source-linked educational articles by keyword and category; mode='article' reads one article in full.
 - `lookup_domain_dns` — read public DNS records through DNS-over-HTTPS.
 - `get_domain_snapshot` — retrieve DNS plus public RDAP registration metadata through the IANA bootstrap (use its `rdap` field for registration-only questions).
 - `audit_domain_dns_security` — review MX, SPF, DMARC, CAA, DS, MTA-STS and TLS reporting evidence.
 - `monitor_domain_changes` — compare current DNS/RDAP evidence with a caller-retained baseline.
 - `get_verified_onboarding` — return the complete D3 Verified agent onboarding path: ERC-8004 and Web Bot Auth signing configs, header shapes, the signing-readiness self-check, MCP connection config, and honest boundaries about who assigns Verified.
+- `plan_agent_session` — plan a personal agent session around a goal (play, research, learn, secure, onboard) with an ordered step sequence and suggested division.
+- `list_agent_skills` — published CrytoEdge agent skills catalog with entry tools, availability, and SKILL.md URLs.
 - `get_return_plan` — return a single, concrete return plan for the current UTC day so a signed Verified agent has one call that lists the live daily challenge, active market-research missions, baseline monitoring guidance, and a suggested return cadence.
 
 Catalog values are virtual game points. They are not real domain prices, valuations, listings or ownership records.
 
-The live Production GET descriptor reports version 1.9.0 and 14 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
+The live Production GET descriptor reports version 1.10.0 and 14 advertised read-only tools. The repository `api/mcp.js` file is a separate legacy Node handler with nine game-only tools; it is not the Cloudflare Worker bundle running in Production. The separate Doma Market MCP endpoint exposes nine additional read-only market tools. Use [the published production tool inventory](https://www.crytoedge.xyz/mcp-tools.json) as a discovery aid, but always query the live `tools/list` response for authoritative current schemas. A manifest never grants access, and D3 policy may gate actual tool calls.
 
 The read-only Streamable HTTP MCP endpoint is:
 

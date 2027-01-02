@@ -4,7 +4,7 @@ DOMA CATCHER is a public remote-only Streamable HTTP MCP server. Its registry ma
 
 - **Registry name:** `io.github.ogeth777/doma-catcher`
 - **Remote endpoint:** `https://www.crytoedge.xyz/api/mcp`
-- **Registry manifest version:** `1.9.0`
+- **Registry manifest version:** `1.10.0`
 - **Production-observed MCP inventory:** 20 advertised read-only tools (checked 2026-12-27)
 - **Repository source:** `api/mcp.js` and `api/mcp-core.js` define the same 14-tool inventory as the deployed Production Worker. The dedicated `workers/main-mcp/worker-dna.js` entry wraps that shared core with the D3 policy adapter for Cloudflare.
 - **Registry search:** https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fdoma-catcher
