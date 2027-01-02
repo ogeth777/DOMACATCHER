@@ -199,7 +199,8 @@
       "monitor_domain_changes",
       "get_verified_onboarding",
       "plan_agent_session",
-      "list_agent_skills"
+      "list_agent_skills",
+      "get_doma_wallet_profile"
     ]
   },
   "discovery": {
