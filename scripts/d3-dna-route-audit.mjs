@@ -196,7 +196,7 @@ export function auditReport(routes) {
   // points at another Worker. Audit every www and apex override. Apex is
   // intentionally protected only on its existing explicit routes so the
   // zone's canonical redirect for all other paths is not shadowed.
-  const canonicalEdgePatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalEdgePatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, APEX_HOST + "/*"]);
   const hostPrefixes = [D3_DNA_HOST + "/", APEX_HOST + "/"];
   const bypassingRoutes = list.filter((route) =>
     typeof route.pattern === "string" &&
