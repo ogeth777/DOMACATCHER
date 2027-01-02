@@ -163,10 +163,10 @@ assert.ok(index.includes('.ce-home-links .ce-home-link-primary'), 'Campaign link
 assert.equal(agent.name, 'DOMA CATCHER');
 assert.equal(agent.type, 'interactive_browser_game');
 const repositorySourceTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_challenge","get_return_plan","search_domain_catalog","search_knowledge","lookup_domain_dns","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding","plan_agent_session","list_agent_skills","get_doma_wallet_profile"];
-const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_challenge","get_return_plan","search_domain_catalog","search_knowledge","lookup_domain_dns","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding","plan_agent_session","list_agent_skills"];
+const productionMcpTools = ["get_game_overview","get_game_rules","get_agent_playbook","get_agent_challenge","get_return_plan","search_domain_catalog","search_knowledge","lookup_domain_dns","get_domain_snapshot","audit_domain_dns_security","monitor_domain_changes","get_verified_onboarding","plan_agent_session","list_agent_skills","get_doma_wallet_profile"];
 assert.equal(quickstart.mcp.toolCount, 15, 'Quickstart must describe all 15 advertised repository MCP tools');
 assert.ok(mcpToolsPage.includes('<title>MCP Tool Catalog — CrytoEdge | 15 Read-Only Tools</title>'), 'MCP catalog page must show the 15-tool inventory');
-assert.ok(mcpToolsPage.includes("name:'get_return_plan'") && mcpToolsPage.includes("name:'get_verified_onboarding'"), 'MCP catalog page must show all 15 tool cards');
+assert.ok(mcpToolsPage.includes("name:'get_return_plan'") && mcpToolsPage.includes("name:'get_verified_onboarding'") && mcpToolsPage.includes("name:'get_doma_wallet_profile'"), 'MCP catalog page must show all 15 tool cards');
 assert.ok(mcpToolsPage.includes('All (15)') && mcpToolsPage.includes('Agent Workflow (5)'), 'MCP catalog page must expose category filters for all 15 tools');
 assert.ok(!mcpToolsPage.includes('href="/api/mcp"'), 'MCP catalog must not present a POST-only endpoint as a normal page link');
 assert.equal(quickstart.toolCount, 15, 'Quickstart root toolCount must match the Production MCP inventory');
@@ -177,14 +177,14 @@ assert.equal(quickstart.mcp.serverVersion, '1.11.0', 'Quickstart must advertise 
 assert.equal(quickstart.mcp.repositorySourceVersion, '1.11.0', 'Quickstart must identify the repository handler version');
 const registeredMcpTools = [...mcpCore.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual(registeredMcpTools, repositorySourceTools, 'Repository MCP handler registrations must match its declared source tool list');
-assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the Production Worker tool inventory');
+assert.deepEqual(agent.mcp_server.tools, productionMcpTools, 'Agent manifest must match the repository MCP source inventory');
 assert.deepEqual(agent.mcp_server.repository_source_tools, repositorySourceTools, 'Agent manifest must list the repository handler tools (full 15-tool parity with production)');
 assert.equal(agent.mcp_tool_count, 15, 'Agent manifest MCP tool count must match the Production Worker inventory');
 assert.equal(agent.repository_source_mcp_tool_count, 15, 'Agent manifest repository source tool count must match the full 15-tool handler');
 assert.equal(agent.mcp_server.version, '1.11.0', 'Agent manifest must advertise the repository MCP source version');
 assert.equal(server.version, '1.11.0', 'MCP Registry manifest version must match the repository MCP source');
 assert.equal(serverCard.version, '1.11.0', 'MCP Server Card version must match the repository MCP source');
-assert.ok(serverCard.description.includes('Fifteen advertised read-only tools'), 'MCP Server Card must describe the live Production Worker tool inventory');
+assert.ok(serverCard.description.includes('Fifteen advertised read-only tools'), 'MCP Server Card must describe the repository MCP source inventory');
 for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
