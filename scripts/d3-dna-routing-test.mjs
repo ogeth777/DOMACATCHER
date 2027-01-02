@@ -60,6 +60,7 @@ try {
     isD3DnaPulsePath,
     isD3DnaDiscoveryPath,
     isD3DnaNavPath,
+    isD3DnaDomainIntelPath,
     D3_DNA_HOST,
     D3_DNA_APEX_HOST
   } = d3Config;
@@ -148,6 +149,16 @@ try {
     assert.equal(dispatch(path), true, path + " must dispatch to " + origin);
     results.push(path + " → D3 edge → " + origin);
   }
+
+  // The domain-intel snapshot path stays on the broad edge route but is
+  // answered locally after the policy decision (repo-built handler), so a
+  // partial RDAP failure cannot become a whole-endpoint 502 via the legacy
+  // origin bundle. Exact path only; siblings keep normal origin routing.
+  assert.equal(isD3DnaDomainIntelPath("/api/domain-intel"), true, "/api/domain-intel must be served locally after the D3 decision");
+  assert.equal(isD3DnaDomainIntelPath("/api/domain-intel-other"), false, "sibling /api/domain-intel-other must not be served locally");
+  assert.equal(isD3DnaDomainIntelPath("/api/domain-security"), false, "/api/domain-security must keep its origin routing");
+  assert.equal(edgeCaptures("/api/domain-intel"), true, "/api/domain-intel must enter through the general D3 edge route");
+  results.push("/api/domain-intel → D3 edge → locally served DNS/RDAP snapshot after policy (no ORIGIN dispatch)");
 
   // Other site traffic uses the broad D3 edge route, while Intelligence is
   // separately wrapped and its more-specific exact/wildcard routes take priority.

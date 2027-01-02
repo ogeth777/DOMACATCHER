@@ -275,6 +275,7 @@
       nameservers: asArray(rdap.nameservers).map(String),
       dnssec: typeof rdap.dnssec === 'boolean' ? rdap.dnssec : null,
       dnssecLabel,
+      reason: typeof rdap.reason === 'string' && rdap.reason ? rdap.reason : null,
       events
     };
     const dnsOut = {

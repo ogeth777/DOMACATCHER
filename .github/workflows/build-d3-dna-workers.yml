@@ -10,6 +10,8 @@ on:
       - "workers/main-mcp/**"
       - "api/mcp.js"
       - "api/mcp-core.js"
+      - "docs/cloudflare/domain-intelligence-source/domain-intelligence.js"
+      - "docs/cloudflare/domain-intelligence-source/domain-watchlist.js"
       - "knowledge-base.js"
       - "knowledge-parser.js"
       - "knowledge-index.generated.js"
