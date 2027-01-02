@@ -346,10 +346,12 @@ async function applyRoute() {
     D3_DNA_NAV_ORIGIN_WORKER_NAME,
     D3_DNA_PULSE_ORIGIN_WORKER_NAME
   ]);
+  const APEX_DNA_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     (route.pattern.startsWith(D3_DNA_HOST + "/") || route.pattern.startsWith(D3_DNA_APEX_HOST + "/")) &&
     route.pattern !== D3_DNA_ROUTE_PATTERN &&
+    route.pattern !== APEX_DNA_ROUTE_PATTERN &&
     route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName &&
@@ -361,7 +363,6 @@ async function applyRoute() {
       unsupported.map((route) => route.pattern + " → " + route.script).join(", ") +
       ". Add an explicit service binding and dispatch mapping before routing them through DNA.");
   }
-  const APEX_DNA_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
   const routeSpecs = [
     { key: "marketRoute", pattern: D3_DNA_MARKET_ROUTE_PATTERN },
     ...bypassRoutes.map((route, index) => ({ key: "bypassRoute" + index, pattern: route.pattern })),
