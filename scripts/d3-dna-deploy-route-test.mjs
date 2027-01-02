@@ -409,6 +409,14 @@ const SCENARIOS = [
     expectError: /unsupported www\/apex origin Workers/
   },
   {
+    name: "APPLY_ROUTE=1 + unsupported apex custom-domain origin → refuse without changing routes",
+    setup: () => { setRoutes([{ id: "apex-custom-domain", pattern: "crytoedge.xyz/special*", script: "domacatcher-preview" }]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutating: 0,
+    expectSuccess: false,
+    expectError: /unsupported www\/apex origin Workers/
+  },
+  {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
     setup: () => { setRoutes([]); setSettings({ exists: false }); },
     env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
