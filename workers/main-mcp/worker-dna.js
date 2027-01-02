@@ -24,12 +24,16 @@
 
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
 import baseWorker from "./worker.js";
+import { createD3DnaOutcomeObserver } from "../d3-dna/config.js";
 
 const d3EdgeWorker = withD3Edge(baseWorker);
+const observeOutcome = createD3DnaOutcomeObserver("domacatcher-mcp");
 
 const wrappedWorker = {
   async fetch(request, env, ctx) {
-    return d3EdgeWorker.fetch(request, env, ctx);
+    const startedAt = Date.now();
+    const response = await d3EdgeWorker.fetch(request, env, ctx);
+    return observeOutcome(request, response, env, startedAt);
   }
 };
 
