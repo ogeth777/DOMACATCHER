@@ -292,10 +292,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "domain": { "type": "string", "description": "Domain name to research." },
-                  "store": { "type": "boolean", "description": "Whether to store the snapshot in the ledger." }
+                  "domain": {
+                    "type": "string",
+                    "description": "Domain name to research."
+                  },
+                  "store": {
+                    "type": "boolean",
+                    "description": "Whether to store the snapshot in the ledger."
+                  }
                 },
-                "required": ["domain"]
+                "required": [
+                  "domain"
+                ]
               }
             }
           }
@@ -503,10 +511,20 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "nickname": { "type": "string", "description": "Display nickname for the leaderboard entry." },
-                  "score": { "type": "integer", "minimum": 0, "description": "Non-negative game score." }
+                  "nickname": {
+                    "type": "string",
+                    "description": "Display nickname for the leaderboard entry."
+                  },
+                  "score": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Non-negative game score."
+                  }
                 },
-                "required": ["nickname", "score"]
+                "required": [
+                  "nickname",
+                  "score"
+                ]
               }
             }
           }
@@ -1248,6 +1266,84 @@
           }
         }
       }
+    },
+    "/api/wallet-profile": {
+      "get": {
+        "tags": [
+          "Doma Wallet"
+        ],
+        "operationId": "getDomaWalletProfile",
+        "summary": "Get verifiable public data for a Doma wallet address",
+        "description": "Validates an EVM wallet address. Domains, points, level and global rank are individually unavailable with explicit reasons until a public owner-linked source is available; catalogue membership is not treated as proof of ownership.",
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[a-fA-F0-9]{40}$",
+              "description": "20-byte EVM wallet address."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet profile and per-field availability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "walletAddress",
+                    "domains",
+                    "points",
+                    "level",
+                    "globalRank",
+                    "checkedAt",
+                    "source"
+                  ],
+                  "properties": {
+                    "walletAddress": {
+                      "type": "string",
+                      "pattern": "^0x[a-fA-F0-9]{40}$"
+                    },
+                    "domains": {
+                      "$ref": "#/components/schemas/UnavailableWalletField"
+                    },
+                    "points": {
+                      "$ref": "#/components/schemas/UnavailableWalletField"
+                    },
+                    "level": {
+                      "$ref": "#/components/schemas/UnavailableWalletField"
+                    },
+                    "globalRank": {
+                      "$ref": "#/components/schemas/UnavailableWalletField"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid wallet address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1632,6 +1728,26 @@
           "sources"
         ],
         "additionalProperties": true
+      },
+      "UnavailableWalletField": {
+        "type": "object",
+        "required": [
+          "status",
+          "value",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable"
+          },
+          "value": {
+            "type": "null"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
       }
     }
   }

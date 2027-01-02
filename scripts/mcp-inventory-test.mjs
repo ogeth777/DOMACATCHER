@@ -14,10 +14,10 @@ import { readFile } from "node:fs/promises";
 //        INTELLIGENCE_TOOL_NAMES == intelligence card (order-sensitive);
 //        initialize version == card/registry version.
 //      - Production handler (api/mcp.js): its runtime tools match the
-//        20-tool Production manifest. The deployed Worker wraps the shared
+//        15-tool Production manifest. The deployed Worker wraps the shared
 //        MCP core with the D3 adapter.
 //   2. Production manifest parity: mcp-tools.json == server card ==
-//      agent.json == agent-quickstart.json (same 20 tools in order, same
+//      agent.json == agent-quickstart.json (same 15 tools in order, same
 //      version, same endpoint, consistent tool counts).
 //   3. Registry manifests (server*.json) agree with cards on URL + version.
 //   4. Catalog parity: every ARD / AI Catalog entry that points at a server

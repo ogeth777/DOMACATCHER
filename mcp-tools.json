@@ -3,18 +3,18 @@
   "name": "DOMA CATCHER Production MCP Tool Inventory",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "transport": "streamable-http",
     "protocolVersions": [
       "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
-    "toolCount": 14
+    "toolCount": 15
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.10.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 14-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "inventory": "Repository source target v1.11.0 defines 15 read-only main MCP tools. The deployed Worker remains at its currently published version until this change is merged and deployed; live tools/list is authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -653,6 +653,25 @@
         "additionalProperties": false
       },
       "outputFields": "skills[] {id, purpose, whenToUse, entryTools[], availability, skillUrl}, totalSkills"
+    },
+    {
+      "name": "get_doma_wallet_profile",
+      "title": "Get Doma wallet profile",
+      "description": "Returns the validated wallet address and explicitly unavailable domains, points, level and rank with per-field reasons until a verified owner-linked source exists.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "walletAddress": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$"
+          }
+        },
+        "required": [
+          "walletAddress"
+        ],
+        "additionalProperties": false
+      },
+      "outputFields": "walletAddress, domains{status,value,reason}, points{status,value,reason}, level{status,value,reason}, globalRank{status,value,reason}, checkedAt, source"
     }
   ],
   "limitations": [
@@ -660,13 +679,13 @@
     "MCP access is separate from free browser gameplay.",
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
-    "The Doma Market MCP is a separate endpoint and is not included in this 14-tool inventory."
+    "The Doma Market MCP is a separate endpoint and is not included in this 15-tool inventory."
   ],
   "metadataParity": {
-    "productionWorkerVersion": "1.10.0",
+    "productionWorkerVersion": "1.11.0",
     "confirmedProtocolVersion": "2025-11-25",
-    "toolCount": 14,
-    "note": "Curated repository inventory mirroring the live api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
+    "toolCount": 15,
+    "note": "This manifest is the repository's v1.11.0 source inventory. Production parity is not claimed until the updated Worker is deployed and verified by POST tools/list.",
     "liveAnnotations": false,
     "liveOutputSchemas": true
   }

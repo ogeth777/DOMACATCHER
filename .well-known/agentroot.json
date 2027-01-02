@@ -9,8 +9,8 @@
       "endpoint": "https://www.crytoedge.xyz/api/mcp",
       "transport": "streamable-http",
       "tools_manifest": "https://www.crytoedge.xyz/mcp-tools.json",
-      "tool_count": 14,
-      "server_version": "1.10.0"
+      "tool_count": 15,
+      "server_version": "1.11.0"
     },
     {
       "type": "skill",

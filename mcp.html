@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect CrytoEdge MCP | DOMA CATCHER</title>
+<meta name="description" content="Free read-only CrytoEdge MCP setup for Claude Code, Claude Desktop, Codex CLI, Cursor, VS Code, Cline and ChatGPT.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.crytoedge.xyz/mcp.html">
+<meta name="theme-color" content="#07131c">
+<meta property="og:title" content="Connect CrytoEdge MCP">
+<meta property="og:description" content="Free read-only MCP setup for your AI client.">
+<meta property="og:url" content="https://www.crytoedge.xyz/mcp.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Connect CrytoEdge MCP","url":"https://www.crytoedge.xyz/mcp.html","description":"Client setup instructions for the public read-only CrytoEdge MCP server."}</script>
+<style>
+:root{color-scheme:dark;--bg:#07131c;--panel:#0d202b;--line:rgba(160,205,224,.16);--muted:#9bb0bb;--cyan:#22d3ee;--green:#73d6b3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(34,211,238,.12),transparent 36rem),var(--bg);color:#eff8fb;font:15px/1.65 Inter,system-ui,sans-serif}.wrap{width:min(980px,calc(100% - 32px));margin:auto}header{padding:22px 0;border-bottom:1px solid var(--line)}nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}a{color:#8cecff}nav a{text-decoration:none;font-weight:700}main{padding:64px 0 90px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.18em;font-weight:800;text-transform:uppercase}h1{font-size:clamp(38px,7vw,66px);line-height:1.04;letter-spacing:-.04em;margin:12px 0}h1 span{color:var(--cyan)}.lead{max-width:740px;color:#b5c8d1;font-size:18px}.promise{margin:25px 0;padding:18px 22px;border:1px solid rgba(115,214,179,.35);border-radius:14px;background:rgba(115,214,179,.07);font-size:clamp(18px,3vw,26px);font-weight:800;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}.card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(17,42,55,.92),rgba(9,25,35,.92))}.card h2{font-size:19px;margin:0 0 6px}.card p{color:var(--muted);font-size:13px;margin:0 0 12px}.card pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;background:#050d13;color:#d9f4fb;font:12px/1.6 ui-monospace,monospace}.copy{border:1px solid rgba(34,211,238,.45);border-radius:8px;padding:9px 13px;background:rgba(34,211,238,.1);color:#eafaff;font-weight:700;cursor:pointer}.status{min-height:20px;color:var(--green);font-size:12px}.tools{margin-top:42px;padding:22px;border:1px solid var(--line);border-radius:15px;background:rgba(13,32,43,.75)}.tools code{color:#b9eefa;font-size:13px;overflow-wrap:anywhere}.note{color:var(--muted);font-size:12px}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding-top:38px}}
+</style><meta property="og:title" content="Connect an AI Agent | CrytoEdge">
+<meta property="og:description" content="Setup instructions for Claude, ChatGPT, Cursor, VS Code and other MCP clients.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.crytoedge.xyz/mcp.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Connect an AI Agent | CrytoEdge">
+<meta name="twitter:description" content="Setup instructions for Claude, ChatGPT, Cursor, VS Code and other MCP clients.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Connect an AI Agent | CrytoEdge","description":"Setup instructions for Claude, ChatGPT, Cursor, VS Code and other MCP clients.","url":"https://www.crytoedge.xyz/mcp.html"}</script>
+</head>
+<body><header><div class="wrap"><nav><a href="/">← DOMA CATCHER</a><a href="/agents.html">AI Agent Hub</a><a href="/mcp-tools.html">Tool catalog</a></nav></div></header>
+<main class="wrap"><div class="eyebrow">Remote Streamable HTTP · Read-only</div><h1>Connect your agent to <span>CrytoEdge.</span></h1><p class="lead">Use the public DOMA CATCHER MCP endpoint to explore domain data, DNS/RDAP evidence, security findings, the Knowledge Vault and agent workflows.</p><div class="promise">Free. Read-only. No account. No key.</div>
+<p class="note">Endpoint: <code>https://www.crytoedge.xyz/api/mcp</code>. Confirm live tools/list after connecting. Access remains subject to upstream D3 policy; if a request is denied, stop and report the returned status rather than retrying or paying.</p>
+<section class="grid" aria-label="Client setup instructions">
+<article class="card"><h2>Claude Code</h2><p>Run in your terminal.</p><pre>claude mcp add --transport http crytoedge https://www.crytoedge.xyz/api/mcp</pre><button class="copy" data-copy="claude mcp add --transport http crytoedge https://www.crytoedge.xyz/api/mcp">Copy command</button></article>
+<article class="card"><h2>Codex CLI</h2><p>Run in your terminal.</p><pre>codex mcp add crytoedge --url https://www.crytoedge.xyz/api/mcp</pre><button class="copy" data-copy="codex mcp add crytoedge --url https://www.crytoedge.xyz/api/mcp">Copy command</button></article>
+<article class="card"><h2>Cursor</h2><p>Save as <code>.cursor/mcp.json</code>.</p><pre>{
+  "mcpServers": {
+    "crytoedge": {
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "type": "http"
+    }
+  }
+}</pre><button class="copy" data-copy='{"mcpServers":{"crytoedge":{"url":"https://www.crytoedge.xyz/api/mcp","type":"http"}}}'>Copy JSON</button></article>
+<article class="card"><h2>VS Code</h2><p>Save as <code>.vscode/mcp.json</code>.</p><pre>{
+  "servers": {
+    "crytoedge": {
+      "type": "http",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  }
+}</pre><button class="copy" data-copy='{"servers":{"crytoedge":{"type":"http","url":"https://www.crytoedge.xyz/api/mcp"}}}'>Copy JSON</button></article>
+<article class="card"><h2>Claude Desktop</h2><p>Use the remote MCP connector configuration supported by your installed version.</p><pre>{
+  "mcpServers": {
+    "crytoedge": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/mcp"
+    }
+  }
+}</pre><button class="copy" data-copy='{"mcpServers":{"crytoedge":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp"}}}'>Copy JSON</button></article>
+<article class="card"><h2>Cline</h2><p>Add to <code>cline_mcp_settings.json</code>.</p><pre>{
+  "mcpServers": {
+    "crytoedge": {
+      "type": "streamableHttp",
+      "url": "https://www.crytoedge.xyz/api/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}</pre><button class="copy" data-copy='{"mcpServers":{"crytoedge":{"type":"streamableHttp","url":"https://www.crytoedge.xyz/api/mcp","disabled":false,"autoApprove":[]}}}'>Copy JSON</button></article>
+<article class="card"><h2>ChatGPT</h2><p>Where custom MCP connectors are enabled for your account or workspace:</p><pre>Settings → Apps → Add custom MCP connector
+
+Name: CrytoEdge DOMA CATCHER
+URL: https://www.crytoedge.xyz/api/mcp</pre><button class="copy" data-copy="https://www.crytoedge.xyz/api/mcp">Copy endpoint URL</button></article>
+</section><p id="copy-status" class="status" role="status" aria-live="polite"></p>
+<section class="tools"><h2>Current DOMA CATCHER tool inventory</h2><p class="note">This list reflects the repository's current registered main-server tools. Always query live <code>tools/list</code> for the deployed inventory.</p><code>get_game_overview · get_game_rules · get_agent_playbook · get_agent_challenge · get_return_plan · search_domain_catalog · search_knowledge · lookup_domain_dns · get_domain_snapshot · audit_domain_dns_security · monitor_domain_changes · get_verified_onboarding · plan_agent_session · list_agent_skills · get_doma_wallet_profile</code><p class="note">Doma Market is a separate MCP endpoint: <code>https://www.crytoedge.xyz/api/market-mcp</code>. The Intelligence MCP endpoint remains staged and returns HTTP 404.</p></section>
+</main><footer><div class="wrap">CrytoEdge · <a href="/llms.txt">Agent guide</a> · <a href="/agents.html">AI Agent Hub</a> · <a href="/benchmark.html">DOMA-Bench</a></div></footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach(button=>button.addEventListener("click",async()=>{const value=button.getAttribute("data-copy");const status=document.getElementById("copy-status");try{await navigator.clipboard.writeText(value);status.textContent="Copied to clipboard.";}catch{status.textContent="Clipboard unavailable. Select and copy the text manually.";}}));
+</script></body></html>

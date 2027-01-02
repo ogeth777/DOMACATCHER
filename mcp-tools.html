@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MCP Tool Catalog — CrytoEdge | 14 Read-Only Tools</title>
+  <title>MCP Tool Catalog — CrytoEdge | 15 Read-Only Tools</title>
   <link rel="icon" href="/logo.jpg" type="image/jpeg">
-  <meta name="description" content="Browse all 14 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries.">
+  <meta name="description" content="Browse all 15 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#07131c">
   <link rel="canonical" href="https://www.crytoedge.xyz/mcp-tools.html">
   <meta property="og:title" content="MCP Tool Catalog — CrytoEdge" />
-  <meta property="og:description" content="Browse all 14 DOMA CATCHER MCP tools: game overview, catalog search, knowledge, DNS/RDAP, security audit and monitoring. Read-only Streamable HTTP." />
+  <meta property="og:description" content="Browse all 15 DOMA CATCHER MCP tools: game overview, catalog search, knowledge, DNS/RDAP, security audit and monitoring. Read-only Streamable HTTP." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.crytoedge.xyz/mcp-tools.html" />
   <meta property="og:image" content="https://www.crytoedge.xyz/logo.jpg" />
-  <meta name="twitter:title" content="MCP Tool Catalog — CrytoEdge | 14 Read-Only Tools" />
-  <meta name="twitter:description" content="Browse all 14 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries." />
+  <meta name="twitter:title" content="MCP Tool Catalog — CrytoEdge | 15 Read-Only Tools" />
+  <meta name="twitter:description" content="Browse all 15 DOMA CATCHER MCP tools: game overview, catalog search, knowledge retrieval, DNS/RDAP lookup, domain security audit and change monitoring. Read-only Streamable HTTP MCP with honest capability boundaries." />
   <meta name="twitter:card" content="summary" />
 
   <meta name="twitter:image" content="https://www.crytoedge.xyz/logo.jpg" />
   <meta name="twitter:card" content="summary" />
   <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge MCP Tool Catalog","description":"Catalog of 14 read-only MCP tools for DOMA CATCHER game, domain intelligence and knowledge retrieval.","url":"https://www.crytoedge.xyz/mcp-tools.html"}
+{"@context":"https://schema.org","@type":"WebPage","name":"CrytoEdge MCP Tool Catalog","description":"Catalog of 15 read-only MCP tools for DOMA CATCHER game, domain intelligence and knowledge retrieval.","url":"https://www.crytoedge.xyz/mcp-tools.html"}
 </script>
   <link rel="alternate" type="application/json" href="/mcp-tools.json" title="MCP tool manifest (JSON)">
   <link rel="alternate" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" title="MCP server card">
@@ -70,7 +70,7 @@
 </div></header>
 <main id="main-content" class="wrap">
   <section class="hero">
-    <div class="eyebrow">Streamable HTTP MCP · Read-only · 14 tools</div>
+    <div class="eyebrow">Streamable HTTP MCP · Read-only · 15 tools</div>
     <h1>MCP Tool <span>Catalog</span></h1>
     <p>Browse every tool exposed by the DOMA CATCHER MCP server. All tools are read-only, return structured JSON, and follow the Model Context Protocol Streamable HTTP transport. Filter by category to find the right tool for your task.</p>
     <div class="actions">
@@ -81,7 +81,7 @@
   </section>
 
   <div class="stats">
-    <div class="stat"><span>Total tools</span><strong>14</strong></div>
+    <div class="stat"><span>Total tools</span><strong>15</strong></div>
     <div class="stat"><span>Transport</span><strong>HTTP</strong></div>
     <div class="stat"><span>Access</span><strong>D3</strong></div>
     <div class="stat"><span>Mutating</span><strong>0</strong></div>
@@ -97,11 +97,11 @@
 
   <div class="section-head"><h2>All Tools</h2><p>Filter by category</p></div>
   <div class="filters" id="filters" role="group" aria-label="Tool category filters">
-    <button type="button" class="filter" data-category="all" aria-pressed="true">All (14)</button>
+    <button type="button" class="filter" data-category="all" aria-pressed="true">All (15)</button>
      <button type="button" class="filter" data-category="game" aria-pressed="false">Game (4)</button>
      <button type="button" class="filter" data-category="agent" aria-pressed="false">Agent Workflow (5)</button>
      <button type="button" class="filter" data-category="domain" aria-pressed="false">Domain Research (4)</button>
-     <button type="button" class="filter" data-category="knowledge" aria-pressed="false">Knowledge Vault (1)</button>
+     <button type="button" class="filter" data-category="knowledge" aria-pressed="false">Knowledge Vault (1)</button>\n     <button type="button" class="filter" data-category="wallet" aria-pressed="false">Wallet (1)</button>
   </div>
   <section class="grid" id="tools-grid" aria-label="MCP tools"></section>
 
@@ -129,6 +129,7 @@
     {name:'plan_agent_session',title:'Plan agent session',desc:'Ordered personal agent session plan for a goal (play, research, learn, secure, onboard), with suggested division.',cat:'agent',params:'goal, focusDomain, minutesAvailable'},
     {name:'list_agent_skills',title:'List agent skills',desc:'Published CrytoEdge agent skills catalog: purpose, entry tools, availability, SKILL.md URLs.',cat:'agent',params:''},
     {name:'search_knowledge',title:'Search knowledge',desc:'Search source-linked educational articles by keyword and category; mode=’categories’ lists vault topics and per-category counts.',cat:'knowledge',params:'query, category, limit, mode'},
+    {name:'get_doma_wallet_profile',title:'Get Doma wallet profile',desc:'Validate a public EVM address and report wallet-linked fields only when a verified source supports them. Current domains, points, level and global rank are individually unavailable with reasons because the live Doma Market search has no owner filter or owner fields.',cat:'wallet',params:'walletAddress'},
   ];
   const grid = document.getElementById('tools-grid');
   const filterBtns = document.querySelectorAll('.filter');
