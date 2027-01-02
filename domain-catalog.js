@@ -64,7 +64,7 @@ export function searchPublicDomainCatalog({ query = "", category = "all", sort =
   const normalizedQuery = String(query).trim().slice(0, 80).toLowerCase();
   const selectedCategory = PUBLIC_CATEGORIES.includes(category) ? category : "all";
   const selectedSort = PUBLIC_SORTS.includes(sort) ? sort : "points_desc";
-  const safeLimit = Math.max(1, Math.min(37, Number.isInteger(limit) ? limit : 10));
+  const safeLimit = Math.max(1, Math.min(40, Number.isInteger(limit) ? limit : 10));
 
   const matches = catalog.filter((domain) => {
     const categoryMatch = selectedCategory === "all" || domain.category === selectedCategory;

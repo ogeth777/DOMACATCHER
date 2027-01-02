@@ -32,7 +32,6 @@
     get_agent_playbook: 'game',
     get_agent_challenge: 'game',
     get_agent_missions: 'game',
-    get_domain_catalog: 'catalog',
     search_domain_catalog: 'catalog',
     // Production DOMA CATCHER tools — DNS/RDAP research
     lookup_domain_dns: 'dns_research',
@@ -170,7 +169,7 @@
       ...INTELLIGENCE_TOOLS,
       'get_game_overview', 'get_game_rules', 'get_agent_playbook',
       'get_agent_challenge',
-      'get_agent_missions', 'get_domain_catalog', 'search_domain_catalog',
+      'get_agent_missions', 'search_domain_catalog',
       'lookup_domain_dns',
       'get_domain_snapshot', 'audit_domain_dns_security',
       'monitor_domain_changes',

@@ -117,7 +117,7 @@
       "category": "game",
       "prompt": "Return the public virtual game-domain catalogue and its entries.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_domain_catalog",
+      "expectedTool": "search_domain_catalog",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {

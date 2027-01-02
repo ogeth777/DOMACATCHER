@@ -144,12 +144,12 @@ if (existsSync(`${root}/openapi.json`)) {
   }
 }
 
-// 11. mcp-tools.json has 15 tools
+// 11. mcp-tools.json has 14 tools
 const mcpTools = JSON.parse(readFileSync(`${root}/mcp-tools.json`, 'utf8'));
-if (mcpTools.tools && mcpTools.tools.length === 15) {
+if (mcpTools.tools && mcpTools.tools.length === 14) {
   passed++;
 } else {
-  failures.push(`mcp-tools.json should have 15 tools, has ${mcpTools.tools?.length}`);
+  failures.push(`mcp-tools.json should have 14 tools, has ${mcpTools.tools?.length}`);
 }
 
 if (failures.length > 0) {

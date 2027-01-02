@@ -188,13 +188,13 @@ async function assertLegacy(rpc, label, { expectedToolNames = null, callTool = n
   await withServer(mcpHandler, async (base) => {
     const rpc = rpcFactory(base);
     const legacy = await assertLegacy(rpc, 'api/mcp (loopback)', { callTool: 'search_domain_catalog', callArgs: { mode: 'stats' } });
-    assert.equal(legacy.tools.length, 15, 'api/mcp loopback inventory: repo handler serves 15 tools matching the production manifest (guarded by mcp-inventory-test)');
+    assert.equal(legacy.tools.length, 14, 'api/mcp loopback inventory: repo handler serves 14 tools matching the production manifest (guarded by mcp-inventory-test)');
     const text = (legacy.callResult?.content || []).find((i) => i.type === 'text')?.text;
     assert.ok(text, 'api/mcp legacy tools/call must return a text payload');
     const stats = JSON.parse(text);
     assert.ok(stats.totalDomains > 0 && Array.isArray(stats.hazards), 'search_domain_catalog (stats mode) payload sanity');
     const modern = await assertModern(rpc, 'api/mcp (loopback)', { callTool: 'search_domain_catalog', callArgs: { mode: 'stats' } });
-    assert.equal(modern.tools.length, 15, 'api/mcp modern inventory must match legacy inventory');
+    assert.equal(modern.tools.length, 14, 'api/mcp modern inventory must match legacy inventory');
     console.log('PASS api/mcp loopback: 2025-11-25 initialize/list/call + 2026-07-28 discover/list/call');
   });
 

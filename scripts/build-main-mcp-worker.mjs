@@ -1,5 +1,5 @@
 // Real reproducible Cloudflare Worker bundle builder for the CrytoEdge
-// DOMA CATCHER main MCP Worker (the full 15-tool /api/mcp handler).
+// DOMA CATCHER main MCP Worker (the full 14-tool /api/mcp handler).
 //
 // Bundles workers/main-mcp/worker.js and ALL its local relative imports
 // (../../api/mcp-core.js, domain-catalog.js, knowledge-base.js,

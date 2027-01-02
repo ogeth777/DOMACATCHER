@@ -148,7 +148,7 @@ async function buildTarget(target) {
     throw new Error(`${target.name} bundle missing withD3Edge wrapper`);
   }
   if (target.name === "main-mcp-worker-dna" && !bundleText.includes("buildServer")) {
-    throw new Error(`${target.name} bundle missing buildServer (15-tool DOMA CATCHER MCP handler)`);
+    throw new Error(`${target.name} bundle missing buildServer (14-tool DOMA CATCHER MCP handler)`);
   }
   if (target.name === "main-mcp-worker-dna" && !bundleText.includes("registerTool")) {
     throw new Error(`${target.name} bundle missing registerTool (MCP tool registration)`);

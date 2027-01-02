@@ -13,7 +13,7 @@ Three MCP servers are defined in this repository. Each has a submission-ready
 
 | Server | Manifest | Remote endpoint | Status |
 |---|---|---|---|
-| DOMA CATCHER (15 tools) | `server.json` | `https://www.crytoedge.xyz/api/mcp` | Available — publish candidate |
+| DOMA CATCHER (14 tools) | `server.json` | `https://www.crytoedge.xyz/api/mcp` | Available — publish candidate |
 | CrytoEdge Doma Market (9 tools) | `server.market.json` | `https://www.crytoedge.xyz/api/market-mcp` | Available — publish candidate |
 | CrytoEdge Intelligence (9 tools) | `server.intelligence.json` | `https://www.crytoedge.xyz/api/intelligence-mcp` | **STAGED** — do not publish until the separate Worker is deployed and the endpoint returns 200 |
 
@@ -86,7 +86,7 @@ the publisher must be an organization owner.
 ### 3. Publish each available server
 
 ```bash
-# DOMA CATCHER (15 tools)
+# DOMA CATCHER (14 tools)
 mcp-publisher publish server.json
 
 # CrytoEdge Doma Market (9 tools)

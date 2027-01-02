@@ -136,7 +136,7 @@ async function handleOrigin(request) {
       ? [{ name: "domains.search.v1", description: "test" }]
       : (path.includes("intelligence")
         ? [{ name: "intel_get_domain_current", description: "test" }]
-        : [{ name: "get_game_overview", description: "test" }, { name: "get_domain_catalog", description: "test" }]);
+        : [{ name: "get_game_overview", description: "test" }, { name: "search_domain_catalog", description: "test" }]);
     return new Response(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { tools } }), {
       headers: { "content-type": "application/json" }
     });
@@ -218,12 +218,12 @@ try {
   assert.ok(r.body.result.tools, "PROD tools/list must return tools");
   results.push("PROD /api/mcp tools/list → 200, x-d3-edge: pass, tools returned");
 
-  r = await rpc(worker, "/api/mcp", "tools/call", { name: "get_domain_catalog", arguments: {} }, 3);
+  r = await rpc(worker, "/api/mcp", "tools/call", { name: "search_domain_catalog", arguments: {} }, 3);
   assert.equal(r.status, 200, "PROD tools/call must pass DNA");
   assert.equal(r.headers.get("x-d3-edge"), "pass", "PROD tools/call x-d3-edge: pass");
   assert.ok(r.body.result, "PROD tools/call must return result");
   assert.equal(lastPolicyPayload.mcp.method, "tools/call", "DNA must see PROD tools/call method");
-  assert.equal(lastPolicyPayload.mcp.tool, "get_domain_catalog", "DNA must see PROD tool name");
+  assert.equal(lastPolicyPayload.mcp.tool, "search_domain_catalog", "DNA must see PROD tool name");
   results.push("PROD /api/mcp tools/call → 200, DNA sees method + tool");
 
   // GET (Streamable HTTP GET / SSE path)
@@ -315,7 +315,7 @@ try {
   // === 6. D3 PAYMENT (402) — origin NOT reached ===
   policyMode = "payment";
   const beforePayProd = prodHits;
-  r = await rpc(worker, "/api/mcp", "tools/call", { name: "get_domain_catalog", arguments: {} }, 50);
+  r = await rpc(worker, "/api/mcp", "tools/call", { name: "search_domain_catalog", arguments: {} }, 50);
   assert.equal(r.status, 402, "PAYMENT must return 402");
   assert.equal(r.headers.get("x-d3-edge"), "payment-required", "PAYMENT must set x-d3-edge: payment-required");
   assert.equal(prodHits, beforePayProd, "PAYMENT must NOT reach origin");

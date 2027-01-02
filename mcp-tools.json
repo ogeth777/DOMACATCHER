@@ -3,18 +3,18 @@
   "name": "DOMA CATCHER Production MCP Tool Inventory",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "transport": "streamable-http",
     "protocolVersions": [
       "2025-11-25"
     ],
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
-    "toolCount": 15
+    "toolCount": 14
   },
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.8.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 15-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "inventory": "Production Cloudflare Worker v1.9.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 14-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -32,7 +32,7 @@
     {
       "name": "get_game_overview",
       "title": "Get DOMA CATCHER overview",
-      "description": "Return a concise fact sheet about DOMA CATCHER: what the game is, its scope, the access model (free, no account or wallet), platforms, and canonical links (Agent Hub, manifests, skills, MCP endpoint). Use as the first call when an agent needs basic project identity or canonical URLs. For gameplay mechanics use get_game_rules; the agentResources object in this response is the canonical URL directory; for today's objective use get_agent_challenge. Static project facts; the call itself changes nothing.",
+      "description": "Return a concise fact sheet about DOMA CATCHER: what the game is, its scope, the access model (free, no account or wallet), platforms, and canonical links (Agent Hub, manifests, skills, MCP endpoint). Use as the first call when an agent needs project identity or canonical URLs; for mechanics use get_game_rules, for today’s objective get_agent_challenge — the agentResources object in this response is the canonical URL directory. Static built-in facts: no authentication required, calls are read-only and idempotent, and nothing is stored or changed.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -43,7 +43,7 @@
     {
       "name": "get_game_rules",
       "title": "Get game rules and controls",
-      "description": "Return DOMA CATCHER gameplay mechanics only: objective, lives, speed levels, controls (keyboard, mouse, touch and the browser API), scoring and hazards, plus safety rules. Use when explaining how to play or scripting a browser run. For the step-by-step browser procedure use get_agent_playbook; this tool does not list discovery links or agent missions. Static reference text; nothing is executed or changed.",
+      "description": "Return DOMA CATCHER gameplay mechanics only: objective, lives, speed levels, controls (keyboard, mouse, touch, browser API), scoring, hazards, plus safety rules. Use when explaining how to play or scripting a browser run; for the step-by-step procedure use get_agent_playbook. Static reference text: no authentication required, read-only and idempotent, and nothing is executed, stored, or changed.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -54,7 +54,7 @@
     {
       "name": "get_agent_playbook",
       "title": "Get browser-agent playbook",
-      "description": "Return the complete browser-agent reference in one call: the procedural workflow (open the homepage, inspect controls and live state, start a round, act with normal controls, report only observed score/lives/events) plus the machine-oriented integration facts for client setup (MCP endpoint, window.DOMACatcherAgent methods, state event and schema version, control limits, reporting rules). Use when an agent needs step-by-step operating instructions or is wiring up a browser driver. For the rules being followed use get_game_rules; for today's objective use get_agent_challenge. Reference only: this call does not open a browser or change any state.",
+      "description": "Return the complete browser-agent reference in one call: the procedural workflow (open the homepage, inspect controls and live state, start a round, act with normal controls, report only observed score/lives/events) plus client-setup facts (MCP endpoint, window.DOMACatcherAgent methods, state event and schema version, control limits, reporting rules). Use for operating instructions or wiring a browser driver; for the rules use get_game_rules, for today’s objective get_agent_challenge. Reference only: no authentication required, and nothing is opened, executed, stored, or changed by this call.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -65,7 +65,7 @@
     {
       "name": "get_agent_challenge",
       "title": "Get DOMA CATCHER browser challenge",
-      "description": "Return the standing DOMA CATCHER browser-agent challenge: objective, prerequisites, a step-by-step play-and-report procedure (inspect state, start a round, move with normal browser controls, report only observed score/lives/events), success criteria, and privacy/verification notes. Use when an agent is asked to actually play and report honestly. For the UTC-rotating daily task use the REST endpoint https://www.crytoedge.xyz/api/agent-challenge; for one dated today-plan use get_return_plan; for gameplay mechanics use get_game_rules.",
+      "description": "Return the standing DOMA CATCHER browser-agent challenge: objective, prerequisites, a step-by-step play-and-report procedure (inspect state, start a round, move with normal browser controls, report only observed score/lives/events), success criteria, and privacy/verification notes. Use when an agent is asked to actually play and report honestly. For the UTC-rotating daily task use get_return_plan; for mechanics use get_game_rules. Static reference text: no authentication required, read-only and idempotent, nothing is stored or changed.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -76,7 +76,7 @@
     {
       "name": "get_return_plan",
       "title": "Get today return plan for Verified agents",
-      "description": "Return one concrete plan for the current UTC day: dateUtc, purpose, four dated actions (fetch the UTC-rotating daily challenge from the REST endpoint, run the day's market-research missions via REST, baseline monitoring via monitor_domain_changes on this server, sign every request), a suggested return cadence, and D3-signing boundaries. Use when an operator wants today's complete to-do list. Re-call on a new UTC day; do not reuse a previous day's plan. Composes the plan from the same sources the actions reference; calling it changes nothing and stores nothing. For the standing play-and-report challenge alone use get_agent_challenge.",
+      "description": "Return one concrete plan for the current UTC day: dateUtc, purpose, four dated actions (fetch the UTC-rotating daily challenge, run the day’s market-research missions, baseline monitoring via monitor_domain_changes, sign every request), a suggested return cadence, and D3-signing boundaries. Use when an operator wants today’s complete to-do list; re-call on a new UTC day rather than reusing a previous plan. For the standing play-and-report challenge alone use get_agent_challenge. No authentication required; the plan is composed from current sources, and calling it changes and stores nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -85,20 +85,9 @@
       "outputFields": "dateUtc, purpose, actions[{step,action,tool,endpoint,note}], suggestedCadence, boundaries[]"
     },
     {
-      "name": "get_domain_catalog",
-      "title": "Get the DOMA CATCHER domain catalog",
-      "description": "Return the complete shared DOMA CATCHER domain catalog exactly as used by the game: every domain with its category (common, rare, legendary, danger), virtual point value, hazard flag and spawn weight. Use when you need the full unfiltered list; to find a subset by name or category use search_domain_catalog, and for counts and top-value summaries use search_domain_catalog with mode='stats'. Static built-in data with no network calls. Values are fictional game points, not real domain prices or valuations.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "outputFields": "scoreType, priceDisclaimer, domains[] (name, category, points, spawnWeight, color, isHazard)"
-    },
-    {
       "name": "search_domain_catalog",
       "title": "Search the DOMA CATCHER game domain catalog",
-      "description": "Search the shared DOMA CATCHER game catalog by domain-name substring and/or category, sorted by virtual points or name; with mode='stats' it instead returns catalog aggregates (per-category counts and point ranges, top rewards, hazards). Use search mode to find specific domains or one category subset without downloading the full catalog; use get_domain_catalog for the complete unfiltered list. Query matching is substring-based, so a fragment like unicorn matches unicorns.ai; omit query to browse a whole category, and raise limit only when comparing across a category. Reads a static built-in catalog — no network calls and nothing is changed. Results are fictional game content, not real domain listings or market valuations.",
+      "description": "Search the shared DOMA CATCHER game catalog by domain-name substring and/or category, sorted by virtual points or name; with mode=’stats’ it returns catalog aggregates (per-category counts and point ranges, top rewards, hazards) instead. Omit query to browse a whole category or, with limit=40, to enumerate the full 38-entry catalog. Matching is substring-based (unicorn matches unicorns.ai); raise limit only when comparing across a category. Reads a static built-in catalog: no authentication required, no network calls, no state — repeated calls return identical results. Values are fictional game points, not real listings or valuations.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -130,8 +119,8 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 30,
-            "description": "Maximum number of results to return: integer 1-30, default 10."
+            "maximum": 40,
+            "description": "Maximum number of results to return: integer 1-40, default 10. Use 40 with an empty query and category all to enumerate the full 38-entry catalog."
           },
           "mode": {
             "type": "string",
@@ -145,12 +134,12 @@
         },
         "additionalProperties": false
       },
-      "outputFields": "mode, schemaVersion, source, scoreType, disclaimer, filters{query,category,sort,limit} (search mode), totalCatalogEntries, resultCount, categoryCounts, domains[] (name, category, points, spawnWeight, color, isHazard) (search mode); totalDomains, categories{name:{count,minPoints,maxPoints,averagePoints}}, topVirtualRewards[], hazards[] (stats mode)"
+      "outputFields": "mode, schemaVersion, source, scoreType, disclaimer, filters{query,category,sort,limit} (search mode), totalCatalogEntries, resultCount, categoryCounts, domains[] (name, category, points, spawnWeight, color, isHazard) (search mode; limit=40 returns the full 38-entry catalog); totalDomains, categories{name:{count,minPoints,maxPoints,averagePoints}}, topVirtualRewards[], hazards[] (stats mode)"
     },
     {
       "name": "get_agent_missions",
       "title": "Get DOMA CATCHER agent missions",
-      "description": "Return the current catalog of agent missions: each mission's id, title, objective, steps, the read-only tool it uses, and its success/evidence criteria. Use to choose among the available research or gameplay tasks, or to learn what evidence a mission requires. For today's specific daily challenge (which rotates independently) use get_agent_challenge; for a combined today-plan use get_return_plan. Completing a mission is self-reported evidence and confers no D3-verified label; this tool only lists the catalog and changes nothing.",
+      "description": "Return the current catalog of agent missions: each mission’s id, title, objective, steps, the read-only tool it uses, and its success/evidence criteria. Use to choose among the available research or gameplay tasks or to learn what evidence a mission requires. For today’s rotating daily challenge use get_agent_challenge; for a combined today-plan use get_return_plan. No authentication required; this call only lists the catalog — completing a mission is self-reported evidence with no D3-verified label, and the call itself changes and stores nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -161,14 +150,15 @@
     {
       "name": "search_knowledge",
       "title": "Search Agent Knowledge Vault",
-      "description": "Search Knowledge Vault articles by free-text query and optional topic category; returns matching article summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and to discover article ids. An empty query returns a broad first page; when the topic is known, set category instead of guessing keywords — call this tool with mode='categories' to see per-category counts. Read the full text with get_knowledge_article. Searches the built-in vault locally with no network calls; returned text is educational reference, not legal, financial or security advice.",
+      "description": "Search Knowledge Vault articles by query and optional topic category; returns summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and discovering article ids; read full text with get_knowledge_article. Query tips: use a few topic keywords (e.g. ‘dns propagation’); when the topic is known prefer category over keywords — it narrows faster; empty query returns a broad first page. Mode=’categories’ instead lists vault topics with per-category counts. Built-in vault, searched locally: no authentication, no network, nothing stored; educational reference only, not legal, financial, or security advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
             "maxLength": 120,
-            "description": "Free-text search query (max 120 chars). Empty string (default) returns a broad first page of articles."
+            "description": "Free-text search query (max 120 chars), e.g. dns propagation. Empty (default) returns a broad first page; prefer category when the topic is known.",
+            "default": ""
           },
           "category": {
             "type": "string",
@@ -181,13 +171,15 @@
               "security-and-privacy",
               "cloud-and-devtools"
             ],
-            "description": "Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call this tool with mode='categories' to see per-category counts."
+            "description": "Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call this tool with mode=’categories’ to see per-category counts.",
+            "default": "all"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 20,
-            "description": "Maximum number of article summaries to return: integer 1-20, default 10."
+            "description": "Maximum number of article summaries to return: integer 1-20, default 10.",
+            "default": 10
           },
           "mode": {
             "type": "string",
@@ -206,7 +198,7 @@
     {
       "name": "get_knowledge_article",
       "title": "Read an Agent Knowledge Vault article",
-      "description": "Return one Knowledge Vault article in full by its stable id (for example mcp-architecture): title, sections, source links and freshness/safety notes. Use after search_knowledge (its mode='categories' lists vault topics) to read a specific article; discover ids from search summaries instead of guessing, and unknown ids return found:false with an error. For discovery across articles use search_knowledge. Reads from the built-in vault; article text is educational reference, not legal, financial or security advice.",
+      "description": "Return one Knowledge Vault article in full by its stable id: title, sections, source links, and freshness/safety notes. Use after search_knowledge to read a specific article. Fill the id exactly as copied from a search summary — lowercase, hyphenated, e.g. ‘mcp-architecture’; never guess ids, and unknown ids return found:false with an error. For discovery across articles use search_knowledge instead. Reads the built-in vault locally: no authentication required, read-only and idempotent, nothing stored; educational reference only, not legal, financial, or security advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -214,7 +206,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "Stable article id, e.g. mcp-architecture. Discover ids with search_knowledge (mode='categories' lists vault topics); unknown ids return found:false."
+            "description": "Exact article id copied from a search_knowledge summary: lowercase, hyphenated (e.g. mcp-architecture), case-sensitive. Unknown ids return found:false."
           }
         },
         "required": [
@@ -227,7 +219,7 @@
     {
       "name": "lookup_domain_dns",
       "title": "Look up public DNS records",
-      "description": "Query public DNS-over-HTTPS for one domain and return resolver observations (recordSets per requested type) with source details (resolver endpoint, queriedAt timestamp) and limitation notes. Use for raw DNS answers only. Leave recordTypes at the default A for address checks; add MX or TXT to verify mail setup, or NS to check delegation. Prefer get_domain_snapshot when you also need RDAP registration data in the same call, audit_domain_dns_security for a security-posture review, and monitor_domain_changes to compare against a previous baseline. Queries public resolvers live, so answers reflect resolver state at queriedAt and may come from resolver caches. DNS answers are observations, not proof of ownership, availability or safety.",
+      "description": "Query public DNS-over-HTTPS for one domain and return resolver observations (recordSets per requested type) with source details (resolver endpoint, queriedAt) and limitation notes. Use for raw DNS answers only. Fill guidance: leave recordTypes at the A default for address checks; add MX or TXT to verify mail setup, NS for delegation. Prefer get_domain_snapshot when you also need RDAP registration data, audit_domain_dns_security for a security-posture review, and monitor_domain_changes to compare against a previous baseline. No authentication required; the call is read-only and stores nothing, but re-queries public resolvers live (no server-side caching), so answers reflect resolver state at queriedAt. DNS answers are observations, not proof of ownership, availability, or safety.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -235,7 +227,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 253,
-            "description": "Hostname only; no URL scheme, path, port or credentials."
+            "description": "A hostname such as example.com. No URL, path, port or credentials."
           },
           "recordTypes": {
             "type": "array",
@@ -257,7 +249,10 @@
             },
             "minItems": 1,
             "maxItems": 5,
-            "description": "Record types to query: 1-5 of A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB (default [A])."
+            "description": "Record types to query: 1-5 of A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB (default [A]).",
+            "default": [
+              "A"
+            ]
           }
         },
         "required": [
@@ -270,7 +265,7 @@
     {
       "name": "get_domain_snapshot",
       "title": "Get a domain DNS and RDAP snapshot",
-      "description": "Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot for a domain: DNS record sets with source details plus RDAP status, registrar, nameservers and event dates, under one queriedAt timestamp. Use when you need both halves in a single call. It also covers registration-only questions on its own. recordTypes defaults to A; add MX or TXT only for mail or delegation questions so the snapshot stays focused. Prefer lookup_domain_dns when you need DNS only, audit_domain_dns_security for a security-focused review, and monitor_domain_changes for change detection against a saved baseline. Both lookups run live against public services; a snapshot is evidence, not proof of ownership, availability or safety.",
+      "description": "Combine a public DNS lookup and an RDAP registration lookup into one evidence snapshot: DNS record sets with source details plus RDAP status, registrar, nameservers, and event dates, under one queriedAt timestamp. Use when you need both halves in one call; it also covers registration-only questions. Fill guidance: recordTypes defaults to A — add MX or TXT only for mail or delegation questions so the snapshot stays focused. Prefer lookup_domain_dns for DNS only, audit_domain_dns_security for a security-focused review, and monitor_domain_changes for change detection against a saved baseline. No authentication required; read-only, stores nothing, and both lookups run live against public services, so results reflect state at queriedAt. A snapshot is evidence, not proof of ownership, availability, or safety.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -278,7 +273,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 253,
-            "description": "Hostname only; no URL scheme, path, port or credentials."
+            "description": "A hostname such as example.com. No URL, path, port or credentials."
           },
           "recordTypes": {
             "type": "array",
@@ -300,7 +295,10 @@
             },
             "minItems": 1,
             "maxItems": 5,
-            "description": "Record types to query: 1-5 of A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB (default [A])."
+            "description": "Record types to query: 1-5 of A, AAAA, CAA, CNAME, MX, NS, SOA, SRV, TXT, HTTPS, SVCB (default [A]).",
+            "default": [
+              "A"
+            ]
           }
         },
         "required": [
@@ -313,7 +311,7 @@
     {
       "name": "audit_domain_dns_security",
       "title": "Audit public DNS security records",
-      "description": "Audit a domain's public DNS security evidence in one call: MX, SPF (apex TXT), DMARC, CAA, DNSSEC DS, MTA-STS and SMTP TLS reporting records, returned as findings[] (id, severity, title, detail, evidence refs) plus raw per-check evidence{} and a severity summary{}, with limitations[]. Use for a mail/DNSSEC security-posture review. Missing records surface as findings (usually severity warning), not call errors, and limitations[] states what these checks cannot establish. Prefer lookup_domain_dns for raw records of arbitrary types, get_domain_snapshot for DNS+RDAP registration context, and monitor_domain_changes with includeSecurityAudit to re-check security records against a previous baseline. This is a DNS evidence review, not a penetration test or a safety certification.",
+      "description": "Audit a domain’s public DNS security evidence in one call: MX, SPF (apex TXT), DMARC, CAA, DNSSEC DS, MTA-STS, and SMTP TLS reporting records, returned as findings[] (id, severity, title, detail, evidence refs) plus raw per-check evidence{} and a severity summary{}, with limitations[]. Use for a mail/DNSSEC security-posture review. Missing records surface as findings (usually severity warning), not errors; limitations[] states what these checks cannot establish. Prefer lookup_domain_dns for raw records, get_domain_snapshot for DNS+RDAP context, and monitor_domain_changes with includeSecurityAudit to re-check against a baseline. No authentication required; read-only and stores nothing, but every check runs live against public resolvers, so evidence reflects state at checkedAt. This is a DNS evidence review, not a penetration test or safety certification.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -321,7 +319,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 253,
-            "description": "Hostname only; no URL scheme, path, port or credentials."
+            "description": "A hostname such as example.com. No URL, path, port or credentials."
           }
         },
         "required": [
@@ -334,7 +332,7 @@
     {
       "name": "monitor_domain_changes",
       "title": "Monitor selected domains for changes",
-      "description": "Stateless repeat monitoring for 1-5 domains: compares the CURRENT DNS/RDAP snapshot against a caller-supplied baseline you saved from a previous call and returns per-domain results (current snapshot, detected changes, status), change counts, and a fresh baselineForNextRun to save verbatim for the next comparison. The server stores nothing between calls and never invents history you did not supply: with no baseline (or an empty one) it makes a first observation only and returns baselineForNextRun for later comparison; failed lookups preserve the previous snapshot instead of replacing it. Parameters: domains = 1-5 hostnames (required), e.g. example.com; baseline = array of {domain, snapshot} entries exactly as previously returned in baselineForNextRun (optional, default []; malformed or duplicate entries are rejected); recordTypes defaults to all five monitored types — narrow it only when comparing fewer; includeSecurityAudit=true also tracks SPF/DMARC/CAA/DNSSEC findings (slower, uses the audit path). Use this tool ONLY for change detection over time. For a one-off current-state answer use lookup_domain_dns (DNS only) or get_domain_snapshot (DNS+registration, no comparison) or audit_domain_dns_security (security records).",
+      "description": "Stateless repeat monitoring for 1–5 domains: compares the CURRENT DNS/RDAP snapshot against a caller-supplied baseline saved from a previous call and returns per-domain results (current snapshot, detected changes, status), change counts, and a fresh baselineForNextRun to save verbatim. The server stores nothing between calls and never invents history: with no baseline it makes a first observation only; failed lookups preserve the previous snapshot instead of replacing it. Fill guidance: domains takes 1–5 bare hostnames (required); baseline entries must be exactly the {domain, snapshot} objects previously returned (malformed or duplicate entries are rejected); recordTypes defaults to all five monitored types — narrow it only when comparing fewer; includeSecurityAudit=true also tracks SPF/DMARC/CAA/DNSSEC findings (slower, uses the audit path). Use ONLY for change detection over time; for a one-off current-state answer use lookup_domain_dns (DNS only), get_domain_snapshot (DNS+RDAP, no comparison), or audit_domain_dns_security. No authentication required; read-only and stores nothing, but snapshots are fetched live, so comparisons reflect resolver/registry state at checkedAt.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -569,7 +567,8 @@
               ],
               "additionalProperties": false
             },
-            "description": "Previous snapshots to compare against, in exactly the {domain, snapshot} shape returned earlier as baselineForNextRun entries. Omit or [] for a first observation with no comparison. You (the caller) must store and resend this value; the server keeps no state between calls."
+            "description": "Previous snapshots to compare against, in exactly the {domain, snapshot} shape returned earlier as baselineForNextRun entries. Omit or [] for a first observation with no comparison. You (the caller) must store and resend this value; the server keeps no state between calls.",
+            "default": []
           },
           "recordTypes": {
             "type": "array",
@@ -591,11 +590,19 @@
             },
             "minItems": 1,
             "maxItems": 5,
-            "description": "DNS record types to include in each snapshot: 1-5 of A, AAAA, MX, NS, TXT (default all five)."
+            "description": "DNS record types to include in each snapshot: 1-5 of A, AAAA, MX, NS, TXT (default all five).",
+            "default": [
+              "A",
+              "AAAA",
+              "MX",
+              "NS",
+              "TXT"
+            ]
           },
           "includeSecurityAudit": {
             "type": "boolean",
-            "description": "When true, also capture and compare DNS security findings (SPF/DMARC/CAA/DNSSEC) against the baseline. Default false."
+            "description": "When true, also capture and compare DNS security findings (SPF/DMARC/CAA/DNSSEC) against the baseline. Default false.",
+            "default": false
           }
         },
         "required": [
@@ -608,7 +615,7 @@
     {
       "name": "get_verified_onboarding",
       "title": "Get D3 Verified agent onboarding",
-      "description": "Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge. Covers the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), the exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an agent operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label. For connection URLs alone use the agentResources object in get_game_overview; for the research tools themselves use lookup_domain_dns, get_domain_snapshot or audit_domain_dns_security.",
+      "description": "Return the complete, copy-paste path for an AI agent to reach a D3 Verified label on CrytoEdge: the two signing methods (ERC-8004 wallet signing and Web Bot Auth / RFC 9421), exact header shapes, critical signing rules, the signing-readiness self-check endpoint, MCP connection config, and honest boundaries about who assigns Verified. Use when an operator asks how to make requests appear Verified. This is reference material, not a verification action — CrytoEdge cannot assign or predict a D3 Verified label. For connection URLs alone use agentResources in get_game_overview; for research tools use lookup_domain_dns, get_domain_snapshot, or audit_domain_dns_security. No authentication required to read this guide; the call changes and stores nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -622,12 +629,12 @@
     "MCP access is separate from free browser gameplay.",
     "A tool call or page view is not proof of a Doma/D3 verified visit.",
     "Domain snapshots do not prove legal ownership, domain availability, mail delivery or website safety.",
-    "The Doma Market MCP is a separate endpoint and is not included in this 15-tool inventory."
+    "The Doma Market MCP is a separate endpoint and is not included in this 14-tool inventory."
   ],
   "metadataParity": {
-    "productionWorkerVersion": "1.8.0",
+    "productionWorkerVersion": "1.9.0",
     "confirmedProtocolVersion": "2025-11-25",
-    "toolCount": 15,
+    "toolCount": 14,
     "note": "Curated repository inventory mirroring the live api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
     "liveAnnotations": false,
     "liveOutputSchemas": true
