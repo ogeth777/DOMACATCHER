@@ -23,11 +23,13 @@
         "DNS",
         "RDAP",
         "DNS-Security",
-        "Browser-Gameplay"
+        "Browser-Gameplay",
+        "Doma-Wallet"
       ],
       "representativeQueries": [
         "Find the DOMA CATCHER browser game and its documented AI-agent controls.",
-        "Research public DNS/RDAP evidence and compare domain snapshots across visits."
+        "Research public DNS/RDAP evidence and compare domain snapshots across visits.",
+        "Check a public Doma wallet address and explain which profile fields are unavailable from verified sources."
       ],
       "capabilities": [
         "get_game_overview",
@@ -43,7 +45,8 @@
         "monitor_domain_changes",
         "get_verified_onboarding",
         "plan_agent_session",
-        "list_agent_skills"
+        "list_agent_skills",
+        "get_doma_wallet_profile"
       ]
     },
     {
