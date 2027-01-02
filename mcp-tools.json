@@ -14,7 +14,7 @@
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production MCP inventory target for v1.11.0; live tools/list is authoritative.",
+    "inventory": "Repository source target v1.11.0 defines 15 read-only main MCP tools. The deployed Worker remains at its currently published version until this change is merged and deployed; live tools/list is authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -685,7 +685,7 @@
     "productionWorkerVersion": "1.11.0",
     "confirmedProtocolVersion": "2025-11-25",
     "toolCount": 15,
-    "note": "Curated repository inventory for the v1.11.0 api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 15 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",
+    "note": "This manifest is the repository's v1.11.0 source inventory. Production parity is not claimed until the updated Worker is deployed and verified by POST tools/list.",
     "liveAnnotations": false,
     "liveOutputSchemas": true
   }
