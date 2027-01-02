@@ -246,7 +246,7 @@ async function validateRoute() {
   const marketRoute = routeState(routes, D3_DNA_MARKET_ROUTE_PATTERN);
   const intelligenceWorkerName = "domacatcher-intelligence-mcp";
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_APEX_HOST + "/*"]);
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
@@ -416,7 +416,7 @@ async function applyRoute() {
   const marketRoute = routeState(afterRoutes, D3_DNA_MARKET_ROUTE_PATTERN);
   const apexEdgeRoute = routeState(afterRoutes, APEX_DNA_ROUTE_PATTERN);
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, APEX_DNA_ROUTE_PATTERN]);
   const remainingBypasses = afterRoutes.filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
