@@ -814,4 +814,4 @@ function trackingContextFromRequest(request) {
 
 // Worker-compatible public surface: the Cloudflare Worker entry imports
 // buildServer + trackingContextFromRequest and wraps them with createMcpHandler.
-export { buildServer, trackingContextFromRequest, emptyTrackingContext, trackMcpEvent, textResult };
+export { buildServer, trackingContextFromRequest, emptyTrackingContext, trackMcpEvent, textResult, getDomaWalletProfile };
