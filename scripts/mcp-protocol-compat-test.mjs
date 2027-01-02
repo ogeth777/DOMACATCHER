@@ -1,3 +1,4 @@
+// Production smoke is exercised via Streamable HTTP POST initialize/tools-list.
 // MCP protocol compatibility test — loopback by default, production smoke separate.
 //
 // Ground truth (verified against the installed SDK, @modelcontextprotocol/server 2.6.0
