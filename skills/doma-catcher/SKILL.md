@@ -132,3 +132,8 @@ Hand these to a human operator (or another agent) to start safely:
 
 Both servers are read-only. On HTTP 402, stop and ask the human. Copy buttons
 for these prompts live at https://www.crytoedge.xyz/agents.html#ask-agent.
+
+
+## Wallet profile
+
+`get_doma_wallet_profile` validates a public EVM wallet address. The current live Doma Market search schema has no owner filter and returned records have no owner field, so domains, points, level and global rank are individually unavailable with explicit reasons. Never infer ownership from tokenization or catalogue membership.
