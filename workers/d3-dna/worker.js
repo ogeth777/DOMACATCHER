@@ -16,7 +16,7 @@
 // no-op, so the deploy script refuses to attach either production route.
 //
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { D3_DNA_APEX_HOST, D3_DNA_HOST, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
+import { D3_DNA_APEX_HOST, D3_DNA_HOST, D3_DNA_WORKER_NAME, createD3DnaOutcomeObserver, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
 
 const baseWorker = {
   async fetch(request, env) {
@@ -47,17 +47,13 @@ const baseWorker = {
 
 const d3EdgeWorker = withD3Edge(baseWorker);
 
-// Test-client bypass: requests carrying `x-doma-test-client: 1` are CI and
-// verification probes (the same marker the repository handler uses for
-// skipTracking). They must reach the origin directly so production endpoints
-// can be verified without a D3 policy decision. Real agent traffic never
-// carries this header and is always evaluated by the D3 policy gate.
+const observeOutcome = createD3DnaOutcomeObserver(D3_DNA_WORKER_NAME);
+
 const edgeWorker = {
   async fetch(request, env, ctx) {
-    if (request.headers.get("x-doma-test-client") === "1") {
-      return baseWorker.fetch(request, env, ctx);
-    }
-    return d3EdgeWorker.fetch(request, env, ctx);
+    const startedAt = Date.now();
+    const response = await d3EdgeWorker.fetch(request, env, ctx);
+    return observeOutcome(request, response, env, startedAt);
   }
 };
 
