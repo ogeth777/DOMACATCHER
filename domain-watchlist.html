@@ -42,6 +42,15 @@
     .pill.good{color:var(--green);border-color:#27634e}.pill.changed{color:var(--yellow);border-color:#796139}.pill.error{color:var(--red);border-color:#72454c}
     .changes{padding-left:19px;color:#c5d3e6;margin:10px 0 0;font-size:13px}.changes li{margin:4px 0}.empty{color:var(--muted);border:1px dashed #33445b;border-radius:12px;padding:18px;text-align:center}
     .note{border-left:3px solid #3aa5b7;padding:8px 0 8px 14px;color:var(--muted);font-size:13px}
+    .long{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;max-width:100%}
+    .my-input{width:100%;border:1px solid #3a4b67;border-radius:12px;background:#080e19;color:var(--text);padding:14px;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .my-cards{display:grid;gap:12px;margin:16px 0}
+    .my-card{border:1px solid #2c4058;background:#0a1321;border-radius:14px;padding:16px}
+    .my-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+    .my-fact{border:1px solid #26384d;border-radius:10px;padding:10px;background:#0d1626}
+    .my-fact b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+    .my-fact span{overflow-wrap:anywhere}
+    #morningBriefing{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;max-width:100%;background:#080e19;border:1px solid #293d55;border-radius:10px;padding:14px;color:#cfe5f4;font-size:13px;margin:14px 0 0}
     footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 0 40px;color:#8998af;font-size:13px}
     .skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:10px 16px;background:#22d3ee;color:#07131c;font-weight:700;border-radius:0 0 8px 0;text-decoration:none}
 .skip-link:focus{left:0;outline:3px solid #facc15;outline-offset:2px}
@@ -69,6 +78,30 @@
         <div class="eyebrow">Read-only · Repeatable domain research</div>
         <h1>Domain Watchlist</h1>
         <p class="lead">Check a few domains now, save their DNS/RDAP baseline in this browser, and revisit later to see what genuinely changed.</p>
+      </section>
+      <section class="panel" aria-labelledby="my-domains-title">
+        <h2 id="my-domains-title">My Domains</h2>
+        <p class="muted">Your personal panel. Enter up to five of your own domains — this page collects live RDAP, DNS, security and exact-name Doma evidence for each one in your browser, and sorts the cards by nearest RDAP expiry. Nothing is invented: a failed source or missing field is shown as unavailable with its reason, while the other cards keep working.</p>
+        <label for="myDomainsInput">Your domains (comma-separated, up to five)</label>
+        <input class="my-input" id="myDomainsInput" type="text" spellcheck="false" autocomplete="off" aria-describedby="my-domains-hint" placeholder="example.com, crytoedge.xyz">
+        <p class="hint" id="my-domains-hint">Hostnames only — no https://, paths or ports. Requests run one after another for at most five domains. Your list is stored only in this browser.</p>
+        <div class="toolbar">
+          <button class="primary" id="buildMyDomains" type="button">Build my panel</button>
+          <button class="secondary" id="exportPanelJson" type="button">Export JSON</button>
+          <button class="secondary" id="exportPanelMarkdown" type="button">Export Markdown</button>
+        </div>
+        <div id="myDomainsStatus" role="status" aria-live="polite">Add your domains and build the panel to see expiry, security, Doma status and nameservers side by side.</div>
+        <div class="my-cards" id="myDomainCards"><div class="empty">No domains loaded yet. Enter up to five domains above and choose &ldquo;Build my panel&rdquo;.</div></div>
+        <p class="note">RDAP is registry data: an expiration date does not prove legal ownership, availability or renewability. Security counts are returned by /api/domain-security exactly as published — no composite score is calculated. A Doma exact-name result is market data, not proof of legal ownership.</p>
+      </section>
+      <section class="panel" aria-labelledby="briefing-title">
+        <h2 id="briefing-title">Morning briefing</h2>
+        <p class="muted">Generated in your browser from the latest Market Pulse snapshot, today&rsquo;s DOMA CATCHER challenge and your panel results. Copy it into your AI agent — your domains are already substituted for the examples.</p>
+        <div class="toolbar">
+          <button class="primary" id="copyBriefing" type="button">Copy briefing</button>
+        </div>
+        <div id="briefingStatus" role="status" aria-live="polite">Build your panel to generate the briefing.</div>
+        <pre id="morningBriefing">Build your panel to generate the morning briefing.</pre>
       </section>
       <section class="panel" aria-labelledby="watchlist-title">
         <h2 id="watchlist-title">Your domains</h2>
@@ -372,6 +405,536 @@
     renderResults([]);
     statusNode.textContent = 'Saved baselines cleared from this browser.';
   });
+})();
+</script>
+<script>
+// My Domains panel: client-only personal dashboard built from the existing
+// read-only REST sources. No new server endpoints. Failures are isolated
+// per domain and per source; missing fields stay unavailable with a reason.
+(() => {
+  const PANEL_KEY = 'crytoedge.myDomains.v1';
+  const MAX_DOMAINS = 5;
+  const input = document.getElementById('myDomainsInput');
+  const buildButton = document.getElementById('buildMyDomains');
+  const exportJsonButton = document.getElementById('exportPanelJson');
+  const exportMarkdownButton = document.getElementById('exportPanelMarkdown');
+  const copyButton = document.getElementById('copyBriefing');
+  const statusNode = document.getElementById('myDomainsStatus');
+  const briefingStatus = document.getElementById('briefingStatus');
+  const cardsNode = document.getElementById('myDomainCards');
+  const briefingNode = document.getElementById('morningBriefing');
+  let panelState = null;
+
+  if (!input || !buildButton || !cardsNode || !briefingNode) return;
+
+  function normalizeDomain(value) {
+    return String(value || '').trim().toLowerCase().replace(/\.$/, '');
+  }
+
+  function parseDomainList(raw) {
+    const parts = String(raw || '').split(/[\s,;]+/).map(normalizeDomain).filter(Boolean);
+    return [...new Set(parts)];
+  }
+
+  function isValidHostname(domain) {
+    return domain.length <= 253 &&
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain);
+  }
+
+  function utcDayNumber(date) {
+    return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000);
+  }
+
+  function daysUntilUtc(isoDate) {
+    const expiry = new Date(isoDate);
+    if (Number.isNaN(expiry.getTime())) return null;
+    return utcDayNumber(expiry) - utcDayNumber(new Date());
+  }
+
+  function daysText(days) {
+    if (typeof days !== 'number' || !Number.isFinite(days)) return 'unavailable';
+    if (days > 1) return days + ' days left';
+    if (days === 1) return '1 day left';
+    if (days === 0) return 'expires today (UTC)';
+    if (days === -1) return 'expired 1 day ago';
+    return 'expired ' + (-days) + ' days ago';
+  }
+
+  function yesNoText(value) {
+    if (value === true) return 'yes';
+    if (value === false) return 'no';
+    return 'unavailable';
+  }
+
+  function formatCount(value) {
+    return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-US') : 'unavailable';
+  }
+
+  function deltaText(value) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return 'no previous snapshot available';
+    if (value > 0) return '+' + value + ' vs previous';
+    if (value < 0) return value + ' vs previous';
+    return 'unchanged vs previous';
+  }
+
+  async function fetchJsonSafe(url) {
+    try {
+      const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || data.ok === false) {
+        return { ok: false, error: (data && data.error) || ('HTTP ' + response.status) };
+      }
+      return { ok: true, data };
+    } catch (error) {
+      return { ok: false, error: String(error?.message || error) };
+    }
+  }
+
+  async function collectIntel(domain) {
+    const source = '/api/domain-intel?domain=' + encodeURIComponent(domain);
+    const params = new URLSearchParams({ domain });
+    for (const type of ['A', 'AAAA', 'MX', 'NS', 'TXT']) params.append('type', type);
+    const res = await fetchJsonSafe('/api/domain-intel?' + params.toString());
+    if (!res.ok) return { error: res.error, source };
+    const snapshot = res.data;
+    const rdap = snapshot.rdap && typeof snapshot.rdap === 'object' ? snapshot.rdap : {};
+    const events = Array.isArray(rdap.events) ? rdap.events : [];
+    const expiryEvent = events.find((event) => String(event?.action || '').toLowerCase() === 'expiration');
+    const recordSets = snapshot.dns && Array.isArray(snapshot.dns.recordSets) ? snapshot.dns.recordSets : [];
+    const nsSet = recordSets.find((set) => String(set?.type || '').toUpperCase() === 'NS');
+    const nameservers = nsSet && Array.isArray(nsSet.records)
+      ? nsSet.records.map((record) => String(record?.data || '')).filter(Boolean)
+      : [];
+    const expiry = expiryEvent && typeof expiryEvent.date === 'string' ? expiryEvent.date : null;
+    return {
+      source,
+      checkedAt: typeof snapshot.queriedAt === 'string' ? snapshot.queriedAt : null,
+      nameservers,
+      rdapFound: typeof rdap.found === 'boolean' ? rdap.found : null,
+      rdapReason: typeof rdap.reason === 'string' ? rdap.reason : null,
+      rdapSource: typeof rdap.source === 'string' ? rdap.source : null,
+      expiry,
+      daysLeft: expiry ? daysUntilUtc(expiry) : null,
+      statuses: Array.isArray(rdap.statuses) ? rdap.statuses.map(String) : []
+    };
+  }
+
+  async function collectSecurity(domain) {
+    const source = '/api/domain-security?domain=' + encodeURIComponent(domain);
+    const res = await fetchJsonSafe(source);
+    if (!res.ok) return { error: res.error, source };
+    const data = res.data;
+    const counts = { pass: 0, warning: 0, info: 0, unknown: 0 };
+    let summarySource;
+    if (data.summary && typeof data.summary === 'object') {
+      for (const key of Object.keys(counts)) counts[key] = Number(data.summary[key]) || 0;
+      summarySource = 'returned by /api/domain-security';
+    } else {
+      const findings = Array.isArray(data.findings) ? data.findings : [];
+      for (const finding of findings) {
+        const severity = String(finding?.severity || 'unknown').toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(counts, severity)) counts[severity] += 1;
+        else counts.unknown += 1;
+      }
+      summarySource = 'computed from findings because no summary was returned';
+    }
+    return {
+      source,
+      checkedAt: typeof data.queriedAt === 'string' ? data.queriedAt : (typeof data.checkedAt === 'string' ? data.checkedAt : null),
+      counts,
+      summarySource
+    };
+  }
+
+  async function collectDoma(domain) {
+    const source = '/api/market/domains?name=' + encodeURIComponent(domain) + '&take=100&skip=0';
+    const res = await fetchJsonSafe(source);
+    if (!res.ok) return { status: 'unavailable', reason: res.error, source };
+    if (!Array.isArray(res.data.items)) {
+      return { status: 'unavailable', reason: 'Doma domains response did not include an items array.', source };
+    }
+    const exact = res.data.items.find((item) => String(item?.name || '').toLowerCase() === domain) || null;
+    if (!exact) return { status: 'not_found', source, tokenized: false, fractional: false, openListing: false };
+    let openListing = null;
+    let listingReason = null;
+    const labels = domain.split('.');
+    if (labels.length === 2) {
+      const listingsSource = '/api/market/listings?sld=' + encodeURIComponent(labels[0]) +
+        '&tlds=' + encodeURIComponent('.' + labels[1]) + '&take=100&skip=0';
+      const listingsRes = await fetchJsonSafe(listingsSource);
+      if (listingsRes.ok && Array.isArray(listingsRes.data.items)) {
+        openListing = listingsRes.data.items.some((item) => String(item?.name || '').toLowerCase() === domain);
+      } else {
+        listingReason = listingsRes.error || 'Listings lookup unavailable.';
+      }
+      return {
+        status: 'ok',
+        source,
+        listingsSource,
+        tokenized: true,
+        fractional: typeof exact.isFractionalized === 'boolean' ? exact.isFractionalized : null,
+        openListing,
+        listingReason,
+        registrar: exact.registrar && typeof exact.registrar.name === 'string' ? exact.registrar.name : null,
+        tokenizedAt: typeof exact.tokenizedAt === 'string' ? exact.tokenizedAt : null
+      };
+    }
+    return {
+      status: 'ok',
+      source,
+      tokenized: true,
+      fractional: typeof exact.isFractionalized === 'boolean' ? exact.isFractionalized : null,
+      openListing: null,
+      listingReason: 'Listing lookup expects a registrable SLD.TLD name; this input has more than two labels.',
+      registrar: exact.registrar && typeof exact.registrar.name === 'string' ? exact.registrar.name : null,
+      tokenizedAt: typeof exact.tokenizedAt === 'string' ? exact.tokenizedAt : null
+    };
+  }
+
+  async function collectPulse() {
+    const res = await fetchJsonSafe('/api/pulse');
+    if (!res.ok) return { error: res.error, source: '/api/pulse' };
+    const data = res.data;
+    return {
+      source: '/api/pulse',
+      current: data.current && typeof data.current === 'object' ? data.current : null,
+      previous: data.previous && typeof data.previous === 'object' ? data.previous : null,
+      change: data.changeFromPreviousSnapshot && typeof data.changeFromPreviousSnapshot === 'object'
+        ? data.changeFromPreviousSnapshot : null
+    };
+  }
+
+  async function collectChallenge() {
+    const res = await fetchJsonSafe('/api/agent-challenge');
+    if (!res.ok) return { error: res.error, source: '/api/agent-challenge' };
+    const tasks = res.data?.dailyRotation?.dailyTasks;
+    if (!Array.isArray(tasks) || !tasks.length) {
+      return { error: 'Challenge response did not include daily tasks.', source: '/api/agent-challenge' };
+    }
+    const dayNumber = utcDayNumber(new Date());
+    const selected = tasks[dayNumber % tasks.length];
+    return {
+      source: '/api/agent-challenge',
+      dateUtc: new Date().toISOString().slice(0, 10),
+      dayNumber,
+      taskCount: tasks.length,
+      selectedTask: selected ? {
+        id: typeof selected.id === 'string' ? selected.id : null,
+        title: typeof selected.title === 'string' ? selected.title : null,
+        objective: typeof selected.objective === 'string' ? selected.objective : null
+      } : null
+    };
+  }
+
+  function cardDays(card) {
+    const days = card?.intel && !card.intel.error ? card.intel.daysLeft : null;
+    return typeof days === 'number' && Number.isFinite(days) ? days : Number.POSITIVE_INFINITY;
+  }
+
+  function expiryLine(card) {
+    const intel = card.intel || {};
+    if (intel.error) return 'unavailable — /api/domain-intel failed: ' + intel.error;
+    if (intel.expiry) return intel.expiry.slice(0, 10) + ' (' + daysText(intel.daysLeft) + ')';
+    if (intel.rdapReason) return 'unavailable — ' + intel.rdapReason;
+    if (intel.rdapFound === false) return 'unavailable — RDAP returned no registration record';
+    return 'unavailable — no expiration event returned by RDAP';
+  }
+
+  function securityLine(card) {
+    const security = card.security || {};
+    if (security.error) return 'unavailable — ' + security.error;
+    if (security.counts) {
+      return 'pass ' + security.counts.pass + ' · warning ' + security.counts.warning +
+        ' · info ' + security.counts.info + ' · unknown ' + security.counts.unknown;
+    }
+    return 'unavailable';
+  }
+
+  function domaLine(card) {
+    const doma = card.doma || {};
+    if (doma.status === 'ok') {
+      return 'tokenized on Doma · fractional token ' + yesNoText(doma.fractional) +
+        ' · open listing ' + yesNoText(doma.openListing);
+    }
+    if (doma.status === 'not_found') return 'not found (exact-name check)';
+    return 'unavailable — ' + (doma.reason || 'check failed');
+  }
+
+  function nsLine(card) {
+    const intel = card.intel || {};
+    if (intel.error) return 'unavailable — ' + intel.error;
+    if (Array.isArray(intel.nameservers) && intel.nameservers.length) return intel.nameservers.join(', ');
+    return 'no NS records returned';
+  }
+
+  function makeEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderCards(cards) {
+    cardsNode.replaceChildren();
+    if (!cards.length) {
+      cardsNode.append(makeEl('div', 'empty', 'No domains loaded yet. Enter up to five domains above and choose "Build my panel".'));
+      return;
+    }
+    for (const card of cards) {
+      const days = cardDays(card);
+      const article = makeEl('article', 'my-card');
+      const head = makeEl('div', 'result-head');
+      const title = makeEl('div', 'domain', card.domain);
+      const pillClass = card.intel?.error ? 'pill error' : (Number.isFinite(days) && days <= 30 ? 'pill changed' : 'pill good');
+      const pillText = card.intel?.error ? 'Intel unavailable' : (Number.isFinite(days) ? daysText(days) : 'No RDAP expiry');
+      const pill = makeEl('span', pillClass, pillText);
+      head.append(title, pill);
+      article.append(head);
+
+      const reportLink = makeEl('a', 'muted long', 'Open single-domain report');
+      reportLink.href = '/domain-report.html?domain=' + encodeURIComponent(card.domain);
+      article.append(reportLink);
+
+      const facts = makeEl('div', 'my-facts');
+      const factRows = [
+        ['RDAP expiry', expiryLine(card)],
+        ['Days left (UTC)', Number.isFinite(days) ? daysText(days) : 'unavailable'],
+        ['Registrar (RDAP)', 'unavailable — not returned by /api/domain-intel'],
+        ['Security (no composite score)', securityLine(card)],
+        ['Doma (exact-name)', domaLine(card)],
+        ['Nameservers', nsLine(card)]
+      ];
+      for (const [label, value] of factRows) {
+        const fact = makeEl('div', 'my-fact');
+        fact.append(makeEl('b', '', label), makeEl('span', 'long', value));
+        facts.append(fact);
+      }
+      article.append(facts);
+
+      const sources = [];
+      if (card.intel?.source) sources.push('Intel: ' + card.intel.source);
+      if (card.intel?.checkedAt) sources.push('checked ' + card.intel.checkedAt);
+      if (card.security?.summarySource) sources.push('Security summary ' + card.security.summarySource);
+      if (card.doma?.status === 'ok' && card.doma.listingReason) {
+        sources.push('Open listing unavailable: ' + card.doma.listingReason);
+      }
+      if (sources.length) article.append(makeEl('p', 'hint long', sources.join(' · ')));
+      cardsNode.append(article);
+    }
+  }
+
+  function pulseMetric(state, key, label) {
+    const currentNode = state.pulse?.current?.[key];
+    const previousNode = state.pulse?.previous?.[key];
+    const current = currentNode && typeof currentNode.totalCount === 'number' ? currentNode.totalCount : null;
+    const previous = previousNode && typeof previousNode.totalCount === 'number' ? previousNode.totalCount : null;
+    let delta = state.pulse?.change?.[key];
+    if (typeof delta !== 'number' && typeof current === 'number' && typeof previous === 'number') {
+      delta = current - previous;
+    }
+    return label + ' ' + formatCount(current) + ' (' + deltaText(delta) + ')';
+  }
+
+  function buildBriefing(state) {
+    const lines = [];
+    lines.push('Morning briefing — ' + state.generatedAt.slice(0, 10) + ' (UTC)');
+    lines.push('');
+    lines.push('My domains (' + state.cards.length + ', soonest RDAP expiry first):');
+    if (!state.cards.length) lines.push('- none');
+    for (const card of state.cards) {
+      lines.push('- ' + card.domain + ': ' + expiryLine(card) + '; ' + securityLine(card) + '; Doma ' + domaLine(card) + '; NS ' + nsLine(card) + '.');
+    }
+    lines.push('');
+    lines.push('Market pulse (Doma MCP, /api/pulse):');
+    if (state.pulse.error) {
+      lines.push('- unavailable: ' + state.pulse.error);
+    } else {
+      const current = state.pulse.current || {};
+      lines.push('- Latest snapshot ' + (current.date || 'unknown date') + ', captured ' +
+        (current.capturedAt || 'unknown time') + ': ' +
+        pulseMetric(state, 'domains', 'domains total') + ', ' +
+        pulseMetric(state, 'tokens', 'fractional tokens total') + ', ' +
+        pulseMetric(state, 'listings', 'listings total') + '.');
+    }
+    lines.push('');
+    lines.push("Today's DOMA CATCHER challenge (UTC, /api/agent-challenge):");
+    if (state.challenge.error) {
+      lines.push('- unavailable: ' + state.challenge.error);
+    } else if (state.challenge.selectedTask) {
+      const task = state.challenge.selectedTask;
+      lines.push('- ' + (task.title || 'Daily challenge') + ': ' + (task.objective || 'See /api/agent-challenge for details.'));
+    } else {
+      lines.push('- unavailable: no task selected for ' + (state.challenge.dateUtc || 'today') + '.');
+    }
+    lines.push('');
+    const domainList = state.cards.map((card) => card.domain).join(', ');
+    lines.push('Instruction for the agent: review my domains (' + domainList + ') using the live CrytoEdge REST sources ' +
+      '(/api/domain-intel, /api/domain-security, /api/market/domains?name=<exact domain>). Report RDAP expiry and days left (UTC), ' +
+      'security pass/warning/info counts exactly as returned (no composite score), exact-name Doma status and NS records. ' +
+      'Never invent missing fields — write unavailable with the source reason. A Doma record is market data, not proof of legal ownership.');
+    return lines.join('\n');
+  }
+
+  async function buildPanel(domains) {
+    buildButton.disabled = true;
+    statusNode.textContent = 'Building your panel — fetching each domain in turn…';
+    cardsNode.setAttribute('aria-busy', 'true');
+    const cards = [];
+    for (const domain of domains) {
+      const card = { domain, intel: null, security: null, doma: null };
+      card.intel = await collectIntel(domain);
+      card.security = await collectSecurity(domain);
+      card.doma = await collectDoma(domain);
+      cards.push(card);
+    }
+    const pulse = await collectPulse();
+    const challenge = await collectChallenge();
+    cards.sort((a, b) => {
+      const diff = cardDays(a) - cardDays(b);
+      if (diff !== 0) return diff;
+      return a.domain.localeCompare(b.domain);
+    });
+    const state = { generatedAt: new Date().toISOString(), cards, pulse, challenge, briefing: null };
+    state.briefing = buildBriefing(state);
+    panelState = state;
+    renderCards(cards);
+    briefingNode.textContent = state.briefing;
+    briefingStatus.textContent = 'Briefing ready for ' + cards.length + ' domain(s), generated ' + state.generatedAt + '.';
+    statusNode.textContent = cards.length + ' domain(s) loaded and sorted by nearest RDAP expiry. Missing fields show the source reason instead of failing the page.';
+    buildButton.disabled = false;
+    cardsNode.setAttribute('aria-busy', 'false');
+  }
+
+  function submitPanel() {
+    const domains = parseDomainList(input.value);
+    if (!domains.length) {
+      statusNode.textContent = 'Enter at least one domain.';
+      return;
+    }
+    if (domains.length > MAX_DOMAINS) {
+      statusNode.textContent = 'Please enter no more than five domains.';
+      return;
+    }
+    const invalid = domains.find((domain) => !isValidHostname(domain));
+    if (invalid) {
+      statusNode.textContent = 'Invalid hostname "' + invalid + '" — use hostnames only, with no schemes, paths or ports.';
+      return;
+    }
+    try { localStorage.setItem(PANEL_KEY, JSON.stringify(domains)); } catch { /* storage is optional */ }
+    buildPanel(domains);
+  }
+
+  function download(filename, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson() {
+    if (!panelState) {
+      statusNode.textContent = 'Build your panel first, then export the report.';
+      return;
+    }
+    download('crytoedge-my-domains-' + panelState.generatedAt.slice(0, 10) + '.json',
+      JSON.stringify(panelState, null, 2), 'application/json');
+    statusNode.textContent = 'Panel report exported as JSON.';
+  }
+
+  function exportMarkdown() {
+    if (!panelState) {
+      statusNode.textContent = 'Build your panel first, then export the report.';
+      return;
+    }
+    const lines = ['# My Domains — CrytoEdge panel report', '', 'Generated at: ' + panelState.generatedAt + ' (UTC)', ''];
+    for (const card of panelState.cards) {
+      const days = cardDays(card);
+      lines.push('## ' + card.domain, '');
+      lines.push('- RDAP expiry: ' + expiryLine(card));
+      lines.push('- Days left (UTC): ' + (Number.isFinite(days) ? daysText(days) : 'unavailable'));
+      lines.push('- Registrar (RDAP): unavailable — not returned by /api/domain-intel');
+      lines.push('- Security (no composite score): ' + securityLine(card));
+      lines.push('- Doma (exact-name): ' + domaLine(card));
+      lines.push('- Nameservers: ' + nsLine(card));
+      if (card.doma?.status === 'ok' && card.doma.listingReason) {
+        lines.push('- Open listing note: ' + card.doma.listingReason);
+      }
+      lines.push('');
+    }
+    lines.push('## Morning briefing', '', panelState.briefing, '');
+    lines.push('## Sources', '', '- /api/domain-intel', '- /api/domain-security', '- /api/market/domains', '- /api/pulse', '- /api/agent-challenge');
+    lines.push('');
+    lines.push('RDAP is registry data, not proof of legal ownership, availability or renewability. A Doma record is market data, not proof of legal ownership.');
+    download('crytoedge-my-domains-' + panelState.generatedAt.slice(0, 10) + '.md',
+      lines.join('\n'), 'text/markdown');
+    statusNode.textContent = 'Panel report exported as Markdown.';
+  }
+
+  async function copyBriefing() {
+    if (!panelState) {
+      briefingStatus.textContent = 'Build your panel first — the briefing is generated from your results.';
+      return;
+    }
+    const text = panelState.briefing;
+    try {
+      await navigator.clipboard.writeText(text);
+      briefingStatus.textContent = 'Briefing copied to the clipboard.';
+      return;
+    } catch { /* fall back to the legacy selection copy below */ }
+    const helper = document.createElement('textarea');
+    helper.value = text;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.opacity = '0';
+    document.body.append(helper);
+    helper.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    helper.remove();
+    briefingStatus.textContent = copied
+      ? 'Briefing copied to the clipboard.'
+      : 'Copy failed — select the briefing text above and copy it manually.';
+  }
+
+  buildButton.addEventListener('click', submitPanel);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitPanel();
+    }
+  });
+  exportJsonButton.addEventListener('click', exportJson);
+  exportMarkdownButton.addEventListener('click', exportMarkdown);
+  copyButton.addEventListener('click', copyBriefing);
+
+  (function initPanel() {
+    let initial = [];
+    let fromQuery = false;
+    try {
+      const queryValue = new URLSearchParams(window.location.search).get('domains');
+      if (queryValue) {
+        initial = parseDomainList(queryValue);
+        fromQuery = true;
+      }
+    } catch { /* query parsing is optional */ }
+    if (!initial.length) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PANEL_KEY) || '[]');
+        if (Array.isArray(saved)) initial = parseDomainList(saved.join(','));
+      } catch { /* storage is optional */ }
+    }
+    initial = initial.filter(isValidHostname).slice(0, MAX_DOMAINS);
+    if (!initial.length) return;
+    input.value = initial.join(', ');
+    try { localStorage.setItem(PANEL_KEY, JSON.stringify(initial)); } catch { /* storage is optional */ }
+    if (fromQuery) statusNode.textContent = 'Domains loaded from the link — building your panel…';
+    buildPanel(initial);
+  })();
 })();
 </script>
 </body>
