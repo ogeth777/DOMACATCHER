@@ -122,6 +122,15 @@ export function isD3DnaNavPath(pathname) {
   return pathname === "/" || pathname === "/theme.js";
 }
 
+// The read-only DNS/RDAP snapshot REST path is answered locally by the edge
+// Worker after the policy decision (see ./domain-intel.js) instead of being
+// dispatched to ORIGIN: the legacy origin bundle is not built from this repo,
+// so a repo-built local handler is the reliable path for the RDAP-isolation
+// fix to reach production. Exact path only — siblings keep origin routing.
+export function isD3DnaDomainIntelPath(pathname) {
+  return pathname === "/api/domain-intel";
+}
+
 // Environment variable names read by @d3-inc/d3-dna-cloudflare-adapter.
 // See https://ai.d3.com/docs/sdks/cloudflare#configuration-reference.
 export const D3_DNA_ENV = Object.freeze({

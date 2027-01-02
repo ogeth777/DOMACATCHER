@@ -5,6 +5,11 @@
 // HTTP hop):
 //   - the main site and /api/mcp go to ORIGIN (domacatcher-preview);
 //   - /api/market-mcp* goes to ORIGIN_MARKET (crytoedge-doma-market).
+//   - /api/domain-intel is answered locally after the policy decision from
+//     the repo-built domain-intelligence source (see ./domain-intel.js): the
+//     legacy origin bundle is not built from this repo, so this keeps the
+//     RDAP-isolation fix (DNS + explicit partial RDAP instead of a 502)
+//     reliably deployable from here.
 //
 // The Market MCP route is deliberately more specific than the existing
 // www.crytoedge.xyz/api/market* route. Other Market REST routes are not claimed
@@ -16,7 +21,8 @@
 // no-op, so the deploy script refuses to attach either production route.
 //
 import { withD3Edge } from "@d3-inc/d3-dna-cloudflare-adapter";
-import { D3_DNA_APEX_HOST, D3_DNA_HOST, D3_DNA_WORKER_NAME, createD3DnaOutcomeObserver, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath } from "./config.js";
+import { D3_DNA_APEX_HOST, D3_DNA_HOST, D3_DNA_WORKER_NAME, createD3DnaOutcomeObserver, isD3DnaMarketPath, isD3DnaPulsePath, isD3DnaDiscoveryPath, isD3DnaNavPath, isD3DnaDomainIntelPath } from "./config.js";
+import { handleDomainIntelRequest } from "./domain-intel.js";
 
 const baseWorker = {
   async fetch(request, env) {
@@ -28,6 +34,11 @@ const baseWorker = {
       const target = new URL("https://" + D3_DNA_HOST + "/");
       target.search = url.search;
       return new Response(null, { status: 301, headers: { location: target.toString(), "cache-control": "public, max-age=300" } });
+    }
+    // One locally-served read-only path (after the DNA decision above):
+    // the DNS/RDAP snapshot. Everything else dispatches to its origin.
+    if (isD3DnaDomainIntelPath(pathname)) {
+      return handleDomainIntelRequest(request);
     }
     const bindingName = isD3DnaDiscoveryPath(pathname) ? "ORIGIN_DISCOVERY"
       : isD3DnaMarketPath(pathname, url.hostname) ? "ORIGIN_MARKET"

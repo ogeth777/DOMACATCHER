@@ -123,56 +123,115 @@ function safeRdapEvents(events) {
   }));
 }
 
+function rdapUnavailable(domain, reason, details = {}) {
+  return {
+    domain,
+    found: false,
+    queriedAt: new Date().toISOString(),
+    ...(details.rdapServer ? { rdapServer: details.rdapServer } : {}),
+    ...(details.source ? { source: details.source } : {}),
+    reason
+  };
+}
+
+function describeRdapLookupFailure(error, stage) {
+  const message = error instanceof Error ? error.message : String(error || '');
+  const name = error && typeof error === 'object' ? String(error.name || '') : '';
+  const httpStatus = message.match(/HTTP (\d{3})/)?.[1];
+  const timedOut = name === 'TimeoutError' || name === 'AbortError' || /timed out|timeout|abort/i.test(message);
+  if (stage === 'bootstrap') {
+    if (message.includes('bootstrap response was invalid')) {
+      return 'RDAP lookup unavailable: the IANA RDAP bootstrap response was invalid.';
+    }
+    if (httpStatus) {
+      return 'RDAP lookup unavailable: the IANA RDAP bootstrap lookup failed with HTTP ' + httpStatus + '.';
+    }
+    if (timedOut) {
+      return 'RDAP lookup unavailable: the IANA RDAP bootstrap lookup timed out.';
+    }
+    return 'RDAP lookup unavailable: the IANA RDAP bootstrap lookup could not be completed because the bootstrap service was unreachable.';
+  }
+  if (timedOut) {
+    return 'RDAP lookup unavailable: the authoritative RDAP lookup timed out before the registry responded.';
+  }
+  return 'RDAP lookup unavailable: the authoritative RDAP lookup could not be completed because the registry service was unreachable.';
+}
+
 export async function lookupDomainRdap(input) {
   const domain = normalizeDomain(input);
-  const bootstrap = await getRdapBootstrap();
-  const base = rdapBaseForDomain(bootstrap, domain);
-  if (!base) {
+  let stage = 'bootstrap';
+  let base = null;
+  let sourceUrl = RDAP_BOOTSTRAP;
+  try {
+    const bootstrap = await getRdapBootstrap();
+    base = rdapBaseForDomain(bootstrap, domain);
+    if (!base) {
+      return {
+        domain,
+        found: false,
+        queriedAt: new Date().toISOString(),
+        source: RDAP_BOOTSTRAP,
+        reason: 'IANA has no RDAP service listed for this top-level domain.'
+      };
+    }
+    stage = 'rdap';
+    sourceUrl = base + 'domain/' + encodeURIComponent(domain);
+    const response = await fetch(sourceUrl, {
+      headers: { Accept: 'application/rdap+json, application/json' },
+      signal: timeoutSignal()
+    });
+    if (response.status === 404) {
+      return {
+        domain,
+        found: false,
+        queriedAt: new Date().toISOString(),
+        rdapServer: base,
+        source: sourceUrl,
+        reason: 'The RDAP service returned no registration record for this domain. This alone is not a definitive availability check.'
+      };
+    }
+    if (!response.ok) {
+      return rdapUnavailable(domain, 'RDAP lookup unavailable: the authoritative RDAP service returned HTTP ' + response.status + '.', {
+        rdapServer: base,
+        source: sourceUrl
+      });
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      return rdapUnavailable(domain, 'RDAP lookup unavailable: the authoritative RDAP service returned an invalid JSON response.', {
+        rdapServer: base,
+        source: sourceUrl
+      });
+    }
     return {
       domain,
-      found: false,
-      queriedAt: new Date().toISOString(),
-      source: RDAP_BOOTSTRAP,
-      reason: 'IANA has no RDAP service listed for this top-level domain.'
-    };
-  }
-  const sourceUrl = base + 'domain/' + encodeURIComponent(domain);
-  const response = await fetch(sourceUrl, {
-    headers: { Accept: 'application/rdap+json, application/json' },
-    signal: timeoutSignal()
-  });
-  if (response.status === 404) {
-    return {
-      domain,
-      found: false,
+      found: true,
       queriedAt: new Date().toISOString(),
       rdapServer: base,
       source: sourceUrl,
-      reason: 'The RDAP service returned no registration record for this domain. This alone is not a definitive availability check.'
+      handle: typeof data.handle === 'string' ? data.handle : null,
+      registeredName: typeof data.ldhName === 'string' ? data.ldhName : domain,
+      statuses: Array.isArray(data.status) ? data.status.map(String) : [],
+      events: safeRdapEvents(data.events),
+      nameservers: Array.isArray(data.nameservers)
+        ? data.nameservers.map((server) => String(server.ldhName || server.unicodeName || '')).filter(Boolean)
+        : [],
+      dnssec: typeof data.secureDNS?.delegationSigned === 'boolean' ? data.secureDNS.delegationSigned : null,
+      notices: Array.isArray(data.notices) ? data.notices.slice(0, 5).map((notice) => ({
+        title: typeof notice.title === 'string' ? notice.title : '',
+        description: Array.isArray(notice.description) ? notice.description.map(String).slice(0, 3) : []
+      })) : [],
+      privacy: 'Registrant contact details are intentionally omitted from this public response.'
     };
+  } catch (error) {
+    if (error instanceof DomainInputError) throw error;
+    return rdapUnavailable(domain, describeRdapLookupFailure(error, stage), {
+      rdapServer: base || undefined,
+      source: sourceUrl
+    });
   }
-  if (!response.ok) throw new Error('The authoritative RDAP service returned HTTP ' + response.status + '.');
-  const data = await response.json();
-  return {
-    domain,
-    found: true,
-    queriedAt: new Date().toISOString(),
-    rdapServer: base,
-    source: sourceUrl,
-    handle: typeof data.handle === 'string' ? data.handle : null,
-    registeredName: typeof data.ldhName === 'string' ? data.ldhName : domain,
-    statuses: Array.isArray(data.status) ? data.status.map(String) : [],
-    events: safeRdapEvents(data.events),
-    nameservers: Array.isArray(data.nameservers)
-      ? data.nameservers.map((server) => String(server.ldhName || server.unicodeName || '')).filter(Boolean)
-      : [],
-    dnssec: typeof data.secureDNS?.delegationSigned === 'boolean' ? data.secureDNS.delegationSigned : null,
-    notices: Array.isArray(data.notices) ? data.notices.slice(0, 5).map((notice) => ({
-      title: typeof notice.title === 'string' ? notice.title : '',
-      description: Array.isArray(notice.description) ? notice.description.map(String).slice(0, 3) : []
-    })) : [],
-    privacy: 'Registrant contact details are intentionally omitted from this public response.'
-  };
 }
 
 export async function getDomainSnapshot(input, recordTypes) {

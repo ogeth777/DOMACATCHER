@@ -168,6 +168,17 @@ const snapshot = parseToolPayload(snapshotResult, 'get_domain_snapshot');
 if (snapshot.domain !== 'example.com' || !snapshot.dns?.recordSets || !snapshot.rdap) {
   throw new Error('Combined DNS/RDAP snapshot is invalid: domain=' + String(snapshot.domain) + '; hasDnsRecordSets=' + Boolean(snapshot.dns?.recordSets) + '; hasRdap=' + Boolean(snapshot.rdap) + '; topKeys=' + Object.keys(snapshot || {}).join(','));
 }
+const xyzSnapshotResult = await rpc('tools/call', 113, {
+  name: 'get_domain_snapshot',
+  arguments: { domain: 'crytoedge.xyz', recordTypes: ['A'] }
+});
+const xyzSnapshot = parseToolPayload(xyzSnapshotResult, 'get_domain_snapshot');
+if (xyzSnapshot.domain !== 'crytoedge.xyz' || !xyzSnapshot.dns?.recordSets?.length || typeof xyzSnapshot.rdap?.found !== 'boolean') {
+  throw new Error('Combined DNS/RDAP snapshot for a .xyz domain is invalid: domain=' + String(xyzSnapshot.domain) + '; hasDnsRecordSets=' + Boolean(xyzSnapshot.dns?.recordSets?.length) + '; rdapFound=' + String(xyzSnapshot.rdap?.found) + '; topKeys=' + Object.keys(xyzSnapshot || {}).join(','));
+}
+if (xyzSnapshot.rdap.found === false && !(typeof xyzSnapshot.rdap.reason === 'string' && xyzSnapshot.rdap.reason.length)) {
+  throw new Error('Partial RDAP result for crytoedge.xyz must carry an explicit reason instead of failing the whole snapshot');
+}
 const auditResult = await rpc('tools/call', 14, {
   name: 'audit_domain_dns_security',
   arguments: { domain: 'example.com' }

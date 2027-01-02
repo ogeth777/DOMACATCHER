@@ -63,6 +63,12 @@ function comparableSnapshot(snapshot) {
   return result;
 }
 
+function isTransientRdapFailure(rdap) {
+  return rdap?.found === false &&
+    typeof rdap.reason === 'string' &&
+    rdap.reason.startsWith('RDAP lookup unavailable:');
+}
+
 function categoryChange(area, previous, current) {
   if (JSON.stringify(previous) === JSON.stringify(current)) return null;
   return { area, previous: previous ?? null, current: current ?? null };
@@ -133,6 +139,14 @@ export async function monitorDomainChanges({
       }
 
       const comparable = comparableSnapshot(currentSnapshot);
+      // A transient RDAP failure (bootstrap/network/timeout/upstream HTTP) is
+      // returned as an explicit partial snapshot so DNS evidence still flows,
+      // but it must not overwrite the last known-good RDAP baseline or raise
+      // false registration-drift alerts. Definitive RDAP results (found=false
+      // for a 404 or no IANA service) still compare normally.
+      if (previous?.rdap && isTransientRdapFailure(currentSnapshot.rdap)) {
+        comparable.rdap = structuredClone(previous.rdap);
+      }
       const changes = previous ? compareDomainSnapshots(previous, comparable) : [];
       const changeStatus = !previous
         ? 'baseline_created'

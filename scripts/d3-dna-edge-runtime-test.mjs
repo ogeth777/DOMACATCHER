@@ -71,6 +71,33 @@ globalThis.fetch = async (url, init) => {
       headers: { "content-type": "application/json" }
     });
   }
+  // Local /api/domain-intel handler (after policy pass): DNS-over-HTTPS,
+  // IANA bootstrap, and a failing CentralNic RDAP upstream for .xyz. The
+  // upstream HTTP 503 must surface as an explicit partial RDAP result with
+  // the DNS evidence intact — never as a whole-endpoint failure.
+  if (urlStr.includes("cloudflare-dns.com/dns-query")) {
+    const parsed = new URL(urlStr);
+    const name = parsed.searchParams.get("name");
+    const type = parsed.searchParams.get("type");
+    const data = type === "A" ? "192.0.2.1" : "";
+    return new Response(JSON.stringify({
+      Status: 0,
+      AD: true,
+      Answer: data ? [{ name, type: 1, TTL: 300, data }] : []
+    }), { headers: { "content-type": "application/json" } });
+  }
+  if (urlStr.includes("data.iana.org/rdap/dns.json")) {
+    return new Response(JSON.stringify({
+      version: "1.0",
+      services: [
+        [["com"], ["https://rdap.verisign.com/com/v1/"]],
+        [["xyz"], ["https://rdap.centralnic.com/xyz/"]]
+      ]
+    }), { headers: { "content-type": "application/json" } });
+  }
+  if (urlStr.includes("rdap.centralnic.com/xyz/domain/")) {
+    return new Response("upstream unavailable", { status: 503 });
+  }
   // Should not reach here in normal flow — policy endpoint is the only fetch
   return new Response(JSON.stringify({ error: "unexpected fetch" }), { status: 500 });
 };
@@ -259,6 +286,38 @@ try {
   const pulse = await worker.fetch(new Request("https://www.crytoedge.xyz/api/pulse"), makeEnv(), makeCtx());
   assert.equal((await pulse.json()).origin, "pulse-reached", "Market Pulse must dispatch to ORIGIN_PULSE");
   assert.equal(pulseOriginHitCount, 1);
+
+  // 4e. /api/domain-intel is served locally after a policy pass: a failing
+  // .xyz RDAP upstream (HTTP 503) returns DNS evidence with an explicit
+  // partial RDAP result, and the legacy ORIGIN binding is not invoked.
+  {
+    const mainHitsBefore = mainOriginHitCount;
+    const intelRes = await worker.fetch(
+      new Request("https://www.crytoedge.xyz/api/domain-intel?domain=crytoedge.xyz&type=A"),
+      makeEnv(),
+      makeCtx()
+    );
+    assert.equal(intelRes.status, 200, "RDAP upstream failure must not fail the whole domain-intel snapshot");
+    assert.equal(intelRes.headers.get("x-d3-edge"), "pass", "domain-intel must still pass through the D3 decision");
+    assert.ok((intelRes.headers.get("content-type") || "").includes("application/json"), "domain-intel must return JSON");
+    const intel = await intelRes.json();
+    assert.equal(intel.ok, true);
+    assert.equal(intel.domain, "crytoedge.xyz");
+    assert.equal(intel.dns?.recordSets?.[0]?.records?.[0]?.data, "192.0.2.1", "DNS evidence must survive the RDAP failure");
+    assert.equal(intel.rdap?.found, false, "failed RDAP lookup must be explicit partial data");
+    assert.match(intel.rdap?.reason || "", /HTTP 503/, "partial RDAP must state the upstream HTTP failure");
+    assert.ok(!("registeredName" in (intel.rdap || {})), "partial RDAP must not invent registration fields");
+    assert.equal(mainOriginHitCount, mainHitsBefore, "domain-intel must be served locally, not via ORIGIN");
+
+    const badRes = await worker.fetch(
+      new Request("https://www.crytoedge.xyz/api/domain-intel?domain=localhost"),
+      makeEnv(),
+      makeCtx()
+    );
+    assert.equal(badRes.status, 400, "invalid domain must map to the REST 400 contract");
+    assert.equal((await badRes.json()).ok, false);
+    assert.equal(mainOriginHitCount, mainHitsBefore, "invalid domain-intel requests must not reach ORIGIN");
+  }
 
   // Apex host follows the same D3 policy gate while retaining legacy handlers.
   const apexMarketPage = await worker.fetch(new Request("https://crytoedge.xyz/market"), makeEnv(), makeCtx());
