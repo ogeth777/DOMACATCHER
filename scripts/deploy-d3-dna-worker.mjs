@@ -358,14 +358,6 @@ async function applyRoute() {
     route.script !== intelligenceWorkerName &&
     route.script !== MAIN_MCP_WORKER_NAME
   );
-  // A wildcard must not shadow a more-specific Custom Domain Worker unless
-  // its behavior can be preserved by a configured service-binding dispatch.
-  const unsupportedOrigins = bypassRoutes.filter((route) => !supportedOrigins.has(route.script));
-  if (unsupportedOrigins.length) {
-    throw new Error("Refusing route mutation: unsupported www/apex origin Workers would bypass D3: " +
-      unsupportedOrigins.map((route) => route.pattern + " → " + route.script).join(", ") +
-      ". Add an explicit service binding and dispatch mapping before routing them through DNA.");
-  }
   const unsupported = bypassRoutes.filter((route) => !supportedOrigins.has(route.script));
   if (unsupported.length) {
     throw new Error("Refusing route mutation: unsupported www/apex origin Workers would bypass D3: " +
