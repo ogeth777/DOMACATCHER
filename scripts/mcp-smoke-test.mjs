@@ -54,8 +54,8 @@ async function rpc(method, id, params) {
   return message.result;
 }
 
-if (!Array.isArray(expectedTools) || expectedTools.length !== 14) {
-  throw new Error('agent.json must define the 14-tool Production observation before this smoke test can run.');
+if (!Array.isArray(expectedTools) || expectedTools.length !== 15) {
+  throw new Error('agent.json must define the 15-tool Production observation before this smoke test can run.');
 }
 const initialized = await rpc('initialize', 1, {
   protocolVersion,
