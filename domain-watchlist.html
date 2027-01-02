@@ -100,6 +100,17 @@
         <p class="muted">The MCP service is read-only and does not store private watchlists or run background polling. MCP access remains subject to the published D3 policy. When a client receives HTTP 402 or a payment handoff, it must stop and request human review.</p>
         <a href="/agents.html#mcp">Open MCP connection instructions ↗</a>
       </section>
+      <section class="panel" aria-labelledby="expiry-title">
+        <h2 id="expiry-title">Domain expiry calendar (agent prompt)</h2>
+        <p class="muted">Give this prompt to your AI agent. It calls <code>get_domain_snapshot</code> for each of your watchlist domains, reads the RDAP expiration date, registrar, and statuses, and sorts the calendar by days until expiry. Domains without an RDAP expiration date are reported as <code>unknown</code> — never guessed.</p>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;max-width:100%;background:#080e19;border:1px solid #293d55;border-radius:10px;padding:14px;color:#cfe5f4;font-size:12px">Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp. Build a domain expiry calendar for my watchlist domains (replace the examples with mine: example.com, example.org). For each domain, call get_domain_snapshot and read the RDAP expiration date, registrar, and statuses from the rdap field. Return a table sorted by days until expiry, nearest first, with columns: domain, expiry date, days left (from today, UTC), registrar, statuses. If RDAP has no expiration date for a domain, write 'unknown' — never guess a date. Include the queriedAt timestamp and report only values the tools returned.</pre>
+        <p class="muted">An RDAP expiration date is registry data, not proof of legal ownership, availability, or renewability.</p>
+      </section>
+      <section class="panel" aria-labelledby="doma-check-title">
+        <h2 id="doma-check-title">Is my domain on Doma?</h2>
+        <p class="muted">Give this prompt to your AI agent. It checks the Doma Market MCP by exact domain name and reports tokenization, fractional-token, and listing status. Prices and dates come only from the source tools; a Doma record is market data, not proof of legal ownership.</p>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;max-width:100%;background:#080e19;border:1px solid #293d55;border-radius:10px;padding:14px;color:#cfe5f4;font-size:12px">Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp. Check whether my exact domain is on Doma (replace the example with mine: example.com): call domains.search.v1 with the exact full domain name, and only count a result whose returned name matches mine character-for-character. If it matches, also call tokens.fractional.v1 and marketplace.listings.v1 for that record. Answer as structured fields: tokenized on Doma (yes/no), has fractional token (yes/no), has an open listing (yes/no), plus any prices and dates exactly as returned. If nothing matches exactly, say 'not found on Doma'. A Doma record is market data — it is not proof of legal ownership. Do not buy, list, sign, or pay for anything.</pre>
+      </section>
     </main>
     <footer>
       <p>CRYPTOEDGE · <a href="/">Play DOMA CATCHER</a> · <a href="/agents.html">Agent Hub</a> · <a href="/llms.txt">AI overview</a></p>
