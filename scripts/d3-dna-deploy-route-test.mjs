@@ -310,6 +310,31 @@ const SCENARIOS = [
     expectRouteAction: "validated"
   },
 
+  {
+    name: "APPLY_ROUTE=1 creates apex wildcard and verifies every legacy specific route remains behind DNA",
+    setup: () => { setRoutes([
+      { id: "www-edge", pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
+      { id: "www-market", pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
+      { id: "apex-root", pattern: "crytoedge.xyz/", script: "domacatcher-d3-dna" },
+      { id: "apex-market", pattern: "crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
+      { id: "apex-agents", pattern: "crytoedge.xyz/agents*", script: "domacatcher-d3-dna" }
+    ]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((call) => call.method === "POST" && call.path.endsWith("/workers/routes")),
+        "apex wildcard must be created");
+      const routePosts = mutations.filter((call) => call.path.endsWith("/workers/routes"));
+      assert.ok(routePosts.some((call) => call.body?.pattern === "crytoedge.xyz/*" &&
+        call.body?.script === "domacatcher-d3-dna"), "POST must create crytoedge.xyz/* → DNA");
+      assert.ok(!mutations.some((call) => call.path.includes("/versions") ||
+        (call.path.includes("/deployments") && call.method === "POST")),
+        "route-only mode must not deploy or change the Worker version");
+    },
+    expectSuccess: true,
+    expectRouteAction: "created"
+  },
+
   // Route-attach preconditions: APPLY_ROUTE must refuse (zero mutations)
   // when DNA would be a no-op or either service binding is wrong/missing. Without these the
   // route could be attached to a Worker that silently does nothing.
@@ -382,6 +407,26 @@ const SCENARIOS = [
     expectMutating: 0,
     expectSuccess: false,
     expectError: /unsupported www\/apex origin Workers/
+  },
+  {
+    name: "APPLY_ROUTE=1 + apex Custom Domain origin → re-home route behind DNA via ORIGIN service binding",
+    setup: () => { setRoutes([{ id: "apex-custom-domain", pattern: "crytoedge.xyz/special*", script: "domacatcher-preview" }]); setSettings(DEFAULT_SETTINGS); },
+    env: { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ZONE_ID: "zone", APPLY_ROUTE: "1" },
+    expectMutatingCalls: (calls) => {
+      const mutations = mutatingCalls(calls);
+      assert.ok(mutations.some((call) => call.method === "PUT" &&
+        call.path.endsWith("/workers/routes/apex-custom-domain")),
+        "the more-specific Custom Domain route must be moved behind DNA");
+      assert.ok(mutations.some((call) => call.method === "POST" &&
+        call.path.endsWith("/workers/routes") &&
+        call.body?.pattern === "crytoedge.xyz/*" &&
+        call.body?.script === "domacatcher-d3-dna"),
+        "apex wildcard must be created while preserving the original origin through ORIGIN");
+      assert.ok(!mutations.some((call) => call.path.includes("/versions") ||
+        (call.path.includes("/deployments") && call.method === "POST")),
+        "route-only mode must not deploy or switch the Worker");
+    },
+    expectSuccess: true
   },
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",

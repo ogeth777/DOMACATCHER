@@ -7,8 +7,8 @@
 //
 // It verifies:
 //   1. The exact live route patterns and Worker targets for both www and apex.
-//   2. The required D3 edge routes on both hosts, plus the independently wrapped
-//      Intelligence MCP routes (exact + wildcard).
+//   2. A global apex wildcard (crytoedge.xyz/*) so every apex URL is checked by DNA,
+//      plus the independently wrapped MCP routes (exact + wildcard).
 //   3. Every more-specific www/apex route, to detect overrides that would
 //      silently bypass the broad D3 edge route.
 //   3. No Intelligence route captures a sibling path (/api/intelligence-mcp-other)
@@ -144,6 +144,8 @@ export function auditReport(routes) {
   // --- www coverage: D3 DNA edge; Intelligence MCP routes are optional while staged ---
   const edgeFinding = routeFinding(list, "D3 DNA edge route", D3_DNA_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
   const marketFinding = routeFinding(list, "D3 DNA Market MCP route", D3_DNA_MARKET_ROUTE_PATTERN, D3_DNA_WORKER_NAME, errors);
+  const apexEdgePattern = APEX_HOST + "/*";
+  const apexEdgeFinding = routeFinding(list, "D3 DNA apex wildcard route", apexEdgePattern, D3_DNA_WORKER_NAME, errors);
   const marketOverrides = marketMcpOverrideFinding(list, errors);
   // Cloudflare route matching includes the query string. Keep wildcard suffixes
   // on these public Market resources so cache-busted production checks do not
@@ -194,7 +196,7 @@ export function auditReport(routes) {
   // points at another Worker. Audit every www and apex override. Apex is
   // intentionally protected only on its existing explicit routes so the
   // zone's canonical redirect for all other paths is not shadowed.
-  const canonicalEdgePatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalEdgePatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, APEX_HOST + "/*"]);
   const hostPrefixes = [D3_DNA_HOST + "/", APEX_HOST + "/"];
   const bypassingRoutes = list.filter((route) =>
     typeof route.pattern === "string" &&
@@ -220,23 +222,19 @@ export function auditReport(routes) {
       status: "BYPASSES_D3"
     })));
 
-  // --- Apex coverage: explicit Worker routes only; preserve canonical redirect ---
+  // --- Apex coverage: global wildcard plus every more-specific Worker override ---
   const apexSpecificRoutes = list.filter((route) =>
     typeof route.pattern === "string" && route.pattern.startsWith(APEX_HOST + "/")
   );
-  let apexDnaCoverage;
-  let apexNote;
-  if (apexSpecificRoutes.length > 0 && apexBypassingRoutes.length === 0) {
-    apexDnaCoverage = "VERIFIED_SPECIFIC_ROUTES";
-    apexNote = apexSpecificRoutes.length + " explicit apex Worker routes point through D3. Other apex paths are not routed here and must continue to canonicalize to www.";
-  } else if (apexBypassingRoutes.length > 0) {
-    apexDnaCoverage = "NOT_COVERED";
-    apexNote = "One or more explicit apex routes bypass D3: " +
-      apexBypassingRoutes.map((route) => route.pattern).join(", ");
-  } else {
-    apexDnaCoverage = "NOT_VERIFIED";
-    apexNote = "No explicit apex Worker routes were found. Other apex paths must canonicalize to www; redirect behavior is checked separately.";
-  }
+  const apexDnaCoverage = apexEdgeFinding.status === "VERIFIED" && apexBypassingRoutes.length === 0
+    ? "VERIFIED_ALL_PATHS"
+    : (apexBypassingRoutes.length > 0 ? "NOT_COVERED" :
+      (apexEdgeFinding.status === "MISMATCH" ? "MISMATCH" : "NOT_VERIFIED"));
+  const apexNote = apexDnaCoverage === "VERIFIED_ALL_PATHS"
+    ? APEX_HOST + "/* captures all apex paths, and " + apexSpecificRoutes.length + " more-specific overrides remain on the DNA edge."
+    : (apexBypassingRoutes.length
+      ? "One or more explicit apex routes bypass D3: " + apexBypassingRoutes.map((route) => route.pattern).join(", ")
+      : "The apex wildcard is missing or points to the wrong Worker; not all apex paths are covered.");
   findings.push({
     name: "Apex (crytoedge.xyz) explicit-route coverage",
     pattern: apexSpecificRoutes.length ? apexSpecificRoutes.map((route) => route.pattern).join(", ") : "(none found)",
@@ -276,11 +274,12 @@ export function auditReport(routes) {
     },
     apex: {
       host: APEX_HOST,
-      edgeRoute: null,
+      edgeRoute: apexEdgeFinding,
+      wildcardPattern: apexEdgePattern,
       routeCount: apexSpecificRoutes.length,
       bypassingRoutes: apexBypassingRoutes.map((route) => ({ pattern: route.pattern, script: route.script })),
       dnaCoverage: apexDnaCoverage,
-      verified: apexDnaCoverage === "VERIFIED_SPECIFIC_ROUTES",
+      verified: apexDnaCoverage === "VERIFIED_ALL_PATHS",
       note: apexNote
     }
   };
@@ -310,6 +309,7 @@ async function main() {
         apex: {
           host: APEX_HOST,
           edgeRoute: null,
+          wildcardPattern: APEX_HOST + "/*",
           routeCount: null,
           dnaCoverage: "NOT_VERIFIED",
           verified: false,
@@ -337,6 +337,7 @@ async function main() {
     apexVerified: coverage.apex.verified,
     routePatterns: {
       d3DnaEdge: D3_DNA_ROUTE_PATTERN,
+      d3DnaApex: APEX_HOST + "/*",
       d3DnaMarketMcp: D3_DNA_MARKET_ROUTE_PATTERN,
       intelligenceExact: INTELLIGENCE_MCP_ROUTE_PATTERN_EXACT,
       intelligenceWildcard: INTELLIGENCE_MCP_ROUTE_PATTERN_WILDCARD,

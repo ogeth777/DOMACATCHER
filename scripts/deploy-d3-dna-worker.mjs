@@ -47,9 +47,10 @@ import {
 //      Does NOT touch routes. This permission alone does NOT create or modify a route.
 //
 //   3. route mutation (APPLY_ROUTE=1):
-//      Creates or updates both www.crytoedge.xyz/* and the more-specific
-//      www.crytoedge.xyz/api/market-mcp* route, each pointing at the DNA edge
-//      Worker. Does NOT deploy the Worker; requires both origin bindings.
+//      Creates or updates www.crytoedge.xyz/*, crytoedge.xyz/*, and the
+//      more-specific www.crytoedge.xyz/api/market-mcp* route, each pointing
+//      at the DNA edge Worker. Does NOT deploy the Worker; requires all
+//      five origin service bindings and a present DNA_API_KEY secret.
 //
 // Neither APPLY_DEPLOY nor APPLY_ROUTE implies the other. Both are required
 // (in any order) for the full production rollout.
@@ -250,6 +251,7 @@ async function validateRoute() {
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
     !canonicalPatterns.has(route.pattern) &&
+    route.pattern !== D3_DNA_APEX_HOST + "/*" &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName &&
     route.script !== MAIN_MCP_WORKER_NAME
@@ -279,6 +281,9 @@ async function validateRoute() {
 }
 
 // Route mutation — gated by APPLY_ROUTE=1 only. Does NOT deploy.
+// Apex wildcard is intentionally added only after the standalone edge Worker
+// is verified to have all five origin bindings: it will now receive every
+// apex request, including requests that previously went to Custom Domains.
 //
 // Preconditions (checked with GETs BEFORE any mutation): the edge Worker must
 // already exist, be stateless, carry the DNA_API_KEY secret_text binding and
@@ -342,10 +347,12 @@ async function applyRoute() {
     D3_DNA_NAV_ORIGIN_WORKER_NAME,
     D3_DNA_PULSE_ORIGIN_WORKER_NAME
   ]);
+  const APEX_DNA_ROUTE_PATTERN = D3_DNA_APEX_HOST + "/*";
   const bypassRoutes = (routes || []).filter((route) =>
     typeof route.pattern === "string" &&
     (route.pattern.startsWith(D3_DNA_HOST + "/") || route.pattern.startsWith(D3_DNA_APEX_HOST + "/")) &&
     route.pattern !== D3_DNA_ROUTE_PATTERN &&
+    route.pattern !== APEX_DNA_ROUTE_PATTERN &&
     route.pattern !== D3_DNA_MARKET_ROUTE_PATTERN &&
     route.script !== WORKER_NAME &&
     route.script !== intelligenceWorkerName &&
@@ -360,7 +367,8 @@ async function applyRoute() {
   const routeSpecs = [
     { key: "marketRoute", pattern: D3_DNA_MARKET_ROUTE_PATTERN },
     ...bypassRoutes.map((route, index) => ({ key: "bypassRoute" + index, pattern: route.pattern })),
-    { key: "edgeRoute", pattern: D3_DNA_ROUTE_PATTERN }
+    { key: "edgeRoute", pattern: D3_DNA_ROUTE_PATTERN },
+    { key: "apexEdgeRoute", pattern: APEX_DNA_ROUTE_PATTERN }
   ];
   const before = routeSpecs.map((spec) => ({
     ...spec,
@@ -407,8 +415,9 @@ async function applyRoute() {
   const afterRoutes = await zoneRoutes();
   const edgeRoute = routeState(afterRoutes, D3_DNA_ROUTE_PATTERN);
   const marketRoute = routeState(afterRoutes, D3_DNA_MARKET_ROUTE_PATTERN);
+  const apexEdgeRoute = routeState(afterRoutes, APEX_DNA_ROUTE_PATTERN);
   const hostPrefixes = [D3_DNA_HOST + "/", D3_DNA_APEX_HOST + "/"];
-  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN]);
+  const canonicalPatterns = new Set([D3_DNA_ROUTE_PATTERN, D3_DNA_MARKET_ROUTE_PATTERN, APEX_DNA_ROUTE_PATTERN]);
   const remainingBypasses = afterRoutes.filter((route) =>
     typeof route.pattern === "string" &&
     hostPrefixes.some((prefix) => route.pattern.startsWith(prefix)) &&
@@ -421,9 +430,10 @@ async function applyRoute() {
     throw new Error("Post-route verification failed: routes still bypass D3 on www/apex: " +
       remainingBypasses.map((route) => route.pattern + " → " + route.script).join(", "));
   }
-  if (!edgeRoute.verified || !marketRoute.verified) {
-    throw new Error("Post-route verification failed: www edge and Market MCP routes must point to " +
-      WORKER_NAME + ". www=" + edgeRoute.action + ", Market MCP=" + marketRoute.action + ".");
+  if (!edgeRoute.verified || !marketRoute.verified || !apexEdgeRoute.verified) {
+    throw new Error("Post-route verification failed: www edge, apex edge, and Market MCP routes must point to " +
+      WORKER_NAME + ". www=" + edgeRoute.action + ", apex=" + apexEdgeRoute.action +
+      ", Market MCP=" + marketRoute.action + ".");
   }
 
   const action = routeActions.some((route) => route.action === "updated")
@@ -436,6 +446,8 @@ async function applyRoute() {
     verified: true,
     edgeRoute,
     marketRoute,
+    apexEdgeRoute,
+    apexWildcardPattern: APEX_DNA_ROUTE_PATTERN,
     apexSpecificRoutes: afterRoutes.filter((route) => typeof route.pattern === "string" && route.pattern.startsWith(D3_DNA_APEX_HOST + "/")).length,
     apexSpecificRoutesVerified: !remainingBypasses.some((route) => route.pattern.startsWith(D3_DNA_APEX_HOST + "/")),
     routeActions,

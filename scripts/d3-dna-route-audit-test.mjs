@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 //      fetch preload): only GET is issued, VERIFIED www routes pass, apex
 //      absence is reported honestly (NOT_VERIFIED), account ID not required.
 //   3. Pure auditReport() fixtures: missing/wrong www routes produce errors;
-//      apex-to-DNA reports VERIFIED_EDGE_ROUTE; apex-to-other reports
+//      apex wildcard-to-DNA reports VERIFIED_ALL_PATHS; apex-to-other reports
 //      NOT_COVERED without failing the www audit.
 
 const SCRIPT = fileURLToPath(new URL("./d3-dna-route-audit.mjs", import.meta.url));
@@ -59,6 +59,7 @@ export async function fetch(url, options = {}) {
   calls.push({ method, url: String(url) });
   writeFileSync(CALLS, JSON.stringify(calls));
   return new Response(JSON.stringify({ success: true, result: [
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
@@ -127,7 +128,7 @@ globalThis.fetch = fetch;
   assert.equal(liveOut.routePatterns.d3DnaMarketMcp, "www.crytoedge.xyz/api/market-mcp*");
   assert.equal(liveOut.coverage.www.intelligenceExact.status, "VERIFIED");
   assert.equal(liveOut.coverage.www.intelligenceWildcard.status, "VERIFIED");
-  assert.equal(liveOut.coverage.apex.dnaCoverage, "VERIFIED_SPECIFIC_ROUTES", "all explicit apex Worker routes must be protected by the D3 edge");
+  assert.equal(liveOut.coverage.apex.dnaCoverage, "VERIFIED_ALL_PATHS", "all explicit apex Worker routes must be protected by the D3 edge");
   assert.equal(liveOut.coverage.apex.routeCount > 0, true);
   assert.equal(liveOut.apexVerified, true);
   const liveCalls = JSON.parse(readFileSync(callsPath, "utf8"));
@@ -145,6 +146,7 @@ globalThis.fetch = fetch;
   assert.equal(hasCredentials({}), false);
 
   const goodRoutes = [
+    { pattern: "crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market-mcp*", script: "domacatcher-d3-dna" },
     { pattern: "www.crytoedge.xyz/api/market*", script: "domacatcher-d3-dna" },
@@ -264,21 +266,31 @@ globalThis.fetch = fetch;
   assert.equal(partialIntelligence.coverage.www.intelligenceStatus, "PARTIAL_OR_MISMATCH");
 
   const apexCovered = auditReport(goodRoutes);
-  assert.deepEqual(apexCovered.errors, [], "all explicit www and apex routes through D3 → no errors");
-  assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_SPECIFIC_ROUTES");
+  assert.deepEqual(apexCovered.errors, [], "www + apex wildcard and all specific routes through D3 → no errors");
+  assert.equal(apexCovered.coverage.apex.dnaCoverage, "VERIFIED_ALL_PATHS");
   assert.equal(apexCovered.coverage.apex.verified, true);
 
   const apexOther = auditReport(goodRoutes.map((r) =>
     r.pattern === "crytoedge.xyz/agents*" ? { ...r, script: "crytoedge-agent-discovery" } : r));
   assert.ok(apexOther.errors.some((e) => e.includes("bypassing D3 DNA") && e.includes("crytoedge.xyz/agents*")),
-    "any explicit apex route outside D3 must fail the audit");
+    "any more-specific apex route outside D3 must fail the audit");
   assert.equal(apexOther.coverage.apex.dnaCoverage, "NOT_COVERED");
   assert.equal(apexOther.coverage.apex.verified, false);
+
+  const apexMissingWildcard = auditReport(goodRoutes.filter((route) => route.pattern !== "crytoedge.xyz/*"));
+  assert.ok(apexMissingWildcard.errors.some((e) => e.includes("D3 DNA apex wildcard route") && e.includes("MISSING")));
+  assert.equal(apexMissingWildcard.coverage.apex.dnaCoverage, "NOT_VERIFIED");
+  assert.equal(apexMissingWildcard.coverage.apex.verified, false);
+
+  const apexWrongWildcard = auditReport(goodRoutes.map((r) =>
+    r.pattern === "crytoedge.xyz/*" ? { ...r, script: "domacatcher-preview" } : r));
+  assert.ok(apexWrongWildcard.errors.some((e) => e.includes("crytoedge.xyz/*") && e.includes("domacatcher-preview")));
+  assert.equal(apexWrongWildcard.coverage.apex.dnaCoverage, "MISMATCH");
 
   const apexAbsent = auditReport(goodRoutes.filter((r) => !r.pattern.startsWith("crytoedge.xyz/")));
   assert.equal(apexAbsent.coverage.apex.dnaCoverage, "NOT_VERIFIED");
   assert.equal(apexAbsent.coverage.apex.routeCount, 0);
-  console.log("Test 3 PASS: auditReport fixtures — missing/wrong edge, Market MCP and Intelligence routes error; apex explicit-route coverage: VERIFIED_SPECIFIC_ROUTES / NOT_COVERED / NOT_VERIFIED");
+  console.log("Test 3 PASS: auditReport fixtures — www + apex wildcard verified; missing/wrong wildcard and any apex D3 bypass fail the audit.");
 
   cleanup();
   console.log("\nD3 DNA route audit test passed: behavioral no-creds + mock-live GET-only runs and pure coverage-matrix fixtures (www verified, apex honest).");
