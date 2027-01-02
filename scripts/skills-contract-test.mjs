@@ -14,7 +14,7 @@ const PRODUCTION_TOOLS = [
   'search_domain_catalog', 'search_knowledge', 'lookup_domain_dns',
   'get_domain_snapshot', 'audit_domain_dns_security',
   'monitor_domain_changes', 'get_verified_onboarding',
-  'plan_agent_session', 'list_agent_skills'
+  'plan_agent_session', 'list_agent_skills', 'get_doma_wallet_profile'
 ];
 
 const MARKET_TOOLS = [
@@ -50,6 +50,7 @@ const PROD_ROUTE_CROSS_REFERENCES = new Set();
 
 // Argument names accepted by each tool, derived from the published manifests.
 const TOOL_INPUT_SCHEMAS = {
+  get_doma_wallet_profile: ['walletAddress'],
   intel_get_domain_current: ['domain'],
   intel_get_domain_history: ['domain', 'limit', 'cursor'],
   intel_get_domain_changes: ['domain', 'since', 'limit', 'cursor'],
