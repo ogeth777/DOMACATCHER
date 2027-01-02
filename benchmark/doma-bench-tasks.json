@@ -3,10 +3,10 @@
   "benchmark": "DOMA-Bench",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "endpoint": "https://www.crytoedge.xyz/api/mcp",
     "market_endpoint": "https://www.crytoedge.xyz/api/market-mcp",
-    "advertised_tool_count": 20,
+    "advertised_tool_count": 15,
     "tool_names": [
       "get_game_overview",
       "get_game_rules",
@@ -21,7 +21,8 @@
       "monitor_domain_changes",
       "get_verified_onboarding",
       "plan_agent_session",
-      "list_agent_skills"
+      "list_agent_skills",
+      "get_doma_wallet_profile"
     ]
   },
   "scoring": {
