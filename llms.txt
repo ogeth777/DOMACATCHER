@@ -22,7 +22,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Client setup guide: https://www.crytoedge.xyz/mcp.html
 
 ## Connect GPT, Claude and other MCP clients
-- Canonical DOMA CATCHER MCP URL: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP; read-only; 15 read-only tools (v1.11.0)).
+- Canonical DOMA CATCHER MCP URL: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP; read-only; 15 tools, v1.11.0).
 - Canonical Doma Market MCP URL: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP; read-only; nine market tools).
 - Canonical CrytoEdge Intelligence MCP URL: `https://www.crytoedge.xyz/api/intelligence-mcp` (Streamable HTTP; read-only; nine domain-intelligence tools; STAGED — returns HTTP 404 until a separate Worker is deployed; ledger also staged until enabled).
 - ChatGPT: where custom MCP connectors are enabled for the account/workspace, add a custom connector in ChatGPT Settings → Apps (or the workspace's Apps/Connectors controls) and enter the relevant URL above. Availability and approval depend on the ChatGPT plan and workspace administrator. If custom connectors are unavailable, use the public REST APIs and Knowledge Vault links in this file.
@@ -103,7 +103,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - DOMA CATCHER MCP: 15 read-only tools on repository source v1.11.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
-- DOMA CATCHER MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`.
+- DOMA CATCHER MCP tools (15, repository source v1.11.0): `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`, `get_doma_wallet_profile`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
 - Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
@@ -250,4 +250,3 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Core MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - Evaluate claims against live responses; never use frozen dynamic values. Stop and ask the human if HTTP 402 appears.
 
-- `get_doma_wallet_profile`: validates a public EVM wallet address; domains, points, level and global rank each return explicit unavailable reasons until a verified owner-linked source exists.
