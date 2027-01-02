@@ -426,8 +426,8 @@ const SCENARIOS = [
         (call.path.includes("/deployments") && call.method === "POST")),
         "route-only mode must not deploy or switch the Worker");
     },
-    expectSuccess: true,
-  }
+    expectSuccess: true
+  },
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
     setup: () => { setRoutes([]); setSettings({ exists: false }); },
