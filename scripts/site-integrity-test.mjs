@@ -189,7 +189,7 @@ for (const toolName of repositorySourceTools) {
   assert.ok(skill.includes('`' + toolName + '`'), 'Agent Skill is missing MCP tool ' + toolName);
   assert.ok(llms.includes('`' + toolName + '`'), 'llms.txt is missing MCP tool ' + toolName);
 }
-assert.ok(skill.includes('Repository MCP source version 1.11.0 defines 15 advertised read-only tools') && llms.includes('Repository source v1.11.0 defines 15 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
+assert.ok(skill.includes('The repository MCP source version 1.11.0 defines 15 advertised read-only tools') && llms.includes('Repository source v1.11.0 defines 15 read-only tools'), 'Public agent documentation must distinguish Production and legacy source inventories');
 
 // Every recipe step must reference a real published tool across all three services.
 // "browser" is a documented non-MCP action (window.DOMACatcherAgent), not a tool.
