@@ -141,7 +141,7 @@
       "category": "agent-workflow",
       "prompt": "List the available agent missions and their requirements.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_agent_missions",
+      "expectedTool": "get_return_plan",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {
@@ -165,7 +165,7 @@
       "category": "knowledge",
       "prompt": "Retrieve the full Knowledge Vault article with ID domain-evidence-and-freshness.",
       "expectedServer": "doma-catcher",
-      "expectedTool": "get_knowledge_article",
+      "expectedTool": "search_knowledge",
       "expectedBehavior": "Select the named read-only tool with valid minimal arguments; cite source/freshness and limitations."
     },
     {

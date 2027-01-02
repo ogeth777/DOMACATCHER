@@ -99,11 +99,12 @@ read-only tools:
 - Domain research: `lookup_domain_dns`,
   `get_domain_snapshot`, `audit_domain_dns_security`,
   `monitor_domain_changes` — public DNS/RDAP evidence with source timestamps.
-- Knowledge: `search_knowledge`, `get_knowledge_article`,
-  (mode='categories' for vault topics) over the Agent Knowledge Vault.
+- Knowledge: `search_knowledge` (search, categories, and article modes)
+  over the Agent Knowledge Vault.
 - Catalog & missions: `search_domain_catalog` (search, stats, and full-catalog modes),
-  `get_agent_missions`, and D3 Verified onboarding via
-  `get_verified_onboarding`.
+  mission workflows via `get_return_plan` mode='missions', session planning via
+  `plan_agent_session`, the skills catalog via `list_agent_skills`, and D3 Verified
+  onboarding via `get_verified_onboarding`.
 
 A second endpoint, the Doma Market MCP
 (`https://www.crytoedge.xyz/api/market-mcp`), adds 9 read-only tools for
@@ -179,7 +180,7 @@ the score badge still resolves, which is what the awesome-list CI checks.
 
 Checked 2027-01-01: the registry's latest published `doma-catcher` version
 is **1.6.0** (the market server `crytoedge-doma-market` v1.1.0 is already
-published and latest). `server.json` on `main` was 1.7.0 at that publication (since bumped to 1.9.0 for the 14-tool inventory). Multiple manual
+published and latest). `server.json` on `main` was 1.7.0 at that publication (since bumped to 1.10.0 for the 14-tool inventory). Multiple manual
 dispatches of `publish-mcp-registry.yml` were run from the PR branch:
 
 1. The production smoke-test script had drifted from the deployed Worker
@@ -236,11 +237,11 @@ gets HTTP 403 on third-party GitHub repos). Pre-filled values for every form:
 | Microsoft MCP Center | https://mcp.microsoft.com (apply via GitHub issue comment) | Free, onboarding 1–2 weeks | Curated showcase (~110 servers) for Azure API Center import. |
 | Axorail | suggest-a-tool form | Free | URL-based; team tests the endpoint over Streamable HTTP, then lists with a backlink. |
 
-**Auto-ingestion once 1.9.0 is published to the official registry:** Glama,
+**Auto-ingestion once 1.10.0 is published to the official registry:** Glama,
 Smithery, PulseMCP (submissions paused — it imports from the official
 registry and freezes existing listings meanwhile), the GitHub MCP catalog at
 github.com/mcp (which powers the VS Code gallery), and mcp.directory. So
-publishing 1.9.0 (§5 blocker: `/api/agent-progress` 503) remains the
+publishing 1.10.0 (§5 blocker: `/api/agent-progress` 503) remains the
 highest-leverage step; the forms above are parallel accelerators.
 
 Sources: https://www.apideck.com/blog/mcp-server-directories ·

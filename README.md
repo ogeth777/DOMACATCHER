@@ -53,7 +53,7 @@ operators search:
 
 ## Connect an AI agent (free, read-only)
 
-The production MCP endpoint exposes **14 read-only tools** at version 1.9.0.
+The production MCP endpoint exposes **14 read-only tools** at version 1.10.0.
 Doma Market is a separate endpoint with **9 read-only tools**. Both are governed
 by the D3 policy gate and may return HTTP 402/payment handoff — if that happens,
 stop and ask the human; never pay or sign automatically.

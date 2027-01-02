@@ -31,7 +31,8 @@
     get_game_rules: 'game',
     get_agent_playbook: 'game',
     get_agent_challenge: 'game',
-    get_agent_missions: 'game',
+    plan_agent_session: 'game',
+    list_agent_skills: 'game',
     search_domain_catalog: 'catalog',
     // Production DOMA CATCHER tools — DNS/RDAP research
     lookup_domain_dns: 'dns_research',
@@ -40,7 +41,6 @@
     monitor_domain_changes: 'monitoring',
     // Production DOMA CATCHER tools — knowledge
     search_knowledge: 'knowledge',
-    get_knowledge_article: 'knowledge'
   };
   const CATEGORY_LABELS = {
     domain_research: 'Domain research',
@@ -169,11 +169,11 @@
       ...INTELLIGENCE_TOOLS,
       'get_game_overview', 'get_game_rules', 'get_agent_playbook',
       'get_agent_challenge',
-      'get_agent_missions', 'search_domain_catalog',
+      'search_domain_catalog',
       'lookup_domain_dns',
       'get_domain_snapshot', 'audit_domain_dns_security',
       'monitor_domain_changes',
-      'search_knowledge', 'get_knowledge_article'
+      'search_knowledge', 'plan_agent_session', 'list_agent_skills'
     ];
     const ordered = knownNames
       .map((name) => byName.get(name) || {

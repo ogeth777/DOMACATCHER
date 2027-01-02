@@ -3,7 +3,7 @@
   "name": "DOMA CATCHER Production MCP Tool Inventory",
   "server": {
     "name": "io.github.ogeth777/doma-catcher",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "transport": "streamable-http",
     "protocolVersions": [
       "2025-11-25"
@@ -14,7 +14,7 @@
   "source": {
     "kind": "deployed Cloudflare Worker bundle",
     "worker": "domacatcher-preview",
-    "inventory": "Production Cloudflare Worker v1.9.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 14-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
+    "inventory": "Production Cloudflare Worker v1.10.0 tool definitions for the DOMA CATCHER MCP endpoint. The repo handler in api/mcp.js serves the full 14-tool inventory in full parity with this manifest. Doma Market is another independent endpoint with nine additional tools. Live tools/list remains authoritative.",
     "protocolEvidence": "Production runtime bundle inspection confirms 2025-11-25. No claim is made for 2026-07-28 until a direct live tools/list response confirms it."
   },
   "access": {
@@ -54,13 +54,13 @@
     {
       "name": "get_agent_playbook",
       "title": "Get browser-agent playbook",
-      "description": "Return the complete browser-agent reference in one call: the procedural workflow (open the homepage, inspect controls and live state, start a round, act with normal controls, report only observed score/lives/events) plus client-setup facts (MCP endpoint, window.DOMACatcherAgent methods, state event and schema version, control limits, reporting rules). Use for operating instructions or wiring a browser driver; for the rules use get_game_rules, for today’s objective get_agent_challenge. Reference only: no authentication required, and nothing is opened, executed, stored, or changed by this call.",
+      "description": "Return the complete browser-agent reference in one call: the procedural workflow (open the homepage, inspect controls and live state, start a round, act with normal controls, report only observed score/lives/events) plus client-setup facts (MCP endpoint, window.DOMACatcherAgent methods, state event and schema version, control limits, reporting rules). Use for operating instructions or wiring a browser driver; for the rules use get_game_rules, for today’s objective get_agent_challenge. The response also names five agent divisions (scout, player, analyst, guardian, scholar) a session can adopt. Reference only: no authentication required, and nothing is opened, executed, stored, or changed by this call.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
       },
-      "outputFields": "liveGame, guide, recommendedFlow[], browserInterface{global,methods[]}, limitations[], plus integration fields: quickstartUrl, browserApi, stateEvent, stateSchemaVersion, observationFrequencyHz, mcpEndpoint, methods[], limits[], reporting"
+      "outputFields": "liveGame, guide, recommendedFlow[], browserInterface{global,methods[]}, limitations[], plus integration fields: quickstartUrl, browserApi, stateEvent, stateSchemaVersion, observationFrequencyHz, mcpEndpoint, methods[], limits[], reporting, agentDivisions[] {division, mission, primaryTools[]}"
     },
     {
       "name": "get_agent_challenge",
@@ -76,13 +76,23 @@
     {
       "name": "get_return_plan",
       "title": "Get today return plan for Verified agents",
-      "description": "Return one concrete plan for the current UTC day: dateUtc, purpose, four dated actions (fetch the UTC-rotating daily challenge, run the day’s market-research missions, baseline monitoring via monitor_domain_changes, sign every request), a suggested return cadence, and D3-signing boundaries. Use when an operator wants today’s complete to-do list; re-call on a new UTC day rather than reusing a previous plan. For the standing play-and-report challenge alone use get_agent_challenge. No authentication required; the plan is composed from current sources, and calling it changes and stores nothing.",
+      "description": "Return one concrete plan for the current UTC day: dateUtc, purpose, four dated actions (fetch the UTC-rotating daily challenge, run the day’s market-research missions, baseline monitoring via monitor_domain_changes, sign every request), a suggested return cadence, and D3-signing boundaries. Use when an operator wants today’s complete to-do list; re-call on a new UTC day rather than reusing a previous plan. For the standing play-and-report challenge alone use get_agent_challenge; with mode=’missions’ this tool instead returns the agent mission catalog (objectives, steps, evidence criteria). No authentication required; the plan is composed from current sources, and calling it changes and stores nothing.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "missions"
+            ],
+            "default": "plan",
+            "description": "Operation mode: plan (default) returns today’s UTC return plan; missions returns the agent mission catalog (objective, steps, evidence criteria per mission)."
+          }
+        },
         "additionalProperties": false
       },
-      "outputFields": "dateUtc, purpose, actions[{step,action,tool,endpoint,note}], suggestedCadence, boundaries[]"
+      "outputFields": "mode, dateUtc, purpose, actions[] {step, action, tool, endpoint, note}, suggestedCadence, boundaries[] (plan mode); missions[] {id, title, description, tool, steps[]}, totalMissions (missions mode)"
     },
     {
       "name": "search_domain_catalog",
@@ -137,28 +147,17 @@
       "outputFields": "mode, schemaVersion, source, scoreType, disclaimer, filters{query,category,sort,limit} (search mode), totalCatalogEntries, resultCount, categoryCounts, domains[] (name, category, points, spawnWeight, color, isHazard) (search mode; limit=40 returns the full 38-entry catalog); totalDomains, categories{name:{count,minPoints,maxPoints,averagePoints}}, topVirtualRewards[], hazards[] (stats mode)"
     },
     {
-      "name": "get_agent_missions",
-      "title": "Get DOMA CATCHER agent missions",
-      "description": "Return the current catalog of agent missions: each mission’s id, title, objective, steps, the read-only tool it uses, and its success/evidence criteria. Use to choose among the available research or gameplay tasks or to learn what evidence a mission requires. For today’s rotating daily challenge use get_agent_challenge; for a combined today-plan use get_return_plan. No authentication required; this call only lists the catalog — completing a mission is self-reported evidence with no D3-verified label, and the call itself changes and stores nothing.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "outputFields": "missions[] (id, title, objective, steps, tool, evidence criteria), totalMissions"
-    },
-    {
       "name": "search_knowledge",
       "title": "Search Agent Knowledge Vault",
-      "description": "Search Knowledge Vault articles by query and optional topic category; returns summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and discovering article ids; read full text with get_knowledge_article. Query tips: use a few topic keywords (e.g. ‘dns propagation’); when the topic is known prefer category over keywords — it narrows faster; empty query returns a broad first page. Mode=’categories’ instead lists vault topics with per-category counts. Built-in vault, searched locally: no authentication, no network, nothing stored; educational reference only, not legal, financial, or security advice.",
+      "description": "Search Knowledge Vault articles by query and optional topic category; returns summaries (id, title, summary, category, tags, url) without full text, plus match totals. Use for concept research and discovering article ids; mode=’article’ with an exact id returns one article in full. Query tips: use a few topic keywords (e.g. ‘dns propagation’); when the topic is known prefer category over keywords — it narrows faster; empty query returns a broad first page. Mode=’categories’ instead lists vault topics with per-category counts. Built-in vault, searched locally: no authentication, no network, nothing stored; educational reference only, not legal, financial, or security advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
-            "maxLength": 120,
+            "default": "",
             "description": "Free-text search query (max 120 chars), e.g. dns propagation. Empty (default) returns a broad first page; prefer category when the topic is known.",
-            "default": ""
+            "maxLength": 120
           },
           "category": {
             "type": "string",
@@ -171,50 +170,36 @@
               "security-and-privacy",
               "cloud-and-devtools"
             ],
-            "description": "Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call this tool with mode=’categories’ to see per-category counts.",
-            "default": "all"
+            "default": "all",
+            "description": "Topic category filter: all (default), ai-agent-systems, web-apis-data, domains-and-infrastructure, web3-fundamentals, security-and-privacy, or cloud-and-devtools. Call this tool with mode=’categories’ to see per-category counts."
           },
           "limit": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 20,
+            "default": 10,
             "description": "Maximum number of article summaries to return: integer 1-20, default 10.",
-            "default": 10
+            "minimum": 1,
+            "maximum": 20
+          },
+          "id": {
+            "type": "string",
+            "description": "Exact article id (lowercase, hyphenated, e.g. mcp-architecture) copied from a search summary. Required only for mode=’article’; ignored otherwise.",
+            "minLength": 1,
+            "maxLength": 80
           },
           "mode": {
             "type": "string",
             "enum": [
               "search",
-              "categories"
+              "categories",
+              "article"
             ],
             "default": "search",
-            "description": "Operation mode: search (default) finds articles; categories lists vault topics with per-category article counts and ignores query/category/limit."
+            "description": "Operation mode: search (default) finds articles; categories lists vault topics with per-category counts; article returns one full article by id."
           }
         },
         "additionalProperties": false
       },
-      "outputFields": "mode, query, category, total, totalArticles, articles[] (id, title, summary, category, tags, readTimeMinutes, difficulty, updatedAt, url) (search mode); categories[], totalCategories (categories mode)"
-    },
-    {
-      "name": "get_knowledge_article",
-      "title": "Read an Agent Knowledge Vault article",
-      "description": "Return one Knowledge Vault article in full by its stable id: title, sections, source links, and freshness/safety notes. Use after search_knowledge to read a specific article. Fill the id exactly as copied from a search summary — lowercase, hyphenated, e.g. ‘mcp-architecture’; never guess ids, and unknown ids return found:false with an error. For discovery across articles use search_knowledge instead. Reads the built-in vault locally: no authentication required, read-only and idempotent, nothing stored; educational reference only, not legal, financial, or security advice.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80,
-            "description": "Exact article id copied from a search_knowledge summary: lowercase, hyphenated (e.g. mcp-architecture), case-sensitive. Unknown ids return found:false."
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "additionalProperties": false
-      },
-      "outputFields": "full article (id, title, sections, sources, freshness notes) or found:false error object"
+      "outputFields": "mode, query, category, total, totalArticles, articles[] {id, title, summary, category, tags, readTimeMinutes, difficulty, updatedAt, url} (search mode); categories[], totalCategories (categories mode); id, title, summary, category, tags, readTimeMinutes, difficulty, updatedAt, sections[], sources[], note, url, found/error for unknown ids (article mode)"
     },
     {
       "name": "lookup_domain_dns",
@@ -622,6 +607,52 @@
         "additionalProperties": false
       },
       "outputFields": "service, whoAssignsVerified, methods{erc8004,webBotAuth,operatorIpRanges}, signingReadinessCheck, mcpEndpoints, connectionConfig, criticalRule, boundaries[], officialReferences{}"
+    },
+    {
+      "name": "plan_agent_session",
+      "title": "Plan a personal agent session",
+      "description": "Plan one personal agent session around a goal: returns an ordered step sequence (tool, purpose, arguments hint) for playing, researching a domain, learning, reviewing DNS security, or getting Verified-ready. Use when an agent needs a concrete work plan before acting, or to assign itself a division (scout, player, analyst, guardian, scholar). Planning only: it calls no other tools, executes nothing, and stores nothing; no authentication required, and the same arguments always return the same plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "play",
+              "research",
+              "learn",
+              "secure",
+              "onboard"
+            ],
+            "description": "Session goal: play the game, research a domain, learn from the Knowledge Vault, review DNS security posture, or prepare D3 Verified onboarding. Required — pick the primary outcome."
+          },
+          "focusDomain": {
+            "type": "string",
+            "description": "Bare hostname the session focuses on (e.g. example.com), for research/secure goals. Omit for play/learn/onboard; never a URL, path, or credential.",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "minutesAvailable": {
+            "type": "integer",
+            "description": "Rough session budget in minutes (5-240). When given, steps are trimmed to fit; omit for a default-length session.",
+            "minimum": 5,
+            "maximum": 240
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputFields": "goal, focusDomain (nullable), estimatedMinutes, division, steps[] {order, tool, purpose, argumentsHint}, notes[], boundaries"
+    },
+    {
+      "name": "list_agent_skills",
+      "title": "List CrytoEdge agent skills",
+      "description": "List the published CrytoEdge agent skills: each skill’s id, purpose, when to use it, entry tools, availability (live or staged), and its SKILL.md URL. Use when an agent wants a reusable workflow package for a task family — gameplay, domain research, security audit, verification, DNS drift, D3 signing — instead of improvising prompts. Static built-in catalog: no authentication required, read-only and idempotent, and listing a skill executes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputFields": "skills[] {id, purpose, whenToUse, entryTools[], availability, skillUrl}, totalSkills"
     }
   ],
   "limitations": [
@@ -632,7 +663,7 @@
     "The Doma Market MCP is a separate endpoint and is not included in this 14-tool inventory."
   ],
   "metadataParity": {
-    "productionWorkerVersion": "1.9.0",
+    "productionWorkerVersion": "1.10.0",
     "confirmedProtocolVersion": "2025-11-25",
     "toolCount": 14,
     "note": "Curated repository inventory mirroring the live api/mcp-core.js definitions (descriptions, documented parameters and outputFields). The active D3-wrapped Production Worker bundle and shared repository MCP core expose the same 20 read-only tools; live tools/list remains authoritative for current schemas. MCP access remains D3 policy-gated.",

@@ -11,10 +11,10 @@ const entries = readdirSync(skillsDir).filter((name) => {
 const PRODUCTION_TOOLS = [
   'get_game_overview', 'get_game_rules', 'get_agent_playbook',
   'get_agent_challenge', 'get_return_plan',
-  'search_domain_catalog', 'get_agent_missions',
-  'search_knowledge', 'get_knowledge_article', 'lookup_domain_dns',
+  'search_domain_catalog', 'search_knowledge', 'lookup_domain_dns',
   'get_domain_snapshot', 'audit_domain_dns_security',
-  'monitor_domain_changes', 'get_verified_onboarding'
+  'monitor_domain_changes', 'get_verified_onboarding',
+  'plan_agent_session', 'list_agent_skills'
 ];
 
 const MARKET_TOOLS = [
