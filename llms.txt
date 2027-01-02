@@ -101,7 +101,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - API contract: https://www.crytoedge.xyz/domain-api.json
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
-- DOMA CATCHER MCP: 15 read-only tools on Production v1.10.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
+- DOMA CATCHER MCP: 15 read-only tools on repository source v1.11.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
 - DOMA CATCHER MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
