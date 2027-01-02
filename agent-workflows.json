@@ -469,6 +469,100 @@
         "If HTTP 402 appears, stop and ask the human."
       ],
       "availability": "live"
+    },
+    {
+      "id": "domain-expiry-calendar",
+      "title": "Build a domain expiry calendar from RDAP",
+      "category": "domain-intelligence",
+      "userPrompt": "Build an expiry calendar for my watchlist domains (example.com, example.org — replace with mine). For each domain, call get_domain_snapshot, read the RDAP expiration date, registrar, and statuses, and sort by days until expiry, nearest first. If RDAP has no expiration date, write 'unknown' — never guess.",
+      "steps": [
+        {
+          "tool": "get_domain_snapshot",
+          "purpose": "Read the RDAP expiration event, registrar, and statuses for one domain."
+        }
+      ],
+      "output": [
+        "expiry calendar table sorted by days until expiry (domain, expiry date, days left, registrar, statuses)",
+        "queriedAt timestamp",
+        "'unknown' expiry where RDAP returns no expiration date"
+      ],
+      "constraints": [
+        "An RDAP expiration date is registry data, not proof of legal ownership, availability, or renewability.",
+        "Never estimate a missing expiration date; report unknown."
+      ],
+      "availability": "live"
+    },
+    {
+      "id": "doma-domain-check",
+      "title": "Check whether an exact domain is on Doma",
+      "category": "doma-market",
+      "userPrompt": "Check whether my exact domain (replace with mine, e.g. example.com) is on Doma. Call domains.search.v1 with the exact full domain name and only count a result whose returned name matches character-for-character. If it matches, also check fractional tokens and marketplace listings. Report tokenized (yes/no), has fractional token (yes/no), has an open listing (yes/no), with prices and dates exactly as returned; if nothing matches, say 'not found on Doma'.",
+      "steps": [
+        {
+          "tool": "domains.search.v1",
+          "purpose": "Search the Doma domain catalogue by the exact full domain name."
+        },
+        {
+          "tool": "tokens.fractional.v1",
+          "optional": true,
+          "purpose": "Check fractional-token data for the matched record."
+        },
+        {
+          "tool": "marketplace.listings.v1",
+          "optional": true,
+          "purpose": "Check marketplace listings for the matched record."
+        }
+      ],
+      "output": [
+        "tokenized on Doma (yes/no)",
+        "has fractional token (yes/no)",
+        "has an open listing (yes/no)",
+        "prices and dates exactly as returned by the source tools",
+        "'not found on Doma' when no exact-name record matches"
+      ],
+      "constraints": [
+        "A Doma record is market data, not proof of legal ownership.",
+        "Prices and dates come only from the source tools; missing values stay missing.",
+        "Do not buy, list, sign, pay, or initiate any transaction."
+      ],
+      "availability": "live"
+    },
+    {
+      "id": "morning-briefing",
+      "title": "Morning briefing: return plan, market pulse, domain changes, daily task",
+      "category": "repeat-monitoring",
+      "userPrompt": "Morning briefing, short: today's get_return_plan; the latest market pulse snapshot compared with the previous one I saved; monitor_domain_changes against my saved baseline; and today's daily challenge task. Mark anything missing or not comparable as 'unavailable' — never invent values.",
+      "steps": [
+        {
+          "tool": "get_return_plan",
+          "purpose": "Get today's concrete UTC return plan."
+        },
+        {
+          "tool": "intelligence.daily-report.v1",
+          "optional": true,
+          "purpose": "Fetch the latest market pulse daily report for comparison with the caller's previously saved snapshot."
+        },
+        {
+          "tool": "monitor_domain_changes",
+          "purpose": "Compare current DNS/RDAP snapshots against the caller's saved baselineForNextRun."
+        },
+        {
+          "tool": "get_agent_challenge",
+          "purpose": "Add today's standing play-and-report challenge task."
+        }
+      ],
+      "output": [
+        "today's return plan summary",
+        "market pulse changes versus the previously saved snapshot",
+        "observed domain changes versus the saved baseline",
+        "today's daily challenge task",
+        "'unavailable' markers for anything missing or not comparable"
+      ],
+      "constraints": [
+        "The caller (not the server) stores the baseline and the previous pulse snapshot between visits; the server keeps no private history.",
+        "Report unavailable honestly; never invent numbers, changes, wallet data, traffic, or visits."
+      ],
+      "availability": "live"
     }
   ],
   "globalGuardrails": [

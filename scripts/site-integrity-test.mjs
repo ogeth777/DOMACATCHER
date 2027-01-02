@@ -40,7 +40,7 @@ assert.equal((dbIndexesMigration.match(/CREATE INDEX IF NOT EXISTS/g) || []).len
 const agent = await json('../agent.json');
 const agentWorkflows = await json('../agent-workflows.json');
 assert.equal(agentWorkflows.schemaVersion, '1.0.0', 'Agent workflow catalog schema must be versioned');
-assert.equal(agentWorkflows.recipes.length, 12, 'Agent workflow catalog must provide twelve task recipes');
+assert.equal(agentWorkflows.recipes.length, 15, 'Agent workflow catalog must provide fifteen task recipes');
 assert.equal(new Set(agentWorkflows.recipes.map(recipe => recipe.id)).size, agentWorkflows.recipes.length, 'Agent workflow recipe IDs must be unique');
 assert.ok(agentWorkflows.recipes.some(recipe => recipe.id === 'cross-visit-domain-monitoring' && recipe.steps.some(step => step.tool === 'monitor_domain_changes')), 'Workflow catalog must document caller-retained domain monitoring');
 assert.ok(agentWorkflows.services.some(service => service.id === 'crytoedge-intelligence' && service.endpoint.endsWith('/api/intelligence-mcp')), 'Workflow catalog must document the Intelligence MCP service');
