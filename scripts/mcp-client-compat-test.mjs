@@ -172,27 +172,27 @@ const gameHandler = (await import('../api/mcp.js')).default;
 const intelligenceHandler = (await import('../api/intelligence-mcp.js')).default;
 
 // The repository source handler and the deployed Production Worker expose
-// the same 14-tool inventory; the dedicated Worker wraps the shared core with D3.
+// the same 15-tool inventory; the dedicated Worker wraps the shared core with D3.
 const GAME_REPOSITORY_TOOLS = [
   'get_game_overview', 'get_game_rules', 'get_agent_playbook',
   'get_agent_challenge', 'get_return_plan', 'search_domain_catalog',
   'search_knowledge', 'lookup_domain_dns', 'get_domain_snapshot',
   'audit_domain_dns_security', 'monitor_domain_changes', 'get_verified_onboarding',
-  'plan_agent_session', 'list_agent_skills'
+  'plan_agent_session', 'list_agent_skills', 'get_doma_wallet_profile'
 ];
 
 const PRODUCTION_TOOLS = [
   ...GAME_REPOSITORY_TOOLS
 ];
 
-// The published Production inventory must remain exactly the 14 advertised tools.
+// The published Production inventory must remain exactly the 15 advertised tools.
 {
   const { readFile } = await import('node:fs/promises');
   const quickstart = JSON.parse(await readFile(new URL('../agent-quickstart.json', import.meta.url), 'utf8'));
-  assert.deepEqual(quickstart.mcp.tools, PRODUCTION_TOOLS, 'agent-quickstart.json must list the 14 Production tools in order');
+  assert.deepEqual(quickstart.mcp.tools, PRODUCTION_TOOLS, 'agent-quickstart.json must list the 15 repository MCP tools in order');
   const manifest = JSON.parse(await readFile(new URL('../mcp-tools.json', import.meta.url), 'utf8'));
   const manifestNames = manifest.tools.map((tool) => tool.name).sort();
-  assert.deepEqual(manifestNames, [...PRODUCTION_TOOLS].sort(), 'mcp-tools.json must match the 14 Production tool inventory');
+  assert.deepEqual(manifestNames, [...PRODUCTION_TOOLS].sort(), 'mcp-tools.json must match the 15 repository MCP tool inventory');
 }
 
 const INTELLIGENCE_TOOLS = [
