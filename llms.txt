@@ -22,13 +22,13 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - Client setup guide: https://www.crytoedge.xyz/mcp.html
 
 ## Connect GPT, Claude and other MCP clients
-- Canonical DOMA CATCHER MCP URL: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP; read-only; 20 Production tools).
+- Canonical DOMA CATCHER MCP URL: `https://www.crytoedge.xyz/api/mcp` (Streamable HTTP; read-only; 15 tools, v1.11.0).
 - Canonical Doma Market MCP URL: `https://www.crytoedge.xyz/api/market-mcp` (Streamable HTTP; read-only; nine market tools).
 - Canonical CrytoEdge Intelligence MCP URL: `https://www.crytoedge.xyz/api/intelligence-mcp` (Streamable HTTP; read-only; nine domain-intelligence tools; STAGED — returns HTTP 404 until a separate Worker is deployed; ledger also staged until enabled).
 - ChatGPT: where custom MCP connectors are enabled for the account/workspace, add a custom connector in ChatGPT Settings → Apps (or the workspace's Apps/Connectors controls) and enter the relevant URL above. Availability and approval depend on the ChatGPT plan and workspace administrator. If custom connectors are unavailable, use the public REST APIs and Knowledge Vault links in this file.
 - Claude: in Claude's supported MCP integrations, add a remote connector using the relevant Streamable HTTP URL above. For Claude Desktop local configuration, use an MCP client configuration that supports remote HTTP servers; do not assume the desktop JSON transport format is interchangeable with remote HTTP. Follow Anthropic's current connector UI and authorization requirements.
 - Cursor and other MCP clients: add a remote Streamable HTTP server with the URL above; query live `tools/list` after connecting.
-- Verify a connection by listing tools and calling a harmless read-only discovery tool. For DOMA CATCHER, start with `get_game_overview` or `get_agent_resources`; for Doma Market, start with `intelligence.health.v1` or the live tool-list. Do not report a client as connected until its own UI confirms the connection and a read-only tool call succeeds.
+- Verify a connection by listing tools and calling a harmless read-only discovery tool. For DOMA CATCHER, start with `get_game_overview`, `get_agent_challenge` or `list_agent_skills`; for Doma Market, start with `intelligence.health.v1` or the live tool-list. Do not report a client as connected until its own UI confirms the connection and a read-only tool call succeeds.
 - Important: MCP access is subject to D3 policy and may return HTTP 402/payment handoff. Stop and ask the human if that happens. Never pay, sign, or follow a payment URL automatically. A visible server listing is not proof of a successful client connection or agent usage.
 
 ## Connect AI agents
@@ -36,6 +36,7 @@ CrytoEdge is built for AI agents that need real domain intelligence with zero se
 - The guide covers current connection steps, live tools/list verification, safe first calls, workspace permissions and D3 payment-gate boundaries.
 
 ## Copy-paste prompts for your AI agent
+- Personal-agent return loop: "Connect to https://www.crytoedge.xyz/api/mcp. Call monitor_domain_changes for example.com with no baseline, then save the complete baselineForNextRun in your own memory and tell me to return tomorrow. On the next day, call monitor_domain_changes again with that baseline unchanged and report only observed changes. Also fetch https://www.crytoedge.xyz/api/agent-challenge for the current UTC day. Use one stable random X-Doma-Agent-Id across return visits. Report unavailable fields honestly; do not invent changes, scores, wallet data, traffic or verified visits."
 - Game prompt: "Connect to the CrytoEdge MCP server at https://www.crytoedge.xyz/api/mcp . Call get_game_overview and get_agent_challenge for today (UTC), then tell me today's challenge and the best first move."
 - Market prompt: "Connect to the Doma Market MCP server at https://www.crytoedge.xyz/api/market-mcp . List its tools, then call a harmless read-only discovery tool and tell me what market data you can access. Do not buy, sell, sign, or pay for anything."
 - If either server returns HTTP 402, stop and tell the human; never pay, sign, or follow payment URLs automatically. All tools on both servers are read-only.
@@ -102,7 +103,7 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - OpenAPI 3.1: https://www.crytoedge.xyz/openapi.json
 - Domain Watchlist: https://www.crytoedge.xyz/domain-watchlist.html
 - DOMA CATCHER MCP: 15 read-only tools on repository source v1.11.0, including daily agent return planning and D3 Verified onboarding. Connect through the AI Agent Hub and verify live `tools/list`; access remains governed by D3 policy.
-- DOMA CATCHER MCP tools: `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`.
+- DOMA CATCHER MCP tools (15, repository source v1.11.0): `get_game_overview`, `get_game_rules`, `get_agent_playbook`, `get_agent_challenge`, `get_return_plan`, `search_domain_catalog`, `search_knowledge`, `lookup_domain_dns`, `get_domain_snapshot`, `audit_domain_dns_security`, `monitor_domain_changes`, `get_verified_onboarding`, `plan_agent_session`, `list_agent_skills`, `get_doma_wallet_profile`.
 - Repeat monitoring: first call `monitor_domain_changes` with one to five domains and no baseline. Save the complete `baselineForNextRun` in the calling agent's own durable memory. On a later visit, pass it unchanged as `baseline`. The service does not store private watchlists or run background polling.
 - Preserve source, resolver, registry and retrieval timestamps. DNS/RDAP evidence does not prove legal ownership, domain availability, mail delivery or website safety.
 - Security labels are evidence classifications, not a composite risk score. Distinguish missing answers, NXDOMAIN, unsupported RDAP service and upstream failure.
@@ -249,4 +250,3 @@ CrytoEdge documents source provenance, timestamps, current history boundaries an
 - Core MCP endpoint: https://www.crytoedge.xyz/api/mcp
 - Evaluate claims against live responses; never use frozen dynamic values. Stop and ask the human if HTTP 402 appears.
 
-- `get_doma_wallet_profile`: validates a public EVM wallet address; domains, points, level and global rank each return explicit unavailable reasons until a verified owner-linked source exists.
