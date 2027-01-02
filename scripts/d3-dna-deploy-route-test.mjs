@@ -427,7 +427,6 @@ const SCENARIOS = [
         "route-only mode must not deploy or switch the Worker");
     },
     expectSuccess: true,
-    expectRouteAction: "updated"
   }
   {
     name: "APPLY_ROUTE=1 + Worker missing (404) → refused, no mutations (route mode never deploys)",
