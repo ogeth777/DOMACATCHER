@@ -45,6 +45,57 @@ export const D3_DNA_ROUTE_PATTERN = D3_DNA_HOST + "/*";
 // matching; the broader /api/market* route is also migrated to the same edge.
 export const D3_DNA_MARKET_ROUTE_PATTERN = D3_DNA_HOST + "/api/market-mcp*";
 
+ 
+// The official adapter exposes its decision outcome on every response. A
+// fail-open response means the decision call failed or exceeded this cutoff;
+// the adapter still passes the request so the origin remains available.
+export const D3_DNA_OUTCOME_HEADER = "x-d3-edge";
+export const D3_DNA_FAIL_OPEN_OUTCOME = "fail-open";
+export const D3_DNA_DISABLED_OUTCOME = "disabled";
+export const D3_DNA_DEFAULT_TIMEOUT_MS = 5000;
+
+export function d3DnaTimeoutMs(env = {}) {
+  const configured = Number(env?.[D3_DNA_ENV.TIMEOUT_MS]);
+  return Number.isFinite(configured) && configured > 0
+    ? configured
+    : D3_DNA_DEFAULT_TIMEOUT_MS;
+}
+
+// A counter is isolate-local (Cloudflare may restart or scale isolates). The
+// structured console error is emitted once for EVERY fail-open/disabled
+// response, so enabled Worker Logs can retain the individual events.
+export function createD3DnaOutcomeObserver(workerName) {
+  let failOpenCount = 0;
+  let disabledCount = 0;
+  return function observeD3DnaOutcome(request, response, env = {}, startedAt = Date.now()) {
+    const outcome = response?.headers?.get(D3_DNA_OUTCOME_HEADER) || "unknown";
+    if (outcome !== D3_DNA_FAIL_OPEN_OUTCOME && outcome !== D3_DNA_DISABLED_OUTCOME) {
+      return response;
+    }
+
+    const isFailOpen = outcome === D3_DNA_FAIL_OPEN_OUTCOME;
+    if (isFailOpen) failOpenCount += 1;
+    else disabledCount += 1;
+
+    const url = new URL(request.url);
+    console.error(JSON.stringify({
+      event: isFailOpen ? "d3_dna_fail_open" : "d3_dna_disabled",
+      worker: workerName,
+      outcome,
+      isolateCount: isFailOpen ? failOpenCount : disabledCount,
+      status: response.status,
+      method: request.method,
+      host: url.hostname,
+      path: url.pathname,
+      cfRay: request.headers.get("cf-ray") || null,
+      timeoutMs: d3DnaTimeoutMs(env),
+      elapsedMs: Math.max(0, Date.now() - startedAt),
+      timestamp: new Date().toISOString()
+    }));
+    return response;
+  };
+}
+
 export function isD3DnaMarketPath(pathname, hostname = "") {
   if (typeof pathname !== "string") return false;
   if (pathname.startsWith("/api/market")) return true;
